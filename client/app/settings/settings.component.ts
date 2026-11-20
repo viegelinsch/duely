@@ -39,7 +39,7 @@ import { ThemeService } from '../theme/theme.service';
     TranslatePipe
   ],
   templateUrl: './settings.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./settings.component.scss']
 })
 export class SettingsComponent implements OnInit {

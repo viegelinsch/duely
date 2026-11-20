@@ -6,7 +6,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { AppointmentsService } from './appointments.service';
 import { Appointment } from './appointment';
 import { FormBuilder } from '@angular/forms';
@@ -32,7 +32,7 @@ import { AppointmentFormComponent } from './appointment-form/appointment-form.co
   ],
   templateUrl: './creator.component.html',
   styleUrls: ['./creator.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [AppointmentsService]
 })
 export class CreatorComponent implements OnInit {
@@ -43,7 +43,7 @@ export class CreatorComponent implements OnInit {
 
   /** constructs a CreatorComponent */
   constructor(private fb: FormBuilder, private appointmentsService: AppointmentsService, private translate: TranslateService,
-    public storage: StorageService) {
+    public storage: StorageService, private cdr: ChangeDetectorRef) {
   }
   /** gets all saved appointments */
   getAppointments(): Promise<void> {
@@ -52,6 +52,7 @@ export class CreatorComponent implements OnInit {
       if (this.appointments.length < 1) {
         this.addAppointment();
       }
+      this.cdr.markForCheck();
     });
   }
 

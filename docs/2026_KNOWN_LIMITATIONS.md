@@ -5,10 +5,20 @@ remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment
 accepted. The separately approved KL03-L1 config repair is verified, accepted and complete;
 its original six-diagnostic inventory is retained as history. The separately approved
 [KL03-L1-D1 read-only assessment](#kl03-l1-d1-assessment) is verified, accepted and complete.
-[KL03-L1-D1-I1](#kl03-l1-d1-i1) is verified, accepted and complete for About/NotFound;
-four other diagnostics remain OPEN. A six-file checkpoint is authorized, with I2 approved after that
-commit succeeds. No lint-policy change is selected. Other remediation tasks, dependency remedies and
-subsequent Git steps remain separately gated and unapproved.
+[KL03-L1-D1-I1](#kl03-l1-d1-i1) is verified, accepted and committed for About/NotFound in `c77b853`.
+[KL03-L1-D1-I2](#kl03-l1-d1-i2) is verified and accepted for Legal.
+[KL03-L1-D1-I3](#kl03-l1-d1-i3) is verified and accepted for Settings.
+[KL06](#kl06) realistic positive export coverage is verified and accepted.
+[KL03-L1-D1-I4](#kl03-l1-d1-i4) is verified, accepted and complete for Creator.
+[KL03-L1-D1-I5](#kl03-l1-d1-i5) is verified, accepted and complete for the App shell.
+[KL07](#kl07) is verified, accepted and complete as a read-only audit.
+[KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
+All 11 App tests pass under original Eager and final OnPush; all 14 accepted Creator tests also pass.
+Full units retain only the independent 2032 holiday failure (172 passed/173).
+Last measured lint is 0 errors/7 unchanged warnings. The accepted I2/I3/KL06/I4/I5 changes and
+KL07/KL08 records are included in the separately authorized all-current-changes checkpoint below.
+Nothing was pushed. No lint-policy change is selected. Other remediation tasks, dependency remedies
+and any further Git steps remain separately gated and unapproved.
 **Branch:** `dev-v2`. **Authored:** 2026-11-09 by Phase 13 (task #38), the closing phase of the
 Bootstrap-to-Material migration.
 
@@ -62,9 +72,12 @@ section is (a.2)'s retained time policy, (a.3)'s coverage decision, and the two 
 (a.9) and (a.10).
 
 The recorded migration-closure baseline was **24 failed / 49 passed (73 total)**, failing-name md5
-`172d78996b50c84e38211b529d76ab0b`. That is historical evidence now: the current gate target is
-**2 failed / 131 passed (133)** with exactly two accepted names (see (m)), and the measured record of
-every gate is in `docs/TESTING_GUIDE.md` §4.
+`172d78996b50c84e38211b529d76ab0b`. The later dependency-closure target was
+**2 failed / 131 passed (133)** with exactly two accepted names (see (m)); those historical gates are
+in `docs/TESTING_GUIDE.md` §4. The separately approved [KL06 result](#kl06-evidence) supersedes that
+failure inventory at KL06 closure: **1 failed / 154 passed (155)**, only the unchanged 2032 holiday oracle.
+The separately approved [I4 result](#kl03-l1-d1-i4) extends coverage to **1 failed / 163 passed (164)**
+with that exact independent failing name unchanged.
 
 ### (a.1) `saveAs` test seam — REPAIRED by A3 (2026-11-10)
 
@@ -84,19 +97,30 @@ Niedersachsen/Augsburg 2032 union is checked entry by entry. Repairing the loops
 index-0 loop hid: the holiday test compares raw country-midnight instants while `RecurrencePattern`
 copies the event's **host-local** time of day onto the holiday Dates. That time policy was
 deliberately retained (D1 and D2 changed neither the collision nor the holiday policy), so this one
-test remains red and is one of the two accepted failing names in (m). Making it green is a contract
-decision, not a test fix; the fixtures must not be rewritten to match the policy.
+test remains red; it was one of the two accepted failing names at (m)'s dependency closure and is
+KL06's sole remaining failure. Making it green is a contract decision, not a test fix; the fixtures
+must not be rewritten to match the policy.
 
 ### (a.3) `creator.component.spec` `saveText` — decided option C (backlog §1(d))
 
-Remediation: [KL06](#kl06), [KL07](#kl07). The new planning decision selects realistic positive
-coverage instead of deletion under option C; the historical record below is preserved, not a repair claim.
+Remediation: [KL06](#kl06), [KL07](#kl07). The separately approved KL06 implementation now supplies
+realistic positive coverage instead of deletion under option C; its result is accepted.
 
-**KL01 factual correction:** the current spec imports the appointment-form components. It does not
-settle/render the asynchronously seeded form and drive its validation after changing only the model
+**KL06 superseding result — 2026-11-20:** the existing positive test passes after real rendered inputs
+produce form/model validity and spies observe Creator's component-local service. The invalid test
+is retained and strengthened, and a rendered maxlength invalid case is added. All five Creator tests
+pass; generation, saving, download, invalid-return and real event-emission controls fail as intended.
+No test-side all-true validity assignment, production revalidation or date/form/export change was used.
+The KL06 full-unit inventory was 1 failed/154 passed/155 total; I4's superseding result is
+1 failed/163 passed/164 total with the same independent holiday oracle red. See
+[KL06 measured results and evidence](#kl06-evidence) and [I4](#kl03-l1-d1-i4). The dated option-C history below is preserved;
+it no longer describes current positive coverage or authorizes deletion.
+
+**KL01 factual correction (pre-KL06 spec):** that spec imported the appointment-form components but did
+not settle/render the asynchronously seeded form and drive validation after changing only the model
 summary, so the old "never instantiates" wording is too absolute. The AppointmentsService provided
-by CreatorComponent is also separate from the TestBed service targeted by `getICalString`'s spy.
-The test remains red; KL06 owns realistic positive coverage at the actual injector/form boundary.
+by CreatorComponent was also separate from the TestBed service targeted by `getICalString`'s spy.
+The test remained red at KL01; KL06 repairs these test-boundary defects without changing production.
 
 - **WHAT.** A genuine stale expectation, never green in this repo's history: "expected `saveText` to
   have been called at least once". `generateAndSaveICAL()` early-returns because `appointment.valid`
@@ -1368,6 +1392,10 @@ and the audit in (k.3) remain separate follow-ups.
 
 Remediation: [KL06](#kl06), [KL07](#kl07), with individually approved follow-ups for new findings.
 
+**KL06 update — 2026-11-20:** bounded rendered positive/invalid export coverage is implemented and
+verified and accepted. It is not a general coverage/dead-code audit; KL07 remains unapproved.
+The historical option-C decision below is superseded only for KL06's named test scope.
+
 - **WHAT.** The retired local handoff recorded a broader test-coverage/dead-code audit in addition to
   the individual red tests and E2E gaps above. No completed general audit is recorded. Phase 7's
   scoped deletion of known dead code is not evidence that the entire application has been audited.
@@ -1451,6 +1479,15 @@ The Angular 20 → 22 cycle ran from P0 to R2 and closed on 2026-11-11. Its task
 twice, lint **0E/7W** — so the suite is *not* green and must not be described as such. The two names
 are the 2032 holiday oracle in (a.2) and `CreatorComponent.saveText` under option C in (a.3).
 
+**Superseding KL06 inventory — 2026-11-20 (verified and accepted):** the unchanged accepted-I3
+baseline reproduced exactly at 2 failed/152 passed/154 total. Realistic rendered positive export now
+passes, with one additional maxlength invalid test: **1 failed/154 passed/155 total**. The sole failure
+is `client/app/DatesAndCollisions/CollisionDetector.spec.ts > CollisionDetector > should return all holidays of Lower Saxony and the city of Augsburg in Bavaria of the year 2032`.
+The existing positive Creator test was repaired, not renamed, deleted or skipped. Lint stays at
+**2 errors/7 warnings**, with App/Creator OnPush diagnostics still OPEN; the earlier 0E/7W above is the
+dated dependency-closure measurement. [KL06 evidence](#kl06-evidence) owns the new measured gates;
+no fresh Europe/Berlin, E2E, desktop or security verification is implied.
+
 Everything else the cycle repaired is recorded in (a), (b.11), (d.1), (d.4), (j.2) and (k.2). The
 date-model boundary it established is documented in the code: `Appointment.start`/`end` stay native
 `Date`s whose **UTC fields** carry the picked wall clock, and `client/app/shared/wall-clock.ts` is the
@@ -1510,14 +1547,21 @@ configuration and historical artifact existence do not establish verified suppor
 execution and recorded baseline accepted by the user on 2026-11-11; its Git step is included in
 this documentation checkpoint under separate explicit approval.
 KL03's assessment is `DONE`, individually approved and accepted on 2026-11-20
-[below](#kl03-evidence); remedy selection remains pending. KL02, KL04–KL40 and the retained M1
-identifier remain `PROPOSED`; the existing macOS acceptance remains deferred until separately approved.
+[below](#kl03-evidence); remedy selection remains pending. KL06 has separate approval below;
+KL07 and KL08 are `DONE`, verified and accepted; KL02, KL04/KL05, KL09–KL40 and the retained M1 identifier remain `PROPOSED`. The existing macOS
+acceptance remains deferred until separately approved.
 The separately approved [KL03-L1](#kl03-l1) config repair is `DONE`: implemented, verified and accepted
 on 2026-11-20, with six diagnostics OPEN at that checkpoint and no dependency or repair Git authority.
 [KL03-L1-D1's assessment](#kl03-l1-d1-assessment) is DONE and accepted; the separately approved
 [KL03-L1-D1-I1 implementation](#kl03-l1-d1-i1) is DONE and accepted for About/NotFound.
-App, Creator, Legal and Settings remain OPEN. I2 is approved only after the authorized checkpoint;
-App/Creator/Settings remediation and subsequent Git work remain unapproved.
+The authorized six-file checkpoint succeeded as `c77b853`, activating I2's separate approval.
+[KL03-L1-D1-I2](#kl03-l1-d1-i2) is DONE and accepted.
+[KL03-L1-D1-I3](#kl03-l1-d1-i3) is DONE and accepted for Settings.
+[KL06](#kl06) and [KL03-L1-D1-I4](#kl03-l1-d1-i4) are DONE, verified and accepted.
+The separately approved [KL03-L1-D1-I5](#kl03-l1-d1-i5) is DONE, verified and accepted.
+Its measured App-only strategy change removes the last strategy lint error without a policy exception.
+The accepted I2/I3/KL06/I4/I5 changes and KL07/KL08 records are included in the all-current-changes
+checkpoint separately authorized below; no push or successor execution is authorized.
 This section is the sole execution register for this remediation plan. Existing sections (a)–(m)
 remain the historical/risk record, and their plan links do not declare an issue fixed.
 
@@ -1608,14 +1652,71 @@ notification-aware OnPush, mounted translation/load/teardown tests, isolated Doc
 controls and documentation. Other components, dependencies, lint policy and date/form/export
 contracts remain outside its scope. No commit or push is authorized for subsequent I2 changes.
 
+**Checkpoint completion / active I2 authorization — 2026-11-20:** the six-file checkpoint succeeded as
+`c77b8539913179fef583bd2ced35ec246bb64648`
+(`fix: repair Angular lint presets and migrate presentational pages`). The tracked worktree was clean
+immediately afterward; no push occurred. This satisfies the user's condition before I2 began.
+Earlier unstaged/uncommitted KL03-L1 and I1 statements describe their original checkpoints, not the
+current Git state. I2's Legal-only implementation and result record below remain unstaged/uncommitted;
+no staging, commit, push or successor execution follows from verification or acceptance alone.
+
+**I2 acceptance / I3 authorization — 2026-11-20:** the user stated,
+"I accept KL03-L1-D1-I2 and approve accept KL03-L1-D1-I3."
+I2 is accepted and complete. This separately approves I3's existing Settings-only characterization,
+OnPush/necessary notifications, rendered cascade/persistence guards, isolated Docker gates/controls
+and durable result record. The extra word "accept" does not declare the not-yet-executed I3 result
+accepted. Preserve current cascade, storage, translation, theme and navigation contracts; stop on
+behavior-contract conflicts. No holiday-backend/cascade cleanup, other component, dependency,
+lint-policy, date/form/export or Git change is authorized. I4/I5 and KL06 remain separately gated;
+KL06 must precede I4. New evidence is exclusively written under
+`.git/duely-batch-20261120/kl03-l1-d1-i3/`, preserving accepted I2 sources and prior evidence.
+
+**I3 acceptance / KL06 authorization — 2026-11-20:** the user stated,
+"I accept KL03-L1-D1-I3 and I approve KL06."
+I3 is accepted and complete. This separately approves KL06's existing realistic positive export-test
+scope: drive the actual rendered form through validation/generation/saving, retain invalid coverage,
+use the component's injector, assert filename/MIME/content at their real boundaries, and run isolated
+Docker gates/negative controls with this durable record. No production revalidation or fixture-versus-
+product contract change is authorized; stop and ask if one is necessary. I4/I5, KL07 and other successors
+remain unapproved. No staging, commit or push is authorized for KL06 or the accepted I2/I3 changes.
+New evidence is exclusively written under `.git/duely-batch-20261120/kl06/`; previous evidence and
+accepted source changes remain preserved.
+
+**KL06 acceptance / I4 authorization — 2026-11-20:** the user stated,
+"I accept KL06 and approve KL03-L1-D1-I4."
+KL06 is accepted and complete. This separately approves I4's Creator source/spec characterization,
+explicit OnPush with necessary async-initialization notification, real routed startup and child-flow
+regression guards, Docker gates/negative controls and this durable record. Retain KL06's existing
+realistic export/invalid guards and the current shared arrays, forms, visibility, collision, translation
+and date/export contracts. No production revalidation, dual-binding removal, child-component repair,
+zone-provider change, dependency/lint-policy change, staging, commit or push is authorized. Stop and
+ask on a behavior-contract conflict. I5, KL07/KL12 and other successors remain unapproved.
+New evidence uses exclusive writes under `.git/duely-batch-20261120/kl03-l1-d1-i4/`; accepted I2/I3/KL06
+sources and all earlier evidence are protected. Entry capture passed with **12,042** protected hashes,
+original Creator source/spec and the pre-acceptance KL06 document, before any I4 edits.
+
+**KL08 acceptance / all-current-changes Git checkpoint — 2026-11-20:** the user stated,
+"I accept KL08. Please commit all current changes." KL08's D1–D16 decision record is accepted and
+complete. This separately authorizes staging and committing the nine current tracked changes:
+App, Creator, Legal and Settings component/source-spec pairs, plus this register. The checkpoint
+includes the accepted I2/I3/KL06/I4/I5 implementations/tests, KL07 audit and KL08 contract decisions;
+it is not date/recurrence implementation. Earlier unstaged/uncommitted and Git-unapproved statements
+describe their historical task checkpoints and are superseded only for these nine files.
+The sealed pre-acceptance KL08 evidence remains immutable under `.git/duely-batch-20261120/kl08/`;
+new `acceptance-commit-*.json` records distinguish acceptance/documentation and authorized index/HEAD
+transitions from preservation drift. Normal Git hooks remain enabled. Personal notes, unrelated
+files, dependencies/configuration and prior evidence remain untouched and outside staging. No push,
+KL09-A1 or KL09/KL10/KL11 execution, export backend or VTIMEZONE selection is authorized.
+
 Motto: **Keep stability, currency, and security in balance.** Severity, exposure, user-visible
 correctness and dependency impact precede cosmetic modernization or chasing the newest version.
 
-- Plan realistic positive CreatorComponent export coverage; do not implement old option C by
-  dropping that coverage. This is a planning direction, not a repaired-test claim.
+- The planning direction selected realistic positive CreatorComponent export coverage, not deletion
+  under old option C. KL06's separately approved implementation is now verified and accepted;
+  that bounded result does not authorize a general coverage audit.
 - Keep Electron. A Tauri comparison or migration is outside this plan unless the user reopens it.
 - Present concrete timezone/collision examples before asking for the replacement time contract.
-- Decide UNTIL-day behavior in KL08; inclusive end-of-day semantics are not approved.
+- UNTIL-day behavior was chosen in KL08 (D5/D15); implementation remains separately gated.
 - Other behavior, dependency, branding, platform and acceptance-policy choices remain explicit
   task gates. Recommendations are not approvals.
 
@@ -2292,8 +2393,9 @@ zone-based configuration and a rendered host/root where needed; keep broader bas
   presentation, plus actual exported model values. Preserve the independent 2032 oracle and existing
   time/EXDATE/all-day contracts; no date-semantic or form-binding change is included.
 
-**Alternatives and successor scopes — assessment proposals.** I1 was subsequently approved by
-separate user authorization above; I2–I5 remain UNAPPROVED. Prefer explicit OnPush where
+**Alternatives and successor scopes — assessment proposals.** At assessment completion, I1 had
+separate user authorization and I2–I5 were UNAPPROVED. Later bounded approvals/results supersede
+only the named task rows below; I4 is now separately approved and I5 remains unapproved. Prefer explicit OnPush where
 safe: the active rule permits it (`allowExplicitOnPush: true`) and intent stays visible. Omitting
 metadata has the same current behavior but obscures the chosen migration. Retaining Eager with a
 component-specific justified lint exception is an alternative **policy decision**, not a fix performed
@@ -2305,13 +2407,17 @@ the separately verified I1 result below supersedes About/NotFound only.
 | Proposed task | Dependencies / bounded implementation and exit | Approval/commit boundary |
 |---|---|---|
 | KL03-L1-D1-I1 — Presentational pages | Accepted D1 assessment; About and NotFound only, their rendered translation/navigation guards. App/Creator/Legal/Settings metadata unchanged. Measured lint delta: 6 errors to 4, same seven prior warnings; see result below. | DONE, verified and accepted 2026-11-20; coordinator-owned. Included in the subsequently authorized six-file checkpoint, not inherited Git authority. |
-| KL03-L1-D1-I2 — Legal notification ownership | Accepted D1 assessment; Legal source/spec only, explicit mark after content rebuild and OnPush, preserving translation/string/teardown semantics. Mounted language/load tests and notification-removal negative control required. | Conditionally APPROVED after the authorized checkpoint succeeds; coordinator-owned. No global policy or DI/signals modernization; its subsequent Git step remains separately gated. |
-| KL03-L1-D1-I3 — Settings change-detection safety | Accepted D1 assessment; Settings source/spec and targeted UI guards only, characterize cascades and persistence first, then OnPush/necessary marks. Stop on behavior-contract conflicts. No holiday-backend/cascade cleanup. | PROPOSED, coordinator-owned; separately approve characterization and migration scope. No dependency or Git authority inherited. |
-| KL03-L1-D1-I4 — Creator notification-aware migration | Accepted KL06 positive export safety net and D1 assessment first. Preserve shared model/form/export behavior; notify after async initialization, test real routed startup and child flows above. Coordinate with KL12; its complete refactor is not automatically a prerequisite or included. | PROPOSED, coordinator-owned; separate source/test approval after safety net. No production revalidation, dual-binding removal, zoneless migration or Git step by inference. |
-| KL03-L1-D1-I5 — Application-shell strategy | Accepted D1 assessment; App source/spec and real-root routing/translation/theme guards, especially Eager Creator startup with settled translations. If an unnotified descendant prevents a safe root migration, keep App Eager and revisit after the relevant accepted descendant repair (including I4 if needed), without expanding source scope. | PROPOSED, coordinator-owned; separate root-level approval. No implicit Creator patch, zone-provider change, dependency or Git authority. |
+| KL03-L1-D1-I2 — Legal notification ownership | Accepted D1 assessment and successful `c77b853` checkpoint; Legal source/spec only, explicit mark after content rebuild and OnPush, preserving translation/string/teardown semantics. Mounted language/load/teardown tests and notification/unsubscribe controls verified; see result below. | DONE, verified and accepted 2026-11-20; coordinator-owned. No global policy or DI/signals modernization; its Git step remains separately gated. |
+| KL03-L1-D1-I3 — Settings change-detection safety | Accepted D1 assessment/I2; Settings source/spec and targeted UI guards only. Original Eager characterization and metadata-only OnPush candidate both pass 9/9; cascades and persistence preserved. No holiday-backend/cascade cleanup. | DONE, verified and accepted 2026-11-20; coordinator-owned. No dependency, lint-policy or Git authority inherited. |
+| KL03-L1-D1-I4 — Creator notification-aware migration | Accepted KL06 safety net and D1 assessment, satisfied. Original Eager characterization and final notification-aware OnPush both pass 14/14. One Promise-completion mark is necessary; shared model/form/export behavior preserved. Lint 2E to 1E, same seven warnings. KL12 refactor not included. | DONE, verified and accepted 2026-11-20; coordinator-owned. Creator source/spec and result record only. No production revalidation, dual-binding removal, zoneless migration or Git step. |
+| KL03-L1-D1-I5 — Application-shell strategy | Accepted D1/I4; original Eager and App-only explicit OnPush both pass 11/11 actual-root routing/translation/theme guards, including accepted Creator's Promise startup with settled translations. No additional notification or descendant repair needed. Lint 1E to 0E, exact seven warnings retained; 64/64 Docker gate checks. | DONE, verified and accepted 2026-11-20; coordinator-owned. No descendant patch, zone-provider change, dependency or Git authority. |
 
 I1 is separately approved, not an approved parallel batch or authority for an automatic successor.
-I2/I3/I4/I5 may instead remain open while priority security work proceeds under separate approval.
+I2/I3/KL06/I4/I5 are now accepted; KL07 has separate read-only audit approval.
+I4 supersedes Creator's OPEN finding; I5 verifies App's bounded strategy repair and removes the final
+strategy lint error. The six original diagnostics remain historical evidence, not suppressed findings.
+Priority security work still requires its own approval. I5 verifies current accepted descendants;
+the assessment-time Eager Creator description is historical, not authority to alter descendants.
 KL05 need not silently take ownership of these behavioral changes: any continued lint baseline must
 retain precise OPEN diagnostics and cannot be described as green or as full diagnostic remediation.
 
@@ -2344,10 +2450,10 @@ Assessment acceptance alone authorizes no remedy, security/dependency successor 
 - **Owner/needs:** coordinator; accepted D1 assessment and the explicit I1 approval above, satisfied.
 - **Scope:** About/NotFound metadata, their existing spec files, isolated Docker gates/controls and
   this result record only. No application-shell, Creator, Legal, Settings, dependency or lint-policy edit.
-- **Decision gate:** implementation accepted by the user. Four other findings remain OPEN;
-  I2's separate approval becomes active only after the authorized checkpoint succeeds.
+- **Decision gate:** implementation accepted by the user. Four other findings were OPEN at I1's
+  checkpoint; accepted I2 supersedes Legal, and accepted I3 supersedes Settings.
 - **Attention:** configured sound accompanied the acceptance request; acceptance is now recorded.
-- **Commit:** subsequently authorized in the user's latest request: the six-file checkpoint includes
+- **Commit:** the subsequently authorized six-file checkpoint succeeded as `c77b853`, including
   accepted ESLint, About/NotFound and documentation changes. No push or subsequent I2 commit is authorized.
 
 **Implemented change.** Each component changes only explicit `ChangeDetectionStrategy.Eager` to
@@ -2403,9 +2509,10 @@ pass (**5/5** per page). This demonstrates that auto-detection/zone traversal do
 unnotified OnPush child. Restoring the actual pipe/spec/source passes **5/5** per page again.
 These negative-control overrides exist only in disposable copies, never in application sources.
 
-**Superseding diagnostic disposition.** The earlier six-row KL03-L1 inventory is preserved as history.
+**I1-checkpoint diagnostic disposition.** The earlier six-row KL03-L1 inventory is preserved as history.
 About and NotFound are resolved by the verified and accepted explicit-OnPush implementation.
-App, Creator, Legal and Settings remain OPEN under
+At this I1 checkpoint, App, Creator, Legal and Settings remained OPEN; I2 below supersedes Legal only.
+The historical four-row inventory retains
 `@angular-eslint/prefer-on-push-component-change-detection`, severity error, column **44**:
 
 | Unchanged component source | Line | Disposition |
@@ -2440,12 +2547,600 @@ fresh audit/scanner, container-security improvement or performance benchmark is 
 
 **Acceptance/checkpoint record:** the user accepted I1 and authorized the six-file commit above.
 `acceptance-precommit-verification.json` preserves the accepted document/source hashes and confirms
-unchanged nonapproved inputs; the earlier pre-acceptance verification remains preserved.
+unchanged nonapproved inputs; the earlier pre-acceptance verification remains preserved. The checkpoint
+succeeded as `c77b8539913179fef583bd2ced35ec246bb64648`, with a clean tracked worktree and no push.
 
-**Suggested next step:** complete the authorized checkpoint, then execute the separately approved
-**KL03-L1-D1-I2** for Legal's explicit notification ownership and mounted-language/load/teardown guards.
-Keep I3–I5 unapproved; **KL06 must precede I4**. Subsequent Git checkpoints, dependency remedies and
-security successors require separate explicit authorization. No unapproved successor starts automatically.
+**Next-step disposition:** the authorized checkpoint completed before the separately approved
+**KL03-L1-D1-I2** began. Its accepted result follows. I3 now has separate approval; I4/I5 remain
+unapproved, and **KL06 must precede I4**.
+Subsequent Git checkpoints, dependency remedies and security successors require separate explicit
+authorization. No unapproved successor starts automatically.
+
+<a id="kl03-l1-d1-i2"></a>
+##### KL03-L1-D1-I2 — Legal notification-aware OnPush implementation, 2026-11-20
+
+- **Status:** DONE; implementation verified and accepted 2026-11-20.
+- **Owner/needs:** coordinator; accepted D1/I1 and the explicit conditional I2 approval above.
+  The successful `c77b853` checkpoint satisfied that condition before I2 execution.
+- **Scope:** Legal component and its existing spec, isolated Docker gates/controls and this record.
+  No App, Creator, Settings, dependency, lint-policy or date/form/export change.
+- **Decision gate:** Legal-only result accepted; App, Creator and Settings were OPEN at this checkpoint.
+  I3 is separately approved for Settings, without App/Creator or Git authority.
+- **Attention:** configured sound accompanied the acceptance question; acceptance is now recorded.
+- **Commit:** No staging, commit or push is authorized for I2. Source/spec/document changes remain
+  unstaged/uncommitted. The earlier six-file checkpoint does not grant this Git step.
+
+**Implemented change.** Legal explicitly selects `ChangeDetectionStrategy.OnPush`, constructor-injects
+`ChangeDetectorRef`, and calls `markForCheck()` immediately after the existing `buildContent()` string
+assignment. Its three `instant()` calls, synchronous string assembly, `onLangChange` subscription and
+`ngOnDestroy()` unsubscribe are preserved verbatim. Template, styles, dictionaries, routes and
+production providers are unchanged; no signals/DI modernization or translation-policy change.
+Legal binds plain `content` through `innerHTML`, not TranslatePipe, so subscription-driven writes own
+an explicit view notification. The pinned ngx-translate implementation emits `onLangChange` from
+`changeLang()` synchronously for preloaded data or after the deferred loader's successful observable
+emission; this implementation does not rely on an assumed Promise-based event schedule.
+
+The existing creation suite is retained. **Five new tests** cover exact settled EN string/rendered HTML;
+deferred EN then DE loading after initial paint; mounted EN → DE → EN switching; and route destruction
+with either loaded translations or an outstanding load. They use real EN/DE dictionaries, actual
+`/legal` and `/about` routes, `RouterTestingHarness`, and the existing zone-based mode. Test-owned
+loader subjects simulate delayed completion. Initial auto-detection is established before assessed
+updates; afterward tests only await scheduling, without a click, manual fixture refresh or strategy
+override. Teardown tests prove the replacement route is mounted and the live translation service
+really emits after Legal destruction; the old content remains unchanged and Legal's three translation
+keys are not requested. Test-owned event subscriptions and spies are restored.
+
+**Measured Docker gates.** Linux arm64, Node **26.13.1**, unchanged pinned
+`node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc`.
+The workspace is read-only; one isolated strict installation/dependency tree is retained across two
+candidate attempts. Only new I2 evidence is writable; source copies and build output are disposable
+container paths. No host Node/npm execution or distribution replacement occurred.
+
+| Gate | Measured result |
+|---|---|
+| Strict `npm ci --ignore-scripts --strict-peer-deps --engine-strict --no-audit --no-fund`; `npm ls --all --json` | Both exit **0** |
+| Original Legal source/spec, accepted-I1 baseline lint | **exit 1 / 4E / 7W** |
+| Final Legal OnPush candidate lint | **exit 1 / 3E / 7W**; exact baseline warning paths/rules/messages/positions retained |
+| Original full unit baseline | **exit 1 / 2 failed / 139 passed / 141 total** |
+| Final full unit candidate | **exit 1 / 2 failed / 144 passed / 146 total**, exact same two failing test identities |
+| Final new spec with original Eager Legal source | **exit 0 / 6 passed / 6 total** |
+| Final spec with notification-aware OnPush Legal | **exit 0 / 6 passed / 6 total** |
+| App/spec/server/Electron `tsc --noEmit` projects | All four exit **0** |
+| Angular development and production builds | Both exit **0**, output only under `/tmp` |
+| Restored-source recovery after both controls | **exit 0 / 6 passed / 6 total** |
+
+Repository lint and full units remain red. Exact retained failures are:
+
+- `client/app/DatesAndCollisions/CollisionDetector.spec.ts > CollisionDetector > should return all holidays of Lower Saxony and the city of Augsburg in Bavaria of the year 2032`
+- `client/app/creator/creator.component.spec.ts > CreatorComponent > should call saveText and getICalString if input is valid`
+
+Neither failure was fixed, skipped or reinterpreted as passing. Creator's mixed ngModel/reactive-form
+warning remains. Production builds retain file-saver, deepmerge and moment-timezone CommonJS warnings.
+
+**Non-vacuous isolated controls.** Removing only `markForCheck()` makes exactly the deferred-load and
+mounted-language tests fail rendered `innerHTML` assertions while raw `content` has rebuilt correctly:
+the view retains translation keys or English text. Zone traversal/auto-detection does not mask the
+unnotified OnPush child. Removing only `unsubscribe()` makes exactly the two teardown tests fail
+because the destroyed component's content changes after a real language event. Each control reports
+**exit 1 / 2 failed / 4 passed / 6 total**, exact expected failure names and **two** final assertion-error
+reports, not setup failures. Source is restored in `finally` after each control; recovery passes all six.
+No negative-control mutation reaches application sources.
+
+**Superseding diagnostic disposition.** Original six-row and I1 four-row inventories remain history.
+About/NotFound remain accepted and committed. Legal's diagnostic is resolved by this verified explicit
+OnPush/notification implementation, accepted 2026-11-20. At the I2 checkpoint, App, Creator and Settings remained OPEN
+under `@angular-eslint/prefer-on-push-component-change-detection`, severity error, column **44**:
+
+| Unchanged component source | Line | Disposition |
+|---|---:|---|
+| `client/app/app.component.ts` | 35 | OPEN |
+| `client/app/creator/creator.component.ts` | 35 | OPEN |
+| `client/app/settings/settings.component.ts` | 42 | OPEN |
+
+**Retained evidence and preservation.** `.git/duely-batch-20261120/kl03-l1-d1-i2/` retains the successful
+postcommit entry capture (**11,833** protected-input files), exact original Legal source/spec/document,
+strict-install/tree logs, baseline and both candidate attempts. The first attempt failed both teardown
+tests under original Eager and candidate OnPush: its service-wide `instant()` no-call assertion also
+caught About's legitimate LICENSE/DEVELOPER/ARCHITECTURE USED/BACK translations after navigation.
+The final assertion scopes calls to Legal's exact three keys, retains unchanged-content and real-event
+checks, and strengthens native mounted/destination checks. No other view is mocked or modified.
+The failed attempt and request markers remain unchanged; no reinstall or evidence overwrite occurred.
+
+`gate-summary.json` records **46 passing checks** for final attempt 2, exact baseline failure/warning
+parity, type/build exits, control failures, recovery and source/lock/config hashes. Failed attempt 1
+commands remain in its chronological command inventory and `attempt-1-stopped.json`; they are not
+misrepresented as passing.
+
+The initial `document-verification.json` passed **13/14** checks but failed byte-for-byte preservation
+solely for `.git/index`: its binary hash changed from
+`0ea0a9adce2d67c87a79ce664d469f4e41ac076beec2fd9ac78d9836d72e6813` to
+`8e2be06cb51570ba7f32bc8ad044c0fa289b3e424a4a2eec934ea9b26614d6bf`.
+That failed report is preserved, not reclassified as passing. Read-only Git diagnostics confirm an
+empty staged diff against `c77b853` and only the three approved unstaged paths. A Docker index parser
+verifies the index checksum and all **134** stage-zero path/mode/blob entries, reconstructing exactly
+checkpoint tree `c8bf7946240e716e64817d1b7d895ef7b4fdc4d7` (**9 passing validation checks**).
+This establishes tracked-tree preservation despite binary index-cache drift; the exact metadata bytes
+were not preserved, and no index restoration or other Git mutation was performed to hide that fact.
+
+`index-recovery-validation.json` retains both index hashes, parsed entries, tree equality and the
+original failed-report hash. `verify-index-recovery.mjs` preserves the original verifier and writes its
+bounded generated successor; only the index byte-equality assertion is superseded by validated
+semantic equivalence. Final `document-index-recovery-verification.json` binds the current index to
+that validation, preserves the failed report, and checks all **11,830** other nonapproved-input/prior-evidence
+hashes plus current source/document/gate hashes, exact bounded Legal transformation, retained creation
+suite and accepted I1. KL04 and the remaining register are preserved. No install, application test or
+source rerun was needed for this evidence-only recovery.
+
+At I2 verification, only Legal source/spec and this document had content changes after the checkpoint.
+App/Creator/Settings and all other sources, manifests/lock, lint/configuration, date/form/export contracts, previous captures
+and distributions, I1/D1 evidence and Git HEAD/ref/log inputs are byte-preserved; the index's tracked
+tree is preserved with the explicit binary-cache exception above. Personal notes remain excluded and
+untouched. No browser/E2E, desktop/binary packaging, fresh security scan, image improvement, performance
+benchmark, dependency remedy or broader security acceptance is claimed.
+
+**Acceptance / next-step disposition:** I2 is accepted and complete under the user's exact statement
+above; no I2 staging, commit or push is authorized. I3 has separate explicit approval and begins only
+within its existing bounded Settings scope. I4/I5 and Git steps remain unapproved; **KL06 must precede I4**.
+Earlier verification hashes bind the pre-acceptance document; those reports remain unchanged.
+
+<a id="kl03-l1-d1-i3"></a>
+##### KL03-L1-D1-I3 — Settings change-detection safety, 2026-11-20
+
+- **Status:** DONE; implementation verified and accepted 2026-11-20.
+- **Owner/needs:** coordinator; accepted D1/I2 and explicit I3 authorization above, satisfied.
+- **Scope:** Settings component and existing spec, rendered UI guards, Docker gates/controls and this record.
+- **Characterization first:** original Eager behavior passed the new guards before metadata migration;
+  the exact final spec was subsequently recharacterized under original Eager and passed again.
+- **Stop:** any behavior-contract conflict; no holiday-backend/cascade cleanup or other-source repair.
+  No reproduced conflict required scope expansion.
+- **Decision gate:** I3 result accepted; App and Creator remain OPEN.
+- **Attention:** configured sound accompanied the acceptance question; acceptance is now recorded.
+- **Commit:** No staging, commit or push is authorized for I3 or the accepted uncommitted I2 changes.
+
+**Execution entry and bounded change.** Docker capture verifies the accepted I2 source/document hashes
+and final preservation report, then records **11,893** input/prior-evidence hashes plus original Settings
+source/spec and the I2 pre-acceptance document. Git remains at `c77b853`; only existing Legal
+source/spec/document changes were present at entry, unstaged. Settings production source changes only
+`ChangeDetectionStrategy.Eager` to explicit `ChangeDetectionStrategy.OnPush`. Imports, constructor,
+methods, comments, template/styles, dictionaries, routes and production providers remain unchanged.
+No explicit marks, subscription, signal/DI rewrite or metadata omission was added.
+
+**Notification ownership and characterized behavior.** Initialization builds the form, lists and
+visibility synchronously in `ngOnInit()`. Real native country/state changes invoke Angular-bound
+handlers; their list/visibility assignments and programmatic control resets occur within those events.
+Material selections/toggle and input edits use the actual rendered controls. The pinned ngx-translate
+18.1.0 TranslatePipe reads reactive signals for mounted/deferred language updates. Theme writes root
+attributes synchronously; save and cancel navigate through actual routes/guard. These supported paths
+pass without an extra mark. This does not promise rendering for arbitrary eventless calls to every
+public method or bare `setValue()`, nor attribute an implicit NgModel mark to FormControlName.
+
+The actual pinned date-holidays **3.39.1** catalogue establishes `DE/BY/A` for Stadt Augsburg, no states
+for `SG`, and no regions for `DE/NI`. The initial speculative `AU` fixture was corrected to measured
+`A` before test execution; no catalogue fixture was changed to avoid a failing behavior. Under both
+strategies, choosing NI hides regions and clears the region control. Choosing SG hides state/region
+and clears state, but **retains the hidden region value**; returning to DE then BY restores that region
+selection. This existing behavior is preserved, not cleaned up, declared a newly repaired defect or
+accepted as a broader product contract. Settings' Holidays instance is unchanged; no collision-path
+HolidayCatalogService consolidation or backend change occurred.
+
+Save still persists the complete assembled settings, applies language, applies theme, then navigates
+home in the original order. The theme control remains boolean with light/dark conversion at storage.
+Cancel never persists unsaved edits: populated storage reaches actual Creator and reopens persisted
+Settings; empty storage remains empty and the real home guard redirects to Settings. The latter does
+not assert that the guard must recreate/reset the existing Settings form.
+
+**Rendered safety net.** The original creation suite is retained; **eight new tests** cover:
+
+- Empty-storage initialization through the real root-to-Settings redirect.
+- Persisted fields and initial country/state/region controls, including dark theme.
+- Native cascade visibility, no-state/no-region resets and retained hidden values.
+- Deferred EN then DE loading after first paint on the same mounted view.
+- Settled mounted EN → DE → EN translation changes.
+- Every edited field saved, language/theme applied, storage reloaded and Settings reopened.
+- Unsaved cancel preserving the existing blob, language/theme and reopened values.
+- Empty-storage cancel preserving no blob, language/theme and the actual Settings redirect.
+
+Tests use real EN/DE dictionaries, test-owned delayed loader subjects, actual native/Material controls,
+`RouterTestingHarness`, real routes/guard/storage/theme, zone-based scheduling and production icon/date
+adapter providers for the actual Creator destination. Settings storage and root theme attributes are
+restored after each test. Native assertions reject missing controls; action selectors are scoped to
+`.actions` and require the actual translated Back/Save labels. Initial auto-detection is established
+before assessed updates. Later asynchronous updates only await scheduling: no compensating click,
+manual fixture refresh, test-only strategy override or mocked destination makes stale content pass.
+New route activation is the legitimate rendering of a new view, not a refresh of the assessed view.
+
+**Measured final-source Docker gates.** Linux arm64, Node **26.13.1**, pinned
+`node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc`.
+The workspace is read-only; one strict installation is retained across characterization and both
+candidate attempts, with source/dependencies/build output only in disposable container paths.
+Only I3 evidence is writable; no host Node/npm execution or distribution replacement occurred.
+
+| Gate | Measured result |
+|---|---|
+| Strict `npm ci --ignore-scripts --strict-peer-deps --engine-strict --no-audit --no-fund`; `npm ls --all --json` | Both exit **0** |
+| Original Settings source/spec, accepted-I2 baseline lint | **exit 1 / 3E / 7W** |
+| Final Settings OnPush candidate lint | **exit 1 / 2E / 7W**, only App/Creator errors; exact baseline warning paths/rules/messages retained |
+| Original full unit baseline | **exit 1 / 2 failed / 144 passed / 146 total** |
+| Final full unit candidate | **exit 1 / 2 failed / 152 passed / 154 total**, exact same two failing identities |
+| New guards on original Eager before migration | **exit 0 / 9 passed / 9 total**, characterization attempt 2 |
+| Exact final spec on original Eager | **exit 0 / 9 passed / 9 total**, `final-spec-eager.json` |
+| Exact final spec on metadata-only OnPush | **exit 0 / 9 passed / 9 total**, candidate attempt 2 |
+| App/spec/server/Electron `tsc --noEmit` projects | All four exit **0** |
+| Angular development and production builds | Both exit **0**, output only under `/tmp` |
+| Restored-source/template recovery after all controls | **exit 0 / 9 passed / 9 total** |
+
+The exact unchanged full-unit failures are:
+
+- `client/app/DatesAndCollisions/CollisionDetector.spec.ts > CollisionDetector > should return all holidays of Lower Saxony and the city of Augsburg in Bavaria of the year 2032`
+- `client/app/creator/creator.component.spec.ts > CreatorComponent > should call saveText and getICalString if input is valid`
+
+They remain red, not skipped, fixed or reclassified. The retained Settings RouterTestingModule warning
+moves from line **15** to **26** because of added imports; its path/rule/message is unchanged. The other
+six warning identities remain, as does Creator's mixed ngModel/reactive-form warning. Production builds
+retain file-saver, deepmerge and moment-timezone CommonJS warnings. This bounded verification is not
+a green-repository, new security-risk acceptance or performance claim.
+
+**Non-vacuous isolated controls.** Each mutation is unique, disposable and restored in `finally`;
+exact named test failures and final assertion reports are required, not only a nonzero exit.
+
+| Deliberate break | Exact failing guards | Measured result |
+|---|---|---|
+| Remove country `(change)="showStates()"` binding | Native cascade; save/reload | **exit 1 / 2 failed / 7 passed / 9 total**, two final assertion reports |
+| Remove `storage.saveSettings(settings)` | Save/reload | **exit 1 / 1 failed / 8 passed / 9 total**, one final assertion report |
+| Make cancel call save instead of goHome | Populated-storage cancel; empty-storage cancel | **exit 1 / 2 failed / 7 passed / 9 total**, two final assertion reports |
+| Remove TIMEZONE TranslatePipe binding | Deferred translation; mounted language changes | **exit 1 / 2 failed / 7 passed / 9 total**, two final assertion reports |
+
+The cascade control's save guard rejects a missing rendered state control caused by the deliberately
+absent handler, not a DI/setup failure. No TypeError, ReferenceError or NullInjectorError substitutes
+for the expected assertion failures. These controls prove observable cascade/persistence/cancel/pipe
+regressions are detected; they do not invent a notification-removal control for a mark not needed here.
+Restoration passes all nine tests and matches the original template and final source hashes.
+
+**Superseding diagnostic disposition.** Original six-row, I1 four-row and I2 three-row inventories
+remain historical. Accepted About/NotFound and Legal results are preserved. Settings' diagnostic is
+resolved by this verified explicit-OnPush implementation, accepted 2026-11-20. App and Creator
+remain OPEN under `@angular-eslint/prefer-on-push-component-change-detection`, severity error,
+column **44**:
+
+| Unchanged component source | Line | Disposition |
+|---|---:|---|
+| `client/app/app.component.ts` | 35 | OPEN |
+| `client/app/creator/creator.component.ts` | 35 | OPEN |
+
+**Retained attempts and evidence.** `.git/duely-batch-20261120/kl03-l1-d1-i3/` retains entry hashes,
+original source/spec/document snapshots, catalogue query, runner/verifier, request markers and all
+stdout/stderr. Characterization attempt 1 was **1 failed / 8 passed / 9 total** under Eager: a generic
+`button[type=button]` selected Material's internal toggle instead of Back. Its empty-cancel pass was
+not non-vacuous Back evidence. Scoping to `.actions` and asserting real labels repaired only the tests;
+characterization attempt 2 passed **9/9** before metadata migration. Original failed logs remain intact.
+
+Candidate attempt 1 passed behavior, full-unit parity, types, builds, all controls and recovery, but
+failed its overall gate: lint was **3E/7W**, including one new
+`@typescript-eslint/no-unnecessary-type-assertion` at spec `115:71`. Removing only the redundant value
+cast in attribute restoration repaired lint without weakening runtime assertions. The exact final spec
+was recharacterized **9/9** with original Eager source while the runner waited, restoring OnPush in
+`finally`. `final-spec-eager.json` binds final spec SHA-256
+`496d8cd5cd5f636f1e8a8068baa4e7ac41fc2e0d4cb5ef3935a9e3ed60f51113`, original Eager source
+`379c513f073086ce9a8ac296de314abaf25b014a893a5ee1fd6e3ce08ea0dbe6` and restored/final OnPush source
+`d80a86a599fefc5bffcf6db1894d0fefb29d3ee313c3b23c3f4d574ba03a5641`.
+
+`attempt-1-summary.json` remains failed, not an acceptance oracle. `gate-summary.json` and
+`attempt-2-summary.json` record **53 passing checks**, exact baseline/candidate identities, type/build
+exits, four control outcomes, recovery and config/lock/template/source parity. Chronological commands
+retain failed earlier attempts; no reinstall, suppression or evidence overwrite obtained the final pass.
+
+**Preservation and limits.** Final `document-verification.json` binds the final source/document/gate
+hashes, exact metadata-only production change, retained creation suite, accepted I2 sources/evidence,
+nonapproved input hashes and KL04 onward. I3's entry capture refreshes the current index hash after I2's
+explicit historical cache exception; I3 requires exact index-byte preservation, not another semantic
+exception. Read-only Git diagnostics with optional locks disabled show only five approved modified
+paths: accepted Legal source/spec, Settings source/spec and this document; staged diff is empty and
+HEAD remains `c77b853`. Personal notes remain excluded and untouched. Other sources/configuration,
+manifests/lock, date/form/export contracts, older evidence and existing captures/distributions are
+preserved. Lifecycle scripts stay disabled; no browser/E2E, desktop/binary packaging, fresh audit/scan,
+image-security improvement, dependency remedy or full root/Creator OnPush acceptance is claimed.
+
+**Acceptance / next-step disposition:** I3 is accepted and complete under the user's exact statement
+above. The recommended **KL06 realistic positive export coverage before I4** now has separate approval.
+I4 now has separate approval after KL06 acceptance. I5, KL07, dependency/security successors and
+subsequent Git work remain unapproved; nothing starts automatically. Accepted I2/I3 remain
+unstaged/uncommitted, with no push. I3's final preservation verifier
+passed **17 checks**, preserving **11,891** nonapproved input/prior-evidence files, including index bytes.
+Earlier verification binds the pre-acceptance document and remains unchanged.
+
+<a id="kl03-l1-d1-i4"></a>
+##### KL03-L1-D1-I4 — Creator notification-aware migration, 2026-11-20
+
+- **Status:** DONE; implementation verified and accepted 2026-11-20.
+- **Authorization:** "I accept KL06 and approve KL03-L1-D1-I4." KL06 is accepted and complete;
+  that implementation approval did not accept I4's then-unexecuted result in advance.
+- **Acceptance:** "I accept KL03-L1-D1-I4 and approve KL03-L1-D1-I5". I4 is accepted and complete;
+  I5 has separate named approval. No Git authority or other successor follows.
+- **Owner/needs:** coordinator; accepted D1 assessment and KL06 safety net, both satisfied.
+- **Boundary:** only Creator source/spec and this record changed. Child sources/templates, service,
+  storage, routes, production providers, dependencies and lint policy remain unchanged. No production
+  revalidation, dual-binding removal, child-component repair, zone-provider change or date/form/export
+  semantic change is included. App remains Eager; personal notes are excluded and untouched.
+- **Entry:** Docker capture passed with **12,042** input/prior-evidence hashes, original Creator source,
+  accepted KL06 spec and pre-acceptance document. Older evidence, accepted Legal/Settings sources,
+  manifests/lock/config, captures/distributions and index bytes are protected.
+- **Commit/successors:** No staging, commit or push is authorized for I4 or accepted I2/I3/KL06 work.
+  I5 is separately approved below; KL07/KL12 and dependency/security successors remain unapproved.
+
+**Implemented notification and retained contracts**
+
+Creator explicitly selects OnPush, imports/injects ChangeDetectorRef through its existing constructor,
+and calls `markForCheck()` once after the appointment Promise assigns the shared events array and
+seeds its default appointment if empty. There is no array copy, revalidation, new rejection handling,
+signal/DI modernization or additional mark in handled event paths. The component-local service
+provider, push/splice semantics, visibility array, bubbling header clicks and index tracking are retained.
+
+The no-click load guards demonstrate that RouterOutlet activation and zone traversal are insufficient
+for this later plain Promise write. Settled translations isolate it from unrelated signal refreshes.
+Handled subtree events continue to render add/remove/visibility/collision/debug changes; the pinned
+TranslatePipe's template-read signals support cold/live translations. Existing child notifications and
+dual ngModel/reactive/CVA scheduling are preserved, including recurrence labels and parent-adjusted
+UNTIL controls. This is not a claim that FormControlName marks like NgModel or that every programmatic
+form/storage mutation is now guaranteed to notify. Debug is enabled before real form events in its guard.
+
+**Real rendered characterization and preservation**
+
+The five accepted KL06 tests, helpers, names and assertions are retained byte-for-byte; nine tests are
+added in the existing spec, with actual child forms and Creator-local service identity assertions.
+No strategy override, skipped test, all-true validity assignment, direct child repair call or forced
+fixture refresh is used. After async writes, guards await actual scheduling without a compensating click.
+
+- Real root routing with settled translations: immediate default form, About navigation and a new
+  Creator/local service on return. Delayed empty and existing loads resolve only after initial empty
+  rendering; the first actual form appears without a click and retains the shared events array.
+- Cold EN loading followed by DE and preloaded EN switching on the same mounted Creator, with the
+  first form required before translation completion can mask a missing appointment notification.
+- Actual add/remove/collapse/reopen: shared array and first model retained, child recreated, edited
+  title retained, rendered form count/headings/remove visibility correct, and real export preserved.
+- Actual monthly recurrence labels update after start-date edits. DAILY/UNTIL and an end-date change
+  preserve model `2032-04-08`, rendered `4/8/2032` and the real picker Date without changing child code.
+- Actual alarm add/edit/reopen/remove, shared alarm array and real export. The 15-minute alarm is the
+  existing Date `2032-04-05T08:45:00.000Z`, exported as
+  `TRIGGER;VALUE=DATE-TIME:20320405T084500Z`, not a new numeric/relative-trigger contract.
+- Real DAILY/COUNT=3, a date exclusion, EXDATE `20320406T090000`, real collision array/table reason and
+  date, updated debug JSON, then NEVER/regeneration removing the collision table.
+- Real advanced tentative status/Europe-Berlin timezone export, return to floating, all-day dates
+  `DTSTART;VALUE=DATE:20320405` / `DTEND;VALUE=DATE:20320406`, hidden times and retained time on return.
+- KL06's real valid/required/maxlength guards still drive DOM controls and validation into the actual
+  generator/saveText/File boundary: `duely.ics`, `text/calendar`, meaningful ICS payload and no invalid
+  generation/saving/download. Only the external FileSaver boundary is mocked.
+
+All of these expectations passed the original Eager source before the exact final spec was used for
+OnPush. An initial speculative relative alarm assertion was corrected from inspected production code
+before execution, not by changing the product contract.
+
+**Measured Docker gates — final candidate attempt 1**
+
+All execution used Linux arm64 Node **v26.13.1**, `TZ=UTC`, the unchanged pinned image
+`node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc`,
+a read-only workspace and disposable installation/build outputs. One strict installation was retained
+for baseline, characterization, supplemental metadata control and candidate; lifecycle scripts remained
+disabled. The main runner exited 0 with **67/67 checks passing**. Expected-red gates and deliberate
+controls are not a claim that repository lint/full units are green.
+
+| Gate | Measured result |
+| --- | --- |
+| Strict `npm ci --ignore-scripts --strict-peer-deps --engine-strict --no-audit --no-fund`; installed tree | Both exit 0 |
+| Accepted-KL06 full baseline | 1 failed/154 passed/155 total; exact independent holiday name |
+| Original Eager final-spec characterization, attempt 2 | 14 passed/14 total; exact 2 errors/7 warnings lint identities retained |
+| Final OnPush Creator spec | 14 passed/14 total |
+| Full candidate units | 1 failed/163 passed/164 total; exact same holiday name |
+| Final lint | Exit 1, 1 error/7 warnings; only Creator's strategy error removed |
+| Client app/spec, server and Electron `tsc --noEmit` | All four exit 0 |
+| Angular development and production builds | Both exit 0; existing file-saver/deepmerge/moment-timezone CommonJS warnings retained |
+| Restored candidate control recovery | 14 passed/14 total |
+| Protected isolated inputs and final source/spec parity | All hashes match |
+
+**Remaining independent failure:**
+`client/app/DatesAndCollisions/CollisionDetector.spec.ts > CollisionDetector > should return all holidays of Lower Saxony and the city of Augsburg in Bavaria of the year 2032`.
+KL08/KL09 retain the fixture/time-policy decision boundary. No oracle, failure identity or assertion
+was changed. The sole lint error is `client/app/app.component.ts:35`,
+`@angular-eslint/prefer-on-push-component-change-detection`; all seven previous warning identities
+remain. Creator's finding is verified repaired and I4 is accepted; App remains OPEN, not suppressed.
+
+**Non-vacuous controls and retained failed evidence**
+
+Each candidate mutation is unique, disposable, restored in `finally`, and requires exit 1, exact
+predeclared failing identities/counts and final AssertionError reports, without setup-error substitutes.
+
+| Deliberate break | Exact measured result / final assertion reports |
+| --- | --- |
+| Remove Promise-completion mark | All 13 tests except creation truthiness fail; 13 failed/1 passed/14 total, 11 grouped assertions |
+| Remove service removal call | Shared list/add/remove/collapse/reopen test only; 1 failed/13 passed/14, one assertion |
+| Remove collision assignment | Real collision/debug/export test only; 1 failed/13 passed/14, one assertion |
+| Substitute empty calendar for generation | Five positive export flows: original KL06 positive, list, alarms, collision/debug and advanced; 5 failed/9 passed/14, five assertions |
+| Remove saving but retain generation | Same five positive flows; 5 failed/9 passed/14, three grouped assertions |
+| Remove external download call | Same five positive flows; 5 failed/9 passed/14, three grouped assertions |
+| Remove invalid-input return | Both required/maxlength invalid flows; 2 failed/12 passed/14, two assertions |
+
+Two pre-candidate harness failures remain visible and immutable:
+
+1. Characterization attempt 1 passed 14/14 behavior but added a `no-this-alias` lint error in the delayed
+   load spy. The test-only alias was removed; the actual local service is retrieved from the routed
+   injector and asserted against the spy context. Attempt 2 recharacterized all 14 and retained exact
+   baseline lint identities, without a suppression. Both attempts and request markers are retained.
+2. `metadata-control-summary.json` remains **failed**: its anticipated set omitted the immediate-load
+   and cold-translation startup tests. Actual metadata-only OnPush produced 13 failed/1 passed/14,
+   all missing-rendered-form assertions, followed by restored Eager 14/14. Vitest groups the two invalid
+   tests and the two delayed tests, giving 11 final assertion reports for 13 identities. A separately
+   named `metadata-reconciliation.json` independently parses/binds the retained logs, records the
+   discrepancy and passes 11 checks; it is reconciliation, not a new test run or overwritten pass.
+   The candidate's predeclared notification-removal control then reproduces the exact 13 names and
+   11 assertions, and candidate recovery passes 14/14. No assertions or independent oracle changed.
+
+The accepted KL06 payload-emission control and all its evidence remain protected; no fresh event-emission
+control or browser acceptance is invented here. The five unchanged KL06 payload guards also remain
+bound to both strategies' successful final-spec runs.
+
+**Evidence, source bounds and preservation**
+
+Evidence root: `.git/duely-batch-20261120/kl03-l1-d1-i4/`. Entry snapshots, strict-install/tree/baseline
+logs, both characterization attempts, original failed metadata control, separate reconciliation,
+predeclared candidate marker, seven controls, recovery and passed `gate-summary.json` are retained
+with exclusive report writes. The final spec exactly matches successful original-Eager characterization.
+
+- Original Eager source SHA-256: `95853e0b3a39a3a16996af213e7d3d24a61bc9712ce6f5d28c80e0e917f8ef1d`.
+- Final Creator source SHA-256: `56557dcebdbbd97f213c82452f41b28c922a6e2af080545271b8edbab509572c`.
+- Final Creator spec SHA-256: `6886671522818987c7b8f38ffb9e3cb8023cdbc22cbbd203c5063cb8d2c4ab7a`.
+- Pre-record Docker preservation passed **24 checks**, retaining **12,040** nonapproved
+  input/prior-evidence files, including exact index bytes. It also verifies the precise four production
+  edits and byte-identical retained KL06 coverage. `source-verification.json` binds all existing I4
+  evidence. Final pre-acceptance `document-verification.json` passed **37 checks**, retaining **12,040**
+  protected files and binding that record, source/spec, gate/reconciliation reports, prior evidence
+  and unchanged KL07 onward. It remains immutable; I5's entry captures this accepted state.
+- Read-only Git diagnostics with optional locks disabled show only seven expected modified paths:
+  Creator source/spec, accepted Legal source/spec, accepted Settings source/spec and this document.
+  Staged diff is empty; HEAD remains `c77b853`. No staging, commit, push or index restoration occurred.
+- No fresh E2E/browser screenshots, desktop/package acceptance, dependency/security scan/audit,
+  performance result, zone-provider change or application-shell OnPush acceptance is claimed.
+  Existing captures/distributions, configuration, child/service/storage sources and older evidence
+  remain byte-protected; no unrelated work was consolidated.
+
+**Acceptance / next step:** I4's bounded Creator result is accepted and complete under the exact statement
+above. The recommended I5 application-shell scope now has separate approval; its result is not accepted
+in advance. KL07/KL12, dependency/security remedies and Git work do not start automatically.
+
+<a id="kl03-l1-d1-i5"></a>
+##### KL03-L1-D1-I5 — Application-shell strategy, 2026-11-20
+
+- **Status:** DONE; implementation verified and accepted 2026-11-20.
+- **Authorization:** "I accept KL03-L1-D1-I4 and approve KL03-L1-D1-I5". I4 is accepted and complete;
+  I5 has separate named approval, without Git authority or approval of other successors.
+- **Acceptance:** "I accept KL03-L1-D1-I5 and approve KL07." I5 is accepted and complete;
+  KL07 has separate read-only audit approval, without repair, deletion or Git authority.
+- **Owner/needs:** coordinator; accepted D1 assessment and I4, satisfied.
+- **Boundary:** App source/spec and this record only. The sole production edit is explicit App Eager
+  to OnPush. No additional mark, signal, DI modernization, template/style or provider change was needed.
+  Accepted descendants, local services/shared arrays, forms, dates and exports stay unchanged.
+- **Conflict gate:** no behavior-contract conflict or unnotified-descendant blocker was reproduced.
+  The retain-Eager/request-decision gate was not needed; no descendant repair was performed.
+- **Entry:** Docker capture passed with **12,119** protected input/prior-evidence hashes, original App
+  source/spec and pre-acceptance document. Accepted I4 source/spec and all earlier evidence, exact
+  index bytes, configurations, captures/distributions and unrelated work are protected. Personal notes
+  are excluded and untouched.
+- **Commit/successors:** no staging, commit or push is authorized for I5 or earlier accepted changes.
+  KL07/KL12 and dependency/security successors still require separate approval.
+
+**Notification ownership and actual-root characterization**
+
+App retains its synchronous language/fallback configuration and persisted-theme application. Its
+footer uses the pinned ngx-translate pipe's template-read signals. Actual RouterOutlet activation,
+handled shell/subtree events and accepted descendant notifications support the exercised routes.
+Accepted Creator's Promise-completion mark remains necessary and unchanged; it propagates through
+the actual OnPush App shell. Settled translations isolate both delayed startup guards from an
+unrelated translation refresh. ThemeService writes document-root attributes directly, not an App
+plain template field. No new App-owned asynchronous plain state required an explicit notification.
+This is a bounded result, not a guarantee for arbitrary future programmatic form/storage mutations.
+
+The original two tests and their setup remain byte-identical; nine actual-shell guards are appended.
+They create App itself with production appConfig providers, replacing only the external translation
+loader, and retrieve App's real RouterOutlet directive from its injector. No second harness outlet,
+strategy override, post-async detectChanges, skipped assertion or compensating click is used.
+
+- Empty storage: actual root redirect to Settings, real native control, shell branding/icon and
+  translated footer, default red/light root attributes and no persisted settings.
+- Populated storage: actual Creator startup/form/shared local service array, exact saved settings,
+  English footer and blue/dark root attributes.
+- Both storage states: real About/Legal/Settings/home shell clicks and programmatic routes, actual
+  routed page content, wildcard 404 and home redirect behavior beneath the same App instance.
+- Delayed empty/existing Creator loads: no form before release, then the real default/existing form
+  without a click, local service/spy identity and shared array retained beneath settled translations.
+- Cold English and persisted cold German: raw keys before completion, actual cold/live/cached
+  language switches and return, same App and Creator instances, without a click or forced refresh.
+- Actual Settings controls/save/reopen/cancel: unsaved selections do not persist or apply, save
+  navigates to Creator and changes language/theme, fresh storage reads agree, reopening restores
+  controls and cancel preserves the blob, theme, translations and same App.
+
+Test setup uses nonmatching initial root attributes and restores prior state afterward; real initial
+ThemeService application cannot be masked by inherited attributes. All final guards passed Eager
+before the exact same spec passed OnPush. No descendant repair or independent oracle change occurred.
+
+**Measured Docker gates — final candidate attempt 1**
+
+One strict installation was retained for baseline, both characterization attempts and candidate.
+All execution used Linux arm64 Node **v26.13.1**, `TZ=UTC`, lifecycle scripts disabled, the pinned image
+`node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc`,
+a read-only workspace and disposable installation/build outputs. Main runner exited 0; **64/64**
+acceptance gate checks pass. Expected-red units and controls are not a claim of a green full suite.
+
+| Gate | Measured result |
+| --- | --- |
+| Strict npm ci with ignored scripts, strict peers/engines; installed tree | Both exit 0 |
+| Accepted-I4 baseline | 1 failed/163 passed/164; exact independent holiday identity; lint 1E/7W |
+| Original Eager final-spec characterization, attempt 2 | 11 passed/11; exact baseline lint identities |
+| Explicit App OnPush targeted spec | 11 passed/11 |
+| Full candidate units | 1 failed/172 passed/173; exact same holiday identity |
+| Final lint | Exit 0, 0 errors/7 warnings; only App strategy error removed |
+| Client app/spec, server and Electron tsc --noEmit | All four exit 0 |
+| Development and production builds | Both exit 0; existing file-saver/deepmerge/moment-timezone CommonJS warnings retained |
+| Restored candidate control recovery | 11 passed/11 |
+| Protected isolated inputs and final source/spec parity | All hashes match |
+
+The independent failure remains exactly:
+`client/app/DatesAndCollisions/CollisionDetector.spec.ts > CollisionDetector > should return all holidays of Lower Saxony and the city of Augsburg in Bavaria of the year 2032`.
+KL08/KL09 own its fixture/time-policy decision; no assertion, fixture or failure identity changed.
+All 14 accepted Creator tests pass in the full run. The seven lint warning identities remain:
+RouterTestingModule deprecation in About/App/NotFound/Settings specs, provideAnimationsAsync in
+app.config.ts, and saveAs in Electron/web storage services. No lint rule was suppressed or weakened.
+The original six strategy diagnostics are now verified repaired across I1–I5; I5 acceptance is pending.
+
+**Non-vacuous controls and retained failed evidence**
+
+Each predeclared unique mutation affects only a disposable Docker copy and is restored in finally.
+Exact failing identities/counts and genuine AssertionError reports are required, not setup exceptions.
+
+| Deliberate break | Measured result / final assertion reports |
+| --- | --- |
+| Disable actual About routerLink | Both shell-route guards; 2 failed/9 passed/11, two assertions |
+| Remove About footer translation pipe | All nine rendered-shell guards; 9 failed/2 passed/11, seven grouped assertions |
+| Remove App constructor theme application | Empty startup, persisted startup and Settings save guard; 3 failed/8 passed/11, three assertions |
+| Remove Settings theme application on save | Settings save/reopen guard only; 1 failed/10 passed/11, one assertion |
+| Remove Settings language use on save | Settings save/reopen guard only; 1 failed/10 passed/11, one assertion |
+
+Characterization attempt 1 remains **failed** and immutable: **9 failed/2 passed/11**, all at the shared
+helper's incorrect RouterOutlet componentInstance access, plus one new `unsafe-member-access` lint
+error (2E/7W). This was a test-seam defect, not an App/descendant strategy conflict. Typed directive
+retrieval retained the activation assertion; no expectation was removed. Attempt 2 passed all 11 and
+exact 1E/7W lint identities. Its exact spec is bound to the successful candidate and recovery.
+The preserved command history retains the failed first expected-zero exit; only successful acceptance
+gates feed the passed aggregate, and the verifier explicitly accounts for that historical mismatch.
+Existing original-suite missing-icon stderr and Creator dual-binding warnings remain visible, not
+suppressed. Prior I4 notification/export controls and evidence are preserved; no fresh browser claim.
+
+**Evidence and preservation**
+
+Evidence root: `.git/duely-batch-20261120/kl03-l1-d1-i5/`. Exclusive entry/request markers, strict-install,
+tree/baseline, both characterization attempts, candidate, five controls, recovery and gate-summary.json
+remain retained. No failed log or report was overwritten or reclassified as a pass.
+
+- Original Eager App source SHA-256: `fe742b7d8e4723f2f0478d4465daf2ac4e8e93e73eca1a430e7f462fc82e739a`.
+- Final App source SHA-256: `f3a9453a200073a7600b13901a85b3154bc8c80f1eaef62fe7e8cbc32b397fb8`.
+- Final App spec SHA-256: `a4ef91236ac285bd66cc5c39483fe148603f5799a039b462615b95032ccf30c1`.
+- Pre-record Docker source preservation passed **37 checks**, retaining **12,117** nonapproved
+  input/prior-evidence files, including exact index bytes and all I4 evidence. It verifies the precise
+  one-line production change, byte-identical original suite, hashes, independent lint/unit parsing,
+  failed-history accounting and all control reports. Exclusive source-verification.json binds evidence.
+- Separately versioned verify-final.mjs preserves the executed pre-record verifier and evidence,
+  and checks this pre-acceptance record, unchanged source/spec and byte-preserved KL07 onward.
+  Comparing I4's measured body accounts only for its two exact already-authorized acceptance wording
+  updates against the pre-acceptance entry document; no measurement or historical evidence changes.
+  Its exclusive document-verification.json must pass before acceptance is requested.
+- Read-only Git diagnostics with optional locks disabled show only nine expected modified paths:
+  App source/spec, accepted Creator/Legal/Settings source/spec and this document. Staged diff is empty;
+  HEAD remains `c77b853`. No staging, commit, push, index restoration or unrelated consolidation occurred.
+- No fresh E2E/browser/screenshots, desktop/package acceptance, audit/security scan, dependency remedy,
+  performance result, zone-provider or lint-policy change is claimed. Existing captures/distributions,
+  accepted sources and configurations remain byte-protected.
+
+**Acceptance / recommended next-step disposition:** I5 is accepted under the exact statement above.
+The recommended read-only KL07 coverage/dead-code inventory now has separate approval for demonstrated
+findings and scoped recommendations, no repairs or deletions. KL12, security/dependency remedies and
+Git work remain separately unapproved; no other successor starts automatically.
 
 <a id="kl04"></a>
 #### KL04 — Mitigate production-image exposure
@@ -2471,33 +3166,931 @@ security successors require separate explicit authorization. No unapproved succe
 
 <a id="kl06"></a>
 #### KL06 — Restore realistic positive export coverage
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL01; positive coverage is the selected planning direction.
+- **Status:** DONE; implementation verified and accepted 2026-11-20. Existing test-only scope approved 2026-11-20. **Owner:** coordinator. **Needs:** KL01, satisfied.
 - **Sources:** (a.3), (k.3), (m); creator.component.spec.ts and Creator/form/storage boundaries.
-- **Decision gate:** Approve the realistic positive-test scope; ask before production revalidation or any fixture-versus-product contract change.
+- **Decision gate:** Result accepted. Any production revalidation or fixture-versus-product contract change still requires separate approval.
 - **Scope:** Drive a valid rendered form through validation into generation/saving and keep the invalid case. Await initialization/change detection; spy at the actual component injector scope rather than assuming TestBed's service is the component-provided instance. Cover filename, MIME/content and meaningful ICS fields at appropriate boundaries.
 - **Exit/evidence:** Positive behavior passes and an isolated negative control fails when generation/saving breaks. Do not change production just to pass. Explicitly update failing-name inventory; KL08/KL09 independently govern the holiday failure.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or fixture/contract decisions; explain the needed response.
-- **Commit:** After approval and acceptance, commit tests and the superseding option-C decision/baseline record under the commit contract.
+- **Commit:** Not authorized. No staging, commit or push for KL06 or accepted I2/I3 changes.
+
+<a id="kl06-evidence"></a>
+##### KL06 execution record — 2026-11-20
+
+- **Status:** DONE; implementation verified and accepted 2026-11-20.
+- **Authorization:** "I accept KL03-L1-D1-I3 and I approve KL06." I3 is accepted and complete;
+  that initial test-only approval did not accept the then-unexecuted result or approve a successor.
+- **Acceptance:** "I accept KL06 and approve KL03-L1-D1-I4." KL06 is accepted and complete;
+  I4's separately named scope is approved. No Git authority or other successor follows.
+- **Boundary:** only `client/app/creator/creator.component.spec.ts` and this record changed in KL06.
+  Production Creator, forms, generator and storage are unchanged, including Eager Creator, OnPush
+  child forms and the existing dual-binding warning. No production revalidation, fixture-versus-product
+  contract change, date/form/export semantic change, dependency/lint-policy change or automatic successor.
+- **Entry:** Docker capture passed, retaining **11,986** input/prior-evidence hashes, original Creator
+  spec and pre-acceptance I3 document. Accepted I2/I3 sources and prior evidence are protected; Git
+  remains `c77b853` and all accepted/current changes remain unstaged/uncommitted. Personal notes are
+  excluded and untouched.
+
+**Rendered coverage and actual boundaries**
+
+- Await Creator's Promise-based initialization and actual child-form rendering. Drive summary, location,
+  description, start/end date and time through DOM input/change/blur events, then click the actual
+  translated `#generate-ical-btn`. No model-only shortcut, direct `endValidation()` call, assigned
+  all-true validity array or forced change detection is used to obtain valid export.
+- Assert real form validity and the model validity produced by its existing subscription. Resolve
+  AppointmentsService from Creator's fixture injector, assert that it differs from TestBed's instance,
+  and verify that Creator, the child and that service share the same single appointment.
+- Retain all four original test names, including the formerly red positive test and original invalid
+  test. Strengthen initial rendering. Both invalid tests first validate real input, then make its title
+  empty or 26 characters long; assert required/maxlength, invalid form/model, one translated alert and
+  no generation, saving or download. The maxlength transition is the sole new test (five total).
+- Positive spies call through the real `getICalString()` and real WebStorageService `saveText()`.
+  Mock only external FileSaver using the established hoisted seam and assert the imported saveAs identity.
+  Creator supplies text, not a filename; the saveText optional filename remains undefined. Inspect the
+  actual File delivered to FileSaver: `duely.ics`, `text/calendar`, undefined download-name override,
+  `autoBom === true`, and awaited FileReader content exactly equal to the saved text.
+- Unfold ICS lines and require one VEVENT, calendar boundaries, `SUMMARY:KL06 export guard`,
+  `LOCATION:Braunschweig`, `DESCRIPTION:Created through real form.`, `DTSTART:20320405T090000`,
+  `DTEND:20320405T100000`, `STATUS:CONFIRMED`, `X-WR-CALNAME:Duely`, no RRULE/EXDATE and no collisions.
+  The actual form produces floating wall-clock model values 2032-04-05 09:00–10:00. Random UUID/DTSTAMP
+  values are not snapshot oracles. This is bounded export coverage, not a new time/recurrence contract.
+
+**Measured Docker gates — final attempt 1**
+
+All execution used the pinned Linux arm64 Node image
+`node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc`,
+Node **v26.13.1**, `TZ=UTC`, read-only workspace and disposable installation/build outputs.
+One strict installation was retained for baseline, supplemental control and candidate; lifecycle
+scripts stayed disabled. The main runner exited 0 with **49/49 checks passing**; no failed candidate
+attempt or production repair was required. Expected-red gates and deliberate controls are not green
+repository claims.
+
+| Gate | Measured result |
+| --- | --- |
+| Strict `npm ci --ignore-scripts --strict-peer-deps --engine-strict --no-audit --no-fund` | Exit 0 |
+| `npm ls --all --json` | Exit 0 |
+| Original-spec accepted-I3 baseline | 2 failed/152 passed/154 total; exact holiday and positive Creator names |
+| Final rendered Creator spec | 5 passed/5 total |
+| Full candidate units | 1 failed/154 passed/155 total; only the independent holiday oracle |
+| Lint baseline/candidate | Exit 1, 2 errors/7 warnings; exact retained path/rule/severity/message identities |
+| Client app/spec, server and Electron `tsc --noEmit` | All four exit 0 |
+| Angular development and production builds | Both exit 0; existing CommonJS warnings retained |
+| Restored main-control recovery | 5 passed/5 total |
+| Protected isolated inputs/final spec parity | All hashes match |
+
+**Current failure inventory:**
+`client/app/DatesAndCollisions/CollisionDetector.spec.ts > CollisionDetector > should return all holidays of Lower Saxony and the city of Augsburg in Bavaria of the year 2032`.
+The independent fixture/time-policy oracle is unchanged; KL08/KL09 remain its separate decision/remedy
+owners. The existing positive Creator test leaves the red set by realistic test repair, not deletion,
+renaming, skipping or altered production behavior. At KL06 closure App/Creator remained Eager with
+two OPEN lint errors. The separately approved I4 result now supersedes Creator only: OnPush with one
+Promise mark, 1 error/7 warnings, and full units 1 failed/163 passed/164 total. Full units and lint
+are still red; KL06's measured reports and historical boundaries remain unchanged.
+
+**Non-vacuous isolated controls**
+
+Each mutation was unique and confined to disposable sources, restored in `finally`. Require exit 1,
+exact failing names/counts and final AssertionError reports; setup errors are not substitutes.
+
+| Deliberate break | Required and measured failures |
+| --- | --- |
+| Bypass Creator's generator with an empty calendar string | Exact original positive test; 1 failed/4 passed/5 total, one final assertion |
+| Remove saveText while retaining generation | Exact original positive test; 1 failed/4 passed/5 total, one final assertion |
+| Remove external FileSaver call while retaining File construction | Exact original positive test; 1 failed/4 passed/5 total, one final assertion |
+| Remove Creator's invalid-input return | Both empty-title and maxlength invalid tests; 2 failed/3 passed/5 total, two final assertions |
+| Supplemental: remove real event emission inside getICalString, retaining generator/save/download calls | Exact original positive test; 1 failed/4 passed/5 total, one final assertion at missing BEGIN:VEVENT |
+
+The supplemental payload control independently passed 5/5 before mutation and 5/5 after restoring the
+service. During its negative run, generation/save/download call checks succeeded before the missing
+VEVENT assertion failed (spec line 179). This shows that the payload checks, not only call spies, detect
+broken export. It ran serially while the main runner waited for candidate authorization; the main
+runner retained its original generation-call control. Both reports bind the same final spec.
+
+**Evidence and preservation**
+
+Evidence root: `.git/duely-batch-20261120/kl06/`. Original `entry-source.txt`, `entry-document.txt` and
+`entry-snapshot.json` precede edits. `baseline-summary.json`, `gate-summary.json` (attempt 1),
+`payload-summary.json`, each command's stdout/stderr, explicit request marker and runner/verifier
+scripts are retained with exclusive evidence writes. Main and supplemental reports are passed.
+
+- Final Creator spec SHA-256: `c03f25286d6c422dc55a59c94a6c40388dfddc4dad77a0d3ccb355a8a20131a8`.
+- Unchanged/restored generator service SHA-256: `6ffbb0276ce461a5262eeccaa5f149530cc6d407d644fcc20c29bb6756192235`.
+- Final preservation passed **18 checks**, retaining **11,985** protected input/prior-evidence files,
+  including index bytes, accepted Legal/Settings sources, older evidence and KL07 onward. Its exclusive
+  `document-verification.json` binds the final pre-acceptance document, spec and main/payload reports;
+  it remains immutable. I4's capture binds the subsequently accepted state before source edits.
+- Read-only Git diagnostics with optional locks disabled show only six expected modified paths:
+  accepted Legal source/spec, accepted Settings source/spec, current Creator spec and this document.
+  Staged diff is empty; HEAD remains `c77b853`. No input, index or historical report is restored or waived.
+- Existing captures/distributions and earlier evidence remain protected. No fresh browser/E2E, desktop,
+  packaging, security scan/audit, performance, dependency remedy or full root/Creator OnPush acceptance
+  is claimed. The broader coverage audit remains separately gated.
+
+**Acceptance / next-step disposition:** KL06 is accepted and complete under the exact statement above.
+The recommended KL03-L1-D1-I4 Creator migration now has separate approval; its result is not accepted
+in advance. No staging, commit or push is authorized for KL06 or accepted I2/I3 changes. I5 and KL07
+remain unapproved; dependency/security successors also do not start automatically.
 
 <a id="kl07"></a>
 #### KL07 — Audit broader coverage and dead-code candidates
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06.
+- **Status:** DONE; read-only audit verified and accepted 2026-11-20. **Owner:** coordinator. **Needs:** accepted KL06/I5, satisfied.
 - **Sources:** (k.3), (a.10), (b.4/b.10), (c.5), (h.2).
-- **Decision gate:** Agree audit breadth and evidence standards; a percentage alone is not assurance.
-- **Scope:** Inventory dates, recurrence, alarms, persistence, actions, server/protocol and export coverage; prove vacuous assertions and static/dynamic dead candidates individually. Apply only explicitly included bounded repairs. Add newly discovered implementation tasks here and obtain separate approval before work.
-- **Exit/evidence:** Behavior/coverage inventory, demonstrated findings and scoped repair recommendations; no unauthorized deletion or automatic follow-up.
+- **Authorization:** "I accept KL03-L1-D1-I5 and approve KL07." I5 is accepted; the recommended read-only interpretation is approved. This approval does not accept KL07's measured result or authorize its proposed successors.
+- **Acceptance:** "I accept KL07 and approve KL08". KL07 is accepted and complete; KL08 has separate decision-only approval. KL07-T1/T2 and other implementation/Git successors remain unapproved.
+- **Decision gate:** Inventory dates, recurrence, alarms, persistence, actions, server/protocol and export coverage. Distinguish behavior assertions from smoke/call-spy coverage; a percentage alone is not assurance.
+- **Scope:** Read-only source inventory and bounded demonstrations in disposable Docker copies, with individually evidenced dead-code candidates and scoped recommendations. No workspace source/test repair, deletion, dependency/configuration change or automatic follow-up.
+- **Exit/evidence:** Behavior/coverage inventory, demonstrated findings and separately gated repair recommendations; preserve independent failing oracles and all accepted inputs/evidence.
+- **Entry:** Docker capture passed with 12,185 protected input/prior-evidence hashes before acceptance/authorization wording edits, including accepted I5 sources/evidence and exact index bytes. Evidence root: `.git/duely-batch-20261120/kl07/`. Personal notes excluded and untouched.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, audit scope or material findings needing input; explain the needed response.
-- **Commit:** After approval and acceptance, commit audit results and approved bounded test repairs under the commit contract.
+- **Commit:** Not authorized. No staging, commit, push or automatic successor.
+
+**KL07 measured result — 2026-11-20**
+
+The approved read-only inventory and two bounded demonstrations are verified. No repairs or deletions
+were performed. No application source/spec, dependency, configuration, independent oracle, accepted
+notification behavior or lint policy was changed. Earlier narrative saying KL07 was parked/unapproved
+is a historical snapshot; the current authorization and result here supersede only that task status.
+
+**Execution boundary and retained baseline**
+
+All Node/npm, lint, unit, AST/transpilation, build and Playwright-list commands ran in Linux arm64
+Docker with Node `v26.13.1`. The pinned base was
+`node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc`.
+Strict `npm ci --ignore-scripts --strict-peer-deps --engine-strict --no-audit --no-fund` and the installed
+tree gate passed. An initial observer failure removed the first disposable installation; the second
+was retained as `duely-kl07-retained:20261120`, image
+`sha256:c0c406d76f41cf31bb824fcb5ea6dd64d0b55df00d4b51e41e8828b697bb2d97`, and reused for subsequent
+controls, inventory and verification. This Docker image snapshot was not a Git commit.
+
+- Fresh full units: **172 passed/173**, one failed, across **18 executed spec files**. Full restored
+  units reproduced exactly the same counts and failed identity after both disposable controls.
+- Sole failed identity: `client/app/DatesAndCollisions/CollisionDetector.spec.ts > CollisionDetector > should return all holidays of Lower Saxony and the city of Augsburg in Bavaria of the year 2032`.
+  The independent catalogue/count/name assertions are retained. Production's event-host-local time
+  projection conflicts with the raw country-midnight collision timestamps; KL08 owns the contract
+  decision and KL09 any separately approved implementation. No oracle was rewritten to obtain green.
+- Fresh lint exited 0 with **0 errors/7 warnings**, exactly matching accepted I5 path/rule/severity/
+  message identities: `RouterTestingModule` in About/App/NotFound/Settings specs,
+  `provideAnimationsAsync` in app.config.ts and `saveAs` in both storage implementations.
+  Existing stderr warnings/errors were retained, not repaired or suppressed.
+
+**Executed coverage inventory — behavior, not a percentage**
+
+Counts below are executed tests, including parameterized cases; static declaration counts alone
+would undercount them. Smoke tests coexist with stronger assertions and do not make a suite vacuous.
+
+| Spec / area | Tests | Verified assertion surface and limits |
+| --- | ---: | --- |
+| appointments.service | 65 | Public add/generate ICS lines for floating/named/UTC, all-day boundaries, calendar metadata, alarms, COUNT/UNTIL, explicit/holiday EXDATE and reasons; monthly/yearly ordinal, inverse, workday/weekend and leap-month cases. Legacy model assertions also remain. One legacy export test has the demonstrated blind spot below. |
+| creator.component | 14 | Actual rendered valid/empty/maxlength-invalid export; shared add/remove/collapse/reopen, recurrence/UNTIL, alarm edits/removal, collisions/debug JSON, advanced status/timezone/all-day and immediate/delayed load/live translations. File name/MIME/contents are checked beyond call spies. |
+| app.component | 11 | App-owned RouterOutlet, empty/persisted startup, theme, real/programmatic navigation, delayed Creator loading, cold/live translations and actual Settings save/reopen. Accepted I5 shell behavior is retained. |
+| appointment-form.component | 10 | Input/change/blur model synchronization, validity/maxlength, duration/alarm alias/public export, leap-century month lengths, backward end changes, UNTIL adjustment and rendered recurrence summary. |
+| recurring-settings.component | 9 | COUNT validity, UNTIL hydration/reopen/picker/public export and country/state/region mapping with undefined fallbacks. |
+| settings.component | 9 | Rendered defaults/persisted cascade, hidden-value preservation, deferred/live translation, every-field save/reload and cancellation preserving storage/language/theme. |
+| alarm-settings.component | 8 | Direct form/validity, real model add/remove, trigger/interval recalculation. Rendered Creator alarm guards provide separate integration coverage. |
+| legal.component | 6 | Synchronous/deferred/live translated HTML and no rebuilding after route destruction. |
+| time-zone-names | 6 | Canonical zones plus UTC, floating exclusion, retained resolvable US/Eastern alias, deduplication and invalid identifiers. |
+| advanced-settings.component | 5 | Creation/direct validity/update and real stored-alias select/model behavior. Duplicate creation smoke and the narrow status precondition weakness remain; other update assertions are not dismissed. |
+| CollisionDetector | 5 | No exclusions, every explicit exclusion, independent 15-holiday catalogue/collision oracle, host-local characterization and translated non-first reasons; the named 2032 oracle remains red. |
+| about.component | 5 | Deferred/live translations and real Back routing with empty/populated storage, plus creation. |
+| notFound.component | 5 | Wildcard redirect, deferred/live translations and real Back routing with empty/populated storage, plus creation. |
+| custom-validators | 5 | Functional min/max acceptance and rejection boundaries, plus factory smoke. |
+| storage.service | 3 | Creation/default property checks and real Web Storage language/timezone round-trip; rendered Settings/App tests separately cover all-field save/cancel/reopen. |
+| electron-storage.service | 3 | Hoisted FileSaver mock, File name/MIME/autoBom/awaited contents and default filename. jsdom payload behavior, not native desktop saving. |
+| web-storage.service | 2 | FileSaver identity/calls and File name/MIME/autoBom/awaited contents. Payload assertions, not just no-throw coverage. |
+| i18n-parity | 2 | Equal recursive en/de key sets and nonempty locales; not wording correctness or orphan-key proof. Rendered translation behavior is separately guarded. |
+
+Direct child-fixture refreshes are not proof of no-click root notification safety; accepted I4 Creator
+and I5 App guards supply that separate evidence. The two commented historical Moment tests are not
+active skipped tests. The scoped AST inventory found no explicit `.skip`, `.only` or `.todo` test
+declarations; this is not a blanket assertion about every possible dynamic test-registration path.
+
+**Paired bounded demonstrations**
+
+Mutations were confined to disposable Docker source copies, declared before execution and restored
+in `finally`, with exact source/input hashes checked. Each legacy and rendered target executed exactly
+one selected test and passed **1/1 before and after** its mutation. During each mutation the legacy
+passed **1/1**, while its existing rendered guard failed **1/1** at one genuine payload AssertionError,
+not at a TypeError, ReferenceError or dependency-injection failure.
+
+1. **missing-event-emission:** bypass only `this.addEventToCalendar(calendar, event)` in
+   `getICalString()`. Legacy `AppointmentsService > should return a valid iCal string` still passes
+   because its mocked `initializeCalendar()` returns an already populated calendar. Existing rendered
+   `CreatorComponent > should call saveText and getICalString if input is valid` fails at missing
+   `BEGIN:VEVENT`: `expected [] to have a length of 1 but got +0`, creator.component.spec.ts:185:63.
+   Generation/save/File checks preceding that assertion succeeded. This demonstrates one legacy-test
+   blind spot, not missing whole-suite event-emission coverage or a current production defect.
+2. **missing-status-update:** bypass only `this.appointment.status = this.status` in
+   `AdvancedSettingsComponent.updateAppointment()`, retaining floating/timezone assignments. Legacy
+   `AdvancedSettingsComponent > should update the appointment` still passes because its initial
+   appointment status already equals the component status. Existing rendered
+   `CreatorComponent > exports rendered advanced status timezone and all-day controls` fails at
+   missing `STATUS:TENTATIVE`. The legacy test still asserts floating/timezone behavior; its entire
+   method/suite was not shown to be vacuous.
+
+Full failed identities, exact selected counts and before/mutation/recovery logs are bound by
+`audit-verification.json`, `bounded-control-missing-event-emission.json` and
+`final-control-missing-status-update.json`. Both stronger guards remain unchanged. KL07-T1 below is
+only a proposed test-strengthening scope; it does not authorize an implementation.
+
+**Server/protocol and browser inventory**
+
+Fresh `playwright test --list` enumerated **22 configured HTTP cases**, 11 each in `dev` and `server`,
+in one source file. This was listing, not execution. Source assertions include startup routing, real
+ICS download, summary input/navigation, persisted timezone/named wall-time export, DAILY COUNT=3,
+explicit exclusions/collision reasons/EXDATE in en/de, metadata and Material calendar date labels.
+No fresh E2E/browser/desktop execution or screenshots were produced; historical red/green browser,
+server-probe and desktop evidence remains historical.
+
+The HTTP projects do not exercise Electron `app://duely` host/method/path decoding, containment,
+symlink rejection, missing-asset versus route fallback or navigation/popup/webview restrictions.
+`server/app.ts` and `electron/main.ts` remain live build entrypoints. Server `getIPAddresses()` is
+called by its listen callback. Electron's existing `openSaveDialog` IPC replies `pong`; it is not a
+native ICS save bridge. Current jsdom ElectronStorageService tests do not establish native saving or
+actual desktop protocol coverage. Repeatable existing-policy protocol coverage is proposed as
+KL07-T2; native saving/environment strategy remains KL33/KL34 and server fallback/status policy KL40.
+
+**Dead-code candidate classifications and preservation boundaries**
+
+- `initializeCalendar()` is called by production `getICalString()` and is **live executable code**.
+  Its public testing seam is not dead code. Public-behavior test strengthening is KL07-T1; changing
+  method privacy remains KL15, separately gated.
+- The five identical `HolidaysCountry` aliases in CollisionDetector source/spec, HolidayCatalogService,
+  RecurrencePattern and AppointmentsService are **type-only duplication**, not runtime dead code.
+  Shared-type/backend decisions remain KL13/KL15. Type-only RecurringSettings/AlarmData imports in
+  appointment.ts and appointments.service.ts emitted no imports in the scoped transpilation; missing
+  `import type` modifiers alone do not establish a runtime bundle-saving repair.
+- Both fresh development and production Angular builds exited 0. Their `browser-stats.json`
+  metafiles contain **806 inputs each**, with none of environment.server.ts, environment.server-prod.ts,
+  environment.electron.ts or environment.electron-prod.ts. Only development/production configurations
+  exist; build.mjs introduces no extra replacement. This is **current build-pipeline unreachability**
+  of four retained variants, not proof that Electron-related code as a whole is dead.
+- Both metafiles attribute the environment input to `client/environments/environment.ts`.
+  Production is configured to load environment.prod.ts; installed Angular compiler-plugin `onLoad`
+  resolves the replacement contents while esbuild retains the original requested path. Configuration,
+  three import sites, installed loader source and actual graph keys jointly support that attribution.
+  No graph was fabricated or replacement configuration changed. Retention/deletion remains KL33/KL34.
+- The eight bare-color and eight `border-*` palette helpers have **no literal template consumer found**
+  in the scoped inventory. They remain candidates, not deletion-ready proof: complete dynamic/all-state
+  visual absence was not established. Live `label-*` interpolation, accent map, theme data attributes
+  and swatches must be preserved. No palette deletion or measured bundle saving is claimed.
+- Angular templates/DI, dynamic construction, build entrypoints and copied assets must be considered
+  before any future deletion. No deletion is authorized by this audit or its candidate list.
+
+**Evidence corrections and final preservation**
+
+Reconciled `audit-verification.json` passes **67/67 checks**. Original observer/selection failures and
+all command stdout/stderr remain immutable: the first per-file parser omitted Vitest's `duely` prefix;
+initial full-name filters selected zero tests and are rejected, not credited as passes; filtered totals
+were corrected to actually executed pass+fail counts; the installed schema names `browser-stats.json`;
+Vitest truncates `toHaveLength` source excerpts, so exact failure text/location was verified; production
+metafile attribution required the installed replacement loader explanation above. Separately versioned
+runners/reconciliation corrected audit observers without changing application tests or their assertions.
+
+The pre-record `evidence-seal.json` passed, protecting all **12,185** entry input/prior-evidence hashes,
+exact index bytes and **110** KL07 scripts/logs/reports. Accepted App/Creator/Legal/Settings sources,
+older evidence, captures/distributions, dependency/configuration inputs and HEAD are retained.
+`verify-final.mjs` and its exclusive `document-verification.json` are the final preservation authority:
+they recheck all protected files/sealed evidence, compare all wording outside KL07 against only the
+seven declared acceptance/status transformations and require KL08 onward byte-preserved. Personal
+notes remain excluded and untouched. No staging, Git commit or push is authorized or performed.
+No fresh security scan/audit, packaging/native save, performance measurement or universal coverage/
+dead-code assurance is claimed. Audit-check success does not turn the independent red suite green.
+
+**Acceptance / next-step disposition:** KL07 is accepted and complete under the exact statement above.
+The recommended **KL08 decision-only date/recurrence contract task** now has separate approval,
+beginning with UTC, Europe/Berlin and west-of-UTC holiday/occurrence examples. No implementation, oracle
+rewrite, date cap, dependency remedy or Git step is included. KL07-T1/T2, KL09, KL15, KL33/KL34 and other
+successors remain proposed and require their own approval; none starts automatically.
+
+<a id="kl07-t1"></a>
+##### KL07-T1 — Strengthen the two demonstrated legacy-test blind spots
+- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** accepted KL07 and separate named approval.
+- **Sources:** KL07 missing-event-emission and missing-status-update paired controls.
+- **Scope:** Test-only changes to the named AppointmentsService export test and AdvancedSettings direct update test. Generate an initially empty real calendar through the public add/generate flow, assert the emitted event payload independently and start status from a genuinely different appointment value before updating. Preserve existing rendered/public guards and non-status update assertions. No production repair, deletion, method-privacy change, independent-oracle rewrite, date-policy change or dependency/configuration change; initializeCalendar privacy remains KL15.
+- **Exit/evidence:** Exact selected tests pass before/after, fail at their intended payload/status assertions under the same bounded mutations, and full Docker units/lint preserve the accepted failed identity and warning identities. Protected inputs/prior evidence/index retained with exclusive logs.
+- **Commit:** Not authorized. Requires separate approval and acceptance; no automatic successor or Git step.
+
+<a id="kl07-t2"></a>
+##### KL07-T2 — Add repeatable coverage of the existing Electron protocol policy
+- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** accepted KL07 and separately approved harness/runtime scope.
+- **Sources:** Live electron/main.ts policy and the absence of an Electron project in current HTTP Playwright coverage.
+- **Scope:** Repeatable Docker-only regression coverage of existing host/GET-only/path-decoding, containment/symlink rejection, assets versus extensionless route fallback and navigation/popup/webview restrictions. Bind checks to the actual handler/runtime boundary, not an independent copied implementation. Preserve existing policy and HTTP guards; no native-save bridge, security-policy change, environment deletion or dependency/runtime upgrade. Agree the actual Electron runtime evidence and its limits before implementation; native saving/environment strategy stays KL33/KL34.
+- **Exit/evidence:** Reproducible permitted/denied cases and bounded controls establish intended handler decisions without conflating jsdom payload mocks or HTTP tests with desktop protocol execution. Actual runtime/package acceptance remains independently gated; preserve all accepted inputs/evidence/index and disclose any platform limitations.
+- **Commit:** Not authorized. Requires separate approval and acceptance; no automatic successor or Git step.
 
 <a id="kl08"></a>
 #### KL08 — Choose the date and recurrence contracts from examples
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** relevant KL06/KL07 safety-net findings.
+- **Status:** DONE; decision-only task approved and accepted 2026-11-20; D1–D16 chosen and accepted. **Owner:** coordinator. **Needs:** accepted KL06/KL07 safety-net findings, satisfied.
+- **Authorization:** "I accept KL07 and approve KL08". KL07 is accepted; the recommended decision-only scope is approved, not its unchosen contracts or implementation. Present examples in small batches and record explicit user decisions separately from observations/recommendations.
+- **Entry:** Docker capture passed 10 checks over 12,297 protected input/prior-evidence hashes before these acceptance/authorization edits, including all KL07 evidence, accepted sources and exact index bytes. Evidence root: `.git/duely-batch-20261120/kl08/`. Reuse the retained Docker installation; personal notes remain excluded and untouched.
 - **Sources:** (a.2/a.4), (h.3), (i.12.2), (m); wall-clock.ts, recurrence/collision and export adapters.
 - **Decision gate:** Ask in small batches about host-local versus explicit event-time collisions; inclusive final UI day versus midnight; inclusive UI all-day end versus explicitly exclusive end while preserving RFC-exclusive DTEND; default 100 years, unrestricted input, internal 2080 fallback and practical holiday-exclusion horizon.
 - **Scope:** Show UTC, Europe/Berlin and west-of-UTC examples for floating/named events, holiday-country days, DST, overnight/all-day events, UNTIL and EXDATE. Distinguish holiday identity from occurrence timestamps; an infinite RRULE does not make finite EXDATEs infinite coverage.
-- **Exit/evidence:** Approved contracts, examples, migration/compatibility consequences and oracles. No implementation, fixture rewrite, arbitrary cap or trimmed database in this decision task.
+- **Exit/evidence:** Approved contracts, examples, migration/compatibility consequences and oracles. No implementation, fixture rewrite, arbitrary cap or trimmed database in this decision task. Preserve the independent 2032 oracle and accepted sources/configurations/evidence; no test repair, dependency change or automatic successor.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval and each required contract choice; explain the needed response.
-- **Commit:** After approval and acceptance, commit decisions/examples and any explicitly retained limitation under the commit contract.
+- **Commit:** Separately authorized after acceptance by "I accept KL08. Please commit all current changes." The nine-file checkpoint is recorded above; prior evidence remains git-excluded and preserved. No push or successor is authorized.
+
+**KL08 first decision batch — observations, not selected contracts**
+
+Batch 1 probes the actual current `AppointmentsService.addAppointment()`/`getICalString()` path,
+including the real recurrence detector and installed ical-generator, in one isolated Node process
+per Docker host timezone: UTC, Europe/Berlin and America/Los_Angeles. Fixtures use the existing
+UTC-shaped model components for an entered 09:00–10:00 daily event, with bounded UNTIL and Augsburg
+holidays, in both floating and explicitly Europe/Berlin modes. No rendered form/browser execution is
+claimed. These public-generator observations do not supersede the accepted UTC-only test evidence.
+
+| Exporting host | Floating New Year EXDATE | Floating Augsburg festival EXDATE | Named Berlin DTSTART clock: winter / summer |
+| --- | --- | --- | --- |
+| UTC | 2031-12-31 09:00 | 2032-08-07 09:00 | 09:00 / 09:00 |
+| Europe/Berlin | 2032-01-01 09:00 | 2032-08-08 09:00 | 10:00 / 11:00 |
+| America/Los_Angeles | 2031-12-31 09:00 | 2032-08-07 09:00 | 01:00 / 02:00 |
+
+The holiday catalogue itself stays invariant: New Year is labeled 2032-01-01 and starts at
+`2031-12-31T23:00:00.000Z`; the Augsburg festival is labeled 2032-08-08 and starts at
+`2032-08-07T22:00:00.000Z`. Raw holiday instants/identity must remain independently guarded.
+A collision timestamp/EXDATE identifies an excluded event occurrence, which is a different concept;
+choosing an occurrence contract does not authorize rewriting the raw catalogue oracle.
+
+There are two separate observed mechanisms: RecurrencePattern copies event host-local time onto the
+raw holiday Date; installed ical-generator's native Date emitter uses host-local fields when a TZID
+is present, while floating emission uses UTC fields. The same model therefore has both holiday-date
+and named-time export host dependence. This is a contract example, not authority for production repair;
+any chosen collision implementation is KL09, named-zone serialization/VTIMEZONE remains KL11 and
+corresponding shared boundary work must be separately scoped. No backend/dependency choice is implied.
+
+`batch1-observations.json` retains **76 checks: 72 passed, four failed**. The four failed diagnostic
+assumptions expected named DTSTART to remain at the model's 09:00 on Berlin/Los Angeles; the measured
+outputs disprove that host-invariance assumption. They are not application test changes or ignored
+failures. All three processes exited 0 and produced **12 actual rows**. Installed emitter evidence
+and immutable logs were authenticated separately by `batch1-authentication.json`, **52/52 checks**;
+this authenticates observations, not host-independent correctness. All 12,297 protected inputs and
+index bytes remain unchanged. Scripts, requests, builds and process stdout/stderr use exclusive writes;
+the failed original report remains unchanged, with no runtime rerun or assertion suppression.
+
+**Proposed choices — awaiting explicit user decisions**
+
+- **KL08-D1, event time basis:** recommend that entered 09:00 means 09:00 in the selected event zone,
+  or floating 09:00 with no zone, independent of the exporting computer. Alternative: explicitly retain
+  current host-local projection/serialization and document its host-dependent exports. The former
+  changes observable output on non-UTC hosts and requires separately gated boundary implementation;
+  it does not retroactively change already downloaded calendars or prescribe persisted-value migration.
+- **KL08-D2, holiday matching basis for the timed-start examples:** recommend matching a selected
+  holiday's date label to the occurrence's event-calendar date, not to the computer's date. Alternative:
+  test the occurrence start against the holiday country's actual local-day interval. These rules differ:
+  a Los Angeles event at 18:00 on 2031-12-31 is at 03:00 on 2032-01-01 in Berlin, so only the country-
+  interval rule excludes it for German New Year. At 18:00 on 2032-01-01 in Los Angeles it is already
+  03:00 on January 2 in Berlin, so only the event-date-label rule excludes it. The corresponding instants
+  were computed independently in each host process; these are alternative-policy examples, not current
+  detector outputs or selected contracts. Floating interval interpretation and overnight/whole-event
+  overlap need further explicit examples if that alternative is chosen.
+
+**Explicit first-batch decisions — 2026-11-20**
+
+The preceding recommendations are retained as presented, not relabeled as user choices. The user
+selected the following options through the first two questions; `batch1-choice-record.json` preserves
+the exact selected labels and the reviewed pre-choice document remains immutable.
+
+- **KL08-D1 — CHOSEN:** exact selected label **"Preserve entered time (Recommended)"**. Entered 09:00
+  means 09:00 in the selected event timezone; floating remains zone-free 09:00. Exporting-computer
+  timezone must not change event wall components, collision/EXDATE identity or named serialization.
+  This chooses a future contract, not an implementation, representation conversion or migration policy.
+- **KL08-D2 — CHOSEN for the presented timed-start examples:** exact selected label
+  **"Holiday-country day"**. Use the holiday country's real local-day interval, not its date label in
+  the event calendar, to evaluate named event occurrence starts. German New Year therefore excludes
+  December 31 at 18:00 in Los Angeles, not January 1 at 18:00. Raw holiday identity/instants remain
+  separate from the excluded occurrence's own DTSTART/EXDATE identity. The coordinator's recommended
+  event-calendar-date alternative was not selected. Floating interpretation and whether whole-event
+  overlap should supersede start-only checking require the next explicit decisions.
+
+KL08 remains RUNNING. UNTIL final-day semantics, all-day UI end, DST/overnight details, persisted-value
+compatibility and finite/unbounded exclusion horizons remain subsequent small-batch questions inside
+KL08. No KL09/KL10/KL11 implementation, oracle rewrite or Git step starts automatically.
+
+**Second decision batch — floating interpretation and overnight overlap**
+
+D2's holiday-country interval has a defined instant only when an event has a real timezone. Floating
+09:00 has no fixed instant: different calendar viewers may interpret it locally. D1 rules out silently
+using the exporting computer's timezone as that missing evaluation zone. **KL08-D3 remains open:**
+recommend requiring an explicit event timezone when country-holiday exclusions are requested (floating
+export without that feature remains supported). Alternative: permit a clearly documented exception
+for floating events, matching the selected holiday's date label to the floating calendar date rather
+than claiming country-interval semantics. No new validation, timezone assignment or fallback is applied
+by this decision task.
+
+**KL08-D4 remains open:** should a named occurrence be excluded only when its start falls within a
+holiday-country day, or whenever its positive-duration interval overlaps that day? Recommend any
+positive-duration overlap, excluding the whole original occurrence by its original start EXDATE,
+without shifting its start to holiday midnight. Ending exactly at the holiday's start is not overlap;
+starting exactly at its end is not overlap. Zero-duration point-event handling remains a separate
+boundary question, not silently decided by these positive-duration examples.
+
+| Occurrence in Europe/Berlin | Start-only rule | Any-overlap rule |
+| --- | --- | --- |
+| Dec 31, 2031 22:00 → Jan 1, 2032 02:00 | Keep | Exclude |
+| Dec 31, 2031 22:00 → Jan 1, 2032 00:00 | Keep | Keep |
+| Jan 1, 2032 23:00 → Jan 2, 2032 02:00 | Exclude | Exclude |
+| Jan 2, 2032 00:00 → Jan 2, 2032 02:00 | Keep | Keep |
+
+These are independently computed candidate-rule examples, not current detector results. The New Year
+interval is `[2031-12-31T23:00:00Z, 2032-01-01T23:00:00Z)`. Three isolated Docker host processes verified
+the same four boundary examples and the installed catalogue's Niedersachsen Reformationstag interval:
+`[2032-10-30T22:00:00Z, 2032-10-31T23:00:00Z)`, a **25-hour** country day across the autumn DST change.
+Country days therefore cannot be implemented by blindly adding 86,400,000 milliseconds. Raw holiday
+catalogue lookup used the installed retained date-holidays package's existing init/language/public
+filter path; no application detector output or new backend selection is claimed for this batch.
+`batch2-examples.json` passed **49/49 checks**, with exclusive requests/process logs and all 12,297
+protected inputs/index retained. At presentation D3/D4 were unchosen; their explicit dispositions follow.
+
+**Explicit second-batch decisions — 2026-11-20**
+
+- **KL08-D3 — CHOSEN:** exact selected label **"Require named timezone (Recommended)"**.
+  Country-holiday exclusion requires an explicit event timezone. Floating events remain exportable
+  without that feature; do not silently supply a host zone or a floating date-label exception.
+  This is a future feature/validation contract, not a source/form change now. Any retained saved
+  floating-plus-holiday combination needs the separately chosen compatibility policy before repair.
+- **KL08-D4 — CHOSEN:** exact selected label **"Any overlap (Recommended)"**. Exclude the whole
+  positive-duration occurrence whenever any part overlaps a holiday-country interval. Use its original
+  start as EXDATE, not the holiday midnight or a clipped/shifted event. Intervals are half-open: an
+  occurrence ending exactly at holiday start or starting exactly at holiday end does not overlap.
+  This extends D2's timed-start examples to the full positive-duration interval. Zero-duration point
+  events and all-day evaluation-zone interpretation remain explicit subsequent boundary questions.
+
+`batch2-choice-record.json` preserves the user selections and reviewed pre-choice document. No
+implementation, independent-oracle rewrite, dependency/configuration change or Git step is authorized.
+
+**Third decision batch — UNTIL and all-day UI end**
+
+Current accepted public-export source guards characterize UNTIL `2032-02-10` as midnight
+`20320210T000000` and a supplied all-day model interval February 7 → February 8 as
+`DTSTART;VALUE=DATE:20320207` / `DTEND;VALUE=DATE:20320208`. Those source/test hashes are retained;
+these are not new unit executions. Independently computed UTC/Berlin/Los Angeles examples in
+`batch3-examples.json` passed **21/21 checks** over final-day 00:00, 09:00 and following-day 00:00
+starts, plus all-day date-label arithmetic and preservation. No RRULE-consuming calendar expansion,
+rendered UI probe or current named-zone correctness claim is made.
+
+- **KL08-D5 remains open, UNTIL:** recommend including every recurrence start on the chosen final UI
+  day in the event's own timezone/calendar. A daily 09:00 event ending February 10 then includes
+  February 10 at 09:00, but not February 11 at 00:00. Alternative: retain the midnight cutoff, which
+  allows only a 00:00 start on February 10, not that day's 09:00 occurrence. The chosen rule must be
+  applied consistently to recurrence generation, collisions and standards-compatible UNTIL export;
+  an inclusive RFC UNTIL must not accidentally admit following-day midnight. An occurrence starting
+  on the final day may end later; this question limits start dates, not its full duration.
+- **KL08-D6 remains open, all-day UI end:** recommend treating the displayed end date as the last
+  included day. UI start February 7 / end February 8 then means **two days**, and export remains
+  RFC-exclusive `DTEND;VALUE=DATE:20320209`. Alternative: explicitly expose end as the first excluded
+  day, preserving the current pass-through model boundary: February 7 / February 8 means **one day**.
+  Either option must retain RFC-exclusive DTEND and date-only all-day exports. An inclusive UI must
+  convert exactly once at a clearly defined UI/model boundary; it must not reinterpret an already
+  exclusive public-model or imported iCalendar end date as inclusive. Existing exclusive-end public
+  guards remain protected. Saved-value compatibility and all-day holiday evaluation-zone details
+  need explicit resolution before implementation.
+
+At presentation the above were recommendations and alternatives; explicit user dispositions follow.
+KL10 implementation and any explicitly scoped semantic-test change require separate authorization.
+
+**Explicit third-batch decisions — 2026-11-20**
+
+- **KL08-D5 — CHOSEN:** exact selected label **"Include final day (Recommended)"**. Include all
+  recurrence starts on the selected final UI day in the event's own calendar/timezone; exclude starts
+  on the following day. A final-day 09:00 occurrence qualifies and may finish after that final start
+  day. Recurrence/collision/export boundaries must agree; do not admit next-day midnight through an
+  incorrectly inclusive RFC UNTIL. No current source assertion/oracle is rewritten by this choice.
+- **KL08-D6 — CHOSEN:** exact selected label **"Two included days (Recommended)"**. All-day UI end
+  is the last included calendar day. February 7–8 covers both days and maps once to exclusive model/
+  exported end February 9. RFC-exclusive public model/imported iCalendar end boundaries retain their
+  meaning; do not apply an additional day to them or let host offsets shift date-only labels.
+  Future UI labels/validation/representation and any legacy unversioned value interpretation require
+  a separately gated implementation/compatibility boundary, not a blanket generator change.
+
+`batch3-choice-record.json` preserves exact selections and the reviewed pre-choice document. KL08
+continues RUNNING and decision-only; DST, all-day holiday evaluation, zero-duration and horizon/
+compatibility choices still need their explicit examples. No implementation or Git step is authorized.
+
+**Fourth decision batch — all-day holiday evaluation and zero-duration events**
+
+D6 preserves date-only all-day exports; a `VALUE=DATE` value does not acquire a real instant or TZID.
+For D2/D4's country-interval exclusions, an explicitly selected event timezone can serve as separate
+**evaluation metadata**, without turning DTSTART/DTEND/EXDATE into timed values. D3's named-zone
+requirement remains in force; the exporting computer must not supply a missing evaluation zone.
+
+**KL08-D7 remains open:** recommend evaluating an all-day occurrence from local midnight on its start
+label to local midnight on its already-exclusive end label in that explicitly selected event zone.
+Exclude the whole occurrence for any overlap with the holiday-country interval. Alternative: a clearly
+stated all-day exception matching the holiday date label against any included all-day date label,
+without claiming real-country-interval evaluation for all-day events. Neither option relaxes D3 or
+changes D6's exclusive model/export end. These alternatives differ even for a one-day occurrence:
+
+| All-day occurrence / evaluation zone | German New Year overlap | Country-interval rule | Date-label exception |
+| --- | --- | --- | --- |
+| December 31, 2031 / UTC | 1 hour | Exclude | Keep |
+| December 31, 2031 / Europe/Berlin | None; ends at holiday start | Keep | Keep |
+| December 31, 2031 / America/Los_Angeles | 9 hours | Exclude | Keep |
+| January 1, 2032 / America/Los_Angeles | 15 hours | Exclude | Exclude |
+| January 2, 2032 / America/Los_Angeles | None | Keep | Keep |
+
+A two-day Los Angeles occurrence December 31–January 1 (exclusive end January 2) overlaps the entire
+24-hour holiday and is excluded as **one original occurrence**, not clipped into individual days.
+Its exclusion identity remains original start date December 31, with date-only EXDATE; these are
+identity/contract examples, not a serializer execution. Civil-day boundaries must use calendar/zone
+rules: Berlin October 31, 2032 → November 1 is 25 hours, not a fixed 86,400,000 milliseconds.
+
+**KL08-D8 remains open:** recommend treating a zero-duration timed occurrence as a point. Exclude when
+`holidayStart <= occurrenceStart < holidayEnd`, retaining its original start as EXDATE. For German
+New Year, January 1 at 00:00 and 12:00 Berlin are excluded; January 2 at 00:00 is kept. The instant
+immediately before holiday start is kept; immediately before its end is excluded. Alternative: treat
+`[start, start)` as empty and keep every zero-duration event under holiday exclusion. D4's positive-
+duration overlap rule did not select either point policy; do not manufacture a duration to decide it.
+Negative-duration validation is not selected by this question.
+
+Three isolated Docker Node processes (UTC, Europe/Berlin, America/Los_Angeles) computed ten all-day
+examples, five point boundaries and the 25-hour all-day boundary. `batch4-examples.json` passed
+**230/230 checks**, including endpoint/overlap arithmetic, host invariance and all 12,297 protected
+inputs/index bytes. Prior verified evidence and D5/D6 choice bindings remain exact. The original
+batch1 report still has **76 checks: 72 passed, four failed**; this batch does not repair that report
+or the independent 2032 oracle. No application detector, rendered form, RRULE-consuming importer,
+unit/E2E suite or generator correctness is claimed. Examples, entry snapshots and exclusive process
+logs are under the same KL08 evidence root; D7/D8 remain recommendations, not selected contracts
+at presentation. The following explicit choices supersede their open disposition.
+
+**Explicit fourth-batch decisions — 2026-11-20**
+
+- **KL08-D7 — CHOSEN:** exact selected label **"Event-zone overlap (Recommended)"**. Evaluate
+  all-day occurrences between local midnight on the original start label and local midnight on the
+  already-exclusive end label in the explicitly selected event timezone. Exclude the whole original
+  occurrence for any holiday-country overlap, including Los Angeles December 31 for German New Year.
+  The event zone is evaluation metadata: DTSTART/DTEND/EXDATE stay date-only, and EXDATE retains the
+  original start date. D3's explicit-zone requirement and D6's exactly-once UI conversion are unchanged.
+  No date-label exception or host-zone fallback was selected.
+- **KL08-D8 — CHOSEN:** exact selected label **"Point containment (Recommended)"**. Zero-duration
+  timed occurrences are points: exclude when `holidayStart <= occurrenceStart < holidayEnd`, using
+  the original occurrence start as EXDATE. Holiday start is included and holiday end is excluded.
+  Do not manufacture a positive duration or keep all points merely because `[start, start)` is empty.
+
+`batch4-choice-record.json` preserves exact user selections and the reviewed pre-choice document;
+choice capture passed **5/5 checks** after presentation preservation passed **35/35 checks**. KL08
+remains RUNNING and decision-only. DST, horizon and saved-value compatibility still need explicit
+examples/choices. No source/test/configuration/dependency change, Git step or successor is authorized.
+Post-choice document/evidence preservation passed **29/29 checks** in
+`batch4-postchoice-verification.json`; only the KL08 section changed, with exact index/input retention.
+
+**Fifth decision batch — missing and repeated DST local times**
+
+These are named-zone rules, not host-zone rules. Floating wall times remain zone-free; a calendar
+viewer may apply its own local interpretation, but the exporter must not normalize them with its
+host zone. The following independent inverse-wall-time examples use retained Node Intl timezone
+rules, not the application's custom collision patterns or an RRULE-consuming calendar.
+
+| Event zone / entered local time | Matching real instants |
+| --- | --- |
+| Europe/Berlin, March 28, 2032 02:30 | None (spring-forward gap) |
+| Europe/Berlin, March 28, 2032 03:30 | `2032-03-28T01:30:00Z` |
+| America/Los_Angeles, March 14, 2032 02:30 | None (spring-forward gap) |
+| America/Los_Angeles, March 14, 2032 03:30 | `2032-03-14T10:30:00Z` |
+| Europe/Berlin, October 31, 2032 02:30 | First `00:30Z`; second `01:30Z` |
+| America/Los_Angeles, November 7, 2032 01:30 | First `08:30Z`; second `09:30Z` |
+| UTC, March 28 / October 31, 2032 02:30 | One instant each; no gap or fold |
+
+[RFC 5545](https://www.rfc-editor.org/rfc/rfc5545) §3.3.10 requires generated nonexistent local starts
+to be ignored and not counted. A Berlin daily 02:30 series starting March 27 with COUNT=3 therefore
+uses March 27, 29 and 30, not March 28; a Los Angeles series starting March 13 uses March 13, 15 and 16.
+A shifted-gap alternative would instead use Berlin March 27 at 02:30, March 28 at **03:30**, March 29
+at 02:30 (Los Angeles March 13/14/15 similarly). That alternative changes wall time and cannot simply
+be claimed by emitting the unchanged ordinary named-zone RRULE. Holiday EXDATEs remain exclusions
+from the recurrence set, not replacement occurrences that extend COUNT to guarantee visible totals.
+
+**KL08-D9 remains open:** recommend rejecting newly entered named DTSTART/DTEND values in a DST gap
+with a clear validation message, requiring a real local time, and skipping generated nonexistent
+recurrence starts without consuming COUNT. The input rule is a separate product choice: RFC §3.3.5
+instead interprets an explicitly supplied nonexistent TZID DATE-TIME using the offset before the gap
+(e.g., 02:30 becomes real 03:30). Alternative: allow that explicitly disclosed seed/end normalization
+while still skipping generated gaps per RFC. A second alternative shifts generated gap occurrences
+as well; it requires an explicitly representable exception/export strategy and cannot silently change
+D1's entered-time promise. Imported/already-exported values are not rewritten by selecting a new-UI
+validation policy. No UI, collision, RRULE or COUNT implementation is changed here.
+
+**KL08-D10 remains open:** recommend choosing the **first** real occurrence of an ambiguous named
+local time, once, in agreement with RFC §3.3.5. Berlin October 31 at 02:30 then means `00:30Z`, not
+`01:30Z`; Los Angeles November 7 at 01:30 means `08:30Z`, not `09:30Z`. Collision/holiday overlap
+must use the same chosen instant, and EXDATE must identify the original occurrence in a compatible
+value type. Alternatives choose only the second occurrence or both; neither is represented merely
+by the same ambiguous TZID local timestamp/ordinary RRULE. Such choices need explicit disambiguation/
+exception encoding and matching exclusion identity, not an unannounced host-zone or library default.
+
+`batch5-examples.json` passed **72/72 checks** in three isolated Docker host processes, including
+candidate skip/shift COUNT lists, gap/fold instant multiplicity, host invariance and preservation.
+Its fixture inverse search is bounded to the modern UTC/Berlin/Los Angeles examples; it is not a
+proposed timezone backend or universal inverse resolver. All 12,297 protected inputs/index bytes and
+prior evidence remain exact. The original batch1 **76 checks: 72 passed, four failed** and independent
+2032 oracle are unchanged. D9/D10 are not selected contracts at presentation. Timed duration across
+DST, horizon/defaults and value compatibility remain subsequent choices; named-zone self-containment
+is still separately gated under KL11, not authorized by these examples.
+
+**Explicit fifth-batch decisions — 2026-11-20**
+
+- **KL08-D9 — CHOSEN:** exact selected label **"Shift input and recurrences"**. Disclose and shift
+  both entered and generated nonexistent named local times. For the presented one-hour gaps, 02:30
+  becomes 03:30 and the shifted generated occurrence consumes COUNT: Berlin's COUNT=3 series uses
+  March 27 at 02:30, March 28 at 03:30 and March 29 at 02:30; Los Angeles similarly uses March 13/14/15.
+  This explicitly permits the demonstrated exception to D1 for an impossible entered wall time.
+  Neither rejection nor ordinary generated-gap skipping was selected. New UI notices, collision
+  timestamps, COUNT and representable standards-compatible export exceptions must agree before any
+  implementation. Non-one-hour gap generalization and timed duration remain explicit next questions.
+- **KL08-D10 — CHOSEN:** exact selected label **"First occurrence (Recommended)"**. Resolve repeated
+  named local times to the first real occurrence once: Berlin October 31, 2032 02:30 is `00:30Z`;
+  Los Angeles November 7, 2032 01:30 is `08:30Z`. Collision/holiday evaluation and original-start EXDATE
+  must agree. No second-only or both-occurrences policy was selected.
+
+`batch5-choice-record.json` preserves the exact user selections and reviewed pre-choice document;
+choice capture passed **5/5 checks** after presentation preservation passed **35/35 checks**. The
+coordinator's recommended reject/skip policy remains history, not a user choice. D9 is not expressed
+by leaving the ordinary RRULE unchanged: RFC-generated gap starts would be absent and not counted.
+Shifted-start RDATE/exception encoding must also preserve the selected COUNT, rather than adding
+starts to an unchanged COUNT rule and accidentally increasing the total. No particular export
+backend or dependency was selected. Finite explicit exceptions cannot guarantee shifted starts for
+an infinite series; horizon/self-containment choices must resolve that boundary, not claim infinite
+coverage. Existing imports/downloads are not rewritten here. KL08 stays RUNNING and decision-only;
+source/test/oracle/configuration/dependency changes, Git operations and successors remain unapproved.
+
+**Sixth decision batch — actual gap size and timed duration**
+
+The user reaffirmed **"I approve KL08."**; this continues the existing decision-only task, not KL08
+acceptance or implementation/Git authority. D1–D10 remain recorded. D9's shift choice needs a general
+rule beyond the demonstrated one-hour gap, and interval endpoints determine D4's holiday overlap.
+
+**KL08-D11 remains open:** recommend shifting a nonexistent named local time forward by the **actual
+size of its gap**, preserving its position within the gap. Berlin March 28, 2032 02:30 shifts by
+60 minutes to 03:30, as already selected in D9. Australia/Lord_Howe October 3, 2032 has a 30-minute
+gap: 02:15 shifts to **02:45**, not by a hardcoded hour. Alternative: clamp every missing value to
+its gap's first valid local time, producing Lord Howe 02:30 and Berlin 03:00. The latter revises D9's
+presented Berlin 03:30 result and would need an explicit superseding choice. No new backend, clipped
+timezone database or assumption that every gap is one hour is selected by these examples.
+
+**KL08-D12 remains open:** for a recurring timed event entered as 01:30 → 03:30 on an ordinary day,
+should later occurrences keep those wall-clock endpoints or the seed's two elapsed hours?
+
+| Berlin occurrence | Preserve planned wall endpoints | Preserve two elapsed hours |
+| --- | --- | --- |
+| March 27, 2032 (ordinary day) | Ends 03:30; lasts 2 hours | Ends 03:30; lasts 2 hours |
+| March 28, 2032 (spring-forward) | Ends 03:30; lasts 1 hour | Ends 04:30; lasts 2 hours |
+| October 31, 2032 (fall-back) | Ends 03:30; lasts 3 hours | Ends second 02:30; lasts 2 hours |
+
+Recommend preserving planned **wall-clock endpoints**, including the end-day offset, then resolving
+nonexistent endpoints with the selected gap rule and ambiguous endpoints with D10's first-occurrence
+rule. This keeps both entered clocks except for the disclosed D9 gap exception; real elapsed duration
+can vary. An independently normalized end preceding its normalized start is invalid, not silently
+extended; zero duration remains D8's point contract. This validation consequence is part of the
+presented option, not an implementation or a claim that every normalized pair remains valid.
+
+Alternative: resolve and validate the seed's named start/end first, derive its real elapsed duration,
+then add that exact duration to each resolved/shifted recurrence start. A computed absolute end may
+land on a second repeated clock time; it is not an ambiguous new local input to resolve a second
+time. This is closer to RFC 5545 §3.8.5.3's DTSTART/DTEND exact-duration recurrence rule, but changes
+later end clocks. All-day events retain D6/D7's civil-date span, not a fixed elapsed-hour duration.
+The wall-end alternative requires representable per-occurrence duration exceptions where an ordinary
+DTSTART/DTEND RRULE would otherwise preserve exact duration. D9 already requires shifted-start/count
+encoding; neither option chooses a backend or authorizes implementation.
+
+`batch6-examples.json` passed **126/126 checks** in isolated UTC/Berlin/Los Angeles Docker processes:
+two gap-size examples and six duration cases (including Los Angeles spring/fall and a UTC control),
+plus retained source-fragment characterization and exact preservation. The inverse-wall fixture
+search is bounded; no current form, recurrence detector, serializer/importer or unit/E2E execution
+is claimed. All 12,297 protected inputs/index bytes and prior evidence remain exact. The original
+batch1 **76 checks: 72 passed, four failed** and independent 2032 oracle remain unchanged. D11/D12 are
+recommendations and alternatives, not selected contracts at presentation. Horizon/default and
+compatibility decisions remain open before KL08 acceptance.
+
+**Explicit sixth-batch decisions — 2026-11-20**
+
+- **KL08-D11 — CHOSEN:** exact selected label **"Shift by actual gap (Recommended)"**. Shift a
+  nonexistent named local time forward by the actual gap size, preserving its position within the
+  gap. Lord Howe 02:15 becomes 02:45 for a 30-minute gap; Berlin 02:30 becomes 03:30 for a 60-minute
+  gap. No hardcoded one-hour shift or clamp-to-gap-end policy was selected.
+- **KL08-D12 — CHOSEN:** exact selected label **"Preserve elapsed duration"**. Resolve and validate
+  the seed's named start/end endpoints under D9/D11's actual-gap shift and D10's first-occurrence rule;
+  derive their real elapsed duration. Resolve/shift each timed recurrence start, then add that exact
+  duration. Do not reinterpret the resulting absolute end as an ambiguous local input: a normal-day
+  two-hour Berlin seed ends at 04:30 in spring and the second 02:30 in fall. Negative resolved seed
+  intervals are invalid, not silently extended; zero duration remains D8. All-day civil spans remain
+  D6/D7, not fixed elapsed-hour spans. The recommended wall-end policy was not selected.
+
+`batch6-choice-record.json` preserves the exact selections and reviewed pre-choice document;
+choice capture passed **5/5 checks** after presentation preservation passed **32/32 checks**. D12's
+exact-duration contract does not remove D9's need to encode shifted starts and COUNT correctly. No
+representation/backend, source/test/oracle repair, configuration/dependency change or Git operation
+is authorized. KL08 remains RUNNING; horizon/default and compatibility choices still remain open.
+Post-choice preservation passed **35/35 checks** in `batch6-postchoice-verification.json`.
+
+**Seventh decision batch — defaults and complete versus finite correction coverage**
+
+Source characterization distinguishes three current values rather than assuming one universal
+100-year default: the recurring form's helper returns today plus 100 years, the default appointment
+service supplies today's date-only UNTIL, and form hydration retains an existing model UNTIL. The
+collision pattern separately uses `2080-12-31` when UNTIL is absent, for both holiday and explicit
+user exclusions. None of those source fragments establish intended product coverage or performance.
+
+**KL08-D13 remains open:** recommend requiring an explicit final-day choice when a user selects
+UNTIL on a new recurrence, with no automatic today/100-year end. Preserve existing explicit values
+when reopening. Accept valid date labels no earlier than the first scheduled start day under D5;
+an occurrence may finish later. COUNT requires a positive integer. Do not silently clamp input to
+2080 or treat a default as an upper bound. Operational representability/resource limits must be
+reported before export, not applied as hidden numeric date caps. Alternative: keep the 100-year
+helper as a visible, editable suggestion for new UNTIL selections, not guaranteed coverage or a cap.
+From the declared 2026-11-20 example, that suggestion is 2126-11-20, later than the internal 2080
+fallback by calendar years 2081–2126. A selected helper does not resolve the correction-range question.
+
+**KL08-D14 remains open:** recommend a **complete finite range** for recurring exports needing
+country-holiday exclusions or generated shifted-DST exceptions: require a finite user-selected UNTIL
+or COUNT, compute through the actual final scheduled start, and cover each qualifying occurrence's
+full duration/all-day civil span. If the requested range cannot be fully computed or represented,
+block with an explanation before download; do not silently truncate, widen the recurrence, or use
+2080 as a fallback. Explicit user exclusions within the requested recurrence must not be silently
+ignored because of that fallback either. NEVER remains possible when no computed corrections are
+required; an unbounded corrected series requires an explicit finite choice under this option.
+
+Alternative: permit an infinite RRULE with an explicitly user-chosen **finite correction window**.
+Display/export the exact correction boundary and require acknowledgment that after it holidays are
+not excluded and generated gap times follow the underlying uncorrected RFC rule (so missing starts
+are skipped, not shifted). That would explicitly limit D2/D4/D9 coverage rather than promise them
+forever; it is not the same contract as complete finite coverage. No numeric window is invented here.
+Neither policy promises future holiday legislation or timezone-rule changes are known today.
+
+Synthetic yearly starts January 1, 2032/2033/2034 with EXDATEs only for 2032/2033 leave the 2034 start
+untouched: an infinite RRULE does not extend finite exclusions. For the already chosen Berlin shifted
+COUNT=3 example, independent set arithmetic also shows that native COUNT=3 (March 27/29/30) plus
+shifted March 28 produces **four** starts. A finite base with March 27/29 plus shifted March 28 has
+three. This is a representability/count example, not an imported RRULE execution or a chosen encoding.
+Holiday EXDATEs do not replenish COUNT; it limits generated starts before exclusions, including D9's
+shifted starts. Neither recommendation authorizes a recurrence library, export backend or arbitrary cap.
+
+`batch7-examples.json` passed **79/79 checks** in UTC/Berlin/Los Angeles Docker processes, including
+source-fragment characterization, 100-year/fallback arithmetic, synthetic finite exclusions, candidate
+COUNT accounting, six full-finite-range eligibility cases and preservation. No form/detector/generator/
+calendar-importer or unit/E2E execution is claimed. All 12,297 protected inputs/index bytes and prior
+evidence are retained. The original batch1 **76 checks: 72 passed, four failed** and independent 2032
+oracle remain unchanged. D13/D14 are not selected contracts at presentation; compatibility is next.
+
+**Explicit seventh-batch decisions — 2026-11-20**
+
+- **KL08-D13 — CHOSEN:** exact selected label **"Keep 100-year suggestion"**. New UNTIL selections
+  receive a visible, editable final-day suggestion 100 calendar years ahead. Retain existing explicit
+  values on reopening. This is neither an upper cap nor a correction-coverage guarantee. Validate
+  against the first scheduled start day under D5, not its end; COUNT must be a positive integer.
+  No silent 2080 clamp or arbitrary numeric upper date cap is chosen. The coordinator's recommended
+  blank/explicit-only UNTIL default was not selected.
+- **KL08-D14 — CHOSEN:** exact selected label **"Full finite range (Recommended)"**. Recurring
+  exports needing country-holiday exclusions or generated shifted-DST exceptions require finite
+  UNTIL or COUNT and complete coverage through every requested occurrence's full duration/civil
+  span. If computation/representation cannot cover the whole request, block before download with
+  an explanation; do not truncate, widen or silently use 2080. NEVER remains available when no
+  computed corrections are required. The acknowledged partial correction window was not selected.
+  No numeric resource limit, future-law guarantee or backend/dependency is chosen.
+
+`batch7-choice-record.json` preserves the exact selections and reviewed pre-choice document;
+choice capture passed **5/5 checks** after presentation preservation passed **35/35 checks**. A
+100-year suggested request is still subject to D14's complete-coverage preflight; it does not justify
+a partial calendar or silent reduction if expensive/unsupported. KL08 remains RUNNING and decision-
+only; value compatibility remains the final small decision batch. No implementation or Git step.
+Post-choice preservation passed **38/38 checks** in `batch7-postchoice-verification.json`.
+
+**Eighth decision batch — legacy values and invalid floating/holiday combinations**
+
+The inspected implementation holds appointments in `AppointmentsService.events`; Creator owns that
+service and downloads iCalendar through `saveText`. The inspected storage contract persists settings,
+including country/region and timezone. No existing appointment-persistence/import migration workflow
+is established by those paths. References to saved UNTIL hydration describe reopening model values,
+not evidence that the app already stores appointment records across restarts. Do not invent a data
+migration or new persistence feature to complete this decision task.
+
+The documented native Date model uses UTC fields as wall components: a model `...T09:00:00Z` means
+entered wall 09:00 under D1, not permission to reinterpret it as a UTC instant and shift its clock.
+An already-exclusive all-day model February 7 → February 8 stays a **one-day** model: the inclusive
+UI displays last included day February 7 and converts back once to exclusive February 8. It must
+not silently add a day to the existing public-model or iCalendar end. Unknown external representations
+need an explicit adapter/interpretation, not guessing from a `Z` suffix or an unversioned date field.
+
+**KL08-D15 remains open:** recommend preserving a known legacy midnight UNTIL cutoff until the user
+explicitly confirms adoption of the new inclusive final UI day, with a preview of any added starts.
+A legacy February 10 midnight cutoff does not include February 10 at 09:00; D5's new inclusive date
+does. Do not blindly subtract a day from the old cutoff either, because a February 10 midnight start
+might already qualify. Distinguish known-new inclusive UI dates from legacy/exact cutoff values at
+a future version/origin/adapter boundary. Unknown unversioned date-only semantics need confirmation
+before conversion; known exact imported iCalendar UNTIL values retain their meaning. Alternative:
+apply the new inclusive final-day meaning automatically to legacy date-only UNTIL values, with notice
+that February 10's 09:00 may be newly added. Both options keep documented wall holders, exclusive
+all-day public ends, explicit exact iCalendar cutoffs and already-downloaded calendars unchanged;
+neither authorizes an import feature, schema implementation or source-guard rewrite now.
+
+**KL08-D16 remains open:** if an existing configuration/model requests holiday exclusions while the
+event remains floating, recommend blocking that export until the user explicitly selects an event
+zone or edits out the holiday feature. Preserve saved preferences; do not silently assign a country/
+host zone, discard requested exclusions or offer an unlabeled legacy bypass of D3. Alternative:
+provide a separate clearly acknowledged **export without holidays**, disabling that feature only for
+the confirmed export, while retaining the original settings/model. That export remains floating and
+has no country-holiday exclusions; the confirmation must explain that holiday starts will be kept.
+Either option supports ordinary floating exports with no holiday feature and retains D3 when that
+feature is enabled. No stored settings, model value, timezone alias or calendar is changed now.
+
+`batch8-examples.json` passed **65/65 checks** in UTC/Berlin/Los Angeles Docker processes: source-
+fragment characterization, UTC wall-holder identity, exactly-once exclusive/inclusive all-day
+round trip, legacy/new UNTIL boundary candidates, three named/floating feature cases and preservation.
+No existing persisted-appointment migration, UI hydration, detector/generator, importer or unit/E2E
+execution is claimed. All 12,297 protected inputs/index bytes and prior evidence are retained; the
+original batch1 **76 checks: 72 passed, four failed** and independent 2032 oracle remain unchanged.
+D15/D16 are not selected contracts at presentation; KL08 acceptance follows recording explicit choices
+and final preservation, not merely the earlier approval to run the task.
+
+**Explicit eighth-batch decisions — 2026-11-20**
+
+- **KL08-D15 — CHOSEN:** exact selected label **"Adopt inclusive dates automatically"**. Apply
+  D5's inclusive final-day meaning automatically to legacy date-only UNTIL values, with notice that
+  starts may be newly added (e.g., February 10 at 09:00). Preserve explicitly exact iCalendar cutoff
+  timestamps, documented UTC wall-holder components and already-exclusive all-day model/public ends.
+  Existing downloaded calendars are not rewritten. The coordinator's recommended confirmation-first
+  policy was not selected. A future adapter must distinguish a date-label value from an exact cutoff;
+  do not guess unknown representations or invent a persistence/import feature in KL08.
+- **KL08-D16 — CHOSEN:** exact selected label **"Block until edited (Recommended)"**. A floating
+  event requesting country-holiday exclusions cannot export until the user explicitly selects an
+  event zone or edits out that feature. Preserve saved settings/model; no silent country/host-zone
+  assignment, discarded exclusions, legacy D3 bypass or confirmed export-without-holidays shortcut.
+
+`batch8-choice-record.json` preserves the exact selections and reviewed pre-choice document;
+choice capture passed **5/5 checks** after presentation preservation passed **38/38 checks**. All
+D1–D16 now have explicit choices; no source/test/oracle, configuration/dependency, Git or successor
+implementation was authorized or performed by this decision task. Final preservation and acceptance
+remain the KL08 closing gates.
+Post-choice preservation passed **41/41 checks** in `batch8-postchoice-verification.json`.
+
+**KL08 final decision record — accepted 2026-11-20**
+
+All 16 choices above are explicit user decisions, not inferred approval of recommendations. The
+compact contract below is subordinate to their detailed choices and immutable choice records:
+
+| Decisions | Chosen contract |
+| --- | --- |
+| D1 | Preserve entered event wall components across exporting hosts; floating stays zone-free. |
+| D2–D4 | Use real holiday-country days; require an explicit event zone; exclude whole occurrences for any positive-duration overlap. |
+| D5 | Include all starts on the final UI day, not following-day midnight; a qualifying occurrence may finish later. |
+| D6–D7 | Inclusive all-day UI end converts once to an exclusive model/export end; evaluate civil-day intervals in the explicit event zone, preserving date-only exclusion identity. |
+| D8 | Zero-duration events use half-open point containment. |
+| D9/D11 | Disclose and shift nonexistent named times by the actual gap size; shifted generated starts consume COUNT. |
+| D10 | Use the first repeated named local occurrence once. |
+| D12 | Timed recurrence preserves the resolved seed's real elapsed duration, not later end clocks. |
+| D13 | Keep a visible, editable 100-year UNTIL suggestion; it is neither a cap nor a coverage guarantee. |
+| D14 | Corrections require complete finite UNTIL/COUNT coverage; block an unsupported request before download, with no silent 2080 fallback or truncation. |
+| D15 | Automatically adopt inclusive semantics for legacy date-only UNTIL, with notice; preserve exact iCalendar cutoffs, wall holders and already-exclusive all-day ends. |
+| D16 | Block floating holiday-enabled export until explicitly edited; do not silently assign a zone or drop exclusions. |
+
+**Compatibility/implementation boundaries:** D1 changes host-dependent named output; D5/D15 can add
+final-day starts; D6 changes only the defined UI boundary, not already-exclusive public data. D12
+can change later timed end clocks to preserve real elapsed duration. D9/D11 requires representable
+shifted-start/count exceptions; D12 does not eliminate that requirement. D14
+rejects partial correction coverage, including for a suggested 100-year range. Existing preferences,
+timezone aliases, downloaded calendars and raw catalogue identity are not silently rewritten. No
+appointment persistence/import feature, numeric cap, trimmed timezone database, dependency choice or
+named-zone self-containment policy is selected. Unknown representations or unsupported transition/
+consumer cases must be surfaced at a future gate, not guessed from fixtures or declared universally
+verified. KL11's self-containment choice remains separate.
+
+**Required future implementation oracles:**
+- Real public form/model → recurrence/collision → serialized and consumed calendar paths must agree
+  across UTC, Europe/Berlin and America/Los_Angeles, with floating and date-only identity preserved.
+- Original occurrence DTSTART/EXDATE, whole-interval overlap, point boundaries and reasons must be
+  guarded independently of the unchanged raw 15-date/reason 2032 holiday catalogue oracle. Preserve
+  accepted I2/I3/KL06/I4/I5 sources, OnPush/rendered-behavior guards and their evidence.
+- Final-day 09:00, next-day midnight exclusion, overnight finish, exclusive all-day round trips,
+  first fall-back occurrence, actual 30/60-minute gap shifts, elapsed-duration ends and shifted COUNT
+  cardinality need consuming-calendar regression oracles, not only RRULE/EXDATE string presence.
+- UNTIL/COUNT/NEVER eligibility, full finite correction range, pre-download failure on an unsupported
+  request, visible 100-year suggestion, legacy date-only adoption notice and floating/holiday blocking
+  need explicit tests. Any intentional semantic-test change is separately scoped; KL08 rewrites none.
+
+**Measured pre-acceptance evidence:** batch1 preserves its diagnostic **76 checks: 72 passed, four failed**;
+52/52 authentication checks establish the observations' integrity, not repaired named-zone behavior.
+Subsequent independent example reports passed 49/49, 21/21, 230/230, 72/72, 126/126, 79/79 and 65/65.
+These are contract examples/source characterizations, not new unit/E2E runs or consuming-calendar
+proof. Final evidence names: `final-verification.json`, `evidence-seal.json` and `seal-verification.json`
+under `.git/duely-batch-20261120/kl08/`; acceptance was requested after preservation passed
+**105/105 checks** and seal verification passed **10/10 checks**, binding **155 sealed evidence files**.
+They bind all choice records, reviewed document snapshots, prior reports/logs and 12,297 protected
+input/prior-evidence hashes, including exact index bytes. Only this KL08 documentation section and
+new git-excluded KL08 evidence are in scope; source/tests/configuration/dependencies/personal notes
+and every prior evidence file remain untouched. No staging, commit or push.
+
+**Acceptance / authorized checkpoint — 2026-11-20:** "I accept KL08. Please commit all current changes."
+The final decision record is accepted; KL08 is DONE. The separate nine-file Git checkpoint above
+includes this acceptance and the inherited accepted source/spec work. The pre-acceptance evidence
+and failed observations are retained unchanged; new acceptance/commit verification records account
+explicitly for the authorized documentation, index and HEAD transitions. No new application/tests,
+backend/dependency choice, push or successor execution follows from acceptance or this commit.
+
+**Recommended next task — KL09-A1, PROPOSED and not started:** with KL08 accepted, separately approve
+a read-only shared-boundary/export-feasibility assessment before implementation. Use retained
+installed dependencies and disposable Docker copies to assess wall-holder → named-instant adapters,
+shifted-start COUNT/UNTIL encoding, elapsed/all-day intervals, original EXDATE identity and complete
+finite-range feasibility. Measure representability, performance and consumer limits, identify any
+remaining transition/oracle conflicts and propose bounded KL09/KL10/KL11 implementation scopes.
+No production repair, dependency/backend selection, test rewrite, numeric cap or Git step is implied.
+KL09/KL10/KL11 remain PROPOSED; approving or accepting KL08 does not launch any successor.
 
 <a id="kl09"></a>
 #### KL09 — Implement the chosen collision and EXDATE contract

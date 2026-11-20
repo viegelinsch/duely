@@ -7,7 +7,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
@@ -19,7 +19,7 @@ import { Subscription } from 'rxjs';
   selector: 'rac-impress',
   standalone: true,
   templateUrl: './legal.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./legal.component.scss']
 })
 export class LegalComponent implements OnDestroy {
@@ -27,7 +27,7 @@ export class LegalComponent implements OnDestroy {
   public content = '';
   private langChangeSub: Subscription;
 
-  constructor(private translate: TranslateService) {
+  constructor(private translate: TranslateService, private changeDetector: ChangeDetectorRef) {
     // The HTML string is assembled synchronously here, so instant() is required:
     // it returns the already-loaded translation immediately, whereas get() would
     // return an Observable and could not be interpolated into a plain string.
@@ -44,6 +44,7 @@ export class LegalComponent implements OnDestroy {
     this.content = `<h1>${this.translate.instant('LEGAL NOTICE')}</h1>
     ${this.translate.instant('LEGAL DEFAULT MESSAGE')}
     ${this.translate.instant('LEGAL EDIT HINT')}`;
+    this.changeDetector.markForCheck();
   }
 
 }
