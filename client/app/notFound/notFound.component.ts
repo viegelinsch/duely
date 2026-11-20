@@ -20,7 +20,7 @@ import { RouterLink } from '@angular/router';
   standalone: true,
   imports: [TranslatePipe, RouterLink],
   templateUrl: './notFound.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./notFound.component.scss']
 })
 export class NotFoundComponent {

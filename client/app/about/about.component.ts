@@ -21,7 +21,7 @@ import { RouterLink } from '@angular/router';
   standalone: true,
   imports: [TranslatePipe, MatButtonModule, RouterLink],
   templateUrl: './about.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./about.component.scss']
 })
 export class AboutComponent {

@@ -2,7 +2,13 @@
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
-accepted. Remedy selection and all successor remediation tasks remain separately gated and unapproved.
+accepted. The separately approved KL03-L1 config repair is verified, accepted and complete;
+its original six-diagnostic inventory is retained as history. The separately approved
+[KL03-L1-D1 read-only assessment](#kl03-l1-d1-assessment) is verified, accepted and complete.
+[KL03-L1-D1-I1](#kl03-l1-d1-i1) is verified, accepted and complete for About/NotFound;
+four other diagnostics remain OPEN. A six-file checkpoint is authorized, with I2 approved after that
+commit succeeds. No lint-policy change is selected. Other remediation tasks, dependency remedies and
+subsequent Git steps remain separately gated and unapproved.
 **Branch:** `dev-v2`. **Authored:** 2026-11-09 by Phase 13 (task #38), the closing phase of the
 Bootstrap-to-Material migration.
 
@@ -432,6 +438,13 @@ Root ESLint is already 10.14.0. The config header's ESLint-9 and `node10` descri
 "future A5" wording below are historical; live Node-side configs use `node16`. No rule changes
 or source-comment edits are included in KL01.
 
+**KL03-L1 superseding execution — 2026-11-20:** the umbrella presets are arrays, not direct rule
+maps. The [config-only repair](#kl03-l1) merges their entries and restores the intended tiers:
+13 published Angular TypeScript rules (12 active after the retained prefer-inject exception) and
+4 recommended template rules. Lint now exposes six existing Eager-strategy diagnostics; the older
+0E/7W result and 12/3 comment counts do not describe current Angular coverage. The config-only repair
+is accepted; the six diagnostics remain OPEN.
+
 Remediation: [KL05](#kl05), [KL19](#kl19) coherent dependency/configuration compatibility;
 [KL01](#kl01) checks historical ESLint-version wording.
 
@@ -583,6 +596,10 @@ Remediation: [KL21](#kl21) router tests, [KL20](#kl20) animations, [KL31](#kl31)
   `RouterTestingModule`.
 
 ### (c.8) The template-accessibility lint tier (11 rules) left DISABLED
+
+**KL03-L1 current qualification:** the four published recommended template rules are now active;
+the eleven accessibility rules remain excluded. The three-rule count below is historical, and no
+accessibility compliance claim follows from the config repair.
 
 Remediation: [KL28](#kl28), including approved standards and real interaction evidence.
 
@@ -1495,6 +1512,12 @@ this documentation checkpoint under separate explicit approval.
 KL03's assessment is `DONE`, individually approved and accepted on 2026-11-20
 [below](#kl03-evidence); remedy selection remains pending. KL02, KL04–KL40 and the retained M1
 identifier remain `PROPOSED`; the existing macOS acceptance remains deferred until separately approved.
+The separately approved [KL03-L1](#kl03-l1) config repair is `DONE`: implemented, verified and accepted
+on 2026-11-20, with six diagnostics OPEN at that checkpoint and no dependency or repair Git authority.
+[KL03-L1-D1's assessment](#kl03-l1-d1-assessment) is DONE and accepted; the separately approved
+[KL03-L1-D1-I1 implementation](#kl03-l1-d1-i1) is DONE and accepted for About/NotFound.
+App, Creator, Legal and Settings remain OPEN. I2 is approved only after the authorized checkpoint;
+App/Creator/Settings remediation and subsequent Git work remain unapproved.
 This section is the sole execution register for this remediation plan. Existing sections (a)–(m)
 remain the historical/risk record, and their plan links do not declare an issue fixed.
 
@@ -1539,7 +1562,51 @@ pending. Only this register is edited; new local evidence is retained under
 KL03's assessment is accepted and complete, including its documented verification limitations and
 unresolved findings. This does not select or implement a remedy, accept residual security risk or
 validate the mismatched scanner target. KL04/KL05, the Angular-lint follow-up and all other successors
-remain separately gated. No staging, commit or push is authorized; work remains paused.
+remained separately gated at assessment acceptance. That acceptance authorized no staging, commit,
+push or successor work; the later independent approvals below supersede only their named scopes.
+
+**KL03 documentation Git checkpoint — 2026-11-20:** the user stated, "Commit the accepted KL03
+documentation only; do not push." Only `docs/2026_KNOWN_LIMITATIONS.md` was staged and committed as
+`48f11f7` (`docs: record accepted KL03 security assessment`), before the lint repair began. The
+checkpoint changed one tracked file, preserved hooks and local evidence, and was not pushed. It
+includes the accepted assessment and its limitations, not the subsequent KL03-L1 work.
+
+**KL03-L1 authorization — 2026-11-20:** the user stated, "Approve KL03-L1 Angular lint repair,
+without dependency changes or Git operations." This separately approves restoring the intended
+recommended rule maps, Docker verification and its durable result record. It does not authorize
+application change-detection changes, rule suppression, dependency upgrades, staging or committing
+the repair. Those config/documentation changes remain unstaged and uncommitted; no successor starts.
+
+**KL03-L1 acceptance — 2026-11-20:** in response to the config-only repair acceptance question,
+the user stated, "I do accept." KL03-L1 is accepted and complete, with the six Eager-strategy
+diagnostics explicitly left OPEN for a separate decision. This does not make repository lint green,
+authorize change-detection edits or rule suppression, select a dependency remedy, grant a security
+risk waiver or authorize any repair Git step. Work remained paused until the separate assessment
+approval below; no diagnostic-remediation successor was authorized by config acceptance.
+
+**KL03-L1-D1 assessment authorization — 2026-11-20:** the user stated, "Approve the read-only KL03-L1-D1 assessment and documentation. No application, lint-policy, dependency or Git changes."
+This authorizes source/history/published-source inspection and this durable assessment only. It does
+not select OnPush migration, an Eager exception, dependency changes, staging, commit or push.
+All six findings were OPEN while the assessment awaited acceptance; approval is not result acceptance.
+The subsequent D1 acceptance and bounded I1 authorization are recorded next.
+New evidence is exclusively written under `.git/duely-batch-20261120/kl03-l1-d1/`.
+
+**D1 acceptance and I1 authorization — 2026-11-20:** the user stated, "I accept this assessment and approve KL03-L1-D1-I1".
+The read-only D1 assessment is accepted and complete. This separately authorizes explicit OnPush
+for About and NotFound, targeted rendered translation/navigation regression tests, isolated Docker
+gates/negative controls and the durable result record. It does not authorize changing App, Creator,
+Legal or Settings, dependencies, lint policy or date/form contracts. No staging, commit or push is
+authorized for I1; acceptance of a task does not grant its Git step. New evidence is exclusively
+written under `.git/duely-batch-20261120/kl03-l1-d1-i1/`; older evidence remains preserved.
+
+**I1 acceptance, checkpoint and conditional I2 authorization — 2026-11-20:** the user stated,
+"I accept KL03-L1-D1-I1. Please commit your changes. After that commit, I approve KL03-L1-D1-I2."
+I1 is accepted and complete. The authorized six-file checkpoint includes the previously accepted
+`eslint.config.js` repair, About/NotFound component/spec changes and this accepted result record.
+No push is requested. I2 starts only after the checkpoint succeeds, and authorizes Legal source/spec,
+notification-aware OnPush, mounted translation/load/teardown tests, isolated Docker gates/negative
+controls and documentation. Other components, dependencies, lint policy and date/form/export
+contracts remain outside its scope. No commit or push is authorized for subsequent I2 changes.
 
 Motto: **Keep stability, currency, and security in balance.** Severity, exposure, user-visible
 correctness and dependency impact precede cosmetic modernization or chasing the newest version.
@@ -1557,7 +1624,9 @@ correctness and dependency impact precede cosmetic modernization or chasing the 
 Each task has a status, owner, dependencies, sources, decision gate, scope, exit/evidence, attention
 trigger and commit step. The coordinator owns approvals, integration, manifests and provisioning.
 An approved task includes only its named scope and acceptance workflow. Nothing starts because it
-is next in the register. After completion, stop and request approval for any successor.
+is next in the register. Every task-ending response recommends a concrete next step, clearly
+separated from authorized execution, as requested by the user on 2026-11-20. After completion,
+stop and request approval for any successor.
 
 Independent read-only investigations or disjoint source candidates may run in parallel only in a
 named, approved batch. Shared-source changes and provisioning stay serialized. Any separately
@@ -1837,13 +1906,13 @@ or successor was triggered by acceptance or this documentation-only commit.
 
 <a id="kl03"></a>
 #### KL03 — Assess all audit findings and select evidence-based remediation
-- **Status:** DONE; assessment approved and accepted 2026-11-20. Remedy selection and implementation remain separately gated; no residual-risk acceptance or successors authorized. **Owner:** coordinator. **Needs:** KL01, satisfied.
+- **Status:** DONE; assessment approved and accepted 2026-11-20. Remedy selection and implementation remain separately gated; no residual-risk acceptance or successors authorized by that assessment approval. KL03-L1 has separate approval below. **Owner:** coordinator. **Needs:** KL01, satisfied.
 - **Sources:** (d.2/d.5/d.6), (b.3), (m.1); manifests, lockfile, Dockerfile and [explicit 18-finding audit scope](#audit-remediation).
 - **Decision gate:** Present current advisory/CVE identities, affected versions, reachability and a costed alternatives/downgrade-impact comparison for both root npm advisories; ask which remedy to implement and about urgency or any residual-risk acceptance. npm fixAvailable is not proof that downgrades are necessary or compatible. Scanner totals alone do not prove exploitability; base-image findings are not all noise.
 - **Scope:** Map all 15 moderate tooling and 3 low holiday-chain package findings to affected instances/parents and implementation tasks. Compare upstream/parent upgrades, supported backports, narrow overrides, owned patches/forks, replacement/removal and older releases using the shared assessment requirements. Candidate resolution/reproductions occur only in disposable Docker task areas after task approval; no main-tree install/change. Separate development, installed production dependencies, emitted browser code, Electron's embedded runtime, and OS/npm components; develop choices for KL04/KL05/KL13/KL14/KL17.
 - **Exit/evidence:** Complete 18-finding disposition ledger, baseline/candidate dependency and audit identities, documented compatibility/security/data/support consequences and rejected alternatives, recommended implementation/gates and approved decisions. Unselected/blocked entries stay open with owner/mitigation/revisit trigger; assessment completion does not mean remediation completion.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, risk acceptance or remedy choices; explain the needed response.
-- **Commit:** After separate explicit approval and acceptance, commit the security assessment and approved decisions under the commit contract. No staging/commit/push is authorized by the current assessment approval.
+- **Commit:** Accepted assessment committed as `48f11f7` under separate explicit documentation-only approval on 2026-11-20. No push; the approval excludes subsequent KL03-L1 config/documentation work.
 
 <a id="kl03-evidence"></a>
 ##### KL03 assessment record — 2026-11-20, accepted; remedy choices pending
@@ -1984,7 +2053,8 @@ v11; bounded timings alone do not validate a security fix. No unambiguous adviso
 regression was established. KL05 must use the upstream regression plus deliberate failure control;
 an audit's version-range exclusion is not substitute exploit/parity evidence.
 
-**New finding KL03-L1 — inactive Angular-specific lint rules, OPEN.** Baseline and supported
+**KL03 discovery — KL03-L1, OPEN at assessment; superseded by the [config repair](#kl03-l1).**
+Baseline and supported
 candidate both show angular-eslint **22.6.0**'s `configs.tsRecommended` and
 `configs.templateRecommended` as arrays. `eslint.config.js` reads `.rules` from the arrays rather
 than merging their entries; both maps are undefined and spreading them silently adds no rules.
@@ -2045,8 +2115,10 @@ record, not freshly reproduced or called green.
 Pending separate user decisions: whether to select the recommended supported lint upgrades for a
 **separately approved KL05**, keeping six packager findings OPEN rather than silently deferred;
 choose further packager assessment or explicit containment/deferral with owner and revisit date;
-and decide whether to separately authorize the Angular-lint follow-up and KL04 image work.
-No recommended follow-up begins automatically, and no Git step is included.
+and decide whether to separately authorize KL04 image work. The Angular-lint follow-up now has its
+own approval/result [below](#kl03-l1); that does not select a KL05 dependency remedy.
+No recommended follow-up begins automatically. Only the accepted KL03 documentation received the
+separate Git checkpoint recorded above; no repair Git step is authorized.
 
 **Documentation verification.** `final-document-verification.json` retains 149 passing Docker-only
 checks of the pre-acceptance record: the eighteen ledger rows and dispositions, audit/candidate totals,
@@ -2055,6 +2127,325 @@ counts/platform discrepancy, local anchors and unchanged selected input hashes.
 `acceptance-verification.json` records the acceptance-status update and unchanged selected inputs;
 earlier evidence is preserved. These validate documentation against retained evidence, not
 implementation, exploit-regression, image or full application acceptance.
+
+<a id="kl03-l1"></a>
+#### KL03-L1 — Restore the intended Angular recommended lint tiers
+- **Status:** DONE; config-only repair approved, implemented, verified and accepted 2026-11-20. Six newly exposed diagnostics remain OPEN, not suppressed or behaviorally repaired. **Owner:** coordinator. **Needs:** accepted KL03, satisfied.
+- **Sources:** KL03-L1 discovery, (b.12), (c.6/c.8); `eslint.config.js`, published angular-eslint 22.6.0 presets and the new task-specific evidence below.
+- **Decision gate:** Accept the config-only repair independently from deciding how to handle the six Eager-strategy diagnostics. No OnPush migration, changed rule policy, dependency update or inherited green-lint claim is approved.
+- **Scope:** Merge only `configs.tsRecommended` and `configs.templateRecommended` through the existing helper; preserve parsers, plugin registrations, globs, typed rules, prefer-inject off and accessibility excluded. Application sources and manifests remain unchanged.
+- **Exit/evidence:** Verify effective published rule maps, baseline versus repaired diagnostics, real TypeScript/template controls, existing warning parity, strict installation/tree and four type projects in Docker; retain exact config snapshots, input hashes and every new diagnostic.
+- **Attention:** Play the configured attention sound for acceptance or a separately requested behavior/policy decision, not routine verification progress.
+- **Commit:** Not authorized. The earlier documentation-only `48f11f7` checkpoint excludes this config repair and its result record. No staging, commit or push for KL03-L1.
+
+##### KL03-L1 execution record — 2026-11-20, accepted
+
+**Outcome:** DONE; config-only repair accepted by the user ("I do accept."), with all six
+Eager-strategy diagnostics remaining OPEN. Acceptance does not authorize their remediation or Git work.
+
+**Verified repair, not a green repository lint gate.** Only the two Angular preset expressions in
+`eslint.config.js` changed: both array presets are reduced by `mergePresetRules()`. The reconstructed
+pre-repair config matches KL03's exact SHA-256
+`50362c539edb6e0ed4bb80b4b017bceaeecc8d2c19eb1c465d9344014ae5cf47`.
+The published TypeScript map has **13** Angular rules; **12** remain active after prefer-inject is
+explicitly kept off, including the published lifecycle-interface warning. All **4** recommended
+template rules are active: banana-in-box, eqeqeq, no-negated-async and prefer-control-flow.
+The **11** accessibility rules stay absent. Historical 12/3 code-comment counts were not used as
+an acceptance oracle; effective maps were compared with the installed published presets.
+
+**Docker gates:** one disposable Linux arm64 container from the previously pinned Node base
+(Node **26.13.1**), with read-only workspace and isolated `/tmp/kl03-l1` source/dependencies.
+`npm ci --ignore-scripts --strict-peer-deps --engine-strict --no-audit --no-fund` and the full installed
+tree each exit **0**; no tree problems. All four `tsc --noEmit` projects (app, spec, server, Electron)
+exit **0**. Lifecycle scripts were unnecessary for config verification and deliberately disabled;
+no full binary provisioning, unit/build/E2E/browser/GUI/deb or fresh security scan is claimed.
+
+The exact pre-repair config reproduces lint **exit 0 / 0E / 7W**. The repaired config reports
+**exit 1 / 6E / 7W**; all six new errors are
+`@angular-eslint/prefer-on-push-component-change-detection`. The seven existing deprecation
+warnings retain their paths, rule identities, messages and positions. Ordinary type-aware maps and
+parser options are unchanged; Angular rules remain excluded from non-client TypeScript.
+
+**Non-vacuous controls:** an aliased Angular `@Input` fails under no-input-rename only after the
+repair. Invalid equality, reversed banana binding and negated-async templates now fail under their
+actual recommended rules, without parser failures; the broken config misses all four targeted
+violations. Valid TypeScript/template counterparts pass. Unsafe member access fails under the
+ordinary typed rule before and after repair; a missing-alt template still passes because the
+accessibility tier remains deliberately excluded. All **73** configuration-verification assertions
+pass. This does not reinterpret the repaired repository lint's exit **1** as a passing lint gate.
+
+**KL03-L1-D1 — Eager-strategy diagnostics, OPEN.** All six diagnostics point to existing
+`changeDetection: ChangeDetectionStrategy.Eager` metadata, severity **error**, column **44**:
+
+| Component source | Line | Disposition |
+|---|---:|---|
+| `client/app/about/about.component.ts` | 24 | OPEN |
+| `client/app/app.component.ts` | 35 | OPEN |
+| `client/app/creator/creator.component.ts` | 35 | OPEN |
+| `client/app/legal/legal.component.ts` | 22 | OPEN |
+| `client/app/notFound/notFound.component.ts` | 23 | OPEN |
+| `client/app/settings/settings.component.ts` | 42 | OPEN |
+
+Coordinator owns the diagnostic inventory; revisit before claiming green lint or complete KL05
+acceptance. Keep the published rule and current application behavior unchanged pending a separate
+user decision. Retaining visible errors is not a risk waiver or rule suppression. A future OnPush
+change needs its own approved behavioral/safety-net scope; config repair does not establish that
+forms, programmatic updates or asynchronous notifications are safe under a different strategy.
+No application-source edits or blanket disable/inline suppression were made.
+
+**Evidence/preservation:** `.git/duely-batch-20261120/kl03-l1/` retains the verification harness,
+exact baseline/repaired config snapshots, strict-install/tree/lint/type stdout/stderr, effective
+rule/control JSON and `verification-summary.json` with all new diagnostics and 73 assertions.
+`final-document-verification.json` retains 69 passing checks of the pre-acceptance summary and
+unchanged dependency/config inputs other than the approved ESLint repair.
+`acceptance-verification.json` records the subsequent acceptance-status update and unchanged inputs;
+earlier verification remains preserved. Root/secondary manifests, lock and Docker configuration
+remain byte-identical; older KL03 evidence, captures and distributions were not rewritten.
+Only `eslint.config.js` and this result record changed after the documentation checkpoint; both
+remain unstaged/uncommitted. Config-only acceptance is recorded; KL05/KL04 and diagnostic-remediation
+work have not started. No successor or further Git action follows automatically.
+
+<a id="kl03-l1-d1-assessment"></a>
+##### KL03-L1-D1 — Read-only Eager-strategy assessment, 2026-11-20
+
+- **Status:** DONE; read-only assessment verified and accepted 2026-11-20. KL03-L1's six
+  diagnostic findings were OPEN at assessment completion; the separately approved I1 supersedes
+  only its named About/NotFound scope after verification, not assessment history.
+- **Owner/needs:** coordinator; accepted KL03-L1 and the separate D1 assessment approval above.
+- **Scope:** assess provenance, notification ownership, existing coverage and per-component
+  alternatives; document recommendations. No application, lint-policy, dependency or Git changes.
+- **Decision gate:** assessment accepted; I1 separately approved for About/NotFound. Other
+  implementations or justified exceptions need separate approval. No lint exception has been selected.
+- **Exit/evidence:** source/history and lock-integrity package inspection; unchanged-input and
+  documentation verification. This is not a fresh lint/test/build run or an OnPush prototype.
+- **Attention:** configured sound when acceptance, a remedy decision or help is needed; every
+  task-ending response suggests how to proceed. Routine progress alone is silent.
+- **Commit:** not authorized. No staging, commit or push; earlier KL03-L1 edits remain uncommitted.
+
+**Provenance and semantics.** `git show 4e34d98 --` the six component sources shows the explicit
+Eager metadata and imports added in the 2026-11-11 Angular upgrade, replacing implicit strategies.
+The same commit adds the explicitly retained zone-based provider in `app.config.ts:54`; its header
+explains preservation of promise-driven rendering. This is consistent with Angular 22's compatibility
+migration, not evidence that somebody selected Eager for each component on performance grounds.
+No separate per-component design decision is established by that combined commit.
+
+Exact published sources from the unchanged lock were inspected **without installation** in Docker:
+Angular core/router **22.2.5**, ngx-translate core **18.1.0**, angular-eslint plugin **22.6.0**.
+All four archives match their lockfile SHA-512 integrity. Retained core declarations state that OnPush
+is the default and that Eager and deprecated Default have the same enum value. **Deleting Eager
+metadata is an OnPush behavioral change, not a no-op or an acceptable shortcut.** The actual lint
+rule is `meta.type: 'suggestion'`; its rationale says the v22 migration adds Eager to preserve earlier
+behavior and explicitly warns that adopting OnPush needs deliberate verification. Error severity
+reflects current lint policy, not a demonstrated application defect or measured performance problem.
+
+New inputs, Angular-handled subtree events, template-read signals and explicit marks are relevant
+OnPush notification paths. A zone-driven traversal alone does not make an unmarked OnPush view
+refresh. In-place mutation in a handled click is **not**, by itself, proof that Eager is required.
+Conversely, a plain promise/subscription assignment does not, by itself, notify an OnPush view.
+
+The pinned ngx-translate pipe reads a cached `translate() signal` during template evaluation
+(`ngx-translate-core-ngx-translate-core.mjs.txt:1290–1303`, service computed signal `:808–813`);
+do not carry forward old pipe-subscription/markForCheck explanations from other versions.
+Pinned RouterOutlet activation explicitly marks for check
+(`angular-router-_router-chunk.mjs.txt:1532–1549`). These are notification mechanisms, not observed
+proof that every Duely route or asynchronous load passes under an altered strategy.
+
+**Per-component recommendation.** Paths below are under `client/app/`; effort is a relative,
+unmeasured estimate including regression coverage, not a performance claim or implementation approval.
+
+| Component | Current update boundary and source | Coverage gap | Recommended direction / effort |
+|---|---|---|---|
+| About | `about/about.component.ts:19–29`: no local mutable template fields; `about/about.component.html:10,20,33,44` uses TranslatePipe and Back RouterLink. | Spec `:25–28` only checks creation; no mounted locale/loader or navigation assertion. | Explicit OnPush candidate after rendered translation/navigation guards. Low. |
+| NotFound | `notFound/notFound.component.ts:18–28`: no local mutable fields; template `:3–7` uses TranslatePipe and root RouterLink. | Spec `:25–28` only checks creation; no route or live-translation assertion. | Explicit OnPush candidate with actual unknown-route and Back guards. Low. |
+| App | `app.component.ts:44–49` starts translation loading and applies theme; shell template `:3–15` uses RouterOutlet, links and TranslatePipe. Theme writes document-root attributes (`theme/theme.service.ts:31–34`), not shell-bound state. | `app.component.spec.ts:42–55` constructs App without rendering its fixture; its navigation assertion calls Settings.goHome, not shell links/outlet activation. | Separate root-level OnPush candidate: verify Eager descendants' async startup as well as routes, cold/warm translations and settings-driven locale/theme changes. Keep Eager if that contract is unproven. Medium. |
+| Legal | `legal/legal.component.ts:27–46`: onLangChange subscribes and rebuilds a plain string with instant(); template `:3` binds innerHTML, with no TranslatePipe/signal or explicit mark. | Spec `:25–27` only checks creation; no delayed-load, mounted language-change or subscription-teardown test. | Do not metadata-only migrate. Proposed explicit OnPush plus notification after content rebuilding, retaining instant() and unsubscribe. Medium. |
+| Settings | `settings/settings.component.ts:62–98,159–239`: synchronous form initialization, plain lists/visibility flags, programmatic control resets; template `:14,43,51,115–116` binds submit/change/cancel events. No valueChanges subscriptions are present here. | Spec `:27–30` only checks creation. Existing E2E has timezone persistence and locale labels, not complete country/state/region, save/cancel or eventless-update coverage. | Characterize actual UI and programmatic paths before explicit OnPush; add notifications only where needed. Reactive forms alone do not justify Eager. Medium. |
+| Creator | `creator/creator.component.ts:49–55` assigns appointments in a promise callback without a mark; service `:74–95` resolves the shared events array and mutates it via push/splice. Template `:3–32,38–65` renders forms, visibility, collision rows and debug JSON; child forms remain OnPush. | Spec `:39–54` checks the array, not no-click rendered initialization; positive export remains historically red and spies on a different service injector. Existing E2E already checks real ICS downloads/recurrence/exclusions; coverage is not wholly absent. | Preserve Eager for now; KL06 safety net first, then separately scoped explicit-notification/OnPush work. High. |
+
+**Tests required before any future migration acceptance.** First characterize Eager behavior, then
+verify the selected candidate using real application scheduling. Creation truthiness, a model-only
+assertion, a test-only strategy override or forced `fixture.detectChanges()` after the assessed async
+write cannot establish notification correctness. Initial rendering may be explicit in unit setup;
+subsequent updates must be observed without a compensating click or manual refresh. Use actual
+zone-based configuration and a rendered host/root where needed; keep broader baseline failures named.
+
+- About/NotFound: non-key translated text in EN/DE, loader completing after first paint, language
+  switching on the same mounted view, Back reaching the intended root/redirect. Initial route visibility
+  alone cannot test live translations.
+- App: actual shell rendering, empty/populated-storage redirect, lazy Settings/About/Legal/NotFound
+  activation via shell links and programmatic router navigation, translation completion/live language
+  changes and persisted theme application. An OnPush root test also checks Eager descendants'
+  promise-driven startup, so this task is not inferred safe from absent local fields alone.
+- Legal: deferred translation load and live language switching update rendered innerHTML without
+  user events; switching again after destroy must not rebuild content. A notification-removal negative
+  control must fail the mounted-view assertion, without incidental ancestor updates masking it.
+- Settings: persisted country/state/region initialization; real native changes through each cascade,
+  no-state/no-region branches, retained/reset control values and visibility; form-driven save/reopen
+  preserves timezone, language, theme/debug and calendar metadata, while cancel preserves storage.
+  Exercise only supported programmatic paths, including control resets; do not assume every bare
+  setValue requires a new contract. Preserve present cascade behavior, even if a separate defect is
+  discovered; pause rather than fold a holiday-data/form redesign into this migration.
+- Creator: settle translations **before** route activation as well as testing cold loading, and verify
+  the first form appears after its promise resolves **without any click**. A language-signal refresh
+  must not accidentally mask a missing promise notification. Also test add/remove/collapse/reopen,
+  shared-array/service consistency, child validation, recurrence/UNTIL/alarms, debug and collision
+  presentation, plus actual exported model values. Preserve the independent 2032 oracle and existing
+  time/EXDATE/all-day contracts; no date-semantic or form-binding change is included.
+
+**Alternatives and successor scopes — assessment proposals.** I1 was subsequently approved by
+separate user authorization above; I2–I5 remain UNAPPROVED. Prefer explicit OnPush where
+safe: the active rule permits it (`allowExplicitOnPush: true`) and intent stays visible. Omitting
+metadata has the same current behavior but obscures the chosen migration. Retaining Eager with a
+component-specific justified lint exception is an alternative **policy decision**, not a fix performed
+here. If selected later, record the exact component, notification reason, tests, owner and revisit
+trigger; never globally disable the rule, lower all findings to warnings or evade its selector merely
+to obtain green lint. Leaving all six visible errors OPEN was the assessment-time disposition;
+the separately verified I1 result below supersedes About/NotFound only.
+
+| Proposed task | Dependencies / bounded implementation and exit | Approval/commit boundary |
+|---|---|---|
+| KL03-L1-D1-I1 — Presentational pages | Accepted D1 assessment; About and NotFound only, their rendered translation/navigation guards. App/Creator/Legal/Settings metadata unchanged. Measured lint delta: 6 errors to 4, same seven prior warnings; see result below. | DONE, verified and accepted 2026-11-20; coordinator-owned. Included in the subsequently authorized six-file checkpoint, not inherited Git authority. |
+| KL03-L1-D1-I2 — Legal notification ownership | Accepted D1 assessment; Legal source/spec only, explicit mark after content rebuild and OnPush, preserving translation/string/teardown semantics. Mounted language/load tests and notification-removal negative control required. | Conditionally APPROVED after the authorized checkpoint succeeds; coordinator-owned. No global policy or DI/signals modernization; its subsequent Git step remains separately gated. |
+| KL03-L1-D1-I3 — Settings change-detection safety | Accepted D1 assessment; Settings source/spec and targeted UI guards only, characterize cascades and persistence first, then OnPush/necessary marks. Stop on behavior-contract conflicts. No holiday-backend/cascade cleanup. | PROPOSED, coordinator-owned; separately approve characterization and migration scope. No dependency or Git authority inherited. |
+| KL03-L1-D1-I4 — Creator notification-aware migration | Accepted KL06 positive export safety net and D1 assessment first. Preserve shared model/form/export behavior; notify after async initialization, test real routed startup and child flows above. Coordinate with KL12; its complete refactor is not automatically a prerequisite or included. | PROPOSED, coordinator-owned; separate source/test approval after safety net. No production revalidation, dual-binding removal, zoneless migration or Git step by inference. |
+| KL03-L1-D1-I5 — Application-shell strategy | Accepted D1 assessment; App source/spec and real-root routing/translation/theme guards, especially Eager Creator startup with settled translations. If an unnotified descendant prevents a safe root migration, keep App Eager and revisit after the relevant accepted descendant repair (including I4 if needed), without expanding source scope. | PROPOSED, coordinator-owned; separate root-level approval. No implicit Creator patch, zone-provider change, dependency or Git authority. |
+
+I1 is separately approved, not an approved parallel batch or authority for an automatic successor.
+I2/I3/I4/I5 may instead remain open while priority security work proceeds under separate approval.
+KL05 need not silently take ownership of these behavioral changes: any continued lint baseline must
+retain precise OPEN diagnostics and cannot be described as green or as full diagnostic remediation.
+
+**Assessment-only evidence and limits (historical).** New records under `.git/duely-batch-20261120/kl03-l1-d1/` include
+`assess.mjs`, `entry-snapshot.json`, the pre-assessment document snapshot, `source-findings.json`,
+`package-source-inspection.json`, retained published declarations/runtime/rule source and
+`document-verification.json`. The unchanged-input inventory covers **11,679 files**, including
+application/test/configuration sources, prior KL01/KL03/KL03-L1 evidence, captures/distributions and
+Git HEAD/index/ref/log state; the explicitly protected personal notes are excluded and never read.
+The four archive-integrity checks pass; no main-tree dependencies are installed or changed.
+Docker uses the previously pinned arm64 Node base, Node **26.13.1**, with read-only workspace and
+only this task's evidence mount writable; records use exclusive writes. Earlier evidence is preserved.
+
+This assessment identifies static notification mechanisms and coverage gaps, **not reproduced
+OnPush regressions**, a performance measurement, a new green gate or security-risk acceptance.
+At assessment completion, KL03-L1's last measured lint was **exit 1 / 6E / 7W**. No npm install/resolution, fresh lint,
+type/unit/build/E2E/browser/desktop/audit/scanner run or application behavior change is claimed.
+Only this document changed in the tracked worktree during D1; the existing ESLint repair is unchanged.
+
+**Assessment-time suggested next step (satisfied for I1):** accept this assessment, then separately
+approve **KL03-L1-D1-I1** for the smallest incremental migration scope. The user did both above.
+Keep App/Legal/Settings/Creator findings OPEN pending their own gates; prioritize **KL06 before I4**.
+A narrowly documented Eager-policy exception remains an alternative separately approved decision.
+Assessment acceptance alone authorizes no remedy, security/dependency successor or Git operation.
+
+<a id="kl03-l1-d1-i1"></a>
+##### KL03-L1-D1-I1 — About/NotFound OnPush implementation, 2026-11-20
+
+- **Status:** DONE; implementation verified and accepted 2026-11-20.
+- **Owner/needs:** coordinator; accepted D1 assessment and the explicit I1 approval above, satisfied.
+- **Scope:** About/NotFound metadata, their existing spec files, isolated Docker gates/controls and
+  this result record only. No application-shell, Creator, Legal, Settings, dependency or lint-policy edit.
+- **Decision gate:** implementation accepted by the user. Four other findings remain OPEN;
+  I2's separate approval becomes active only after the authorized checkpoint succeeds.
+- **Attention:** configured sound accompanied the acceptance request; acceptance is now recorded.
+- **Commit:** subsequently authorized in the user's latest request: the six-file checkpoint includes
+  accepted ESLint, About/NotFound and documentation changes. No push or subsequent I2 commit is authorized.
+
+**Implemented change.** Each component changes only explicit `ChangeDetectionStrategy.Eager` to
+`ChangeDetectionStrategy.OnPush`. Constructors, imports, templates, styles, routes and production
+providers are unchanged. No manual marks, signals/DI rewrite or metadata omission were needed.
+The existing creation tests are retained, including the historical NotFound suite name.
+
+Each existing spec adds **four** rendered tests (**eight** new tests total): deferred EN loading after
+first paint followed by DE loading; mounted EN → DE → EN switching; and Back reaching either the real
+Settings redirect with empty storage or the rendered Creator with persisted settings. NotFound also
+exercises actual wildcard → `/404` routing. Tests use real dictionaries, `RouterTestingHarness`, actual
+routes/guard/storage, the zone-based provider and production icon/native-date-adapter wiring.
+They restore the settings key after each test. Destination assertions require a real native control;
+selectors do not depend on the expected link URL. After asynchronous writes, tests await scheduling,
+without a compensating click, fixture refresh or strategy override.
+
+**Measured final-source Docker gates.** Verification uses Linux arm64, Node **26.13.1**, from the
+unchanged pinned `node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc`.
+Workspace is read-only; source/dependencies and build output are disposable container paths, with only
+this task's evidence mount writable. Initial and final-source runs each use an isolated strict install;
+no host Node/npm execution, dependency installation or distribution replacement occurred.
+
+| Gate | Measured result |
+|---|---|
+| `npm ci --ignore-scripts --strict-peer-deps --engine-strict --no-audit --no-fund`; `npm ls --all --json` | Both exit **0**, initial and final-source runs |
+| Original Eager/source-spec baseline lint | **exit 1 / 6E / 7W** |
+| Final OnPush candidate lint | **exit 1 / 4E / 7W**; original warning paths/rules/messages retained |
+| Original full unit baseline | **exit 1 / 2 failed / 131 passed / 133 total** |
+| Final full unit candidate | **exit 1 / 2 failed / 139 passed / 141 total**, same two named failing tests |
+| New targeted tests, actual OnPush sources | **exit 0 / 10 passed / 10 total** |
+| Same new tests with disposable Eager metadata | **exit 0 / 10 passed / 10 total** |
+| App/spec/server/Electron `tsc --noEmit` projects | All four exit **0** |
+| Angular development and production builds | Both exit **0**, output only under `/tmp` |
+| Recovery after template controls | **exit 0 / 10 passed / 10 total** |
+
+The unchanged full-unit failures are CollisionDetector's **2032 Lower Saxony/Augsburg raw-instant
+assertion** and CreatorComponent's **positive saveText/getICalString assertion**. Exact test identities
+are compared, not just failure totals. They are not fixed, skipped or reinterpreted as passing.
+Creator's existing mixed ngModel/reactive-form warning remains visible. Production builds retain
+CommonJS warnings for file-saver, deepmerge and moment-timezone. Repository lint and full units
+remain red; passing bounded verification is not a green-repository claim.
+
+**Non-vacuous isolated controls.** Removing About's LICENSE pipe or NotFound's 404MESSAGE pipe
+causes exactly the two translation tests in that page to fail rendered-text assertions. Redirecting
+About's Back to `/legal` or NotFound's Back to `/about` causes exactly the two navigation tests to fail
+at the actual `Router.url` destination assertion, not a missing-link or setup error. Each control reports
+**exit 1 / 2 failed / 3 passed / 5 total**. Templates are restored before the passing recovery run.
+
+Additionally, a disposable impure snapshot pipe uses `untracked(() => translate.instant(key))` instead
+of the real pipe's reactive signal read. Under OnPush, deferred loading and mounted locale switching
+fail with stale text (**2 failed / 3 passed** per page). Under Eager, the identical snapshot-pipe tests
+pass (**5/5** per page). This demonstrates that auto-detection/zone traversal does not mask an
+unnotified OnPush child. Restoring the actual pipe/spec/source passes **5/5** per page again.
+These negative-control overrides exist only in disposable copies, never in application sources.
+
+**Superseding diagnostic disposition.** The earlier six-row KL03-L1 inventory is preserved as history.
+About and NotFound are resolved by the verified and accepted explicit-OnPush implementation.
+App, Creator, Legal and Settings remain OPEN under
+`@angular-eslint/prefer-on-push-component-change-detection`, severity error, column **44**:
+
+| Unchanged component source | Line | Disposition |
+|---|---:|---|
+| `client/app/app.component.ts` | 35 | OPEN |
+| `client/app/creator/creator.component.ts` | 35 | OPEN |
+| `client/app/legal/legal.component.ts` | 22 | OPEN |
+| `client/app/settings/settings.component.ts` | 42 | OPEN |
+
+**Retained failures and evidence.** `.git/duely-batch-20261120/kl03-l1-d1-i1/` preserves entry hashes,
+exact source/document snapshots, original attempt logs and verification scripts. The first targeted
+attempt failed two Creator-destination tests because test setup lacked the production date adapter;
+adding that provider repaired setup without mocking Creator or weakening the destination assertion.
+The original attempt-2 summary is not the final oracle: its failed-name parser returned empty arrays,
+and destination assertions were subsequently tightened. `final-run/runner.mjs` fails closed on two
+named baseline failures; `final-run/gate-summary.json` records **61 passing checks** on the final sources.
+
+The supplemental run's two reporting-count checks initially counted **40** polling assertion log
+entries as failed tests, instead of the **two** final failed-test reports. Runtime controls behaved as
+expected. The failed report is retained unchanged; `verify-controls.mjs` replays the same logs and
+corrects only those counts, adding exact navigation-test identities and input hashes.
+`final-run/corrected-supplemental-verification.json` records **54 passing checks** with that correction's
+provenance. No test assertion, runtime log or previous evidence was rewritten to obtain that result.
+`document-verification.json` binds the final source/gate hashes, acceptance status and unchanged
+nonapproved inputs/prior evidence; KL04 and the remaining register are preserved.
+
+Only the four approved component/spec files and this document changed during I1. The existing
+ESLint repair, manifests/lock, configuration, other components, date/form/export contracts, prior
+captures/distributions and Git HEAD/index/ref/log inputs are preserved. Personal notes remain
+excluded and untouched. Lifecycle scripts remain disabled; no browser/E2E, desktop/binary package,
+fresh audit/scanner, container-security improvement or performance benchmark is claimed.
+
+**Acceptance/checkpoint record:** the user accepted I1 and authorized the six-file commit above.
+`acceptance-precommit-verification.json` preserves the accepted document/source hashes and confirms
+unchanged nonapproved inputs; the earlier pre-acceptance verification remains preserved.
+
+**Suggested next step:** complete the authorized checkpoint, then execute the separately approved
+**KL03-L1-D1-I2** for Legal's explicit notification ownership and mounted-language/load/teardown guards.
+Keep I3–I5 unapproved; **KL06 must precede I4**. Subsequent Git checkpoints, dependency remedies and
+security successors require separate explicit authorization. No unapproved successor starts automatically.
 
 <a id="kl04"></a>
 #### KL04 — Mitigate production-image exposure

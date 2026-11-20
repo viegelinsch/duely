@@ -148,8 +148,10 @@ const tsRecommended = mergePresetRules(tseslint.configs.recommended);
 // package as flat configs. Only the rule maps are consumed; the parser and plugin
 // registrations stay wired up by hand below, so the tiers keep their measured
 // rule counts (12 TypeScript rules, 3 template rules).
-const ngTsRecommended = angularEslint.configs.tsRecommended.rules;
-const ngTemplateRecommended = angularEslint.configs.templateRecommended.rules;
+const ngTsRecommended = mergePresetRules(angularEslint.configs.tsRecommended);
+const ngTemplateRecommended = mergePresetRules(
+  angularEslint.configs.templateRecommended,
+);
 
 // Node globals available to an ESM script. `__dirname`, `require`, `module` and
 // `exports` are deliberately ABSENT from this list: they do not exist in ESM, so
