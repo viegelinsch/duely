@@ -1,8 +1,8 @@
 # Duely — Known Limitations
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
-remediation plan in [section (n)](#remediation-plan). KL01 is individually approved and ready for
-acceptance; all successor tasks remain unapproved.
+remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
+accepted. Remedy selection and all successor remediation tasks remain separately gated and unapproved.
 **Branch:** `dev-v2`. **Authored:** 2026-11-09 by Phase 13 (task #38), the closing phase of the
 Bootstrap-to-Material migration.
 
@@ -696,6 +696,15 @@ fresh audits. The old "only real remedy" upstream claim is not an architectural 
 KL13 may compare retention, replacement or a narrowly owned compatible patch, with parity and
 maintenance evidence. No new remedy, override or residual-risk acceptance is approved in KL01.
 
+**KL03 superseding observation — 2026-11-20:** GitHub withdrew
+[`GHSA-gcqx-w48m-w2h4`](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)
+(`CVE-2026-93753`) on 2026-11-16 because it does not describe a security vulnerability.
+The unchanged lock and a fresh production-only installation now audit at zero findings. This is an
+advisory withdrawal, not a package repair, audit suppression or new risk waiver. A security-driven
+holiday downgrade/patch/replacement is no longer recommended for this identity. The historical
+three rows remain accounted for in [KL03's ledger](#kl03-evidence); unrelated backend/data/CJS
+limitations and separately gated KL13/KL14 scopes are not automatically closed.
+
 - **WHAT.** `npm audit` reports `date-holidays` (low) → `date-holidays-parser` (low) → `deepmerge` (low,
   `GHSA-gcqx-w48m-w2h4`, prototype poisoning in `mergeObject()`). Upgrading date-holidays 3.27.0 →
   3.39.1 leaves the chain intact: the full audit reads 48 → 48, and npm's only proposed "fix" is
@@ -751,6 +760,15 @@ Remediation: [KL03](#kl03), [KL04](#kl04), [KL05](#kl05), [KL17](#kl17) for npm/
   next base-image bump" rule still governs them. The refresh was lockfile-only: `package.json` stayed
   byte-identical and exactly ten transitive patch bumps entered the lock, with no additions or
   removals. The full gate record is in `docs/TESTING_GUIDE.md` §4.
+- **KL03 REFRESH — 2026-11-20.** The unchanged root lock now audits at **14 moderate / 0 low**;
+  production scope and a disposable production-only installation each report **zero npm findings**.
+  Three old rows disappeared with the deepmerge advisory withdrawal; `@eslint/js` is no longer
+  propagated by current npm metadata, without changing its installed version or repairing the
+  still-affected ESLint/minimatch instance. Supported upstream lint upgrades are available. A fresh
+  Node-base scan report contains **53 high / 0 critical**, but its image identity/architecture differs
+  from the locally inspected arm64 base. It is not accepted arm64 or Duely production-image evidence.
+  [KL03](#kl03-evidence) records identities, candidates, exposure and gaps.
+  The old 18/3/54 counts remain historical, not current totals or an accepted remediation outcome.
 - **PLATFORM SCOPE.** Linux arm64 in the container images is measured end to end. Electron 45.2.3 embeds
   Node 24.22.2 / Chromium 156.0.8078.80, which `engines` (`^26.0.0`) cannot cover because the `electron`
   devDependency pins it; the packaged main process needs only `electron`, `fs`, `path` and `url`. macOS
@@ -1474,8 +1492,9 @@ configuration and historical artifact existence do not establish verified suppor
 **Published:** 2026-11-11. **Owner:** coordinator. **Task status:** KL01 is `DONE`,
 execution and recorded baseline accepted by the user on 2026-11-11; its Git step is included in
 this documentation checkpoint under separate explicit approval.
-KL02–KL40 and the retained M1 identifier remain `PROPOSED`; the existing macOS
-acceptance remains deferred until separately approved.
+KL03's assessment is `DONE`, individually approved and accepted on 2026-11-20
+[below](#kl03-evidence); remedy selection remains pending. KL02, KL04–KL40 and the retained M1
+identifier remain `PROPOSED`; the existing macOS acceptance remains deferred until separately approved.
 This section is the sole execution register for this remediation plan. Existing sections (a)–(m)
 remain the historical/risk record, and their plan links do not declare an issue fixed.
 
@@ -1507,6 +1526,20 @@ Git operations. The later Git checkpoint above includes this amendment. At amend
 ready for acceptance; it has since been accepted as recorded
 above. Its baseline and earlier preservation checks describe the pre-amendment state, not
 unchanged successor blocks after this authorized edit.
+
+**KL03 assessment authorization — 2026-11-20:** after requesting continuation, the user selected
+"KL03 assessment (Recommended)": refresh security findings in Docker, compare alternatives and
+downgrade consequences, and document the assessment. Disposable candidate resolution/reproduction
+is within KL03; main-tree dependency changes, implementation successors and Git operations are not.
+At authorization, remedy recommendations, task acceptance and any residual-risk decisions remained
+pending. Only this register is edited; new local evidence is retained under
+`.git/duely-batch-20261120/kl03/`.
+
+**KL03 assessment acceptance — 2026-11-20:** the user stated, "I do accept the KL03 assesment."
+KL03's assessment is accepted and complete, including its documented verification limitations and
+unresolved findings. This does not select or implement a remedy, accept residual security risk or
+validate the mismatched scanner target. KL04/KL05, the Angular-lint follow-up and all other successors
+remain separately gated. No staging, commit or push is authorized; work remains paused.
 
 Motto: **Keep stability, currency, and security in balance.** Severity, exposure, user-visible
 correctness and dependency impact precede cosmetic modernization or chasing the newest version.
@@ -1580,6 +1613,12 @@ additional vulnerabilities. npm propagates the two root advisories through depen
 remediating a root must account for every affected instance and propagated finding, not just totals.
 This is remediation work with explicit owners and approval gates, not automatic acceptance of the
 residual findings or a promise that a safe zero-finding solution already exists.
+
+**Current-count qualification — KL03, 2026-11-20:** 18 is the preserved KL01 package-finding
+baseline, not the current audit total. Its [18-row disposition ledger](#kl03-evidence) accounts for
+four registry/advisory-only removals and fourteen findings still reported in the unchanged tree.
+Withdrawn advisory identities are recorded as withdrawn, not silently repaired or deferred. The
+requirements below continue to govern every still-active finding and any proposed dependency change.
 
 | Root advisory and baseline package findings | Assessment and implementation ownership |
 |---|---|
@@ -1798,13 +1837,224 @@ or successor was triggered by acceptance or this documentation-only commit.
 
 <a id="kl03"></a>
 #### KL03 — Assess all audit findings and select evidence-based remediation
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL01.
+- **Status:** DONE; assessment approved and accepted 2026-11-20. Remedy selection and implementation remain separately gated; no residual-risk acceptance or successors authorized. **Owner:** coordinator. **Needs:** KL01, satisfied.
 - **Sources:** (d.2/d.5/d.6), (b.3), (m.1); manifests, lockfile, Dockerfile and [explicit 18-finding audit scope](#audit-remediation).
 - **Decision gate:** Present current advisory/CVE identities, affected versions, reachability and a costed alternatives/downgrade-impact comparison for both root npm advisories; ask which remedy to implement and about urgency or any residual-risk acceptance. npm fixAvailable is not proof that downgrades are necessary or compatible. Scanner totals alone do not prove exploitability; base-image findings are not all noise.
 - **Scope:** Map all 15 moderate tooling and 3 low holiday-chain package findings to affected instances/parents and implementation tasks. Compare upstream/parent upgrades, supported backports, narrow overrides, owned patches/forks, replacement/removal and older releases using the shared assessment requirements. Candidate resolution/reproductions occur only in disposable Docker task areas after task approval; no main-tree install/change. Separate development, installed production dependencies, emitted browser code, Electron's embedded runtime, and OS/npm components; develop choices for KL04/KL05/KL13/KL14/KL17.
 - **Exit/evidence:** Complete 18-finding disposition ledger, baseline/candidate dependency and audit identities, documented compatibility/security/data/support consequences and rejected alternatives, recommended implementation/gates and approved decisions. Unselected/blocked entries stay open with owner/mitigation/revisit trigger; assessment completion does not mean remediation completion.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, risk acceptance or remedy choices; explain the needed response.
-- **Commit:** After approval and acceptance, commit the security assessment and approved decisions under the commit contract.
+- **Commit:** After separate explicit approval and acceptance, commit the security assessment and approved decisions under the commit contract. No staging/commit/push is authorized by the current assessment approval.
+
+<a id="kl03-evidence"></a>
+##### KL03 assessment record — 2026-11-20, accepted; remedy choices pending
+
+**Outcome:** DONE; assessment accepted by the user on 2026-11-20, not remediation acceptance.
+Four historical findings have
+registry/advisory-only dispositions; fourteen remain reported in the main tree. A supported lint
+upgrade candidate removes eight of those fourteen in isolation, leaving six packager-chain findings.
+No application source, manifest, lock, configuration, test, distribution or capture was changed.
+No successor, staging, commit, push, external issue or risk waiver was performed.
+
+**Identity and execution boundary.** Source revision `17812707d7f4db62eb1dda62251e81dea88180a5`
+on `dev-v2`, clean at entry. The previously measured Duely images are absent locally; they were not
+rebuilt or replaced. Assessments ran in one-shot Linux arm64 containers from
+`node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc`
+(Node **26.13.1**, npm **11.20.0**, Debian **13.7**), with the workspace mounted read-only and
+candidates under disposable `/tmp` paths. Root manifest SHA-256 remains
+`79c5d95a7e27fca8fb9b71e9517666ab559bc47eb77c2b9ae5c9ccd53becbe12`; root lock remains
+`b1ba02913604cca0838e4def31ce27e4223cb1b3b86eca0cc6611a1d38fd9c68`. Secondary manifests,
+Docker configuration and lint configuration hashes are also unchanged.
+
+**Fresh audit reconciliation.** Copied-lock and freshly installed baseline controls agree:
+`npm audit --json` exits **1**, **0C/0H/14M/0L**; `npm audit --omit=dev --json` exits **0**, zero.
+A separate `npm ci --omit=dev --ignore-scripts --strict-peer-deps --engine-strict` installation,
+its production audit and `npm ls --omit=dev --all --json` all exit **0**, with zero audit findings
+and no tree problems. These are current npm results, not fresh production-image or browser acceptance.
+
+- `GHSA-g3hv-75wg-m249` / **CVE-2026-118764** remains active: minimatch `>=7.0.0 <11.0.1`,
+  first patched release **11.0.1**, current latest **11.0.9**. Affected instances remain **9.0.9**
+  and **10.2.6**; existing glob's **11.0.5** does not repair them.
+- `GHSA-gcqx-w48m-w2h4` / **CVE-2026-93753** was withdrawn at
+  **2026-11-16T18:55:38Z**. GitHub's current explanation is: "This advisory has been withdrawn
+  because it does not describe a security vulnerability." All three propagated holiday findings
+  disappear without changing `date-holidays` **3.39.1**, parser **3.7.0** or deepmerge **4.3.1**.
+- `@eslint/js` **10.0.1** is no longer propagated in the current registry audit. Its ESLint peer
+  range `^10.0.0` admits the newly fixed ESLint release, but the installed ESLint **10.14.0** still
+  has its own finding. No source repair or removal of that actual affected instance is inferred.
+  This accounts for **18 → 14**, with no new npm finding identity and no lock delta.
+
+**All eighteen original package findings.** Paths below are relative to `node_modules/`; the
+exceptional nested minimatch path is explicit. The portable table records immediate parent routes;
+`decision-support.json` retains every resolved instance, dependency/peer range and parent path.
+All moderate rows share the active minimatch advisory above; all low rows share the withdrawn
+identity. **U** = open in the main tree, absent only in the supported-upgrade candidate; **O** =
+open in both main tree and that candidate; **N** = unchanged package, no longer propagated by npm;
+**W** = advisory withdrawn, no security repair required for this identity. None is a new risk waiver.
+
+| Original package finding | Installed path / version | Parent route | Current disposition / owner |
+|---|---|---|---|
+| `@electron/universal` | `@electron/universal` 2.0.3 | app-builder-lib 26.18.1 | O; KL05 |
+| `@eslint/config-array` | `@eslint/config-array` 0.23.5 | eslint 10.14.0 | U; KL05 |
+| `@eslint/js` | `@eslint/js` 10.0.1 | root (its peer is eslint) | N; KL03 observation, KL05 guards the actual ESLint instance |
+| `@typescript-eslint/eslint-plugin` | `@typescript-eslint/eslint-plugin` 8.72.2 | typescript-eslint | U; KL05 |
+| `@typescript-eslint/parser` | `@typescript-eslint/parser` 8.72.2 | typescript-eslint | U; KL05 |
+| `@typescript-eslint/type-utils` | `@typescript-eslint/type-utils` 8.72.2 | eslint-plugin | U; KL05 |
+| `@typescript-eslint/typescript-estree` | `@typescript-eslint/typescript-estree` 8.72.2 | parser / utils / typescript-eslint | U; KL05 |
+| `@typescript-eslint/utils` | `@typescript-eslint/utils` 8.72.2 | typescript-eslint / angular-eslint family | U; KL05 |
+| `app-builder-lib` | `app-builder-lib` 26.18.1 | electron-builder / dmg / squirrel peer cycle | O; KL05 |
+| `date-holidays` | `date-holidays` 3.39.1 | root | W; KL03 records withdrawal; unrelated KL13 scope remains gated |
+| `date-holidays-parser` | `date-holidays-parser` 3.7.0 | date-holidays | W; same boundary |
+| `deepmerge` | `deepmerge` 4.3.1 | date-holidays-parser | W; same boundary |
+| `dmg-builder` | `dmg-builder` 26.18.1 | electron-builder / app-builder-lib peer | O; KL05 |
+| `electron-builder` | `electron-builder` 26.18.1 | root | O; KL05 |
+| `electron-builder-squirrel-windows` | `electron-builder-squirrel-windows` 26.18.1 | app-builder-lib peer | O; KL05 |
+| `eslint` | `eslint` 10.14.0 | root; tooling peers | U; KL05 |
+| `minimatch` | `minimatch` 10.2.6; `@electron/universal/node_modules/minimatch` 9.0.9 | app-builder-lib / eslint / config-array / typescript-estree; universal | O; lint callers repaired only in candidate, both packager instances remain; KL05 |
+| `typescript-eslint` | `typescript-eslint` 8.72.2 | root / angular-eslint peer | U; KL05 |
+
+**Open-finding ownership and revisit.** All U/O rows remain OPEN under coordinator/KL05 ownership;
+no containment or deferral policy is accepted here. Proposed interim mitigation is to exclude
+untrusted checkouts/configurations/plugins from privileged and release jobs while retaining strict
+locks and visible findings. Recheck compatible parent releases before any approved KL05 or release
+packaging run; obtain explicit user approval before recording DEFERRED or accepting residual risk.
+
+**Reachability and surface separation.** Source traces show minimatch used for repository-controlled
+ESLint/configuration/TypeScript file globs and packager include/exclude/architecture patterns, not a
+Duely browser/server endpoint accepting glob patterns. Inspected packager calls use `{ dot: true }`
+or `{ matchBase: true }`, not the advisory's `optimizationLevel >= 2`. Universal's route is macOS
+packaging, not a proven Linux runtime exploit. Untrusted checkouts/configurations/plugins remain a
+build-environment risk; this bounded reachability assessment is not an advisory waiver.
+
+The holiday parser's `Data.getRules()` resolves bundled rules and names; `utils.merge()` delegates
+to `deepmerge.all()`. Duely's `HolidayCatalogService.getPublicHolidays()` supplies locations,
+language and year, not custom rule datasets. The shipped browser/desktop frontend still imports
+date-holidays; advisory withdrawal does not remove its Moment/timezone/CJS footprint. Express's
+server code needs express/compression and built-ins, while the root production install includes the
+broader frontend tree. Removing unused server dependencies in KL04 would not change emitted
+browser/Electron code. Electron **45.2.3** is unchanged; its previously measured embedded Node
+**24.22.2** / Chromium **156.0.8078.80** are historical, not newly probed or certified by an npm audit.
+
+**Compared tooling alternatives and consequences.** Effort below is a planning estimate in
+coordinator days, not measured implementation time; acceptance work is included where stated.
+
+| Alternative | Verified evidence / trade-off | Recommendation and estimated effort |
+|---|---|---|
+| Supported lint parent upgrades | ESLint **10.15.0** requires minimatch `^11.0.5` and config-array `^0.23.6`; typescript-eslint **8.73.0** coherently moves its subpackages and typescript-estree to minimatch `^11.0.1`. Node 26, ESLint 10, TypeScript 6.0.3 and Angular 22 remain supported by the checked ranges. | Recommend for separately approved KL05; 0.5–1 day with strict lifecycle installs, broader gates and baseline comparison. Eight current package findings removed, six still open. |
+| Simple packager parent upgrade / supported backport | electron-builder's `v26` remains **26.18.1**, ahead of `latest` **26.18.0**; its next major is alpha. It pins universal **2.0.3**. Universal **3.0.6** removes minimatch but is outside the pinned major and is not a verified drop-in. The checked minimatch legacy-v9 **9.0.9** and 10.x releases are still affected; no supported fixed in-range backport was identified. | No compatible stable packager fix established. Recheck parent releases before KL05; do not downgrade to the misleading `latest` tag or infer platform support. |
+| Scoped minimatch 11.0.9 overrides | Two version-scoped parent overrides were tested for app-builder-lib 26.18.1 and universal 2.0.3. Resolution/ci exited 0, but the installed tree exited **1/ELSPROBLEMS**: universal's 9.0.9 and dir-compare's 3.1.5 were invalid. Six findings survived. Subtree scope also disturbed unaffected old minimatch consumers. | Reject this candidate as an implementation remedy. A genuinely controlled edge/owned-parent approach needs further assessment and package acceptance, estimated 1–2+ days; no global major override. |
+| Fresh npm-generated override tree | Strict resolution without reusing the lock failed **1/ERESOLVE** on an unrelated optional OXC chain: `@emnapi/core` **2.0.0-alpha.6** versus wasm-runtime **1.2.7**'s peer `^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3`. No valid candidate lock was produced. | Do not force peers, hand-edit optional nodes or blame this separate resolution conflict on the minimatch API. Preserve the accepted lock and the failed attempt. |
+| Owned v9/v10 security backport or parent fork | Would need upstream patch provenance, exact hashes, both resolved edges, retained APIs/glob semantics, reproducible installation and a meaningful advisory regression/negative control. No owned patch was built or verified. Audit may still report a patched version. | Possible further assessment, not an accepted fix; 2–4+ days plus release tracking/upkeep. Explicit patch/licence and still-reported-finding disposition required. |
+| Tool replacement/removal | Lint removal loses typed diagnostics; replacing ESLint/angular-eslint is a migration. Packager removal loses the measured deb workflow; swapping it requires installer/payload/licence/route/sandbox evidence and does not imply changing Electron. | Not a security-only shortcut; multi-day migration with a separately approved scope. |
+| npm's historical downgrades | ESLint **9.39.5** is explicitly registry-deprecated/unsupported. typescript-eslint **8.36.0** requires ESLint 8/9 and TypeScript `>=4.8.4 <5.9.0`, disjoint from Angular build's `>=6.0 <6.1`; its family would lose current compiler support. ESLint 9 alone is allowed by angular-eslint 22, so no fictitious Angular peer conflict is claimed. electron-builder **25.1.0**'s `node >=14` engine and `^25` parent ranges do not prove a fixed resolved tree, current Electron 45 compatibility, retained 26.x fixes or equivalent deb behavior. | Reject as the recommendation: supported lint fixes now exist, and no compatible net-security case establishes a necessary downgrade. Old candidates were metadata comparisons, not installed/accepted artifacts. A later downgrade recommendation would require the full lost-fix/API/platform/security inventory and acceptance specified above. |
+| Containment / wait for upstream | Keep untrusted build inputs out of privileged/release jobs, retain strict locks and visible advisories, and recheck compatible packager releases. This changes exposure policy, not vulnerable package versions. | Six packager findings may remain **OPEN** with coordinator/KL05 ownership. Any DEFERRED/residual-risk acceptance needs an explicit user decision and dated revisit trigger; none was granted here. |
+
+ESLint/typescript-eslint are MIT-licensed; minimatch 11.0.9 declares **BlueOak-1.0.0**, already
+present through glob. Candidate licence/provenance inventories still belong to implementation
+acceptance, especially for an owned patch or newly selected package edge. Rollback means restoring
+both pre-task manifest and lock from the preserved approved input pair, then strict reinstalling and
+rerunning affected gates; do not splice lock entries or reuse packaging evidence after packager changes.
+
+**Holiday alternatives after withdrawal.** Upstream remains date-holidays **3.39.1**, parser
+**3.7.0**, deepmerge **4.3.1**. For this withdrawn identity, retaining those packages requires no
+new vulnerability waiver. A patch/backport/override/fork offers no established security benefit now
+and introduces merge-semantics, provenance and maintenance obligations. Replacement/removal would
+still need country/state/region and locale parity, historical/future/DST coverage, recurrence/EXDATE
+and the independent 2032 data oracle. npm's historical **1.8.4** proposal switches parser to `^1.5.0`
+and js-yaml to `^3.14.0`; it was not installed or declared equivalent, supported or safe. Lost rule/data
+updates and its resolved advisories/API changes are unmeasured, with no current security reason to
+incur that investigation. Recommend **no security-driven holiday change** (zero implementation
+cost for this identity); backend/performance decisions stay with separately approved KL13/KL14.
+
+**Candidate gates and limitations.** Baseline and supported-upgrade installs used
+`npm ci --ignore-scripts --strict-peer-deps --engine-strict --no-audit --no-fund`; each exited 0,
+as did its full installed-tree check and all four `tsc --noEmit` projects (app, spec, server, Electron).
+Lifecycle scripts/downloads were intentionally disabled for assessment, so these are not full
+provisioning or packager acceptance. Both lint runs exit **0/0E/7W**, with the same seven warning
+paths/rules/positions; type-aware unsafe-access probes exit **1** in baseline and candidates.
+The supported candidate changes **17 lock locations** (14 existing-version changes and three
+new nested minimatch 11.0.9 locations); lock SHA-256 is
+`a79df5bd723b882cddde41c5aa7da43bdff1bd1884da867935ce37cdb8b744b1`.
+
+The rejected override candidate's four type checks/lint pass do **not** override its red dependency
+tree or six-finding audit. Its 1,386-case app-builder matching sample had no differences; the
+universal sample still resolved 9.0.9 on both sides and is **not** fixed-version parity evidence.
+Initial repeated `**/../` probes did not reproduce amplification. Instrumented standalone v9/v10/v11
+probes later observed **32,768 pre-second-phase entries** for eight `{a,b}/**/../` repeats, including
+v11; bounded timings alone do not validate a security fix. No unambiguous advisory pass/fail
+regression was established. KL05 must use the upstream regression plus deliberate failure control;
+an audit's version-range exclusion is not substitute exploit/parity evidence.
+
+**New finding KL03-L1 — inactive Angular-specific lint rules, OPEN.** Baseline and supported
+candidate both show angular-eslint **22.6.0**'s `configs.tsRecommended` and
+`configs.templateRecommended` as arrays. `eslint.config.js` reads `.rules` from the arrays rather
+than merging their entries; both maps are undefined and spreading them silently adds no rules.
+`ESLint.calculateConfigForFile()` confirms an empty template rule map. Invalid equality,
+reversed banana binding and negated-async probes all return zero errors. Ordinary type-aware
+TypeScript rules still operate, but the recorded 0E/7W result does not prove Angular-specific lint
+coverage. This predates the candidate upgrade and was not repaired in KL03. Coordinator owns a
+separately approved follow-up: merge only the intended Angular recommended rule maps, retain the
+explicit prefer-inject/accessibility decisions, measure every newly active diagnostic and prove
+real TypeScript/template negative controls. Keep open until approved and verified; revisit before
+claiming complete KL05 lint acceptance. No new implementation task is authorized by this observation.
+
+**OS/npm image assessment, separate from the eighteen.** The retained report identifies Trivy
+**0.76.2** (scanner image
+`sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb`) and creation time
+**2026-11-20T15:37:19Z**. Its requested artifact name references the pinned Node base above, but
+`Metadata.ImageConfig.architecture` is **amd64** and `Metadata.ImageID` is
+`sha256:bd57e13a3a218d2cdb81fa50f845db04886f1225c81cb5bba6431de7ba86ba84`.
+Local Docker inspection instead identifies the pinned base as **arm64**, image ID
+`sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc`.
+This unresolved target identity/architecture mismatch prevents accepting the report as a scan of
+the assessed arm64 base. Preserve it; KL04 must reconcile the exact platform/image identity and
+scan the actual approved production image before acceptance. No matching arm64 scan is claimed.
+
+The report contains **0 critical / 53 high / 118 medium / 68 low / 9 unknown** package/CVE rows.
+Highs are **47 Debian + 6 npm-bundled**, with fixed versions listed for **7** high rows. The arm64
+runtime inventory independently confirms npm bundles undici **6.28.0** and brace-expansion **5.0.9**;
+the report lists four high undici identities:
+CVE-2026-109383, CVE-2026-109869, CVE-2026-19534, CVE-2026-87018, and two brace-expansion
+identities, CVE-2026-102276 and CVE-2026-102278. The remaining fixed high row is zlib1g
+CVE-2026-85091. These are not the root application's npm findings, not necessarily distinct CVEs,
+and scanner exit **0** is its default reporting policy, not a clean security gate.
+
+This report does not establish the refreshed arm64 base's vulnerability totals or a measured
+exposure reduction. After resolving the target mismatch, recommend KL04 compare a supported
+base/npm refresh and a runtime without unused package-manager/root frontend dependencies,
+with CA certificates, non-root execution, compression, licences and Node healthcheck preserved.
+Estimated 1–2+ days with clean image builds, same-database before/after inventories/scans and runtime
+acceptance. No alternative image was declared available/compatible or selected. Historical Duely
+production-image 54-high evidence and this **unverified-target base report** with 53 highs differ
+in target/platform/date;
+no measured one-row production-image improvement or fresh deployed-image acceptance is claimed.
+KL04 owns the actual production image; KL17 owns any separately selected Electron runtime change.
+No native macOS/Windows work, new image build or embedded-runtime acceptance occurred.
+
+**Evidence and decisions still needed.** New evidence lives only in
+`.git/duely-batch-20261120/kl03/`: baseline/candidate scripts and command stdout/stderr, advisory
+responses/registry metadata, exact disposable manifests/locks, caller sources/hashes,
+`candidate-summary.json`, per-baseline/upstream probe summaries, `glob-probes-summary.json`,
+`node26-base-trivy.json` and `decision-support.json` with the full instance/parent ledger.
+The fresh-tree experiment's final missing-lock harness exception is retained; its two completed
+probe summaries remain usable, and no fresh-scoped candidate or successful run is invented.
+Earlier evidence was not rewritten. Unit/build/E2E/GUI/deb gates were not run: KL03 changes only
+documentation and presents resolution/type/lint assessment evidence, while implementation acceptance
+remains gated and needs provisioning. The historical expected-red unit baseline is unchanged as a
+record, not freshly reproduced or called green.
+
+Pending separate user decisions: whether to select the recommended supported lint upgrades for a
+**separately approved KL05**, keeping six packager findings OPEN rather than silently deferred;
+choose further packager assessment or explicit containment/deferral with owner and revisit date;
+and decide whether to separately authorize the Angular-lint follow-up and KL04 image work.
+No recommended follow-up begins automatically, and no Git step is included.
+
+**Documentation verification.** `final-document-verification.json` retains 149 passing Docker-only
+checks of the pre-acceptance record: the eighteen ledger rows and dispositions, audit/candidate totals,
+strict-install/tree/type results, warning parity, failed Angular-template controls, scan-report
+counts/platform discrepancy, local anchors and unchanged selected input hashes.
+`acceptance-verification.json` records the acceptance-status update and unchanged selected inputs;
+earlier evidence is preserved. These validate documentation against retained evidence, not
+implementation, exploit-regression, image or full application acceptance.
 
 <a id="kl04"></a>
 #### KL04 — Mitigate production-image exposure
