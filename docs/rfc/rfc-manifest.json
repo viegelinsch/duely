@@ -1,9 +1,24 @@
 {
-  "purpose": "Offline reference copies of the RFCs cited while assessing Duely's iCalendar export and its date/recurrence contracts. Kept so later sessions can quote the normative text without network access.",
+  "purpose": "Offline reference copies of the RFCs that govern Duely's iCalendar export, its time/date handling and the data formats it persists. Kept so later sessions can quote the normative text without network access.",
   "retrieved": "2026-11-21",
   "source": "https://www.rfc-editor.org/rfc/",
-  "retrieval": "HTTPS GET of the canonical plain-text rendition; the archive keeps the received bytes unmodified (no reflow, rewrap or line-ending conversion).",
+  "retrieval": "HTTPS GET of the canonical plain-text rendition; the archive keeps the received bytes unmodified (no reflow, rewrap, line-ending or BOM conversion).",
   "files": [
+    {
+      "file": "rfc3339.txt",
+      "rfc": 3339,
+      "title": "Date and Time on the Internet: Timestamps",
+      "author": "G. Klyne, C. Newman",
+      "published": "July 2002",
+      "category": "Standards Track",
+      "url": "https://www.rfc-editor.org/rfc/rfc3339.txt",
+      "bytes": 35064,
+      "lines": 1011,
+      "pages": 18,
+      "encoding": "ASCII",
+      "lineEndings": "LF as received",
+      "sha256": "9ab2b8864a85dca73a88f49b0927bc7bc85f596926e4fd1890905777924e700a"
+    },
     {
       "file": "rfc5545.txt",
       "rfc": 5545,
@@ -21,6 +36,46 @@
       "encoding": "ASCII",
       "lineEndings": "LF as received",
       "sha256": "c256f809479d98aa23d71bbd1658b3800ea9f13f41ca56e59c8d2de1b31cbfcb"
+    },
+    {
+      "file": "rfc5546.txt",
+      "rfc": 5546,
+      "title": "iCalendar Transport-Independent Interoperability Protocol (iTIP)",
+      "author": "C. Daboo, Ed.",
+      "published": "December 2009",
+      "category": "Standards Track",
+      "obsoletes": [
+        "2446"
+      ],
+      "updates": [
+        "5545"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc5546.txt",
+      "bytes": 318143,
+      "lines": 7451,
+      "pages": 133,
+      "encoding": "ASCII",
+      "lineEndings": "LF as received",
+      "sha256": "a7aad5fd02f4e226e09f5092f0e985131c66af530400b097a6c35bbba01b558a"
+    },
+    {
+      "file": "rfc5646.txt",
+      "rfc": 5646,
+      "title": "Tags for Identifying Languages",
+      "author": "A. Phillips, Ed., M. Davis, Ed.",
+      "published": "September 2009",
+      "category": "Best Current Practice",
+      "bcp": 47,
+      "obsoletes": [
+        "4646"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc5646.txt",
+      "bytes": 208592,
+      "lines": 4707,
+      "pages": 84,
+      "encoding": "ASCII",
+      "lineEndings": "LF as received",
+      "sha256": "5d9515f053163c80e7294a84d18217dc83471acc7caa9773da2ac40deeec8228"
     },
     {
       "file": "rfc6868.txt",
@@ -42,8 +97,176 @@
       "encoding": "ASCII",
       "lineEndings": "LF as received",
       "sha256": "f103a889a51b4a629b86a2c3369f16e4c858382899edfc80aeb8502421408e7c"
+    },
+    {
+      "file": "rfc7529.txt",
+      "rfc": 7529,
+      "title": "Non-Gregorian Recurrence Rules in the Internet Calendaring and Scheduling Core Object Specification (iCalendar)",
+      "author": "C. Daboo, G. Yakushev",
+      "published": "May 2015",
+      "category": "Standards Track",
+      "updates": [
+        "5545",
+        "6321",
+        "7265"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc7529.txt",
+      "bytes": 43124,
+      "lines": 1179,
+      "pages": 21,
+      "encoding": "ASCII",
+      "lineEndings": "LF as received",
+      "sha256": "cbb09fa4940a985336f1de808780b0c0ca34724caad5430b2f73feab1678c58a"
+    },
+    {
+      "file": "rfc7808.txt",
+      "rfc": 7808,
+      "title": "Time Zone Data Distribution Service",
+      "author": "M. Douglass, C. Daboo",
+      "published": "March 2016",
+      "category": "Standards Track",
+      "url": "https://www.rfc-editor.org/rfc/rfc7808.txt",
+      "bytes": 113582,
+      "lines": 3139,
+      "pages": 56,
+      "encoding": "ASCII",
+      "lineEndings": "LF as received",
+      "sha256": "2ec8a6e941fdbe3acb74a318deeb3b0dc5bb7dff3c138b6d71ba8da263a51dc0"
+    },
+    {
+      "file": "rfc7986.txt",
+      "rfc": 7986,
+      "title": "New Properties for iCalendar",
+      "author": "C. Daboo",
+      "published": "October 2016",
+      "category": "Standards Track",
+      "updates": [
+        "5545"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc7986.txt",
+      "bytes": 45686,
+      "lines": 1291,
+      "pages": 23,
+      "encoding": "ASCII",
+      "lineEndings": "LF as received",
+      "sha256": "c96820d16e0160ea9cdc48d4a8fbd5c1955ed85bf639703223a4946f0f27cc08"
+    },
+    {
+      "file": "rfc8259.txt",
+      "rfc": 8259,
+      "title": "The JavaScript Object Notation (JSON) Data Interchange Format",
+      "author": "T. Bray, Ed.",
+      "published": "December 2017",
+      "category": "Standards Track",
+      "obsoletes": [
+        "7159"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc8259.txt",
+      "bytes": 28360,
+      "lines": 899,
+      "pages": 16,
+      "encoding": "ASCII",
+      "lineEndings": "LF as received",
+      "sha256": "61a5378f4255c720beb2a4b4a63b29540147c140f36988bf086291989b4cd2d7"
+    },
+    {
+      "file": "rfc9073.txt",
+      "rfc": 9073,
+      "title": "Event Publishing Extensions to iCalendar",
+      "author": "M. Douglass",
+      "published": "August 2021",
+      "category": "Standards Track",
+      "updates": [
+        "5545"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc9073.txt",
+      "bytes": 59160,
+      "lines": 1453,
+      "pages": null,
+      "encoding": "UTF-8 with BOM",
+      "lineEndings": "LF as received",
+      "note": "Published in the page-less RFC format, so it has no [Page N] footers; line 8 carries trailing spaces in the received text.",
+      "sha256": "e9c518b210c60c9dfae14ef724942ea762b5bba9634aef7bf5a7d46e43ab6246"
+    },
+    {
+      "file": "rfc9074.txt",
+      "rfc": 9074,
+      "title": "\"VALARM\" Extensions for iCalendar",
+      "author": "C. Daboo, K. Murchison, Ed.",
+      "published": "August 2021",
+      "category": "Standards Track",
+      "updates": [
+        "5545"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc9074.txt",
+      "bytes": 32627,
+      "lines": 847,
+      "pages": null,
+      "encoding": "UTF-8 with BOM",
+      "lineEndings": "LF as received",
+      "note": "Published in the page-less RFC format, so it has no [Page N] footers.",
+      "sha256": "3725e9134263273b307f75b737525e6bf0e07d53cb2da8b40324855b6a1680ce"
+    },
+    {
+      "file": "rfc9557.txt",
+      "rfc": 9557,
+      "title": "Date and Time on the Internet: Timestamps with Additional Information",
+      "author": "U. Sharma, C. Bormann",
+      "published": "April 2024",
+      "category": "Standards Track",
+      "updates": [
+        "3339"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc9557.txt",
+      "bytes": 39113,
+      "lines": 886,
+      "pages": null,
+      "encoding": "UTF-8 with BOM",
+      "lineEndings": "LF as received",
+      "note": "Published in the page-less RFC format; lines 419, 421 and 426 carry trailing spaces in the received text.",
+      "sha256": "87fa632cd75d13aa441859da635ed6618f66d203fe71a30fa85afedbeb149e85"
+    },
+    {
+      "file": "rfc9562.txt",
+      "rfc": 9562,
+      "title": "Universally Unique IDentifiers (UUIDs)",
+      "author": "K. Davis, B. Peabody, P. Leach",
+      "published": "May 2024",
+      "category": "Standards Track",
+      "obsoletes": [
+        "4122"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc9562.txt",
+      "bytes": 114638,
+      "lines": 2485,
+      "pages": null,
+      "encoding": "UTF-8 with BOM",
+      "lineEndings": "LF as received",
+      "note": "Published in the page-less RFC format, so it has no [Page N] footers.",
+      "sha256": "041870106b8701d9fa9261dcbc1679a6b7ab18cb179b37b69d7232431eac8042"
     }
   ],
+  "scope": {
+    "core": {
+      "5545": "iCalendar core object spec: VERSION/PRODID, DTSTAMP, DTSTART/DTEND with TZID or floating, RRULE/EXDATE, VALARM, VTIMEZONE, value types, TEXT escaping, text/calendar media type",
+      "6868": "parameter value encoding (caret) used by ical-generator escape(inQuotes); governs TZID, CN and ALTREP parameters",
+      "7986": "calendar-level NAME and URL, which initializeCalendar() sets from settings; also DESCRIPTION, REFRESH-INTERVAL, COLOR, IMAGE",
+      "3339": "date-time format of UTC values (DTSTAMP, UNTIL) and of the ISO strings Duely persists in its JSON model",
+      "9562": "UUIDs: ical-generator assigns each VEVENT UID from crypto.randomUUID() when no id is passed",
+      "8259": "JSON, the persisted format of appointments and settings in localStorage and the Electron storage file"
+    },
+    "supporting": {
+      "5646": "BCP 47 language tags behind de/en i18n assets, html lang, date-holidays setLanguages and any LANGUAGE parameter",
+      "7808": "TZDIST: the standards-track way to fetch IANA timezone data, i.e. one candidate VTIMEZONE source for the open consumer/encoding gate; nothing fetches timezone data today"
+    },
+    "referenceOnly": {
+      "5546": "iTIP scheduling; Duely emits no METHOD, ORGANIZER or ATTENDEE and sends no invitations",
+      "7529": "RSCALE and non-Gregorian recurrence; Duely emits Gregorian RRULEs only",
+      "9557": "bracketed [zone] annotations on timestamps; used neither in exports nor in storage",
+      "9073": "Event Publishing extensions; not emitted",
+      "9074": "VALARM extensions; not emitted, alarms use only the base VALARM properties"
+    }
+  },
   "localCitations": {
     "docs/2026_KNOWN_LIMITATIONS.md": [
       "3.3.5 local-time ambiguity resolution",
@@ -59,24 +282,31 @@
     "installed ical-generator type declarations (git-excluded evidence copy)": [
       "escape(inQuotes) selects the RFC 6868 parameter value encoding rather than the RFC 5545 3.3.11 TEXT escaping"
     ],
-    "KL09-A1 batch evidence (git-excluded rfc-findings.json)": [
+    "KL09-A1 batch evidence (git-excluded rfc-findings.json and host-*.ics)": [
       "3.3.10",
       "3.8.5.1",
-      "3.8.5.3"
+      "3.8.5.3",
+      "exported calendars carry NAME (7986) plus legacy X-WR-CALNAME, PRODID, VERSION, UID, SEQUENCE, DTSTAMP, DTSTART;TZID, RRULE and EXDATE, with no VTIMEZONE block"
     ]
   },
   "integrityChecks": [
-    "page header confirms 'Request for Comments: 5545', 'Category: Standards Track', 'Obsoletes: 2445', 'September 2009'",
-    "page footer confirms the final page marker [Page 168]",
+    "rfc5545.txt header confirms 'Request for Comments: 5545', 'Category: Standards Track', 'Obsoletes: 2445', 'September 2009'; footer confirms [Page 168]",
     "the passages quoted in the KL09-A1 RFC findings appear verbatim once line wrapping is unwrapped",
-    "section headings 3.2.19 and 3.8.5.3 are present",
-    "IETF copyright and license notice present on the first page",
+    "rfc5545.txt section headings 3.2.19 and 3.8.5.3 are present",
     "rfc6868.txt header and footer confirm 'Request for Comments: 6868', 'Updates: 5545, 6321, 6350, 6351', 'February 2013' and [Page 7], with sections 3, 3.1 and 3.2 present",
-    "no trailing-whitespace lines and no CR bytes, so Git whitespace checks stay clean"
+    "every subsequent file's first page confirms its own 'Request for Comments: NNNN' line, title and publication date, and its final page marker matches the recorded page count where the format has one",
+    "rfc9073.txt, rfc9074.txt, rfc9557.txt and rfc9562.txt are UTF-8 with BOM and have no page footers, as published; the four are recorded with pages: null",
+    "rfc9073.txt line 8 and rfc9557.txt lines 419, 421 and 426 carry trailing spaces inside the received text; bytes are kept unmodified, so Git whitespace checks report them",
+    "no file contains CR bytes, so no line ending was converted",
+    "RFC 5646 is a Best Current Practice (BCP 47) rather than Standards Track; RFC 8259's own header still reads 'Category: Standards Track'"
   ],
   "notArchived": [
-    "RFC 3339 and RFC 7231 appear only as date-fns formatter names (formatRFC3339, formatRFC7231), never as cited requirements",
-    "RFC 2445 is obsoleted by RFC 5545 and is not needed for the pending export work"
+    "RFC 7231 appears only as a date-fns formatter name (formatRFC7231), never as a cited requirement",
+    "RFC 2445 is obsoleted by RFC 5545 and RFC 4122 is obsoleted by RFC 9562; neither predecessor is kept",
+    "RFC 4627 and RFC 7159 are obsoleted by RFC 8259 and are not kept",
+    "the HTTP family RFC 2616 and RFC 7230-7235 is superseded by RFC 9110, RFC 9111 and RFC 9112; HTTP is owned by Express and no project behaviour depends on those documents",
+    "RFC 4791 and RFC 6638 (CalDAV and scheduling extensions) do not apply: Duely has no calendar sync",
+    "RFC 6350 (vCard) does not apply: Duely has no contacts, and RFC 6868 already covers the shared parameter encoding"
   ],
   "limits": "These copies are reference material only. They select no export encoding, VTIMEZONE source, recurrence correction strategy or consumer policy, and no calendar application has imported any Duely payload."
 }
