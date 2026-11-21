@@ -13,6 +13,8 @@ its original six-diagnostic inventory is retained as history. The separately app
 [KL03-L1-D1-I5](#kl03-l1-d1-i5) is verified, accepted and complete for the App shell.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
+[KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
+No successor has started. The cited RFC 5545 and RFC 6868 texts are archived under `docs/rfc/`.
 All 11 App tests pass under original Eager and final OnPush; all 14 accepted Creator tests also pass.
 Full units retain only the independent 2032 holiday failure (172 passed/173).
 Last measured lint is 0 errors/7 unchanged warnings. The accepted I2/I3/KL06/I4/I5 changes and
@@ -4083,7 +4085,7 @@ and failed observations are retained unchanged; new acceptance/commit verificati
 explicitly for the authorized documentation, index and HEAD transitions. No new application/tests,
 backend/dependency choice, push or successor execution follows from acceptance or this commit.
 
-**Recommended next task — KL09-A1, PROPOSED and not started:** with KL08 accepted, separately approve
+**Recommended next task at KL08 acceptance — KL09-A1, then PROPOSED and not started:** with KL08 accepted, separately approve
 a read-only shared-boundary/export-feasibility assessment before implementation. Use retained
 installed dependencies and disposable Docker copies to assess wall-holder → named-instant adapters,
 shifted-start COUNT/UNTIL encoding, elapsed/all-day intervals, original EXDATE identity and complete
@@ -4091,6 +4093,192 @@ finite-range feasibility. Measure representability, performance and consumer lim
 remaining transition/oracle conflicts and propose bounded KL09/KL10/KL11 implementation scopes.
 No production repair, dependency/backend selection, test rewrite, numeric cap or Git step is implied.
 KL09/KL10/KL11 remain PROPOSED; approving or accepting KL08 does not launch any successor.
+
+<a id="kl09-a1"></a>
+#### KL09-A1 — Read-only shared-boundary and export-feasibility assessment
+- **Status:** ACCEPTED; read-only assessment completed 2026-11-20 and accepted 2026-11-21. **Owner:** coordinator. **Needs:** accepted KL08, satisfied.
+- **Authorization:** "I approve KL09-A1. After you finished your work on KL09-A1, pack up for today, preserve all states and finish working."
+- **Result acceptance:** 2026-11-21 — "I accept KL09-A1. Please commit the results and update the state to finish work for now." Acceptance approves this report and its stated limits; it selects no encoding, VTIMEZONE source, consumer policy or successor, and supersedes only KL08's "KL09-A1 ... not authorized" clause.
+- **Scope:** Assess wall-holder → named-instant adapters, shifted-start COUNT/UNTIL encoding, elapsed/all-day intervals, original EXDATE identity, complete finite-range feasibility, measured costs and consumer limits using retained installed dependencies in disposable Docker containers. Record findings and bounded successor recommendations only.
+- **Boundary:** No application/test/oracle/configuration/dependency changes, backend/VTIMEZONE selection, numeric cap, staging/commit/push or implementation successor. Preserve personal notes, existing sources, all earlier reports/screenshots and installed image.
+- **Entry:** Five Docker checks passed; 12,460 protected input/prior-evidence hashes captured at `f21d8e419b307844a655d3254b569a93106a04df`, including exact index/HEAD and all KL08 evidence after its authorized commit. Evidence root: `.git/duely-batch-20261120/kl09-a1/`; new evidence uses exclusive writes.
+- **Exit:** Factual feasibility/limitations report, explicit observation-versus-hypothesis distinctions, proposed bounded tasks and preservation verification. Task acceptance remains a separate user checkpoint; stop for today after the report without requesting successor execution.
+- **Commit:** Authorized on acceptance. This register is the only tracked file in the KL09-A1 acceptance commit; local evidence remains under `.git`. The separately requested RFC archive commits `e3fff95` and `4c21405` precede it, and no push is included.
+
+**KL09-A1 findings — completed read-only, not implementation or consumer acceptance**
+
+The existing installed snapshot was reused without reinstalling: Node **26.13.1**, ICU **78.3**,
+tzdata **2026e**, ical-generator **11.1.3**, @date-fns/tz **1.5.0**, date-fns **4.4.0** and
+date-holidays **3.39.1**. The workspace was mounted read-only; only the new evidence directory was
+writable. The actual service/recurrence sources were compiled into disposable Node observers, each
+run in a fresh UTC, Europe/Berlin or America/Los_Angeles process. One scoped read-only source search
+identified boundaries; its broad suggestions were checked against source, installed APIs and RFC
+5545 rather than treated as verified implementation facts. No code review, new dependency or
+production candidate was applied.
+
+**Observed source boundary / future integration surface**
+- `shared/wall-clock.ts` currently preserves UTC-shaped wall components and picker adapters; it does
+  **not** already resolve arbitrary named local times to actual instants. Its historical local-policy
+  comments do not supersede KL08. Introduce an explicit, separately approved representation boundary:
+  civil labels/wall holders, resolved named instants and date-only spans must not share implicit casts.
+- `creator/appointments.service.ts` passes native model Dates to ical-generator, derives weekday/month
+  selectors with host-local getters in several branches, then rebuilds collision data from `toJSON()`.
+  `EventCollisionData.ts` currently drops timezone, floating and all-day metadata entirely. Correct
+  collision evaluation must receive that context before serialization; JSON round trips are not a
+  substitute for a normalized occurrence plan. Retain the component-owned service and existing alarms,
+  metadata, filename/MIME and save boundaries.
+- `CollisionDetector.ts`, `RecurrencePattern.ts` and all four recurrence subclasses check holiday/user
+  candidates, not a complete ordered recurrence sequence. COUNT checks use elapsed days/weeks/months/
+  years, not generated-instance cardinality. Probes show weekly MO/WE with COUNT=1 accepts the following
+  Wednesday, and January-31 monthly COUNT=3 rejects May 31 even though January/March/May are the three
+  valid starts. Invalid calendar dates must still be skipped; D9 changes nonexistent local **times**,
+  not February 30 into a shifted date. Do not build full-range coverage on these matchers unchanged.
+- `RecurrencePattern.getCollisions()` filters holiday **labels** to start/UNTIL days, subtracts days
+  for duration coverage and copies host time onto raw holiday instants. That cannot establish D4/D7
+  overlap or original occurrence identity. It also mutates supplied user-exclusion Dates. A future
+  occurrence-first interval sweep must retain all applicable holiday/user reasons, sort/deduplicate
+  by occurrence identity rather than discard distinct country intervals sharing one label, and use
+  immutable inputs. Gather holiday years intersecting the **full real occurrence intervals**, including
+  preceding/following country years where timezones or overnight durations require them.
+- `HolidayCatalogService.ts` deliberately preserves one stateful instance per collision call with
+  per-location/year init and language selection, without caching. Any new reuse/indexing belongs in
+  an explicitly scoped change; no shared mutable Settings/catalogue service is selected by this audit.
+- The UI integration surface is `appointment-form.component.ts/.html/.spec.ts`, recurring-settings and
+  advanced-settings component source/templates/specs, `appointment.ts`, `recurring-settings.ts`,
+  `custom-validators.ts/.spec.ts`, `creator.component.ts/.html/.spec.ts`, plus both locale JSON files
+  for disclosures/errors. Both parent end-date updates and the UNTIL listener currently enforce an
+  **end-day** constraint; D5/D13 require the first-start-day boundary. COUNT's current min/required
+  validators do not enforce integer cardinality. Do not repair only one listener and leave the other
+  rewriting inclusive UNTIL. Settings persistence is not appointment persistence/import.
+
+**Measured representation feasibility and constraints**
+1. Native-derived **TZDate** objects constructed from already-resolved instants emit host-invariant
+   named DTSTART/DTEND/EXDATE clocks with the installed generator. Berlin winter 09:00 emits 09:00 in
+   all three host processes. Floating and date-only inputs keep their separate identity; all-day
+   February 7–8 inclusive still converts once to February 9 exclusive before serialization.
+   This is a viable existing-library adapter candidate, not a selected general resolver. Bounded
+   inverse fixtures cover Berlin/Los Angeles folds, Berlin's 60-minute gap, Lord Howe's 30-minute gap
+   and Apia's missing December 30, 2011. Paris in 1890 has a **9.35-minute** offset (9m21s), so quarter-
+   hour or whole-minute offset enumeration is not a universal inverse. Sampled offsets or `tzScan`
+   alone do not prove every historical/negative-DST/date-line case; unsupported cases need preflight.
+2. Object-form repeating options expose RRULE fields and `exclude`, **not typed RDATE/DURATION**.
+   The documented trusted `repeating(string)` seam can carry an RRULE plus RDATE/EXDATE lines; the
+   event API also emits same-UID RECURRENCE-ID exceptions. The calendar API accepts a timezone
+   generator callback, but Duely supplies no VTIMEZONE generator and this task chooses none.
+   Do not use X-properties as RDATE or let untrusted raw strings enter the serializer.
+3. The first diagnostic's RDATE-only string was unexpectedly prefixed as
+   `RRULE:RDATE:...` and is **invalid**. Its original report, outputs and expectations are retained:
+   **81 worker checks: 78 passed, three failed**; the runner has **22 passed/six failed out of 28**
+   with all three worker exits 1. This is a disproved encoding assumption, not a Docker failure or
+   repaired source. Its synthetic 100-year payload is likewise not a valid-export correctness result.
+4. A separate supplemental candidate emits synchronized `RRULE:FREQ=DAILY;COUNT=1` plus explicit
+   RDATEs for every later finite start; the fixture has exactly the selected three pre-exclusion starts.
+   Another candidate bounds the native RRULE to the actual final generated start, adds shifted RDATEs
+   and applies EXDATE to resolved original occurrence starts. Never add RDATEs to an unchanged COUNT
+   rule: the Berlin COUNT=3 example would become four starts. EXDATE wins over RDATE and does not
+   replenish COUNT. A shifted seed must not retime subsequent ordinary starts by changing DTSTART
+   to a different clock with the same unmodified recurrence rule. A finite explicit list can retain
+   the resolved first instance and all later labels, but remains a candidate needing consumer tests.
+5. [RFC 5545 §3.8.5.3](https://www.rfc-editor.org/rfc/rfc5545#section-3.8.5.3) applies the same **exact**
+   duration from a faithfully encoded timed DTSTART/DTEND pair to recurrence members. D12 therefore
+   does **not inherently require one end-time exception per occurrence**. However, a computed second-
+   fold end must not serialize as an ambiguous named wall time and be reinterpreted as its first
+   occurrence. The installed serializer emits a two-hour Berlin 01:30 → second 02:30 seed as bare
+   named 01:30 → 02:30, whose first-fold interpretation is only one hour. UTC endpoints on explicit
+   finite events/overrides can preserve the exact instants; the probe emitted same-UID UTC exception
+   endpoints and RECURRENCE-ID. A finite UTC COUNT=1 seed plus explicitly resolved RDATEs is not an
+   indefinite UTC recurring-rule replacement. Neither that encoding nor detached-event policy is
+   selected here; ordinary named RRULEs must not become UTC rules that change local clocks across DST.
+6. All-day DATE identity remains unchanged while evaluation uses civil midnights in event-zone metadata;
+   Berlin sample days last **23 and 25 hours**. These are not fixed 24-hour timed intervals. Inclusive
+   UNTIL date labels need value-type-specific adapters: named timed UNTIL is an actual UTC cutoff
+   (the fixture emits `UNTIL=20320210T225959Z`); floating and DATE values remain zone-free/date-only.
+   Exact iCalendar cutoffs must retain their origin/meaning rather than be reparsed as legacy UI dates.
+7. Complete coverage is a computation over requested starts **and their full spans**, not a year cap.
+   The public service currently permits floating+holidays, and a COUNT=1 January 1, **2081** request
+   returns no corrections despite the catalogue containing that holiday because the fallback is
+   2080. Both are observed existing incompatibilities, not acceptable implementations of D14/D16.
+   NEVER remains available only where computed corrections are not required; a finite transition scan
+   cannot certify that an arbitrary zone/rule will never need corrections. Impossible COUNT/rule
+   combinations also need detectable termination/preflight, not an endless search or silent cutoff.
+
+**Cost observations, not budgets or consumer guarantees**
+The current, still-incompatible floating daily export with one Augsburg location and 1/10/100 years
+ending in 2032/2041/2131 took **12.1–12.4 / 17.3–23.8 / 99.4–103.5 ms** across the three Docker hosts.
+The 100-year output had 1,400 collision entries and 23,722 bytes; these counts are observations, not
+proof that all selected intervals were correctly excluded. A Berlin transition scan over 2032–2131
+found 200 changes in **9.9–10.6 ms** under the retained tzdata, not knowledge of future legislation.
+
+The **valid supplemental** synthetic UTC daily explicit-list fixture for 2032–2131 has **36,524**
+starts; enumeration took **23.6–28.2 ms**, serialization **9.5–12.0 ms**, and output was **646,325
+bytes**, **103,570 gzip bytes**. It uses true RDATE after a COUNT=1 seed, not the failed RDATE-only
+payload. This measures allocation/string/serializer costs only: no full named-zone expansion,
+multi-country overlap, browser responsiveness, alarms, import or mobile consumer was measured.
+Streaming/indexed interval sweeps are plausible candidates (ordered N starts plus H holiday intervals,
+with sorting/indexing as needed) instead of repeatedly testing every start against every holiday;
+that complexity/performance benefit remains a coordinator hypothesis, not a demonstrated new engine.
+No numeric resource budget, arbitrary date cap, shortened correction window or backend is selected.
+
+**Consumer evidence and unresolved gates**
+No ical.js, node-ical or rrule importer/expander is installed in the retained image. No calendar was
+imported into Apple Calendar, Google Calendar, Outlook or another consumer. Published RFC rules,
+serialized fields and bounded set arithmetic establish candidate representability only. Actual
+TZID/UTC RDATE matching, recurrence exceptions, alarm behavior, first-fold interpretation, very large
+payloads, timezone-data availability and offline interoperability remain **unverified**. Selecting
+consumers, an isolated test harness or VTIMEZONE source/policy remains KL11's explicit decision gate;
+this assessment did not install a backend, accept residual interoperability risk or invent an importer.
+
+Before shared implementation, explicitly resolve or report unsupported: a shifted time crossing the
+selected final civil day (nominal-versus-resolved UNTIL membership), entirely skipped/ambiguous civil
+midnights for all-day intervals, multiple nominal starts resolving to one instant, and preservation of
+series/occurrence identity for the chosen correction encoding. KL08's normal examples do not decide
+all those cases. These are coordinator-identified open edge cases, **not user hypotheses or chosen
+contracts**. Don't ask those questions during today's shutdown; carry them to the next approval gate.
+
+**Bounded successor recommendations — all PROPOSED, not started**
+- **KL09-B1, shared-boundary foundation:** separately approve explicit wall/instant/DATE adapters,
+  supported transition handling and a normalized occurrence contract/fixture harness. Verify immutable
+  inputs, first folds, real 30/60-minute gaps and seed duration across hosts before wiring export.
+  Resolve the edge-case gates above or explicitly fail unsupported cases; no UI/persistence/backend
+  migration is implied by this foundation. Pin approved supported-case/error behavior first.
+- **KL09-B2, complete occurrence/collision plan:** after B1, separately approve ordered finite
+  DAILY/WEEKLY/MONTHLY/YEARLY expansion covering all existing selector variants, COUNT before exclusions,
+  invalid-date skipping, inclusive UNTIL and full-span holiday/user interval evaluation. Retain the
+  raw 15-date/reason oracle independently; explicitly scope any incompatible occurrence assertion
+  update. Verify ordering, all reasons, deduplication, points, overnight/country-year boundaries and
+  failure on incomplete requests. Replace—not merely relabel—the current 2080/matcher assumptions.
+- **KL10-B1, UI/preflight integration:** after the plan boundary, separately approve both UNTIL/end-day
+  listeners, exactly-once inclusive all-day UI conversion, visible editable +100-year suggestion,
+  integer COUNT, date-label versus exact-cutoff compatibility and notices. Enforce D3/D14/D16 at the
+  public generator **and before saveText**, without partial calendar downloads, silent model edits or
+  lost notification/invalid/export guards. Operational resource handling must be approved and measured.
+- **KL11-A1, consumer/encoding decision gate:** separately choose target consumers, required finite
+  range and offline/self-containment policy, then validate compact corrected RRULE+RDATE, full finite
+  COUNT1+RDATE and necessary UTC/detached endpoint candidates in a real parser/import harness. Compare
+  payload/identity/alarm/maintenance/licensing trade-offs before selecting an encoding or VTIMEZONE
+  source. The generator remains a feasible candidate; no replacement dependency is justified by this
+  probe alone. Its trusted raw boundary and consumer limits require deliberate ownership.
+
+**Required future guards:** preserve all accepted OnPush/notification/export tests; extend public
+`appointments.service.spec.ts`, `CollisionDetector.spec.ts`, appointment/recurrence/advanced-settings
+and custom-validator guards with full occurrence sets and negative controls. Keep the independent
+2032 raw oracle intact. No unit/E2E/build/lint baseline was rerun or repaired in this read-only task;
+previous **172 passed/173 units** and **0 errors/7 lint warnings** remain historical measurements,
+including the named unresolved collision assertion. Source characterization checks do not make that
+failure green or accept it as correct. Future calendar-consumption guards must not be replaced with
+RRULE/EXDATE string presence.
+
+**Evidence and pack-up checkpoint:** `probe-report.json` preserves the failed diagnostic; separate
+`supplement-report.json` passed **16/16** runner checks and **45/45** worker checks (15 per host).
+`rfc-findings.json`, installed API/type snapshots, actual `.ics` outputs, immutable stdout/stderr,
+source bindings and entry manifest are retained under `.git/duely-batch-20261120/kl09-a1/`.
+`final-verification.json`, `evidence-seal.json` and `seal-verification.json` record the final report and
+preservation gates. Only this register is modified; source/tests/configuration/dependencies/personal
+notes and previous evidence stay unchanged. The assessment itself staged, committed and pushed
+nothing; the RFC archive commits `e3fff95`/`4c21405` and this acceptance checkpoint are separately
+authorized Git steps. One-shot containers have finished; the installed snapshot image and all older
+evidence are retained. Result acceptance is recorded above; any next task remains separately gated,
+and work stops here without a successor or background monitor.
 
 <a id="kl09"></a>
 #### KL09 — Implement the chosen collision and EXDATE contract
