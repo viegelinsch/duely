@@ -21,6 +21,27 @@
       "encoding": "ASCII",
       "lineEndings": "LF as received",
       "sha256": "c256f809479d98aa23d71bbd1658b3800ea9f13f41ca56e59c8d2de1b31cbfcb"
+    },
+    {
+      "file": "rfc6868.txt",
+      "rfc": 6868,
+      "title": "Parameter Value Encoding in iCalendar and vCard",
+      "author": "C. Daboo",
+      "published": "February 2013",
+      "category": "Standards Track",
+      "updates": [
+        "5545",
+        "6321",
+        "6350",
+        "6351"
+      ],
+      "url": "https://www.rfc-editor.org/rfc/rfc6868.txt",
+      "bytes": 11025,
+      "lines": 395,
+      "pages": 7,
+      "encoding": "ASCII",
+      "lineEndings": "LF as received",
+      "sha256": "f103a889a51b4a629b86a2c3369f16e4c858382899edfc80aeb8502421408e7c"
     }
   ],
   "localCitations": {
@@ -35,6 +56,9 @@
     "client/app/creator/appointments.service.ts": [
       "VALARM repeat pair must be the object form in ical-generator v11"
     ],
+    "installed ical-generator type declarations (git-excluded evidence copy)": [
+      "escape(inQuotes) selects the RFC 6868 parameter value encoding rather than the RFC 5545 3.3.11 TEXT escaping"
+    ],
     "KL09-A1 batch evidence (git-excluded rfc-findings.json)": [
       "3.3.10",
       "3.8.5.1",
@@ -47,11 +71,11 @@
     "the passages quoted in the KL09-A1 RFC findings appear verbatim once line wrapping is unwrapped",
     "section headings 3.2.19 and 3.8.5.3 are present",
     "IETF copyright and license notice present on the first page",
+    "rfc6868.txt header and footer confirm 'Request for Comments: 6868', 'Updates: 5545, 6321, 6350, 6351', 'February 2013' and [Page 7], with sections 3, 3.1 and 3.2 present",
     "no trailing-whitespace lines and no CR bytes, so Git whitespace checks stay clean"
   ],
   "notArchived": [
     "RFC 3339 and RFC 7231 appear only as date-fns formatter names (formatRFC3339, formatRFC7231), never as cited requirements",
-    "RFC 6868 appears only in an installed ical-generator type comment about parameter value encoding",
     "RFC 2445 is obsoleted by RFC 5545 and is not needed for the pending export work"
   ],
   "limits": "These copies are reference material only. They select no export encoding, VTIMEZONE source, recurrence correction strategy or consumer policy, and no calendar application has imported any Duely payload."
