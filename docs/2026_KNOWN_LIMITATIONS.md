@@ -3,7 +3,9 @@
 ## Where we are and what is ahead
 
 Rough map, not a dependency proof: the groups below are this register's own sections, and the arrows only
-mark what the register already gates. The task sections further down remain authoritative.
+mark what the register already gates. The task sections further down remain authoritative. This section is
+refreshed whenever a task finishes, so its SHIPPED, NOW and AHEAD lines, the explainer paragraph and the
+status sentences below always describe the tree as last committed.
 
 ```text
 SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL07 audit
@@ -14,15 +16,15 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              suite 314/314 -> 328/328 on three hosts
          --- KL13 security half: three holiday findings, withdrawn advisory, chain retained
              accepted and committed 2026-11-27 as d75188a (1 file)
-         --- KL05 tooling: lint pair to 10.15.0/8.73.0, then two scoped packager overrides;
-             full audit 14 -> 0, deb payload identical, committed 2026-11-27
+         --- KL05 tooling: lint pair to 10.15.0/8.73.0 (13db3fd), then two scoped packager
+             overrides (9acd8d4); full audit 14 -> 0, deb payload identical
               |
               v
 NOW ------ nothing decided awaits acceptance
          --- KL11 COUNT/gap corrections and KL13's backend half stay proposed and unapproved
               |
               v
-AHEAD ---- export      KL11 named-zone self-containment
+AHEAD ---- export      KL11 COUNT/gap corrections (RECURRENCE-ID dormant: no code path)
 (33 tasks) forms       KL12 dual form/model binding
            foundation  KL02 platform policy | KL04 image exposure
            holiday     KL13 backend half (proposed) -> KL14 -> KL15 -> KL16
@@ -55,7 +57,8 @@ its original six-diagnostic inventory is retained as history. The separately app
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
 [KL09-B1](#kl09-b1) and [KL11-A1](#kl11-a1) are accepted. KL11's production encoding and
 VTIMEZONE source were blocked under the retained named-zone direction; the source study then selected
-runtime ICU and the encoding is implemented in the working tree, awaiting acceptance.
+runtime ICU, and the encoding was accepted and committed on 2026-11-27 as `911711b`. Its COUNT/gap
+corrections stay open.
 [KL09-B2](#kl09-b2) is accepted as a standalone complete finite occurrence/collision plan.
 [KL10-B1](#kl10-b1) is verified and accepted. It wires that plan boundary into the creator
 preflight/public generator and into the recurrence, all-day and time-zone forms. Acceptance endorses the
@@ -106,8 +109,9 @@ recorded (4× `RouterTestingModule`, `provideAnimationsAsync`, 2× `saveAs`), an
 diff clean.
 The accepted I2/I3/KL06/I4/I5 changes and
 KL07/KL08 records are included in the separately authorized all-current-changes checkpoint below.
-Nothing was pushed. No lint-policy change is selected. Other remediation tasks, dependency remedies
-and any further Git steps remain separately gated and unapproved.
+Nothing was pushed. No lint-policy change is selected. The KL05 dependency remedies are applied and
+committed; other remediation tasks and any further dependency or Git steps remain separately gated and
+unapproved.
 **Branch:** `dev-v2`. **Authored:** 2026-11-09 by Phase 13 (task #38), the closing phase of the
 Bootstrap-to-Material migration.
 
