@@ -1,8 +1,12 @@
-type HolidaysCountry = { country: string; state?: string; region?: string };
 import { CollisionDetector, Collision} from '../DatesAndCollisions/CollisionDetector';
 import { EventCollisionData, RepeatingCollisionData } from '../DatesAndCollisions/EventCollisionData';
 import { HolidayCatalogService } from './HolidayCatalogService';
+import type { HolidaysCountry } from './holiday-catalogue';
+import { loadHolidayCatalogue } from './holiday-catalogue';
 import { wallDateFromParts } from '../shared/wall-clock';
+
+// KL16: the catalogue is a lazily imported chunk in the app; specs load it once.
+beforeAll(async () => { await loadHolidayCatalogue(); });
 
 describe('CollisionDetector', () => {
 let cd: CollisionDetector;

@@ -22,6 +22,7 @@ import type { Appointment } from './appointment';
 import * as FileSaver from 'file-saver';
 import { WebStorageService } from '../storage/web-storage.service';
 import { provideDuelyIcons } from '../shared/icons/icon.provider';
+import { HolidayCatalogueUnavailable, loadHolidayCatalogue } from '../DatesAndCollisions/holiday-catalogue';
 import en from '../../assets/i18n/en.json';
 import de from '../../assets/i18n/de.json';
 
@@ -53,6 +54,13 @@ describe('CreatorComponent', () => {
     beforeEach(() => configure());
 
     async function configure(): Promise<void> {
+        // KL16: the creator route resolves the catalogue before it activates,
+        // so the suite resolves it before building the component. This is an
+        // awaited setup call rather than `beforeAll` on purpose: in this build
+        // a `beforeAll` next to the file's hoisted `vi.mock` makes the bundler
+        // emit the spec inside a lazy CommonJS wrapper, and Vitest then refuses
+        // the hoisted calls ("defined outside of the module's top level scope").
+        await loadHolidayCatalogue();
         previousSettings = localStorage.getItem('settings');
         localStorage.removeItem('settings');
         saveAs.mockClear();
@@ -216,6 +224,30 @@ describe('CreatorComponent', () => {
         expect(getICalSpy).not.toHaveBeenCalled();
         expect(saveAs).not.toHaveBeenCalled();
     }
+
+    async function verifyCatalogueUnavailable(): Promise<void> {
+        await fillValidForm();
+        const service = serviceAtCreator();
+        // The route guard loads the chunk before this component exists, so a
+        // missing catalogue at export time is a failed load. Simulate it at the
+        // exact seam the component reads: the serialiser.
+        vi.spyOn(service, 'getICalString').mockImplementation(() => {
+            throw new HolidayCatalogueUnavailable();
+        });
+        const saveTextSpy = vi.spyOn(component.storage, 'saveText');
+        const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+        await clickGenerate();
+        expect(alertSpy).not.toHaveBeenCalled();
+        expect(saveTextSpy).not.toHaveBeenCalled();
+        expect(saveAs).not.toHaveBeenCalled();
+        expect(component.exportIssues).toEqual([{code: 'CATALOGUE_UNAVAILABLE', appointment: 0}]);
+        const issues = (fixture.nativeElement as HTMLElement).querySelector('[data-identifier="export-issues"]');
+        expect(issues?.textContent).toContain(en['EXPORT ISSUE CATALOGUE_UNAVAILABLE']);
+        expect(issues?.textContent).not.toContain(en['APPOINTMENT'] + ' 1:');
+    }
+
+    it('refuses the whole download and names the cause when the holiday catalogue chunk is missing',
+        () => verifyCatalogueUnavailable());
 
     it('preserves shared appointments through add remove collapse and reopen', () => verifyListEvents());
     it('refreshes recurrence labels and keeps the saved UNTIL independent of the end date', () => verifyRecurrenceUpdates());

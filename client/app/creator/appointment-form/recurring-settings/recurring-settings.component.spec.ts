@@ -6,6 +6,11 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { StorageService } from '../../../storage/storage.service';
 import { AppointmentsService } from '../../appointments.service';
+import { HolidayCatalogService } from '../../../DatesAndCollisions/HolidayCatalogService';
+import { loadHolidayCatalogue } from '../../../DatesAndCollisions/holiday-catalogue';
+
+// KL16: the catalogue is a lazily imported chunk in the app; specs load it once.
+beforeAll(async () => { await loadHolidayCatalogue(); });
 
 
 
@@ -96,38 +101,41 @@ describe('RecurringSettingsComponent', () => {
     });
 
     it('should return countries', () => {
-        const hdSpy = vi.spyOn(component.hd, 'getCountries').mockReturnValue({ 'a': 'A', 'b': 'B' });
+        const holidaySpy = vi.spyOn(TestBed.inject(HolidayCatalogService), 'getCountries')
+            .mockReturnValue({ 'a': 'A', 'b': 'B' });
         const ret = component.getCountries();
         expect(ret).toEqual([['a', 'A'], ['b', 'B']]);
-        expect(hdSpy).toHaveBeenCalled();
+        expect(holidaySpy).toHaveBeenCalled();
     });
 
     it('should return states', () => {
-        const hdSpy = vi.spyOn(component.hd, 'getStates').mockReturnValue({ 'a': 'A', 'b': 'B' });
+        const holidaySpy = vi.spyOn(TestBed.inject(HolidayCatalogService), 'getStates')
+            .mockReturnValue({ 'a': 'A', 'b': 'B' });
         const ret = component.getStates('xyz');
         expect(ret).toEqual([['a', 'A'], ['b', 'B']]);
-        expect(hdSpy).toHaveBeenCalledWith('xyz');
+        expect(holidaySpy).toHaveBeenCalledWith('xyz');
     });
 
     it('should return regions', () => {
-        const hdSpy = vi.spyOn(component.hd, 'getRegions').mockReturnValue({ 'a': 'A', 'b': 'B' });
+        const holidaySpy = vi.spyOn(TestBed.inject(HolidayCatalogService), 'getRegions')
+            .mockReturnValue({ 'a': 'A', 'b': 'B' });
         const ret = component.getRegions('abc', 'def');
         expect(ret).toEqual([['a', 'A'], ['b', 'B']]);
-        expect(hdSpy).toHaveBeenCalledWith('abc', 'def');
+        expect(holidaySpy).toHaveBeenCalledWith('abc', 'def');
     });
 
     it('should return no states if country does not exist', () => {
-        const hdSpy = vi.spyOn(component.hd, 'getStates').mockReturnValue(null as unknown as Record<string, string>);
+        const holidaySpy = vi.spyOn(TestBed.inject(HolidayCatalogService), 'getStates').mockReturnValue(null);
         const ret = component.getStates('xyz');
         expect(ret).toBeUndefined();
-        expect(hdSpy).toHaveBeenCalledWith('xyz');
+        expect(holidaySpy).toHaveBeenCalledWith('xyz');
     });
 
     it('should return no regions if state does not exist', () => {
-        const hdSpy = vi.spyOn(component.hd, 'getRegions').mockReturnValue(null as unknown as Record<string, string>);
+        const holidaySpy = vi.spyOn(TestBed.inject(HolidayCatalogService), 'getRegions').mockReturnValue(null);
         const ret = component.getRegions('abc', 'def');
         expect(ret).toBeUndefined();
-        expect(hdSpy).toHaveBeenCalledWith('abc', 'def');
+        expect(holidaySpy).toHaveBeenCalledWith('abc', 'def');
     });
 
 });

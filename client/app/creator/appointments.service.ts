@@ -18,8 +18,7 @@ import { alarmTrigger } from './alarm-trigger';
 import { addWallHours, formatWallDate, wallDateFromParts, zoneWallDateTimeText } from '../shared/wall-clock';
 import { DEFAULT_EVENT_TIMEZONE, ExportBlockedError, ExportPlan, PreparedEvent, prepareExport } from './export-plan';
 import { exportTables, ZoneTable } from './zone-table';
-
-type HolidaysCountry = { country: string; state?: string; region?: string };
+import type { HolidaysCountry } from '../DatesAndCollisions/holiday-catalogue';
 
 /**
  * ical-generator 11 writes an absolute VALARM trigger as UTC digits but omits
@@ -258,8 +257,11 @@ export class AppointmentsService {
  * observances the export measured instead of a table of its own. `name` stays
  * null, so DTSTAMP and UNTIL keep their UTC form. The selected zone is still
  * advertised as X-WR-TIMEZONE and each event keeps its own TZID.
+ *
+ * KL15 restored `private`: the one spec that spied on this method now asserts
+ * the same header through storage configuration and `getICalString()`.
  */
-  public initializeCalendar(tables?: ReadonlyMap<string, ZoneTable>): ICalCalendar {
+  private initializeCalendar(tables?: ReadonlyMap<string, ZoneTable>): ICalCalendar {
     const calendar = ical({
       name: this.StorageService.settings.calendarName,
       prodId: this.StorageService.settings.calendarProdId,

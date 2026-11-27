@@ -6,6 +6,10 @@ import type { RecurringSettings } from './recurring-settings';
 import { Appointment } from './appointment';
 import { AppointmentsService } from './appointments.service';
 import { StorageService } from '../storage/storage.service';
+import { loadHolidayCatalogue } from '../DatesAndCollisions/holiday-catalogue';
+
+// KL16: the catalogue is a lazily imported chunk in the app; specs load it once.
+beforeAll(async () => { await loadHolidayCatalogue(); });
 
 /**
  * Narrow ical-generator's serialised `repeating` value to its object form.
@@ -585,7 +589,13 @@ describe('AppointmentsService', () => {
         expect(service.events[1]).toEqual(appointments[2]);
     }));
 
-    it('should return a valid iCal string', inject([AppointmentsService], (service: AppointmentsService) => {
+    it('should return a valid iCal string', inject([AppointmentsService, StorageService],
+        (service: AppointmentsService, storage: StorageService) => {
+        // KL15: the header is observed through storage configuration and the
+        // public getICalString() path, so initializeCalendar() can be private.
+        // The previous version spied on that method and injected a prepared
+        // calendar, which is why the method had to stay public.
+        storage.settings.timeZone = 'Europe/Berlin';
         const freq: 'NEVER' | 'DAILY' | 'MONTHLY' | 'YEARLY' = 'NEVER';
         const end: 'NEVER' | 'COUNT' | 'UNTIL' = 'NEVER';
         const repByMonthly: 'MONTH' | 'MONTHINV' | 'WEEK' | 'WEEKINV' = 'MONTH';
@@ -617,46 +627,28 @@ describe('AppointmentsService', () => {
             },
             'alarms': []
         };
-        const calendar = ical({
-            name: 'Duely',
-            prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
-            timezone: 'Europe/Berlin' // or what's configured in the settings
-        });
-        calendar.createEvent({
-            start: new Date('2017-07-13T06:00:00.000Z'),
-            end: new Date('2017-07-13T16:00:58.220Z'),
-            stamp: new Date(),
-            summary: 'SEP - TDSE',
-            location: 'TU Braunschweig',
-            allDay: false,
-        });
-        vi.spyOn(service, 'initializeCalendar').mockReturnValue(calendar);
         service.events = [appointment];
-        vi.spyOn(service, 'addEventToCalendar');
-        expect(service.getICalString()).toContain('BEGIN:VCALENDAR');
-        expect(service.getICalString()).toContain('VERSION:2.0');
-        expect(service.getICalString()).toContain('PRODID:-//TU Braunschweig//Duely//EN');
-        expect(service.getICalString()).toContain('URL:https://duely.tu-braunschweig.de');
-        expect(service.getICalString()).toContain('NAME:Duely');
-        expect(service.getICalString()).toContain('X-WR-CALNAME:Duely');
-        expect(service.getICalString()).toContain('TIMEZONE-ID:Europe/Berlin');
-        expect(service.getICalString()).toContain('X-WR-TIMEZONE:Europe/Berlin');
-        expect(service.getICalString()).toContain('BEGIN:VEVENT');
-        expect(service.getICalString()).toContain('SEQUENCE:0');
-        // The pre-created event in this calendar still omits a timezone, so it
-        // stays floating wall time. The tested appointment now takes the
-        // mandatory Europe/Berlin default and, because it is all-day, is written
-        // as a DATE value.
-        expect(service.getICalString()).toContain('DTSTART:20170713T060000');
-        expect(service.getICalString()).toContain('DTEND:20170713T160058');
-        expect(service.getICalString()).not.toContain('DTSTART;TZID=Europe/Berlin:20170713T060000');
-        expect(service.getICalString()).toContain('DTSTART;VALUE=DATE:20170713');
-        expect(service.getICalString()).toContain('DTEND;VALUE=DATE:20170714');
-        expect(service.getICalString()).toContain('SUMMARY:SEP - TDSE');
-        expect(service.getICalString()).toContain('LOCATION:TU Braunschweig');
-        expect(service.getICalString()).toContain('END:VEVENT');
-        expect(service.getICalString()).toContain('END:VCALENDAR');
+        const text = service.getICalString();
+        expect(text).toContain('BEGIN:VCALENDAR');
+        expect(text).toContain('VERSION:2.0');
+        expect(text).toContain('PRODID:-//TU Braunschweig//Duely//EN');
+        expect(text).toContain('URL:https://duely.tu-braunschweig.de');
+        expect(text).toContain('NAME:Duely');
+        expect(text).toContain('X-WR-CALNAME:Duely');
+        // KL11: the calendar carries no default zone *name*, so the library
+        // cannot rewrite DTSTAMP/UNTIL; the selected zone is only advertised.
+        expect(text).not.toContain('TIMEZONE-ID:');
+        expect(text).toContain('X-WR-TIMEZONE:Europe/Berlin');
+        expect(text).toContain('BEGIN:VEVENT');
+        expect(text).toContain('SEQUENCE:0');
+        // The tested appointment takes the mandatory Europe/Berlin default and,
+        // because it is all-day, is written as a DATE value.
+        expect(text).toContain('DTSTART;VALUE=DATE:20170713');
+        expect(text).toContain('DTEND;VALUE=DATE:20170714');
+        expect(text).toContain('SUMMARY:SEP - TDSE');
+        expect(text).toContain('LOCATION:TU Braunschweig');
+        expect(text).toContain('END:VEVENT');
+        expect(text).toContain('END:VCALENDAR');
     }));
 
     it('should add a simple event', inject([AppointmentsService], (service: AppointmentsService) => {

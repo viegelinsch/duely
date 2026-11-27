@@ -20,16 +20,16 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              accepted and committed 2026-11-27 as d75188a (1 file)
          --- KL05 tooling: lint pair to 10.15.0/8.73.0 (13db3fd), then two scoped packager
              overrides (9acd8d4); full audit 14 -> 0, deb payload identical
+         --- KL13 backend measured and (A) retain selected; KL14 closed with no remedy, KL15 one owner
+             and one set of types, KL16 catalogue as a 1.44 MB lazy chunk; suite 336/336 -> 345/345
               |
               v
 NOW ------ nothing decided awaits acceptance
-         --- KL13's backend half stays proposed and unapproved
+         --- nothing: the holiday cascade closed 2026-11-27, so no task is decided-but-unaccepted
               |
               v
 AHEAD ---- export      KL12 dual form/model binding
 (33 tasks) foundation  KL02 platform policy | KL04 image exposure
-           holiday     KL13 backend half (measured 2026-11-27; retain recommended, decision pending)
-                       -> KL14 -> KL15 -> KL16
            currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
@@ -39,9 +39,9 @@ AHEAD ---- export      KL12 dual form/model binding
 
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
 what is decided but not yet accepted, and everything below it is proposed and unapproved. [KL11](#kl11)'s
-encoding, [KL13](#kl13)'s security half and [KL05](#kl05)'s tooling remedies are accepted and committed,
-and so is KL11's COUNT/gap correction; nothing is currently decided-but-unaccepted, and only KL13's
-holiday backend remains proposed.
+encoding, [KL13](#kl13)'s two halves and [KL05](#kl05)'s tooling remedies are accepted and committed,
+and so are KL11's COUNT/gap correction and the [KL14](#kl14-remedy)–[KL16](#kl16-impl) holiday cascade;
+nothing is currently decided-but-unaccepted, and no holiday task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -98,8 +98,13 @@ recommendation is to retain the chain unchanged. It was **accepted** and committ
 `d75188a`, and no package, manifest or lock was changed.
 [KL13](#kl13)'s backend half was then measured rather than changed ([record](#kl13-backend)): the chain is
 58.49% of the initial raw payload and 46.03% of its transfer size, a replacement cannot be resolved or
-compared offline, and retention with the payload argument handed to [KL16](#kl16) is recommended. The
-selection belongs to the user and is still open.
+compared offline, and retention with the payload argument handed to [KL16](#kl16) was recommended. The
+user selected **(A) retain** on 2026-11-27 and the three successors were worked as one batch:
+[KL14](#kl14-remedy) closed with no remedy to apply, [KL15](#kl15-impl) collapsed three construction
+sites and seven duplicated type aliases into one owner and one module and made `initializeCalendar()`
+private again, and [KL16](#kl16-impl) moved the 1.44 MB catalogue into a lazy chunk behind a route
+guard — initial transfer **403.59 kB → 218.68 kB** — with the suite at **345/345** on UTC, Europe/Berlin
+and America/Los_Angeles and all 13 gates green in phase `p8`.
 [KL05](#kl05) was opened next and reported **blocked on provisioning** ([record](#kl05-provision)): the
 retained image has no network and its npm cache holds only the installed versions, so the candidate pair
 could not be resolved, installed or audited offline. One authorized registry window then installed the
@@ -335,6 +340,12 @@ Remediation: [KL07](#kl07), [KL15](#kl15) for public-behavior testing and method
 `appointments.service.ts:100`, with its spy at `appointments.service.spec.ts:435`. The consuming
 spec now passes; the old "deferred-red consuming test" rationale is historical. Privacy still
 requires separately approved public-behavior coverage, not a cast or an unverified modifier edit.
+
+**KL15 current classification (2026-11-27):** CLOSED. The one remaining spy was rewritten first —
+through `StorageService` configuration and the public `getICalString()` path — and
+`initializeCalendar()` is `private` again ([record](#kl15-impl)). The rewritten test observes the real
+header and the emitted all-day event instead of a calendar injected by a spy, so the "public only for
+a test spy" reason is gone. No cast and no modifier-only edit was used.
 
 - **WHAT.** `client/app/creator/appointments.service.ts:63` exposes `initializeCalendar()` so
   `vi.spyOn(service, 'initializeCalendar')` type-checks in `appointments.service.spec.ts:157`.
@@ -1064,6 +1075,13 @@ Remediation: [KL13](#kl13) strategy, then [KL15](#kl15) safe purpose-specific ow
   read no state set by `init()` / `setLanguages()`, or a design where the service owns **separate
   internal instances per purpose**.
 
+**KL15 outcome (2026-11-27).** The second trigger was taken and the risk is closed: the service now owns
+**two internal instances per purpose** — `collisionCatalogue`, initialised per location inside the
+export and collision loops, and `metadataCatalogue`, never initialised and used only for dropdown
+metadata — and both forms ask the service instead of constructing their own ([record](#kl15-impl)).
+The cross-contamination channel that (h.1) refused to create does not exist: only the collision instance
+is ever initialised.
+
 ### (h.2) The five-way duplicated `HolidaysCountry` type alias (task #63)
 
 Remediation: [KL07](#kl07) inventory and [KL15](#kl15) shared types/public-test boundaries,
@@ -1086,6 +1104,14 @@ following [KL13](#kl13)'s backend strategy; original extraction is not mislabele
   existed at all**: `git log -S'new Holidays()' -- CollisionDetector.ts` returns nothing; that file
   only ever used `date-holidays` as a **type**. Task #63 was therefore a **single-site extraction,
   not a deduplication.**
+
+**KL15 outcome (2026-11-27).** All seven declarations are gone. `HolidaysCountry`, `HolidaysHoliday`, the
+structural `HolidayCatalogue` interface and `HolidayCatalogueConstructor` now live in
+`DatesAndCollisions/holiday-catalogue.ts`, which five files import. Locked decision 3's spec-edit
+prohibition was reconsidered for exactly this case, as the entry's gate allowed, so
+`CollisionDetector.spec.ts` imports the shared type as well ([record](#kl15-impl)). The #63 history
+above is unchanged: this consolidation is not a correction of the label, it is the rework the label
+made necessary.
 
 ### (h.3) The trimmed `moment-timezone` build is DECLINED and unavailable (task #64, no source commit)
 
@@ -5798,9 +5824,9 @@ cases, the emitted calendars and the independent existence answers), `gate-run-k
 
 <a id="kl13"></a>
 #### KL13 — Select remediation for the 3 production findings and the holiday-backend strategy
-- **Status:** security half ACCEPTED 2026-11-27 ([record](#kl13-security)); backend half ASSESSED the same
-  day ([record](#kl13-backend)) with retention recommended — the selection is open, so the task is not
-  DONE. **Owner:** coordinator. **Needs:** KL03; KL08 and relevant coverage before any choice that
+- **Status:** DONE 2026-11-27. Security half ACCEPTED ([record](#kl13-security)); backend half ASSESSED
+  the same day ([record](#kl13-backend)) and the user then selected **(A) retain**. **Owner:**
+  coordinator. **Needs:** satisfied; KL08 and relevant coverage would still precede any later choice that
   changes date/recurrence semantics.
 - **Sources:** (b.3), (d.1/d.5), (h.1–5) and [production audit-chain requirements](#audit-remediation).
 - **Decision gate:** Compare fixed upstream/parent releases, supported backports, a narrowly owned deepmerge/parser security patch or replacement, backend replacement and older-version candidates against explicitly accepted retention. Examine date-holidays 1.8.4's API/rule/data/support and transitive-security implications; do not presume npm's proposal is necessary or viable. Ask before reducing countries/regions/dates or accepting residual risk; decide whether benefit justifies migration.
@@ -5812,8 +5838,9 @@ cases, the emitted calendars and the independent existence answers), `gate-run-k
 <a id="kl13-security"></a>
 #### KL13 security-only assessment — the three holiday findings (2026-11-27)
 
-- **Status:** ACCEPTED 2026-11-27 and committed as `d75188a` (1 file). The holiday-backend half of KL13 is
-  untouched and still PROPOSED. **Owner:** coordinator.
+- **Status:** ACCEPTED 2026-11-27 and committed as `d75188a` (1 file). The holiday-backend half was left
+  untouched by this record and was selected later the same day ([record](#kl13-backend)). **Owner:**
+  coordinator.
 - **Authorization:** 2026-11-27 — "I authorise option 1 + 2 as one batch", where option 2 was described as
   the bounded security-only assessment of the three propagated production findings: read-only,
   Docker-measured, no code change.
@@ -5891,8 +5918,8 @@ with zero budget warnings. That half was then measured and is recorded in
 <a id="kl13-backend"></a>
 #### KL13 backend half — the holiday chain measured, not replaced (2026-11-27)
 
-- **Status:** ASSESSED 2026-11-27 and committed with this record; **the selection is open.** Retention is
-  recommended, measured rather than assumed. **Owner:** coordinator.
+- **Status:** ASSESSED 2026-11-27 and committed with this record; **the selection was made the same
+  day — (A) retain.** Retention was recommended, measured rather than assumed. **Owner:** coordinator.
 - **Authorization:** 2026-11-27 — "Than - third - work on KL13 and also commit your results." That
   authorizes the comparison and this record. It selects no backend, no dependency and no successor, and
   the entry's own gate still asks before countries/regions/dates are reduced.
@@ -5982,13 +6009,166 @@ shape the Angular build produces — returns 15/44/17/16/43/16 rows for CN/TW/HK
 and US normally. The failure is a Node module-shape artifact of `astronomia`'s data exports, not an app
 defect; no browser-side failure is claimed or observed, and the app path is unchanged by this record.
 
+**Selection (2026-11-27).** The user selected **(A) retain** — "I choose Option A - retain." No backend,
+dependency, manifest or lock changed. The three successors were then worked as one batch
+([KL14](#kl14-remedy), [KL15](#kl15-impl), [KL16](#kl16-impl)): the payload argument this record priced
+at 185,780 B transfer was taken by KL16's boundary, measured at 184.91 kB on the same builder.
+
 **Evidence.** `.git/duely-batch-20261127/kl13-backend/` — `probe.mjs`, `probe.json`, `probe-summary.txt`,
 `build-shipped.stdout` and `build-stub.stdout` (both full `ng build` outputs, shipped and stubbed),
 `bundled-check.mjs` with `bundled-check.txt` for the lunar-calendar observation.
 
+<a id="kl14-remedy"></a>
+#### KL14 — Retention selected: there is no remedy to implement (2026-11-27)
+
+- **Status:** CLOSED 2026-11-27 by the selection of **(A) retain**; no package, manifest or lock
+  changed, nothing installed. **Owner:** coordinator.
+- **Authorization:** 2026-11-27 — "I choose Option A - retain. As you suggested a cascade of tasks
+  KL14, KL15 and KL16 after KL13 is completed, please work on them and commit you result after this
+  bundle of three is finished."
+- **Why "no remedy" is the remedy.** The three findings (`GHSA-gcqx-w48m-w2h4` against `date-holidays`
+  3.39.1, `date-holidays-parser` 3.7.0 and `deepmerge` 4.3.1) were reported against an advisory the
+  maintainer has withdrawn, and the audited lock is byte-identical to the shipped lock
+  ([record](#kl13-security)). Retention keeps the exact audited identities instead of moving to an
+  older release, a fork or an owned patch — each of which would have changed the backend while leaving
+  no advisory to fix.
+- **Not done, deliberately:** no downgrade, no owned patch or fork, no trimmed country/region/date set,
+  no server-only dependency reduction presented as remediation, and no scanner-only "green" claimed.
+  The ledger's three rows close because the advisory was withdrawn, and the record says so in those
+  words rather than implying a repair.
+- **What this batch can and cannot claim about the audit.** No fresh audit ran here — the image is
+  offline. The manifest, lock and installed tree are unchanged from the audited state, so no audit
+  result can have moved; the security half's exact before/after identities remain the authority.
+- **Exit evidence reused rather than re-claimed.** The chain's composition, its 207-country /
+  630-location / 34-language surface, the 2032 oracle and the payload all remain the KL13 backend
+  measurements ([record](#kl13-backend)). This batch changed the payload by moving the chain off the
+  initial path ([KL16](#kl16-impl)), not by removing a package.
+- **Revisit trigger:** a new advisory against any of the three packages, or a resolved replacement that
+  matches the surface inside a smaller initial payload.
+
+<a id="kl15-impl"></a>
+#### KL15 — One owner, one set of types, one private seam (2026-11-27)
+
+- **Status:** DONE 2026-11-27 and committed with this record; the gated tree is the committed tree
+  (phase `p8`, 13/13). **Owner:** coordinator.
+- **Authorization:** the 2026-11-27 message quoted in [KL14](#kl14-remedy).
+- **Decision taken (the entry's gate):** separate-purpose internal instances — the design (h.1) named as
+  the only thing that would change its own decision. `HolidayCatalogService` keeps two unexposed
+  instances: `collisionCatalogue`, initialised per location inside the export/collision loops, and
+  `metadataCatalogue`, never initialised and used only for `getCountries()`/`getStates()`/
+  `getRegions()`. One shared mutable instance stayed rejected for the reason (h.1) recorded: `init()`
+  and `setLanguages()` make that object stateful.
+- **Product change.** `client/app/DatesAndCollisions/holiday-catalogue.ts` (new) is the only place the
+  package is named. It owns `HolidaysCountry`, `HolidaysHoliday`, the structural `HolidayCatalogue`
+  interface, `HolidayCatalogueConstructor`, `HolidayCatalogueUnavailable` and the loader that
+  [KL16](#kl16-impl) wires up. `SettingsComponent` and `RecurringSettingsComponent` lost their
+  `new Holidays()` and their public `hd` field and ask the service instead; `CollisionDetector.ts`,
+  `CollisionDetector.spec.ts`, `RecurrencePattern.ts`, `appointments.service.ts` and
+  `HolidayCatalogService.ts` import the shared types. `new Holidays()` and `from 'date-holidays'` no
+  longer appear anywhere in `client/app` outside the loader.
+- **Counts, before → after:** three construction sites → one service with two purpose-specific
+  instances; five `HolidaysCountry` and two `HolidaysHoliday` declarations → none (seven deleted);
+  two public `hd` fields → none.
+- **Privacy restored.** KL15's scope puts the rewrite first and the modifier second, and that order was
+  kept: the single `initializeCalendar()` spy in `appointments.service.spec.ts` was rewritten to
+  configure `StorageService.settings.timeZone` and assert the emitted header and all-day event through
+  `getICalString()`, and only then did the method become `private`. That closes deviation D5 in (a.10).
+  The rewritten test is also the one KL07's `missing-event-emission` control showed to be blind: it now
+  observes real event emission instead of a calendar injected by the spy. KL07-T1's wider
+  strengthening remains unapproved and is not claimed here.
+- **Behaviour preserved (locked decision 9).** No caching, memoisation, reordering or batching of years
+  or locations. The new service spec proves it: the per-location filtered sequence equals a fresh
+  reference catalogue's; alternating DE/US/FR locations with de/en/fr languages across three years
+  leaves a repeat of the first call identical; a narrower query does not inherit the previous call's
+  municipality; two identical calls return equal but distinct arrays; the collision path never
+  initialises the dropdown instance; and both paths see the same catalogue.
+- **Exit evidence.** `HolidayCatalogService.spec.ts` (new, 8 tests: 2 for a missing chunk through a
+  protected seam, 6 for the loaded catalogue) plus the five rewritten `recurring-settings` spies, which
+  now target the service through `TestBed.inject` instead of the component's removed field. Phase `p8`:
+  focused **185/185** on 8 files, suite **345/345** on 24 files, UTC / Europe/Berlin /
+  America/Los_Angeles; `eslint` unchanged at `7 problems (0 errors, 7 warnings)`.
+- **Evidence:** `.git/duely-batch-20261127/kl14-16/` — `gate-run-kl14-16.mjs` with the `p1`–`p8` logs,
+  summaries and run records.
+
+<a id="kl16-impl"></a>
+#### KL16 — The catalogue leaves the initial bundle (2026-11-27)
+
+- **Status:** DONE 2026-11-27 and committed with this record; phase `p8` is 13/13 and `p9`–`p9c` are
+  the payload measurements. **Owner:** coordinator.
+- **Authorization:** "please work on them and commit you result after this bundle of three is
+  finished" (full quotation in [KL14](#kl14-remedy)).
+- **Decision taken (the entry's gate):** proceed. KL13 priced the ceiling at 185,780 B of transfer with
+  parity untouched; the measurement below is 184.91 kB on the same builder, and the loading-state cost
+  is one route guard plus one notice code.
+- **The boundary.** `holiday-catalogue.ts` holds the single dynamic `import('date-holidays')` behind an
+  idempotent promise cache that forgets a failure, so the next caller retries instead of inheriting a
+  poisoned cache. `holiday-catalogue.guard.ts` is a `CanActivateFn` that awaits that load and always
+  returns `true`: a chunk that cannot be fetched must not make the whole app unreachable. Both routes
+  that build holiday dropdowns (`''` = Creator, `settings`) carry the guard, so every component and
+  service downstream keeps its synchronous API — the collision engine is called from inside the export
+  loop and cannot become async. The about, legal and 404 routes never reference the catalogue.
+- **Eager imports removed from every consumer, not relabelled.** A production build of the final tree
+  contains the German holiday rows (`Neujahr`, `Weihnachten`) only in the lazy `index` chunk, and `main`
+  contains the loader and the guard but no catalogue data (probe `p9c`).
+- **Failure path, chosen explicitly.** If the chunk never arrives, metadata calls return empty maps — a
+  dropdown with no options is recoverable — while `getPublicHolidays()` throws
+  `HolidayCatalogueUnavailable`. The creator catches exactly that and reports
+  `CATALOGUE_UNAVAILABLE` ("The holiday calendar could not be loaded, so exclusions cannot be computed.
+  Reload the app and try again.", German equivalent added) instead of writing a calendar that silently
+  drops the user's holiday exclusions. The notice renders without an `APPOINTMENT n:` prefix because it
+  is not about one appointment.
+
+**Measured payload** (production build, `duely-kl05-packager:20261127`, `--network none --pull never`)
+
+| Variant | Initial scripts, exact | Initial transfer | Catalogue chunk, exact | Catalogue chunk, transfer |
+| --- | --- | --- | --- | --- |
+| Before, HEAD `ddfc242` (KL13 build) | 2,469,275 B | 403.59 kB | — | — |
+| After (phase `p9`) | 1,027,044 B | 218.68 kB | 1,442,140 B | 185.38 kB |
+| Difference | 1,442,231 B (58.41%) | 184.91 kB (45.82%) | +1,442,140 B | +185.38 kB |
+
+| File | Before | After | What moved |
+| --- | --- | --- | --- |
+| `main` | 2.21 MB / 332.36 kB | 771,583 B / 147.19 kB | the catalogue's 1.44 MB left the initial bundle |
+| initial shared chunk | 169.98 kB / 50.06 kB | 167,934 B / 49.43 kB | unchanged in kind |
+| `polyfills` | 35.88 kB / 11.64 kB | 35,876 B / 11.64 kB | unchanged |
+| new initial chunk | — | 2,112 B / 854 B | the CommonJS interop prelude the lazy package needs |
+| `index` (new, lazy) | — | 1,442,140 B / 185.38 kB | the whole catalogue, fetched on demand |
+| `browser` (lazy) | 69.24 kB / 17.88 kB | 69,258 B / 17.90 kB | +0.02 kB |
+| `settings-component` (lazy) | 61.19 kB / 12.37 kB | 61,242 B / 12.40 kB | +0.05 kB |
+| `about-component` (lazy) | 2.26 kB / 974 B | 2,286 B / 976 B | +0.03 kB |
+| `legal-component` (lazy) | 1.60 kB / 632 B | 1,634 B / 658 B | +0.03 kB |
+
+`gzip -9` reference for the same files: initial scripts **257,932 B**, catalogue chunk **239,787 B**.
+The builder's transfer column is its own compressed estimate, so it is not the gzip column; both are
+reported rather than one being substituted for the other.
+
+- **What the number does and does not mean.** The landing flow is the creator (`''`) or, on a first
+  launch with nothing stored, `settings` — both carry the guard — so this is not a saving on the first
+  page view: the browser still fetches 218.68 kB and then the 185.38 kB catalogue chunk before an
+  export can be computed. What changed is when and how — 1.44 MB of catalogue code and data is no
+  longer parsed and evaluated before first paint, a deep link to about, legal or 404 never fetches it,
+  settings and creator share one load, and a failed fetch degrades to an empty dropdown plus a refused
+  export instead of a broken app.
+- **Behaviour evidence, and its omission.** The 8 focused files (185 tests) and the 24-file suite
+  (345 tests) pass on UTC, Europe/Berlin and America/Los_Angeles, including the new creator guard that
+  a refused export writes nothing, downloads nothing and shows the notice, and the new service tests
+  for both sides of the load boundary. No browser, E2E or desktop run was performed in this batch: the
+  image is offline and has no Playwright browsers. [KL36](#kl36) still owns visual/interaction coverage,
+  so the omission is recorded rather than papered over.
+- **Pitfall, recorded because it cost this batch several gate runs.** A top-level `beforeAll` in a spec
+  that also calls `vi.mock`/`vi.hoisted` made the unit-test builder emit that spec inside a lazy
+  `__commonJS` wrapper, and Vitest's hoisting plugin then rejected the hoisted calls with "2 calls ...
+  were defined outside of the module's top level scope", collecting 0 tests. Moving the hook did not
+  help; only removing it did. `creator.component.spec.ts` therefore resolves the catalogue on the first
+  line of its `beforeEach`-awaited `configure()`, and the comment there says why.
+- **Evidence:** `.git/duely-batch-20261127/kl14-16/` — `gate-run-kl14-16.mjs` with `p7`/`p8`,
+  `bytes-run.sh` with `p9-bytes.txt`/`p9-gzip.txt`, `owner-probe.sh` with `p9b-*`, and `chunk-copy.sh`
+  with the emitted `p9c-chunk-*.txt` files.
+
 <a id="kl14"></a>
 #### KL14 — Implement and verify the approved production holiday-chain remedy
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL13 selects a viable approved change; applicable safety nets and KL08 contract choices if behavior changes.
+- **Status:** CLOSED 2026-11-27 — [retention selected](#kl14-remedy), so there is no remedy to
+  implement. **Owner:** coordinator. **Needs:** satisfied — KL13 selected retention.
 - **Sources:** (d.1/d.5), (b.3), (h.3/h.5) and [18-finding audit ledger](#audit-remediation).
 - **Decision gate:** Apply only the chosen remedy, including any specifically approved older-version candidate; pause for parity failures/new advisories/unavailable fixes. External issue reports or patch publication require separate authorization.
 - **Scope:** Remediate the selected deepmerge/parser/backend chain while preserving required full timezone coverage and preventing duplicate data versions where relevant. Security-only changes preserve existing collision/UNTIL behavior. Reconcile all three production findings in installed and emitted browser/Electron code as well as the actual production image; a server-only dependency reduction is not complete remediation. If no safe remedy exists, request explicit user disposition before recording DEFERRED with owner/exposure/mitigation/trigger.
@@ -5998,7 +6178,8 @@ defect; no browser-side failure is claimed or observed, and the app path is unch
 
 <a id="kl15"></a>
 #### KL15 — Consolidate holiday ownership and duplicated types safely
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL13/KL14 outcome and KL07.
+- **Status:** DONE 2026-11-27 ([record](#kl15-impl)): one owner with two purpose-specific instances,
+  one set of types, `initializeCalendar()` private again. **Owner:** coordinator. **Needs:** satisfied.
 - **Sources:** (h.1/h.2), (a.10); catalogue/settings/recurrence/collision/service code and tests.
 - **Decision gate:** Choose separate-purpose internal instances or independent construction; one shared mutable instance is not assumed safe. Reconsider the obsolete spec-edit prohibition.
 - **Scope:** Centralize country/holiday types after inventory. Rewrite initializeCalendar spies through settings/public getICalString assertions before restoring privacy. Do not mislabel original single-site extraction as deduplication.
@@ -6008,7 +6189,9 @@ defect; no browser-side failure is claimed or observed, and the app path is unch
 
 <a id="kl16"></a>
 #### KL16 — Lazy-load holiday data through an explicit asynchronous boundary
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL12 and KL13–KL15 outcomes.
+- **Status:** DONE 2026-11-27 ([record](#kl16-impl)): the catalogue is a lazy chunk behind a route
+  guard; initial transfer 403.59 kB → 218.68 kB. **Owner:** coordinator. **Needs:** satisfied —
+  KL13–KL15 done.
 - **Sources:** (h.4), (b.3), (h.5); routes/catalogue/settings/recurrence/creator/export consumers.
 - **Decision gate:** Present measured benefit versus loading-state/API cost; ask whether to proceed or retain eager loading.
 - **Scope:** Remove eager imports from every consumer, not just relabel chunks/routes. Handle loading, retry/failure, stale requests, repeated saves and offline desktop; explicitly retain or revise export completion semantics.
@@ -6348,7 +6531,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 - **First approved work:** [KL01](#kl01) facts/baseline; after its acceptance, separately approve [KL03](#kl03) for the complete 18-finding ledger, alternatives and downgrade-impact assessment, and [KL06](#kl06) positive coverage. [KL02](#kl02) support decisions can develop alongside those scopes in a named approved batch. [KL04](#kl04)/[KL05](#kl05) and the bounded [KL13](#kl13)/[KL14](#kl14) production-chain security scopes take priority according to measured exposure; approval of this amendment starts none of them.
 - **Early independent scopes:** [KL22](#kl22) lifecycle, [KL23](#kl23) metadata, [KL24](#kl24) copy, [KL29](#kl29) removal, [KL40](#kl40) server/licences and low-risk [KL34](#kl34) subscopes; each still needs its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
-- **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration.
+- **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
 - **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36).
 - **Downloads/desktop:** Stable export completion + [KL31](#kl31) + accepted KL17 → [KL33](#kl33), preserving routing/base behavior.
 - **Currency:** KL17 and KL18 are independent package scopes; security urgency can move Electron earlier. KL19 is compatibility-triggered, not an instruction to install TypeScript 7 now.

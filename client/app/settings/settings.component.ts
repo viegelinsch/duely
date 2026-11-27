@@ -6,9 +6,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import Holidays from 'date-holidays';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { HolidayCatalogService } from '../DatesAndCollisions/HolidayCatalogService';
 import { timeZoneNames } from '../shared/time-zone-names';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -47,7 +47,6 @@ export class SettingsComponent implements OnInit {
 
   public settingsForm: FormGroup = new FormGroup({});
   // locations exclusions:
-  public hd: Holidays;
   public countries: string[][] = [];
   public states: string[][] = [];
   public regions: string[][] = [];
@@ -58,8 +57,8 @@ export class SettingsComponent implements OnInit {
 
   /** contructs the settings and sets defaults  */
   constructor(private fb: FormBuilder, private router: Router, private storage: StorageService,
-              protected translate: TranslateService, private theme: ThemeService) {
-    this.hd = new Holidays();
+              protected translate: TranslateService, private theme: ThemeService,
+              private holidays: HolidayCatalogService) {
     this.timeZoneNames = timeZoneNames(this.storage.settings.timeZone);
   }
 
@@ -125,7 +124,7 @@ export class SettingsComponent implements OnInit {
    * @return all countries of the holiday database as an array
    */
   public getCountries(): string[][] {
-    return this.objectToArray(this.hd.getCountries());
+    return this.objectToArray(this.holidays.getCountries());
   }
 
   /**
@@ -133,7 +132,7 @@ export class SettingsComponent implements OnInit {
    * @return all states of the holiday database as an array
    */
   public getStates(country: string): string[][] | undefined {
-    const states = this.hd.getStates(country);
+    const states = this.holidays.getStates(country);
     if (states == null || states === undefined) {
       return undefined;
     }
@@ -145,7 +144,7 @@ export class SettingsComponent implements OnInit {
    * @return all regions of the holiday database as an array
    */
   public getRegions(country: string, state: string): string[][] | undefined {
-    const regions = this.hd.getRegions(country, state);
+    const regions = this.holidays.getRegions(country, state);
     if (regions == null || regions === undefined) {
       return undefined;
     }

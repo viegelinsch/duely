@@ -4,6 +4,10 @@ import {
 } from './occurrence-plan';
 import { dateOnly, instantFromDate, wallFromModel, zoneRules, ZoneRules } from '../shared/date-boundary';
 import { HolidayCatalogService } from './HolidayCatalogService';
+import { loadHolidayCatalogue } from './holiday-catalogue';
+
+// KL16: the catalogue is a lazily imported chunk in the app; specs load it once.
+beforeAll(async () => { await loadHolidayCatalogue(); });
 
 const wall = (text: string) => wallFromModel(new Date(text + 'Z'));
 const instant = (text: string) => instantFromDate(new Date(text));

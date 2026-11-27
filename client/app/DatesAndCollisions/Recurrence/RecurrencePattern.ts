@@ -1,9 +1,8 @@
-type HolidaysCountry = { country: string; state?: string; region?: string };
-type HolidaysHoliday = { date: string; start: Date; end: Date; name: string; type: string; rule: string };
 import { getISODay } from 'date-fns';
 import { Collision } from '../CollisionDetector';
 import { EventCollisionData } from '../EventCollisionData';
 import { HolidayCatalogService } from '../HolidayCatalogService';
+import type { HolidaysCountry, HolidaysHoliday } from '../holiday-catalogue';
 import { instantOfWall, wallDayNumber } from '../../shared/wall-clock';
 
 /** Milliseconds of one wall-clock day. */

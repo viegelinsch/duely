@@ -19,7 +19,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { StorageService } from '../../../storage/storage.service';
-import Holidays from 'date-holidays';
+import { HolidayCatalogService } from '../../../DatesAndCollisions/HolidayCatalogService';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { addYears, format } from 'date-fns';
 import {
@@ -68,8 +68,6 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
   public weekYear!: string;
   /** the text displayed in repeats by section if yearly is selected a repeat interval (e.g. Every 25. last tuesday) */
   public weekInvYear!: string;
-  /** Contains the Holiday instance of 'date-holidays' framework */
-  public hd: Holidays;
   /** Contains strings of all countries provided by date-holidays */
   public countries: string[][];
   /** Contains strings of all states of current country */
@@ -99,9 +97,9 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
     private fb: FormBuilder, 
     public storage: StorageService, 
     public translate: TranslateService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private holidays: HolidayCatalogService
   ) {
-    this.hd = new Holidays();
     this.enddate = null;
     this.countries = this.getCountries();
     this.states = [];
@@ -235,7 +233,7 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
    * @return all countries of the holiday database as an array
    */
   public getCountries(): string[][] {
-    return this.objectToArray(this.hd.getCountries());
+    return this.objectToArray(this.holidays.getCountries());
   }
 
   /**
@@ -243,7 +241,7 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
    * @return all states of the holiday database as an array
    */
   public getStates(country: string): string[][] | undefined {
-    const states = this.hd.getStates(country);
+    const states = this.holidays.getStates(country);
     if (states == null || states === undefined) {
       return undefined;
     }
@@ -255,7 +253,7 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
    * @return all regions of the holiday database as an array
    */
   public getRegions(country: string, state: string): string[][] | undefined {
-    const regions = this.hd.getRegions(country, state);
+    const regions = this.holidays.getRegions(country, state);
     if (regions == null || regions === undefined) {
       return undefined;
     }

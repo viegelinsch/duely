@@ -141,6 +141,7 @@
   "EXPORT ISSUE INVALID_WEEKLY_DAYS": "A weekly series needs at least one weekday.",
   "EXPORT ISSUE INVALID_ALL_DAY_RANGE": "An all-day appointment needs at least one full day.",
   "EXPORT ISSUE RESOURCE_LIMIT": "The series has more than {{detail}} starts; shorten it.",
+  "EXPORT ISSUE CATALOGUE_UNAVAILABLE": "The holiday calendar could not be loaded, so exclusions cannot be computed. Reload the app and try again.",
   "EXPORT NOTICE INCLUSIVE_UNTIL": "The final day {{detail}} is included.",
   "EXPORT NOTICE DEFAULT_TIMEZONE": "No time zone was selected; {{detail}} is used.",
   "EXPORT NOTICE SELECTOR_REWRITTEN": "The pattern {{detail}} is not possible with this start day and was replaced by the plain day rule.",

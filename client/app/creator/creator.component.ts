@@ -12,6 +12,7 @@ import { Appointment } from './appointment';
 import { FormBuilder } from '@angular/forms';
 import { Collision } from '../DatesAndCollisions/CollisionDetector';
 import { ExportIssue, ExportNotice } from './export-plan';
+import { HolidayCatalogueUnavailable } from '../DatesAndCollisions/holiday-catalogue';
 import { formatZoneDate } from '../shared/wall-clock';
 
 import { StorageService } from '../storage/storage.service';
@@ -85,7 +86,21 @@ export class CreatorComponent implements OnInit {
       this.cdr.markForCheck();
       return;
     }
-    this.storage.saveText(this.appointmentsService.getICalString().toString());
+    let text: string;
+    try {
+      text = this.appointmentsService.getICalString();
+    } catch (error) {
+      // KL16: the catalogue chunk is loaded before this route activates, so this
+      // is a failed load, not a missing one. Refuse the download rather than
+      // write a calendar that silently drops the user's holiday exclusions.
+      if (error instanceof HolidayCatalogueUnavailable) {
+        this.exportIssues = [{code: 'CATALOGUE_UNAVAILABLE', appointment: 0}];
+        this.cdr.markForCheck();
+        return;
+      }
+      throw error;
+    }
+    this.storage.saveText(text);
     this.collisions = this.appointmentsService.getCollisions();
     this.cdr.markForCheck();
   }

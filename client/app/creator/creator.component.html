@@ -40,7 +40,13 @@
       <h2>{{ "EXPORT NOT POSSIBLE" | translate }}</h2>
       <ul class="stack">
         @for (issue of exportIssues; track $index) {
-          <li>{{ "APPOINTMENT" | translate }} {{ issue.appointment + 1 }}: {{ exportIssue(issue) }}</li>
+          <li>
+            @if (issue.code === 'CATALOGUE_UNAVAILABLE') {
+              {{ exportIssue(issue) }}
+            } @else {
+              {{ "APPOINTMENT" | translate }} {{ issue.appointment + 1 }}: {{ exportIssue(issue) }}
+            }
+          </li>
         }
       </ul>
     </div>

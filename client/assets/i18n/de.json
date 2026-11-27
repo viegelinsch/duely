@@ -141,6 +141,7 @@
   "EXPORT ISSUE INVALID_WEEKLY_DAYS": "Eine wöchentliche Serie benötigt mindestens einen Wochentag.",
   "EXPORT ISSUE INVALID_ALL_DAY_RANGE": "Ein ganztägiger Termin benötigt mindestens einen vollen Tag.",
   "EXPORT ISSUE RESOURCE_LIMIT": "Die Serie hat mehr als {{detail}} Termine; verkürzen Sie sie.",
+  "EXPORT ISSUE CATALOGUE_UNAVAILABLE": "Der Feiertagskalender konnte nicht geladen werden; Ausschlüsse lassen sich daher nicht berechnen. Laden Sie die App neu und versuchen Sie es erneut.",
   "EXPORT NOTICE INCLUSIVE_UNTIL": "Der letzte Tag {{detail}} ist eingeschlossen.",
   "EXPORT NOTICE DEFAULT_TIMEZONE": "Es wurde keine Zeitzone gewählt; {{detail}} wird verwendet.",
   "EXPORT NOTICE SELECTOR_REWRITTEN": "Das Muster {{detail}} ist mit diesem Starttag nicht möglich und wurde durch die einfache Tagesregel ersetzt.",

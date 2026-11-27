@@ -3,8 +3,7 @@ import { WeeklyRecurrencePattern } from './Recurrence/WeeklyRecurrencePattern';
 import { MonthlyRecurrencePattern } from './Recurrence/MonthlyRecurrencePattern';
 import { YearlyRecurrencePattern } from './Recurrence/YearlyRecurrencePattern';
 import { EventCollisionData } from './EventCollisionData';
-
-type HolidaysCountry = { country: string; state?: string; region?: string };
+import type { HolidaysCountry } from './holiday-catalogue';
 
 /**
  * The type Collision.

@@ -65,9 +65,19 @@ export type ExportNoticeCode =
   | 'WEEKDAY_ADDED'
   | 'NONEXISTENT_START';
 
+/**
+ * Blocking conditions the creator can add after the plan has passed.
+ *
+ * KL16: the holiday catalogue is a lazily loaded chunk. The route guard normally
+ * resolves it before the creator exists, but a failed load must not turn into a
+ * calendar written without the user's holiday exclusions, so the export reports
+ * this instead of completing.
+ */
+export type ExportAvailabilityCode = 'CATALOGUE_UNAVAILABLE';
+
 /** A blocking condition reported with the appointment index it belongs to. */
 export interface ExportIssue {
-  readonly code: ExportIssueCode;
+  readonly code: ExportIssueCode | ExportAvailabilityCode;
   readonly appointment: number;
   /** Optional i18n parameter (zone name, limit, ...). */
   readonly detail?: string;
