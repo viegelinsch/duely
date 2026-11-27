@@ -446,6 +446,72 @@ describe('AppointmentsService public regression guards', () => {
     }
 });
 
+/**
+ * KL11: a calendar that names a TZID has to define it.
+ *
+ * These guards read the real export path (`getICalString`), not a pre-populated
+ * calendar: the point of the change is that the table the service publishes is
+ * the one its own digits were resolved against.
+ */
+describe('KL11 published VTIMEZONE per exported TZID', () => {
+    let service: AppointmentsService;
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [provideTranslateService(), AppointmentsService, StorageService]
+        });
+        service = TestBed.inject(AppointmentsService);
+        const storage = TestBed.inject(StorageService);
+        storage.settings.timeZone = 'floating';
+        storage.settings.language = 'en';
+        TestBed.inject(TranslateService).setTranslation('en', {'EXCLUDED BY USER': 'excluded by user'});
+        TestBed.inject(TranslateService).use('en');
+    });
+
+    function appointment(overrides: Partial<Appointment> = {}): Appointment {
+        const seed = service.defaultAppointment();
+        return {...seed, start: new Date('2032-02-07T09:00:00Z'), end: new Date('2032-02-07T11:00:00Z'),
+            summary: 'KL11 zone table', timezone: 'Europe/Berlin', floating: false, alarms: [], ...overrides,
+            recurringSettings: {...seed.recurringSettings!, untilDate: '2032-03-08'}};
+    }
+    function exported(event: Appointment): string[] {
+        service.addAppointment(event);
+        return service.getICalString().split(/\r?\n/);
+    }
+
+    it('publishes each event TZID once, before the events it belongs to', () => {
+        const lines = exported(appointment());
+        expect(lines.filter(line => line === 'BEGIN:VTIMEZONE')).toHaveLength(1);
+        expect(lines).toContain('TZID:Europe/Berlin');
+        expect(lines.indexOf('BEGIN:VTIMEZONE')).toBeLessThan(lines.indexOf('BEGIN:VEVENT'));
+        expect(lines).toContain('DTSTART;TZID=Europe/Berlin:20320207T090000');
+        expect(lines).toContain('TZOFFSETTO:+0100');
+    });
+
+    it('publishes one table per zone when the events use two of them', () => {
+        service.addAppointment(appointment());
+        service.addAppointment(appointment({summary: 'KL11 second zone', timezone: 'America/New_York'}));
+        const lines = service.getICalString().split(/\r?\n/);
+        expect(lines.filter(line => line === 'BEGIN:VTIMEZONE')).toHaveLength(2);
+        expect(lines).toContain('TZID:Europe/Berlin');
+        expect(lines).toContain('TZID:America/New_York');
+        expect(lines).toContain('DTSTART;TZID=America/New_York:20320207T090000');
+    });
+
+    it('keeps the repeated hour of a fold resolvable to the instant the model stored', () => {
+        const lines = exported(appointment({start: new Date('2032-10-31T02:30:00Z'),
+            end: new Date('2032-10-31T03:30:00Z')}));
+        expect(lines).toContain('DTSTART;TZID=Europe/Berlin:20321031T023000');
+        expect(lines).toContain('TZOFFSETFROM:+0200');
+        expect(lines).toContain('TZOFFSETTO:+0100');
+    });
+
+    it('leaves a floating export without any VTIMEZONE', () => {
+        const lines = exported(appointment({timezone: 'floating', floating: true}));
+        expect(lines.filter(line => line === 'BEGIN:VTIMEZONE')).toEqual([]);
+        expect(lines).toContain('DTSTART:20320207T090000');
+    });
+});
+
 describe('AppointmentsService', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({

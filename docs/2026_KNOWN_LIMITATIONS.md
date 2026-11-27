@@ -16,7 +16,8 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
 NOW ------ KL11-A1 assessment accepted; named-zone direction retained
          --- source study measured: 1047 transitions, 0 mismatches, identical encoding
          --- transition source SELECTED: runtime ICU (no new dependency)
-         --- production encoding, fold rule and corrections still BLOCKED
+         --- production encoding IMPLEMENTED 2026-11-27: span-scoped VTIMEZONE + guard
+         --- acceptance pending; COUNT/gap corrections and detached exceptions open
               |
               v
 AHEAD ---- export      KL11 named-zone self-containment
@@ -31,10 +32,10 @@ AHEAD ---- export      KL11 named-zone self-containment
 ```
 
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
-what is decided but not implemented, and everything below it is proposed and unapproved. Only two items
-already have a defined next step — [KL11](#kl11)'s production encoding, now that the source study has
-selected the transition source (nothing is written or authorized yet), and [KL13](#kl13)'s remediation
-decision, whose security-only assessment need not wait for the export work.
+what is decided but not yet accepted, and everything below it is proposed and unapproved. Only two items
+already have a defined next step — [KL11](#kl11)'s production encoding, implemented but awaiting
+acceptance (see [the implementation record](#kl11-impl)), and [KL13](#kl13)'s remediation decision, whose
+security-only assessment need not wait for the export work.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -51,7 +52,8 @@ its original six-diagnostic inventory is retained as history. The separately app
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
 [KL09-B1](#kl09-b1) and [KL11-A1](#kl11-a1) are accepted. KL11's production encoding and
-VTIMEZONE source remain blocked under the retained named-zone direction.
+VTIMEZONE source were blocked under the retained named-zone direction; the source study then selected
+runtime ICU and the encoding is implemented in the working tree, awaiting acceptance.
 [KL09-B2](#kl09-b2) is accepted as a standalone complete finite occurrence/collision plan.
 [KL10-B1](#kl10-b1) is verified and accepted. It wires that plan boundary into the creator
 preflight/public generator and into the recurrence, all-day and time-zone forms. Acceptance endorses the
@@ -77,6 +79,9 @@ no push.
 §3.3.10 defect the audit surfaced — an all-day `UNTIL` written as a midnight DATE-TIME instead of a DATE —
 and added six guards; it is **accepted**, and its two client files plus this text were committed on
 2026-11-27 as a three-file checkpoint, snapshot-verified as phase `c1`, no push.
+[KL11](#kl11)'s production encoding followed on 2026-11-27 — a span-scoped ICU VTIMEZONE plus a
+resolve-back guard ([record](#kl11-impl)) — and is **not accepted and not committed**; the COUNT/gap
+corrections and detached exceptions stay open.
 The RFC archive is under `docs/rfc/`.
 All 11 App tests pass under original Eager and final OnPush; all 14 accepted Creator tests also pass.
 Last measured lint is 0 errors/7 unchanged warnings — the same deprecation identities the register already
@@ -5318,14 +5323,87 @@ settles provenance, coverage and refresh ownership, nothing else. Declaring the 
 would have bought abbreviations at the price of licence/version/update ownership; deriving from ICU
 keeps the app's accepted names and its own wall-clock values as the single reference.
 
-Still open, and each needs its own approval: the owned fold rule (an ambiguous occurrence cannot be
-carried as a local wall), the span-scoped table and its anchor, owned COUNT/gap corrections, local
-RECURRENCE-ID and UTC endpoints. Parent KL11 stays PROPOSED with production encoding unwritten; no
-export code, dependency or lockfile was touched, and this study changed only this register.
+At the study's acceptance parent KL11 stayed PROPOSED with production encoding unwritten; the study
+touched no export code, dependency or lockfile. The batch approved afterwards is recorded below.
+
+<a id="kl11-impl"></a>
+#### KL11 implementation — span-scoped ICU VTIMEZONE, published and guarded (2026-11-27)
+- **Status:** IMPLEMENTED in the working tree on 2026-11-27; **acceptance and commit pending**.
+  **Owner:** coordinator.
+- **Authorization:** the message "I" carried only the selection "approve KL11", so it was not read as an
+  instruction; the batch scope was asked for and the user selected **"Full KL11 in one batch"**.
+- **Product change:** `client/app/creator/zone-table.ts` (new, pure) derives one finite table per used TZID;
+  `AppointmentsService.initializeCalendar(tables?)` installs the generator callback and `getICalString`
+  builds the tables from the plan it is about to serialize. Two specs cover it (`zone-table.spec.ts` and
+  four service-level guards in `appointments.service.spec.ts`). No dependency, no lockfile entry and no
+  change to floating, all-day or alarm output.
+- **Evidence:** `.git/duely-batch-20261127/kl11/` (multi-zone emission probe) and
+  `.git/duely-batch-20261127/kl11-prod/` (gate run `c1`, payload measurement `p3`, and both failed
+  measurement attempts kept).
+
+**What the export now publishes**
+Every named event keeps `DTSTART;TZID=<zone>`, and the calendar now carries a `VTIMEZONE` for each distinct
+zone it names, before the events (probe `r1`: one callback per distinct zone, two blocks, both before the
+first `VEVENT`, `DTSTAMP` still `...Z`). A table is an anchor observance at the window start plus one
+observance per measured change: `DTSTART` read at the offset in force *before* the change,
+`TZOFFSETFROM`/`TZOFFSETTO` filled, an increase labelled `DAYLIGHT` and a decrease `STANDARD`, no `RRULE`,
+no `RDATE` and no `TZNAME`. The window is the union of the zone's events' reach — start, end, the COUNT
+upper bound the export plan already uses and an inclusive UNTIL day — rounded out to day boundaries plus
+two days. Changes come from the runtime ICU database (`longOffset`), sampled every 24 hours and bisected to
+the whole second, so a table states what was measured and nothing more. The generator is installed as
+`timezone: {name: null, generator}`: `name` stays null, so `DTSTAMP` and `UNTIL` keep the UTC form KL10 and
+KL11-A1 established, and `X-WR-TIMEZONE` remains the selected-zone hint.
+
+**The published table is also the resolver**
+`zone-table.ts` hands the same segments to `zoneRules` and to the text, so the offsets that read a written
+value are the offsets the consumer will read. For every named timed event, `resolveNamed` on the written
+start and end digits must land inside the window and on the instant `instantOfWall` produces; a mismatch
+or an uncovered instant throws `OUTSIDE_COVERAGE` and `getICalString` refuses the export instead of
+emitting a calendar it cannot certify. That closes the fold rule as a **proof** rather than a rewrite:
+RFC 5545 §3.3.5 takes the first occurrence of a repeated hour and the offset before a gap, and
+`instantOfWall` already does both, so the digits the export writes mean the instant the model stores, the
+alarm fires at and the collision day was computed from. A consumer that does not apply §3.3.5 still reads
+the other pass of a fold; that is the residual risk the study measured, and it is not repaired by dropping
+the TZID from a series or by rewriting a one-off whose RFC reading is already correct.
+
+**What the study left open, and where it stands**
+| Item | State after this batch |
+| --- | --- |
+| Span-scoped table and its anchor | Implemented; the window follows the series, not a fixed horizon |
+| Owned fold rule | Closed by proof (see above); a non-conforming consumer remains the residual risk |
+| Owned COUNT/gap corrections | **Still open.** `COUNT` is passed through unchanged, so RFC 5545 §3.3.10's "ignore a nonexistent instance without consuming COUNT" stays consumer-owned; correcting it needs series splitting, which no approved code path performs |
+| Local `RECURRENCE-ID` | **No code path.** The writer emits no detached exception (no `recurrenceId` anywhere in `client/app`), so §3.8.4.4 has nothing to carry; it becomes live only if exceptions are added |
+| UTC endpoint formatting | `DTSTAMP`, `UNTIL` and absolute `TRIGGER` stay UTC; `DTSTART`/`DTEND` stay local by design and now resolve through the published table |
+
+**Measured through the shipped module (image, revision `p3`)**
+| Case | Observances | VTIMEZONE bytes | Derivation |
+| --- | --- | --- | --- |
+| one-off event, Berlin | 1 | 143 | 1.2 ms |
+| one year, Berlin | 3 | 329 | 1.4 ms |
+| 48-year export (UNTIL 2080), Berlin | 99 | 9,257 | 29 ms |
+| daily COUNT 5000, Berlin | 28 | 2,654 | 8.5 ms |
+| two zones in one export | 1 + 3 | 143 + 332 | 1.4 ms |
+| Kolkata over the same 48 years | 1 | 142 | 24 ms |
+
+The module's own `zoneTable`/`exportTables` were bundled with the image's esbuild, so these are production
+numbers rather than a re-implementation. Per observance the cost stays at the study's ~94 bytes; a zone
+without a transition pays 142 bytes however long the span is.
+
+**Gates (phase `c1`, all in the retained image)**
+13/13 exit 0: four TypeScript projects, lint (`7 problems (0 errors, 7 warnings)`, unchanged), both builds,
+and focused 118/118 (5 files) plus suite **328/328 (23 files)** under UTC, Europe/Berlin and
+America/Los_Angeles. The previously shipped state was 314/314 on 22 files.
+
+**Outcome and next gate**
+Accept or reject the implementation above; commit follows only after that acceptance, under the commit
+contract. If accepted, the remaining KL11 items are corrections against a code path that does not exist yet
+(detached exceptions, series splitting) and each needs its own approval. Recommendation: accept and commit
+this encoding, then open the correction work or [KL13](#kl13) rather than a further encoding change.
 
 <a id="kl11"></a>
 #### KL11 — Decide and implement named-zone export self-containment
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** applicable KL08–KL10 contracts.
+- **Status:** IMPLEMENTED 2026-11-27, acceptance pending ([record](#kl11-impl)). **Owner:** coordinator.
+  **Needs:** applicable KL08–KL10 contracts.
 - **Sources:** (i.12.2); appointments.service.ts and timezone/download guards.
 - **Decision gate:** Compare VTIMEZONE, an approved alternative export policy, or documented consumer dependency. Ask which payloads/consumers and range/horizon matter; assess maintenance, licences and payload before selecting generator dependencies.
 - **Scope:** Implement only the selected self-containment/export policy. Do not substitute a UTC recurring rule that changes local recurrence across DST; explicitly record unguaranteed infinite-range behavior.

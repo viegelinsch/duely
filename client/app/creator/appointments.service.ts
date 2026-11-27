@@ -17,6 +17,7 @@ import { AlarmData } from './alarmData';
 import { alarmTrigger } from './alarm-trigger';
 import { addWallHours, formatWallDate, wallDateFromParts, zoneWallDateTimeText } from '../shared/wall-clock';
 import { DEFAULT_EVENT_TIMEZONE, ExportBlockedError, ExportPlan, PreparedEvent, prepareExport } from './export-plan';
+import { exportTables, ZoneTable } from './zone-table';
 
 type HolidaysCountry = { country: string; state?: string; region?: string };
 
@@ -248,16 +249,25 @@ export class AppointmentsService {
 /**
  * initializes the data for the output of the data
  *
- * The calendar deliberately carries no default timezone. ical-generator drops
- * the `Z` from DTSTAMP and writes UNTIL as a local-looking value whenever the
- * calendar has one, which RFC 5545 §3.8.7.2 and §3.8.5.3 reject. The selected
- * zone is still advertised as X-WR-TIMEZONE and each event keeps its own TZID.
+ * The calendar deliberately carries no default timezone *name*. ical-generator
+ * drops the `Z` from DTSTAMP and writes UNTIL as a local-looking value whenever
+ * the calendar has one, which RFC 5545 §3.8.7.2 and §3.8.5.3 reject. It carries
+ * a VTIMEZONE generator instead (KL11): every event TZID is published as a
+ * finite table (creator/zone-table.ts) built from the same runtime zone data
+ * that resolved the wall times, so a consumer resolves those digits with the
+ * observances the export measured instead of a table of its own. `name` stays
+ * null, so DTSTAMP and UNTIL keep their UTC form. The selected zone is still
+ * advertised as X-WR-TIMEZONE and each event keeps its own TZID.
  */
-  public initializeCalendar(): ICalCalendar {
+  public initializeCalendar(tables?: ReadonlyMap<string, ZoneTable>): ICalCalendar {
     const calendar = ical({
       name: this.StorageService.settings.calendarName,
       prodId: this.StorageService.settings.calendarProdId,
-      url: this.StorageService.settings.calendarUrl
+      url: this.StorageService.settings.calendarUrl,
+      timezone: tables === undefined || tables.size === 0 ? undefined : {
+        name: null,
+        generator: (zone: string): string | null => tables.get(zone)?.vtimezone ?? null
+      }
     });
     const timeZone = this.StorageService.settings.timeZone;
     if (timeZone && timeZone !== 'floating') {
@@ -285,7 +295,9 @@ export class AppointmentsService {
     if (!plan.ok) {
       throw new ExportBlockedError(plan.issues);
     }
-    const calendar = this.initializeCalendar();
+    // Built before the calendar so a table that cannot cover its own values
+    // refuses the export instead of publishing a calendar it cannot certify.
+    const calendar = this.initializeCalendar(exportTables(plan.prepared));
 
     for (const prepared of plan.prepared) {
       this.addEventToCalendar(calendar, prepared.appointment, prepared);
