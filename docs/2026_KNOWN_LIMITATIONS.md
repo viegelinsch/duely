@@ -12,16 +12,18 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL09 collision contract (+R1) | KL10 UNTIL/all-day/horizon | KL11 VTIMEZONE encoding
              committed e265604 (30 files), 6d38cba (3 files) and 911711b (5 files);
              suite 314/314 -> 328/328 on three hosts
+         --- KL13 security half: three holiday findings, withdrawn advisory, chain retained
+             accepted 2026-11-27 in its own one-file docs checkpoint
               |
               v
-NOW ------ nothing decided awaits acceptance; KL13's security-only assessment is the open question
-         --- KL11 COUNT/gap corrections and detached exceptions stay open, unapproved
+NOW ------ nothing decided awaits acceptance
+         --- KL11 COUNT/gap corrections and KL13's backend half stay proposed and unapproved
               |
               v
 AHEAD ---- export      KL11 named-zone self-containment
 (33 tasks) forms       KL12 dual form/model binding
            foundation  KL02 platform policy | KL04 image exposure | KL05 tooling findings
-           holiday     KL13 (bounded security assessment may start now) -> KL14 -> KL15 -> KL16
+           holiday     KL13 backend half (proposed) -> KL14 -> KL15 -> KL16
            currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
@@ -30,10 +32,10 @@ AHEAD ---- export      KL11 named-zone self-containment
 ```
 
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
-what is decided but not yet accepted, and everything below it is proposed and unapproved. One item has a
-defined next step — [KL13](#kl13)'s remediation decision, whose security-only assessment need not wait for
-the export work; [KL11](#kl11)'s encoding is accepted and committed, and its remaining corrections need
-their own approval.
+what is decided but not yet accepted, and everything below it is proposed and unapproved. Nothing is
+currently decided-but-unaccepted: [KL11](#kl11)'s encoding and [KL13](#kl13)'s security half are accepted
+and committed, and what remains — KL11's COUNT/gap corrections and KL13's holiday backend — is proposed
+and needs its own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -81,6 +83,10 @@ and added six guards; it is **accepted**, and its two client files plus this tex
 resolve-back guard ([record](#kl11-impl)) — and is **accepted**; its five files were committed the same
 day as `911711b`, snapshot-verified as phase `c2`, no push. The COUNT/gap corrections and detached
 exceptions stay open.
+[KL13](#kl13)'s security-only half was then assessed on 2026-11-27 ([record](#kl13-security)): the three
+holiday findings' advisory is withdrawn, the audited lock is byte-identical to the shipped lock, and the
+recommendation is to retain the chain unchanged. It was **accepted** the same day in a one-file docs
+checkpoint, and no package, manifest or lock was changed.
 The RFC archive is under `docs/rfc/`.
 All 11 App tests pass under original Eager and final OnPush; all 14 accepted Creator tests also pass.
 Last measured lint is 0 errors/7 unchanged warnings — the same deprecation identities the register already
@@ -5427,13 +5433,94 @@ approval. Next gate: [KL13](#kl13)'s security-only assessment, which does not de
 
 <a id="kl13"></a>
 #### KL13 — Select remediation for the 3 production findings and the holiday-backend strategy
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL03; KL08 and relevant coverage before any choice that changes date/recurrence semantics. Bounded security-only assessment need not wait for unrelated collision/UNTIL decisions.
+- **Status:** security half ACCEPTED 2026-11-27 ([record](#kl13-security)); backend half PROPOSED and
+  unstarted. **Owner:** coordinator. **Needs:** KL03; KL08 and relevant coverage before any choice that
+  changes date/recurrence semantics.
 - **Sources:** (b.3), (d.1/d.5), (h.1–5) and [production audit-chain requirements](#audit-remediation).
 - **Decision gate:** Compare fixed upstream/parent releases, supported backports, a narrowly owned deepmerge/parser security patch or replacement, backend replacement and older-version candidates against explicitly accepted retention. Examine date-holidays 1.8.4's API/rule/data/support and transitive-security implications; do not presume npm's proposal is necessary or viable. Ask before reducing countries/regions/dates or accepting residual risk; decide whether benefit justifies migration.
 - **Scope:** Account for date-holidays, date-holidays-parser and deepmerge as three propagated findings from one advisory, preserving all affected-instance identities. Assess bundled-rule/untrusted-input reachability and an advisory reproducer; compare merge semantics, rule/localization/location parity, timezones, bundle composition, raw/gzip/parse costs and stateful APIs. App Moment replacement is done; only upstream footprint remains. Full required timezone correctness is mandatory; trimmed builds/arbitrary UNTIL caps are not automatic solutions. Reconsider the app date-library choice only on demonstrated inadequacy.
 - **Exit/evidence:** Candidate-by-candidate comparison with compatible resolved trees, support/security/maintenance/licensing costs, demonstrated downgrade regressions or unavailable alternatives, selected remedy/rollback and approved parity/performance/security gates. No safe remedy means an explicit user decision on deferral/mitigation/owner/revisit trigger, not silent acceptance of the three production findings.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or backend/patch/coverage/performance choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit comparison/strategy or retain/defer outcome under the commit contract.
+
+<a id="kl13-security"></a>
+#### KL13 security-only assessment — the three holiday findings (2026-11-27)
+
+- **Status:** ACCEPTED 2026-11-27 in the one-file docs checkpoint that carries this record; the hash is
+  recorded by the next register edit, as `911711b` was. The holiday-backend half of KL13 is untouched and
+  still PROPOSED. **Owner:** coordinator.
+- **Authorization:** 2026-11-27 — "I authorise option 1 + 2 as one batch", where option 2 was described as
+  the bounded security-only assessment of the three propagated production findings: read-only,
+  Docker-measured, no code change.
+- **Acceptance:** 2026-11-27 — "Please proceed with Option 1", read as accepting this assessment as
+  recorded and committing this record, because option 1 of the earlier list (the KL11 acceptance record)
+  was already committed as `aa76630`. It approves the assessment and its "retain, no change"
+  recommendation; it selects no dependency, override, patch or backend change and launches no successor.
+- **Boundary:** read-only. No manifest, lock, installed package, source, test or image changed; no registry
+  query (the container ran with `--network none`); no version selected, no override, no patch, no
+  residual-risk acceptance and no successor.
+
+**Observations — measured in the retained image, offline**
+
+- **Input identity.** `package.json` `79c5d95a7e27fca8fb9b71e9517666ab559bc47eb77c2b9ae5c9ccd53becbe12`
+  and `package-lock.json` `b1ba02913604cca0838e4def31ce27e4223cb1b3b86eca0cc6611a1d38fd9c68`, byte-identical
+  to the pair KL03 audited on 2026-11-20, so the audited tree is the shipped tree.
+- **Installed.** `date-holidays` 3.39.1 (`ISC AND CC-BY-SA-4.0`), parser 3.7.0 (`ISC`), `deepmerge` 4.3.1
+  (`MIT`). The parser declares `deepmerge ^4.3.1`, so 4.3.1 is both the installed version and the floor of
+  the declared range. `npm ls` and `npm ls --omit=dev --all` both exit 0 with no tree problems.
+- **The registry cannot be re-read here.** `npm audit --omit=dev --json` exits 1 with
+  `getaddrinfo EAI_AGAIN registry.npmjs.org`; the full-scope run fails the same way.
+- **The offline green is an artifact.** `npm audit --omit=dev --offline --json` exits 0 with zero findings,
+  but the npm cache index holds **0** entries for `security/advisories`, so that run had no advisory
+  payload to compare against. It is not a clean-audit result and must never be cited as one.
+- **Reachability, from the installed code.** `utils.merge` is `deepmerge.all(args)` and has two callers:
+  `Data.cjs:158` merges `this.data.names[_name]` into the selected bundled rule entry, and
+  `Holidays.cjs:414` merges a holiday object the parser itself built (`utils.omit(date, …)`) with the
+  bundled rule object (`utils.omit(_rule, …)`). Both operands are the package's own data.
+- **Application surface.** Three construction sites, all passing primitives.
+  `HolidayCatalogService.getPublicHolidays()` calls `init(country, state, region)` with model strings,
+  `setLanguages([language])` and `getHolidays(year)`; `settings.component.ts` and
+  `recurring-settings.component.ts` call `getCountries()`, `getStates(country)` and
+  `getRegions(country, state)` only. No application key or object crosses into the parser.
+- **Superseding registry record.** KL03 measured, on this exact lock, `npm audit` as 0C/0H/**14M**/0L in
+  the full tree (every row the minimatch advisory) and **zero** in production scope, and recorded
+  `GHSA-gcqx-w48m-w2h4`/`CVE-2026-93753` as withdrawn on 2026-11-16 with "does not describe a security
+  vulnerability". Its ledger marks all three holiday rows `currentReported: false`.
+
+**Hypotheses — recorded as such, not verified here**
+
+- That the withdrawal is permanent and no replacement advisory will name these versions. Not testable
+  offline; this record makes no such claim.
+- That no future `date-holidays` release will reintroduce a merge with application-controlled input.
+  Nothing in the present tree supports or refutes a future.
+
+**Candidate comparison for the withdrawn identity**
+
+| Candidate | What was checked | Result |
+| --- | --- | --- |
+| Fixed upstream release | parser's declared range and installed version | None to take: the parser pins `^4.3.1` and 4.3.1 is installed; KL03's metadata check recorded 4.3.1 as the current latest and no fixed release for this identity |
+| Supported backport | advisory history | None published; a backport presupposes a fix that was withdrawn instead |
+| Narrow transitive override | available targets | No patched version to point at; an override could only restate 4.3.1 and would invert the parser's declared range for no gain |
+| Owned patch or fork | provenance and upkeep | Would need a hash, reproducible installation and a "still reported by stale scanners" disposition to remove a claim the registry itself withdrew. Rejected |
+| Replacement or removal | (h.1)–(h.5) parity surface | Country/state/region, languages, historical and future rules, the 2032 oracle, recurrence/EXDATE and the eager-catalogue cost all move with it. That is KL13's backend half, not a security remedy, and it is not started |
+| Older release (npm's historical `date-holidays@1.8.4`) | recorded metadata | Parser 1.x and js-yaml `^3.14.0` against today's 3.7.0 and `^5.5.0`; parity unmeasured, support unverified, and it repairs a withdrawn advisory. Rejected |
+| Retention with a dated recheck | this assessment | **Recommended.** Keep 3.39.1 / 3.7.0 / 4.3.1 unchanged; re-read the registry at the next lock-touching task or network-authorized audit |
+
+**Recommendation**
+Retain the chain unchanged. This is **not** a residual-risk acceptance: the identity the three rows were
+recorded against was withdrawn by the registry, so no waiver is being requested and no mitigation is owed.
+Recheck trigger: any task that touches the lock, any new advisory naming these versions, or the next
+network-authorized audit — KL14's pre-flight if that task is ever approved.
+
+**What this record does not decide**
+The holiday backend: ownership of the three construction sites, the eagerly loaded catalogue, the
+`moment-timezone` footprint and any replacement's parity all stay as KL13's own entry and (h.1)–(h.5)
+describe. The status quo cost measured today is a production initial total of **2.47 MB / 403.64 kB**
+with zero budget warnings.
+
+**Evidence.** `.git/duely-batch-20261127/kl13/` — `assess.mjs` with `summary.json`, `inputs.json`,
+`installed.json`, `registry.json`, `audit-{prod,full,offline}.log`, `parser-reachability.json`,
+`app-callers.json`, `kl03-facts.json`, `merge-callers.txt`, `merge-context.txt` and `npm-cache-probe.txt`.
 
 <a id="kl14"></a>
 #### KL14 — Implement and verify the approved production holiday-chain remedy
