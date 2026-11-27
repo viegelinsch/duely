@@ -9,15 +9,13 @@ mark what the register already gates. The task sections further down remain auth
 SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL07 audit
          --- KL08 date/recurrence contract, D1-D16 decided
          --- KL09-A1 feasibility | KL09-B1/B2 boundary + plan | KL10-B1/B2 preflight + wall clock
-         --- KL09 collision contract (+R1) | KL10 UNTIL/all-day/horizon
-             committed e265604 (30 files) and 6d38cba (3 files); suite 314/314 on three hosts
+         --- KL09 collision contract (+R1) | KL10 UNTIL/all-day/horizon | KL11 VTIMEZONE encoding
+             committed e265604 (30 files), 6d38cba (3 files) and 911711b (5 files);
+             suite 314/314 -> 328/328 on three hosts
               |
               v
-NOW ------ KL11-A1 assessment accepted; named-zone direction retained
-         --- source study measured: 1047 transitions, 0 mismatches, identical encoding
-         --- transition source SELECTED: runtime ICU (no new dependency)
-         --- production encoding IMPLEMENTED 2026-11-27: span-scoped VTIMEZONE + guard
-         --- acceptance pending; COUNT/gap corrections and detached exceptions open
+NOW ------ nothing decided awaits acceptance; KL13's security-only assessment is the open question
+         --- KL11 COUNT/gap corrections and detached exceptions stay open, unapproved
               |
               v
 AHEAD ---- export      KL11 named-zone self-containment
@@ -32,10 +30,10 @@ AHEAD ---- export      KL11 named-zone self-containment
 ```
 
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
-what is decided but not yet accepted, and everything below it is proposed and unapproved. Only two items
-already have a defined next step — [KL11](#kl11)'s production encoding, implemented but awaiting
-acceptance (see [the implementation record](#kl11-impl)), and [KL13](#kl13)'s remediation decision, whose
-security-only assessment need not wait for the export work.
+what is decided but not yet accepted, and everything below it is proposed and unapproved. One item has a
+defined next step — [KL13](#kl13)'s remediation decision, whose security-only assessment need not wait for
+the export work; [KL11](#kl11)'s encoding is accepted and committed, and its remaining corrections need
+their own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -80,8 +78,9 @@ no push.
 and added six guards; it is **accepted**, and its two client files plus this text were committed on
 2026-11-27 as a three-file checkpoint, snapshot-verified as phase `c1`, no push.
 [KL11](#kl11)'s production encoding followed on 2026-11-27 — a span-scoped ICU VTIMEZONE plus a
-resolve-back guard ([record](#kl11-impl)) — and is **not accepted and not committed**; the COUNT/gap
-corrections and detached exceptions stay open.
+resolve-back guard ([record](#kl11-impl)) — and is **accepted**; its five files were committed the same
+day as `911711b`, snapshot-verified as phase `c2`, no push. The COUNT/gap corrections and detached
+exceptions stay open.
 The RFC archive is under `docs/rfc/`.
 All 11 App tests pass under original Eager and final OnPush; all 14 accepted Creator tests also pass.
 Last measured lint is 0 errors/7 unchanged warnings — the same deprecation identities the register already
@@ -5328,17 +5327,19 @@ touched no export code, dependency or lockfile. The batch approved afterwards is
 
 <a id="kl11-impl"></a>
 #### KL11 implementation — span-scoped ICU VTIMEZONE, published and guarded (2026-11-27)
-- **Status:** IMPLEMENTED in the working tree on 2026-11-27; **acceptance and commit pending**.
+- **Status:** ACCEPTED 2026-11-27 and committed as `911711b` (5 files, snapshot-verified as phase `c2`).
   **Owner:** coordinator.
 - **Authorization:** the message "I" carried only the selection "approve KL11", so it was not read as an
   instruction; the batch scope was asked for and the user selected **"Full KL11 in one batch"**.
+- **Acceptance:** 2026-11-27 — "I accept this encoding. Please commit this change set." It accepts the
+  encoding above, not the correction items, which stay open.
 - **Product change:** `client/app/creator/zone-table.ts` (new, pure) derives one finite table per used TZID;
   `AppointmentsService.initializeCalendar(tables?)` installs the generator callback and `getICalString`
   builds the tables from the plan it is about to serialize. Two specs cover it (`zone-table.spec.ts` and
   four service-level guards in `appointments.service.spec.ts`). No dependency, no lockfile entry and no
   change to floating, all-day or alarm output.
 - **Evidence:** `.git/duely-batch-20261127/kl11/` (multi-zone emission probe) and
-  `.git/duely-batch-20261127/kl11-prod/` (gate run `c1`, payload measurement `p3`, and both failed
+  `.git/duely-batch-20261127/kl11-prod/` (gate runs `c1` and `c2`, payload measurement `p3`, and both failed
   measurement attempts kept).
 
 **What the export now publishes**
@@ -5389,20 +5390,21 @@ The module's own `zoneTable`/`exportTables` were bundled with the image's esbuil
 numbers rather than a re-implementation. Per observance the cost stays at the study's ~94 bytes; a zone
 without a transition pays 142 bytes however long the span is.
 
-**Gates (phase `c1`, all in the retained image)**
-13/13 exit 0: four TypeScript projects, lint (`7 problems (0 errors, 7 warnings)`, unchanged), both builds,
-and focused 118/118 (5 files) plus suite **328/328 (23 files)** under UTC, Europe/Berlin and
-America/Los_Angeles. The previously shipped state was 314/314 on 22 files.
+**Gates (phases `c1` and `c2`, all in the retained image)**
+13/13 exit 0 in both runs: four TypeScript projects, lint (`7 problems (0 errors, 7 warnings)`, unchanged),
+both builds, and focused 118/118 (5 files) plus suite **328/328 (23 files)** under UTC, Europe/Berlin and
+America/Los_Angeles. Run `c2` measured the staged snapshot that became the commit, so the gated tree is the
+committed tree. The previously shipped state was 314/314 on 22 files.
 
 **Outcome and next gate**
-Accept or reject the implementation above; commit follows only after that acceptance, under the commit
-contract. If accepted, the remaining KL11 items are corrections against a code path that does not exist yet
-(detached exceptions, series splitting) and each needs its own approval. Recommendation: accept and commit
-this encoding, then open the correction work or [KL13](#kl13) rather than a further encoding change.
+Accepted on 2026-11-27 ("I accept this encoding. Please commit this change set.") and committed as
+`911711b` together with this text, under the commit contract. The remaining KL11 items are corrections
+against a code path that does not exist yet (detached exceptions, series splitting) and each needs its own
+approval. Next gate: [KL13](#kl13)'s security-only assessment, which does not depend on this work.
 
 <a id="kl11"></a>
 #### KL11 — Decide and implement named-zone export self-containment
-- **Status:** IMPLEMENTED 2026-11-27, acceptance pending ([record](#kl11-impl)). **Owner:** coordinator.
+- **Status:** ACCEPTED 2026-11-27, committed as `911711b` ([record](#kl11-impl)). **Owner:** coordinator.
   **Needs:** applicable KL08–KL10 contracts.
 - **Sources:** (i.12.2); appointments.service.ts and timezone/download guards.
 - **Decision gate:** Compare VTIMEZONE, an approved alternative export policy, or documented consumer dependency. Ask which payloads/consumers and range/horizon matter; assess maintenance, licences and payload before selecting generator dependencies.
