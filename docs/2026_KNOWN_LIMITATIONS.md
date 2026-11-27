@@ -28,7 +28,8 @@ NOW ------ nothing decided awaits acceptance
               v
 AHEAD ---- export      KL12 dual form/model binding
 (33 tasks) foundation  KL02 platform policy | KL04 image exposure
-           holiday     KL13 backend half (proposed) -> KL14 -> KL15 -> KL16
+           holiday     KL13 backend half (measured 2026-11-27; retain recommended, decision pending)
+                       -> KL14 -> KL15 -> KL16
            currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
@@ -95,6 +96,10 @@ stays dormant, because no code path writes a `RECURRENCE-ID`.
 holiday findings' advisory is withdrawn, the audited lock is byte-identical to the shipped lock, and the
 recommendation is to retain the chain unchanged. It was **accepted** and committed the same day as
 `d75188a`, and no package, manifest or lock was changed.
+[KL13](#kl13)'s backend half was then measured rather than changed ([record](#kl13-backend)): the chain is
+58.49% of the initial raw payload and 46.03% of its transfer size, a replacement cannot be resolved or
+compared offline, and retention with the payload argument handed to [KL16](#kl16) is recommended. The
+selection belongs to the user and is still open.
 [KL05](#kl05) was opened next and reported **blocked on provisioning** ([record](#kl05-provision)): the
 retained image has no network and its npm cache holds only the installed versions, so the candidate pair
 could not be resolved, installed or audited offline. One authorized registry window then installed the
@@ -5793,8 +5798,9 @@ cases, the emitted calendars and the independent existence answers), `gate-run-k
 
 <a id="kl13"></a>
 #### KL13 — Select remediation for the 3 production findings and the holiday-backend strategy
-- **Status:** security half ACCEPTED 2026-11-27 ([record](#kl13-security)); backend half PROPOSED and
-  unstarted. **Owner:** coordinator. **Needs:** KL03; KL08 and relevant coverage before any choice that
+- **Status:** security half ACCEPTED 2026-11-27 ([record](#kl13-security)); backend half ASSESSED the same
+  day ([record](#kl13-backend)) with retention recommended — the selection is open, so the task is not
+  DONE. **Owner:** coordinator. **Needs:** KL03; KL08 and relevant coverage before any choice that
   changes date/recurrence semantics.
 - **Sources:** (b.3), (d.1/d.5), (h.1–5) and [production audit-chain requirements](#audit-remediation).
 - **Decision gate:** Compare fixed upstream/parent releases, supported backports, a narrowly owned deepmerge/parser security patch or replacement, backend replacement and older-version candidates against explicitly accepted retention. Examine date-holidays 1.8.4's API/rule/data/support and transitive-security implications; do not presume npm's proposal is necessary or viable. Ask before reducing countries/regions/dates or accepting residual risk; decide whether benefit justifies migration.
@@ -5875,11 +5881,110 @@ network-authorized audit — KL14's pre-flight if that task is ever approved.
 The holiday backend: ownership of the three construction sites, the eagerly loaded catalogue, the
 `moment-timezone` footprint and any replacement's parity all stay as KL13's own entry and (h.1)–(h.5)
 describe. The status quo cost measured today is a production initial total of **2.47 MB / 403.64 kB**
-with zero budget warnings.
+with zero budget warnings. That half was then measured and is recorded in
+[the backend record](#kl13-backend); it is assessed, not selected.
 
 **Evidence.** `.git/duely-batch-20261127/kl13/` — `assess.mjs` with `summary.json`, `inputs.json`,
 `installed.json`, `registry.json`, `audit-{prod,full,offline}.log`, `parser-reachability.json`,
 `app-callers.json`, `kl03-facts.json`, `merge-callers.txt`, `merge-context.txt` and `npm-cache-probe.txt`.
+
+<a id="kl13-backend"></a>
+#### KL13 backend half — the holiday chain measured, not replaced (2026-11-27)
+
+- **Status:** ASSESSED 2026-11-27 and committed with this record; **the selection is open.** Retention is
+  recommended, measured rather than assumed. **Owner:** coordinator.
+- **Authorization:** 2026-11-27 — "Than - third - work on KL13 and also commit your results." That
+  authorizes the comparison and this record. It selects no backend, no dependency and no successor, and
+  the entry's own gate still asks before countries/regions/dates are reduced.
+- **Boundary:** read-only. No manifest, lock, installed package, source or test changed; no registry
+  query (`--network none`); nothing installed.
+
+**The question.** The security half closed the three propagated findings by withdrawal
+([record](#kl13-security)). What was left is the strategy question the entry was written around: does the
+measured cost of `date-holidays` 3.39.1 justify replacing the backend, and can any candidate be compared
+at all? Both halves are answered by measurement below.
+
+**What the chain costs the shipped payload.** Two production builds of the same worktree in
+`duely-kl05-packager:20261127`, the second with all three `date-holidays` imports pointed at a stub that
+offers the same method surface and carries no catalogue. The stub is a floor, not a candidate: no
+replacement backend can cost less than carrying nothing.
+
+| Variant | Initial, raw | Initial, exact | Initial, transfer | Lazy, exact |
+| --- | --- | --- | --- | --- |
+| As shipped | 2.47 MB | **2,469,275 B** | **403.59 kB** | 130,425 B |
+| Holiday stub | 1.02 MB | **1,024,950 B** | **217.81 kB** | 130,417 B |
+| Difference | 1.44 MB | **1,444,325 B (58.49%)** | **185,780 B (46.03%)** | 8 B |
+
+The control reproduces phase `p6`'s build (403.67 kB against today's 403.59 kB, 80 B apart, same
+sources, different invocation and output path). All of the difference sits in `main`, which falls from
+2.21 MB to 770.32 kB raw and from 332.36 kB to 146.82 kB transfer; every other initial file moves by at
+most 0.01 kB, and the lazy chunks differ by 8 B in total. That is (h.4) restated as a number: the
+catalogue is on the initial path, not in a deferred chunk.
+
+**Composition.** Bundling `import Holidays from 'date-holidays'` with the image's esbuild (minified,
+`platform=browser`) yields **1,505,351 B raw / 240,276 B gzip / 188,163 B brotli**, attributed per package
+from the metafile:
+
+| Package | Minified bytes | Share | What it is |
+| --- | --- | --- | --- |
+| `moment-timezone` | 735,709 | 48.9% | zone database plus code, pulled through `caldate` |
+| `date-holidays` | 457,167 | 30.4% | rules and 34-language names for 207 countries |
+| `astronomia` | 161,199 | 10.7% | planetary series for the lunar calendars |
+| `moment` | 63,160 | 4.2% | date arithmetic under `caldate` |
+| `date-holidays-parser` | 59,746 | 4.0% | rule expansion |
+| `date-chinese`, `@hnw/date-tibetan`, `date-bengali-revised`, `jalaali-js`, `date-easter` | 14,218 | 0.9% | non-Gregorian calendars |
+| `caldate` | 2,507 | 0.2% | date value object |
+| `deepmerge` | 1,639 | 0.1% | the withdrawn advisory's package |
+
+The two largest entries are data and code for full-range timezone correctness, which the entry makes
+mandatory; `deepmerge`, the only package a security argument ever named, is 0.1% of the chain.
+
+**Surface and runtime, in the same image.** 207 countries, 630 country/state/region locations and 34
+names' languages. `require('date-holidays')` costs **33.38 ms** median and **+11.4 MB** heap in a fresh
+process; construction is 0.001 ms. Lookups, per the app's own `init` -> `setLanguages` -> `getHolidays`
+sequence: DE/BY/A 2032 in `de` **1.049 ms** (35 rows, 14 public), DE 2026 **0.754 ms** (30/9), US 2026
+**0.623 ms** (23/12), IN 2026 **0.147 ms** (6/6); all 193 reachable countries for 2026 total **97.46 ms**,
+median country **0.415 ms**, slowest **3.485 ms**. Installed: `date-holidays` 3.39.1
+(**ISC AND CC-BY-SA-4.0**, 13,974,050 B on disk), parser 3.7.0 (ISC, 255,278 B), `caldate` 2.1.0 (ISC,
+28,134 B), `deepmerge` 4.3.1 (MIT, 31,157 B), `moment-timezone` 0.6.6 (MIT, 2,884,063 B), `moment`
+2.31.0 (MIT, 4,497,001 B).
+
+**Candidates**
+
+| Candidate | What was measured | Result |
+| --- | --- | --- |
+| Retain the chain | the shipped build above; zero code change, exact parity by construction | **Recommended.** No change, no risk added, and the payload argument is answered elsewhere |
+| Move the chain off the initial path ([KL16](#kl16)) | the stub's difference is the ceiling: 1,444,325 B raw / 185,780 B transfer | The only option that removes cost without removing parity; it needs the async/loading/offline design KL16 already scopes. Not this task |
+| Replacement backend | must supply 207 countries, 630 locations, 34 languages, historical and future rules, the 2032 oracle and the same licence provenance; the floor is 1,024,950 B, so the whole prize is 185,780 B transfer; no candidate resolved, installed or compared here (no network, no approved list) | Not justified on payload grounds, and unprovable offline. Needs an approved candidate list plus a registry window |
+| Trimmed or subset data | `moment-timezone` is 735,709 B of the chain, but the 10-year build already returns the wrong offset from 2031 (h.3) and the catalogue's arithmetic needs real zone data; a country subset would cut the 207 | Declined on correctness and coverage, as (h.3) already decided. Reducing coverage needs the entry's explicit approval |
+| Older release (`date-holidays@1.8.4`) | parser 1.x with `js-yaml ^3.14` against today's 3.7.0 with `^5.5.0`; parity unmeasured | Rejected, as in the security record: it repairs a withdrawn advisory and changes the backend in the same move |
+| Owned patch or fork | `deepmerge` is 1,639 B of the chain and has no advisory left to fix | Not a candidate: the work would buy nothing measurable |
+
+**Recommendation.** Retain `date-holidays` **3.39.1**, parser **3.7.0**, `caldate` **2.1.0** and
+`deepmerge` **4.3.1**, and spend the payload argument where it is recoverable — KL16's asynchronous
+boundary, whose ceiling this record measures at 185,780 B transfer with parity untouched. This is not a
+residual-risk acceptance: the advisory the three rows were reported against is withdrawn, so retention
+asks for no waiver.
+
+**Selection needed (the entry's gate).** One of: **(A)** retain the backend and let KL16 own the payload
+(recommended); **(B)** name candidates for a network-window comparison, since no replacement can be
+resolved or measured in this environment; **(C)** reduce countries, regions or dates, which changes what
+the app can export and needs its own decision.
+
+**What would change the recommendation.** A resolved replacement that matches the 207/630/34 surface and
+the 2032 oracle inside a smaller initial payload; a decision to cut coverage; or a demonstrated defect in
+the retained catalogue's output.
+
+**Observation, not a finding.** Under Node's CJS load, 14 lunar-calendar countries (BN, CC, CN, CX, HK,
+ID, KR, MU, MY, PH, SG, SR, TW, VN) throw inside `astronomia`'s `planetposition` series, which is why the
+all-country pass reports 193 of 207. The same package bundled with esbuild for `platform=browser` — the
+shape the Angular build produces — returns 15/44/17/16/43/16 rows for CN/TW/HK/KR/VN/ID and resolves DE
+and US normally. The failure is a Node module-shape artifact of `astronomia`'s data exports, not an app
+defect; no browser-side failure is claimed or observed, and the app path is unchanged by this record.
+
+**Evidence.** `.git/duely-batch-20261127/kl13-backend/` — `probe.mjs`, `probe.json`, `probe-summary.txt`,
+`build-shipped.stdout` and `build-stub.stdout` (both full `ng build` outputs, shipped and stubbed),
+`bundled-check.mjs` with `bundled-check.txt` for the lunar-calendar observation.
 
 <a id="kl14"></a>
 #### KL14 — Implement and verify the approved production holiday-chain remedy
