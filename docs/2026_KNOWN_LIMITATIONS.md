@@ -14,9 +14,11 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
               |
               v
 NOW ------ KL11-A1 assessment accepted; named-zone direction retained
-         --- production encoding + VTIMEZONE source BLOCKED
+         --- source study measured: 1047 transitions, 0 mismatches, identical encoding
+         --- transition source SELECTED: runtime ICU (no new dependency)
+         --- production encoding, fold rule and corrections still BLOCKED
               |
-              v   open decision: which transition source
+              v
 AHEAD ---- export      KL11 named-zone self-containment
 (33 tasks) forms       KL12 dual form/model binding
            foundation  KL02 platform policy | KL04 image exposure | KL05 tooling findings
@@ -29,10 +31,10 @@ AHEAD ---- export      KL11 named-zone self-containment
 ```
 
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
-where the open choice is, and everything below it is proposed and unapproved. Only two items already have a
-defined next step — [KL11](#kl11)'s transition-source choice (begun as a bounded source study, paused before
-any production change) and [KL13](#kl13)'s remediation decision, whose security-only assessment need not
-wait for the export work.
+what is decided but not implemented, and everything below it is proposed and unapproved. Only two items
+already have a defined next step — [KL11](#kl11)'s production encoding, now that the source study has
+selected the transition source (nothing is written or authorized yet), and [KL13](#kl13)'s remediation
+decision, whose security-only assessment need not wait for the export work.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -5144,8 +5146,9 @@ text. No push.
 
 <a id="kl11-a1"></a>
 #### KL11-A1 — Consumer, finite-range and named-zone encoding assessment
-- **Status:** assessment ACCEPTED; explicit direction recorded; production encoding/VTIMEZONE source
-  BLOCKED. **Owner:** coordinator. Completed and accepted 2026-11-26.
+- **Status:** assessment ACCEPTED; explicit direction recorded; production encoding BLOCKED, the
+  transition source since selected by the follow-up study below. **Owner:** coordinator. Completed and
+  accepted 2026-11-26.
 - **Result acceptance:** "I accept both results and approve KL09-B2." Acceptance retains the stated
   parser/consumer limits and blocked encoding/source; it does not authorize a named-zone follow-up.
 - **Authorization:** "Please work on KL09-B1 and KL11-A1 in parallel." This is a decision/probe task, not
@@ -5238,6 +5241,87 @@ result acceptance, approve a bounded named-zone follow-up covering complete rule
 COUNT/gap corrections, local recurrence identity and UTC endpoint formatting. Pair its eventual
 integration with the separately approved complete occurrence plan and preflight; do not automatically
 start KL09-B2, KL10 or parent KL11. Commit/push requires separate authorization.
+
+#### KL11-A1 source study — measured transition source comparison (2026-11-27)
+- **Status:** study MEASURED and **ACCEPTED 2026-11-27**; transition source **SELECTED: runtime ICU**.
+  **Owner:** coordinator.
+- **Authorization:** "Please proceed with KL11-A1." -> (already closed) -> asked which follow-up to open;
+  user selected "Bounded source study (Recommended)". Scope: compare the candidate transition sources
+  and the encoding, then stop for the user's source selection before production code.
+- **No product change:** no production code, export path, dependency or lockfile was touched; the study
+  changes only this register. moment-timezone is read from the retained image as a measurement source and
+  stays undeclared. Evidence: `.git/duely-batch-20261127/kl11-a1-src/` (instruments `sources.mjs`,
+  `construct.mjs`; failed phases and their corrections preserved).
+
+**Two sources agree on every transition in the horizon (instrument 1)**
+Six zones (Berlin, New York, Lord Howe, Chatham, Kolkata, Santiago) over 1970-2080: 1,047 transitions
+(200 / 220 / 198 / 211 / 0 / 218), and moment-timezone's packed IANA data against the runtime ICU
+database agree on the instant and both offsets for **all** of them, identically in all three hosts
+(`s3-<host>-report.json`). Kolkata has no transition, which is the correct result, not a gap. Two
+earlier phases were refused by their own bookkeeping and are kept: `s1` paired the wrong packed index
+(`offsets[i]`/`offsets[i+1]`), `s2` kept the stored sign (minutes west of UTC) against ICU's minutes
+east. Their rows already showed the instants agreed, so neither changed the conclusion.
+
+**Encoding is source-independent (instrument 2)**
+A finite table (the offset in force at the window start plus every later change, one finite observance
+per change, no RDATE, no RRULE, no TZNAME) written as VTIMEZONE produces **byte-identical text from
+either source** for 6 zones x 3 spans (whole horizon, one year, one series week) in all three hosts,
+and the implied tables are equal too. The choice of source therefore cannot change the export body;
+it only decides provenance, coverage, refresh ownership and cost.
+
+The ICU-derived encoding was emitted through generator 11.1.3 and read back with the retained ical.js
+2.2.1: four zone-span cases (Berlin, Lord Howe, Chatham, Santiago) and a daily series crossing the
+spring change reproduce every intended instant in all three hosts (`c7-<host>-report.json`). Two
+controls fire: deleting the change inside the span moves the last occurrence an hour late, and omitting
+the VTIMEZONE leaves `DTSTART;TZID` unresolvable so the parser returns different instants.
+
+**A fold cannot be carried as a local wall time (measured, unresolved by design)**
+Four findings, one per zone, show that an instant inside a fall-back fold is written as a wall time that
+the parser resolves to the other side: Berlin `2032-10-31T00:59Z` (02:59 local) reads back as `01:59Z`,
+Lord Howe `14:59Z` as `15:29Z` (30-minute fold), Chatham `13:59Z` as `14:59Z`, Santiago `02:59Z` as
+`03:59Z`. This is inherent to local-time encoding, not a defect of the table. A production writer must
+detect a fold-ambiguous occurrence and carry that instance in UTC (or an explicit offset), and must not
+rely on the wall time plus VTIMEZONE to distinguish the two passes. 8 ambiguous instants were excluded
+from the round trips for exactly this reason.
+
+**Payload and cost**
+| Span | Observances | VTIMEZONE bytes |
+| --- | --- | --- |
+| 1970-2080, DST zones | 198-220 | 18,563-20,606 |
+| 1970-2080, Kolkata | 0 | 142 |
+| one year | 2 | 329-335 |
+| one series week | 0-1 | 145-236 |
+| moment-timezone package | - | 728,880 packed data, 2,884,063 unpacked |
+
+A table for the whole horizon costs about 94 bytes per observance, so a materialized 1970-2080 table
+for all 419 offered names would be roughly 6.9 MB (extrapolated from the six measured zones). Per-export
+derivation avoids that entirely: 109-114 ms for the whole 1970-2080 span, about 1 ms for a year and
+0.04 ms for a week, on one zone in this image.
+
+**Coverage, provenance and refresh**
+419 names are offered (418 ICU canonical plus `UTC`); the packed data holds 597 names and is missing
+**none** of the offered ones. ICU canonicalization is not a normalization the export may rely on - it
+keeps `Asia/Calcutta` and `Europe/Kiev` and maps `America/Argentina/Buenos_Aires` to
+`America/Buenos_Aires` - so a source that lacks a name cannot be repaired by canonicalizing first.
+moment-timezone 0.6.6 (MIT, data 2026f) reaches the tree only as a transitive dependency of
+ical-generator 11.1.3 and date-holidays-parser 3.7.0, deduped and undeclared; the runtime ICU reports
+tz `2026e`. The two version labels differ while all 1,047 measured transitions agree, so this study does
+not rank the datasets - it only shows that these two agree over this span.
+
+**Selection and what it leaves open (2026-11-27)**
+The transition source is the shipped `Intl` database, not a new dependency: the table is derived per
+export over the span the series actually occupies, so nothing is materialized and the data version
+follows the Electron/Node build the app already ships. The packed database is not promoted; its TZNAME
+abbreviations are given up (optional under §3.6.5) and its 0.73 MB stay out of the build. The choice
+cannot change the export body - the payload was measured byte-identical from either source - so this
+settles provenance, coverage and refresh ownership, nothing else. Declaring the packed database instead
+would have bought abbreviations at the price of licence/version/update ownership; deriving from ICU
+keeps the app's accepted names and its own wall-clock values as the single reference.
+
+Still open, and each needs its own approval: the owned fold rule (an ambiguous occurrence cannot be
+carried as a local wall), the span-scoped table and its anchor, owned COUNT/gap corrections, local
+RECURRENCE-ID and UTC endpoints. Parent KL11 stays PROPOSED with production encoding unwritten; no
+export code, dependency or lockfile was touched, and this study changed only this register.
 
 <a id="kl11"></a>
 #### KL11 — Decide and implement named-zone export self-containment
