@@ -69,6 +69,9 @@ describe('AdvancedSettingsComponent with a stored legacy time-zone alias', () =>
     fixture = TestBed.createComponent(AdvancedSettingsComponent);
     component = fixture.componentInstance;
     component.appointment = TestBed.inject(AppointmentsService).defaultAppointment();
+    // A new appointment already carries the mandatory default zone (KL10), so the
+    // case clears it to keep testing the stored-preference fallback.
+    component.appointment.timezone = undefined;
     component.hideSettings = false;
     fixture.detectChanges();
   });

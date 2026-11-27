@@ -34,6 +34,29 @@
     </button>
   </div>
 
+  <!-- Export blockers and notes (KL10) -->
+  @if (exportIssues.length > 0) {
+    <div class="card" role="alert" data-identifier="export-issues">
+      <h2>{{ "EXPORT NOT POSSIBLE" | translate }}</h2>
+      <ul class="stack">
+        @for (issue of exportIssues; track $index) {
+          <li>{{ "APPOINTMENT" | translate }} {{ issue.appointment + 1 }}: {{ exportIssue(issue) }}</li>
+        }
+      </ul>
+    </div>
+  }
+  @if (exportNotices.length > 0) {
+    <div class="card" data-identifier="export-notices">
+      <h2>{{ "EXPORT NOTES" | translate }}</h2>
+      <ul class="stack">
+        @for (notice of exportNotices; track $index) {
+          <li>{{ "APPOINTMENT" | translate }} {{ notice.appointment + 1 }}: {{ exportNotice(notice) }}</li>
+        }
+      </ul>
+    </div>
+  }
+  <!-- /Export blockers and notes -->
+
   <!-- Collision Info -->
   @if (collisions.length > 0) {
     <div class="card">
@@ -48,7 +71,7 @@
         <tbody>
           @for (collision of collisions; track $index) {
             <tr>
-              <td>{{ collision.date.toString().slice(4, 15) }}</td>
+              <td>{{ collisionDate(collision) }}</td>
               <td>{{ collision.reason }}</td>
             </tr>
           }

@@ -23,8 +23,9 @@ import Holidays from 'date-holidays';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { addYears, format } from 'date-fns';
 import {
-  formatWallDate, pickerDayFromModel, pickerDayFromWallValue, wallDayNumber, wallDayNumberFromPicker
+  formatWallDate, pickerDayFromWallValue, wallDayNumber, wallDayNumberFromPicker
 } from '../../../shared/wall-clock';
+import { CustomValidators } from '../../../validation/custom-validators';
 
 
 /**
@@ -146,7 +147,9 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
     }
     this.subscription[0] = this.recurringForm.controls['ends'].valueChanges.subscribe((end: string) => {
       if (end === 'COUNT') {
-        this.recurringForm.controls['count'].setValidators([Validators.min(1), Validators.required.bind(Validators)]);
+        this.recurringForm.controls['count'].setValidators([
+          Validators.min(1), Validators.required.bind(Validators), CustomValidators.integer()
+        ]);
       } else {
         this.recurringForm.controls['count'].setValidators([]);
       }
@@ -180,20 +183,27 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
   }
 
   /** gets event data, checks the end date. Checks if it is not
-   * before the start date and updates it
+   * before the first start day and updates it
    */
   endDateListener(event: MatDatepickerInputEvent<Date>): void {
     const value = event.value;
-    if (value != null) {
-      const pickedDay = wallDayNumberFromPicker(value);
-      const endDay = wallDayNumber(this.appointment.end);
-      if (endDay !== null && pickedDay >= endDay) {
-        this.recurringSettings.untilDate = formatWallDate(new Date(pickedDay));
-      } else {
-        this.recurringForm.controls['untilDate'].setValue(pickerDayFromModel(this.appointment.end!));
-        this.enddate = pickerDayFromModel(this.appointment.end!);
-      }
+    if (value == null) {
+      return;
     }
+    const pickedDay = wallDayNumberFromPicker(value);
+    const startDay = wallDayNumber(this.appointment.start);
+    // KL08 D5/D13: the final day limits *start* days, so it is validated against
+    // the first scheduled start. Comparing against the appointment end (as the
+    // previous listener did) rejected valid overnight series and silently moved
+    // the cutoff when an end date passed it.
+    if (startDay === null || pickedDay >= startDay) {
+      this.recurringSettings.untilDate = formatWallDate(new Date(pickedDay));
+      this.enddate = value;
+      return;
+    }
+    const saved = pickerDayFromWallValue(this.recurringSettings.untilDate);
+    this.recurringForm.controls['untilDate'].setValue(saved);
+    this.enddate = saved;
   }
 
   /** Checks if there is an object recurringSetttings in the array, if not, adds it. */

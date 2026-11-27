@@ -90,7 +90,9 @@ describe('RecurringSettingsComponent', () => {
         const ics = service.getICalString().replace(/\r?\n[ \t]/g, '');
         const rule = ics.split(/\r?\n/).find(line => line.startsWith('RRULE:'));
         expect(rule).toContain('FREQ=DAILY');
-        expect(rule).toContain('UNTIL=20320405T000000');
+        // The mandatory default zone makes the inclusive final day a real UTC
+        // instant (2032-04-05 23:59:59 Europe/Berlin = 21:59:59Z).
+        expect(rule).toContain('UNTIL=20320405T215959Z');
     });
 
     it('should return countries', () => {

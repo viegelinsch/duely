@@ -133,7 +133,11 @@
             @if (recurringForm.controls['ends'].value === 'COUNT') {
               <mat-form-field class="num">
                 <input matInput formControlName="count" [(ngModel)]="recurringSettings.count"
-                       type="number" min="1" oninput="validity.valid||(value='1');">
+                       type="number" min="1" step="1" oninput="validity.valid||(value='1');">
+                @if (recurringForm.controls['count'].hasError('integer')
+                     || recurringForm.controls['count'].hasError('min')) {
+                  <mat-error>{{ 'WHOLE NUMBER REQUIRED' | translate }}</mat-error>
+                }
               </mat-form-field>
             }
           </div>
@@ -149,6 +153,7 @@
                        (dateChange)="enddate=$event.value; endDateListener($event)">
                 <mat-datepicker-toggle matSuffix [for]="untilPicker"></mat-datepicker-toggle>
                 <mat-datepicker #untilPicker showWeekNumbers="true"></mat-datepicker>
+                <mat-hint>{{ 'UNTIL HINT' | translate }}</mat-hint>
               </mat-form-field>
             }
           </div>

@@ -6,8 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import {
-  clampWallHour, clampWallMinute, formatWallDate, parseWallTime, pickerDayFromModel, wallDayNumber,
-  withWallDay, withWallTime
+  clampWallHour, clampWallMinute, formatWallDate, parseWallTime, pickerDayFromModel, pickerDayFromWallDay,
+  wallDayNumber, wallDayNumberFromPicker, withWallDay, withWallTime
 } from '../../shared/wall-clock';
 import { Component, Input, OnChanges, ViewChild, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -93,7 +93,13 @@ export class AppointmentFormComponent implements OnChanges, OnInit, OnDestroy {
  * gets typed data, validats it with form properties
  */
   endValidation() {
-    this.appointment.valid![0] = this.appointmentForm.valid;
+    // KL08 D6: an all-day model end is exclusive, so a valid all-day appointment
+    // needs at least one full included day.
+    const startDay = wallDayNumber(this.appointment.start);
+    const endDay = wallDayNumber(this.appointment.end);
+    const allDayValid = this.appointment.allDay !== true
+      || (startDay !== null && endDay !== null && endDay - startDay >= 86400000);
+    this.appointment.valid![0] = this.appointmentForm.valid && allDayValid;
   }
   validateStartTime(): void {
     // if (!start.controls['time'].valid) {
@@ -180,8 +186,11 @@ export class AppointmentFormComponent implements OnChanges, OnInit, OnDestroy {
       const duration = this.appointment.end.getTime() - this.appointment.start.getTime();
       this.appointment.start = withWallDay(this.appointment.start, value.getFullYear(), value.getMonth(), value.getDate());
       this.appointment.end = new Date(this.appointment.start.getTime() + duration);
-      this.appointmentForm.get('end.date')!.setValue(pickerDayFromModel(this.appointment.end));
-      this.appointmentForm.get('end.time')!.setValue(formatWallDate(this.appointment.end, 'HH:mm'));
+      // An all-day appointment keeps at least one included day.
+      if (this.appointment.allDay && this.appointment.end.getTime() <= this.appointment.start.getTime()) {
+        this.appointment.end = new Date(this.appointment.start.getTime() + 86400000);
+      }
+      this.refreshEndDisplay();
       this.recurring.updateRepeatsBy();
       this.recurring.markForCheck();
     }
@@ -189,37 +198,90 @@ export class AppointmentFormComponent implements OnChanges, OnInit, OnDestroy {
   /** gets enddate of of day, month , year and updates it, if it is befoe the start date */
   endDateListener(event: MatDatepickerInputEvent<Date>): void {
     const value = event.value;
-    if (value != null && this.appointment.end != null) {
-      this.appointment.end = withWallDay(this.appointment.end, value.getFullYear(), value.getMonth(), value.getDate());
-      const end = this.appointment.end;
-      const start = this.appointment.start;
-      if (end.getUTCFullYear() === start.getUTCFullYear()
-        && end.getUTCMonth() === start.getUTCMonth()
-        && end.getUTCDate() < start.getUTCDate()) {
-        // End day moved before the start day inside the same month: pull the
-        // start day back to the end day so the pair stays ordered.
-        this.appointment.start = withWallDay(start, end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+    if (value == null || this.appointment.end == null) {
+      return;
+    }
+    if (this.appointment.allDay) {
+      // The picker shows the last included day and the model stores the
+      // RFC-exclusive end, so the conversion happens exactly once here (D6).
+      const pickedDay = wallDayNumberFromPicker(value);
+      const exclusive = new Date(pickedDay + 86400000);
+      this.appointment.end = withWallDay(this.appointment.end,
+        exclusive.getUTCFullYear(), exclusive.getUTCMonth(), exclusive.getUTCDate());
+      const startDay = wallDayNumber(this.appointment.start);
+      if (startDay !== null && pickedDay < startDay) {
+        this.appointment.start = withWallDay(this.appointment.start,
+          value.getFullYear(), value.getMonth(), value.getDate());
         this.appointmentForm.get('start.date')!.setValue(pickerDayFromModel(this.appointment.start));
+        this.appointmentForm.get('start.time')!.setValue(formatWallDate(this.appointment.start, 'HH:mm'));
       }
-      // The previous guard compared the *stale* start captured before the branch
-      // above, so a cross-day correction left an inverted pair and the time fix
-      // below overwrote a valid start time. Read the current start instead.
-      if (end.getTime() < this.appointment.start.getTime()) { // time's not correct yet
-        const startTime = withWallTime(this.appointment.start,
-          clampWallHour(end.getUTCHours()), clampWallMinute(end.getUTCMinutes()));
-        this.appointment.start = startTime;
-        this.appointmentForm.get('start.time')!.setValue(formatWallDate(startTime, 'HH:mm'));
-      }
-      if (Object.prototype.hasOwnProperty.call(this.appointment, 'recurringSettings')) {
-        const endDay = wallDayNumber(this.appointment.end);
-        const untilDay = wallDayNumber(this.appointment.recurringSettings!.untilDate);
-        if (endDay !== null && untilDay !== null && endDay > untilDay) {
-          // make a copy; producer stays a 'YYYY-MM-DD' string
-          this.appointment.recurringSettings!.untilDate = formatWallDate(this.appointment.end);
-          this.recurring.recurringForm.controls['untilDate'].setValue(pickerDayFromModel(this.appointment.end));
-        }
+      this.endValidation();
+      return;
+    }
+    this.appointment.end = withWallDay(this.appointment.end, value.getFullYear(), value.getMonth(), value.getDate());
+    const end = this.appointment.end;
+    const start = this.appointment.start;
+    if (end.getUTCFullYear() === start.getUTCFullYear()
+      && end.getUTCMonth() === start.getUTCMonth()
+      && end.getUTCDate() < start.getUTCDate()) {
+      // End day moved before the start day inside the same month: pull the
+      // start day back to the end day so the pair stays ordered.
+      this.appointment.start = withWallDay(start, end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+      this.appointmentForm.get('start.date')!.setValue(pickerDayFromModel(this.appointment.start));
+    }
+    // The previous guard compared the *stale* start captured before the branch
+    // above, so a cross-day correction left an inverted pair and the time fix
+    // below overwrote a valid start time. Read the current start instead.
+    if (end.getTime() < this.appointment.start.getTime()) { // time's not correct yet
+      const startTime = withWallTime(this.appointment.start,
+        clampWallHour(end.getUTCHours()), clampWallMinute(end.getUTCMinutes()));
+      this.appointment.start = startTime;
+      this.appointmentForm.get('start.time')!.setValue(formatWallDate(startTime, 'HH:mm'));
+    }
+    // No UNTIL synchronization here: KL08 D5/D13 validates the final day against
+    // the first start day, and an occurrence starting on the final day may end
+    // later. Extending the cutoff from the end date was a silent model edit.
+  }
+  /** Keeps an all-day appointment at one included day and refreshes the view. */
+  onAllDayChange(): void {
+    if (this.appointment.allDay) {
+      const start = this.appointment.start;
+      if (this.appointment.end == null || this.appointment.end.getTime() <= start.getTime()) {
+        this.appointment.end = new Date(start.getTime() + 86400000);
       }
     }
+    this.refreshEndDisplay();
+    this.endValidation();
+  }
+  /**
+   * Rewrites both end-day views from the model, so the picker (ngModel) and the
+   * control always show the same day as the export contract reads.
+   */
+  private refreshEndDisplay(): void {
+    const day = this.displayEndDay();
+    this.enddate = day;
+    this.appointmentForm.get('end.date')!.setValue(day);
+    if (this.appointment.end != null) {
+      this.appointmentForm.get('end.time')!.setValue(formatWallDate(this.appointment.end, 'HH:mm'));
+    }
+  }
+  /**
+   * The last included day as a host-midnight picker value.
+   *
+   * The model end of an all-day appointment is exclusive (D6), so the picker is
+   * shown - and edited - one day earlier; a timed appointment shows its own end
+   * day unchanged.
+   */
+  private displayEndDay(): Date | null {
+    const end = this.appointment.end;
+    if (end == null) {
+      return null;
+    }
+    const exclusiveDay = wallDayNumber(end);
+    if (exclusiveDay === null) {
+      return null;
+    }
+    return pickerDayFromWallDay(this.appointment.allDay ? exclusiveDay - 86400000 : exclusiveDay);
   }
   /** if startdate changes updates recurring date */
   onStartDateChange(): void {
@@ -275,6 +337,9 @@ export class AppointmentFormComponent implements OnChanges, OnInit, OnDestroy {
   }
   /** checks for validity of input of time and date form */
   ngOnChanges(): void {
+    // The picker's own model is refreshed as well: an all-day appointment shows
+    // its last included day, one day before the exclusive model end (D6).
+    this.enddate = this.displayEndDay();
     // This is to prevent 'ExpressionChangedAfterItHasBeenCheckedError'
     this.appointmentForm.patchValue({
       allDay: this.appointment.allDay,
@@ -283,7 +348,7 @@ export class AppointmentFormComponent implements OnChanges, OnInit, OnDestroy {
         time: formatWallDate(this.appointment.start, 'HH:mm')
       },
       end: {
-        date: formatWallDate(this.appointment.end!),
+        date: this.displayEndDay(),
         time: formatWallDate(this.appointment.end!, 'HH:mm')
       }
     });

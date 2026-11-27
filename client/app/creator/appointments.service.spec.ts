@@ -156,12 +156,14 @@ describe('AppointmentsService public regression guards', () => {
         expect(service.getCollisions()).toEqual([]);
     });
 
-    it('characterizes omitted event timezone separately from the named calendar metadata', () => {
+    it('characterizes a missing event timezone as the mandatory Europe/Berlin default', () => {
         storage.settings.timeZone = 'Europe/Berlin';
         const result = lines(appointment({timezone: undefined, floating: undefined}));
+        // The calendar-level zone stays metadata; the event itself is a named
+        // zone event, not a floating one (KL10 user decision, 2026-11-27).
         expect(result).toContain('X-WR-TIMEZONE:Europe/Berlin');
-        expect(result).toContain('DTSTART:20320207T090000');
-        expect(result).toContain('DTEND:20320207T100000');
+        expect(result).toContain('DTSTART;TZID=Europe/Berlin:20320207T090000');
+        expect(result).toContain('DTEND;TZID=Europe/Berlin:20320207T100000');
         expect(service.getCollisions()).toEqual([]);
     });
 
@@ -206,6 +208,20 @@ describe('AppointmentsService public regression guards', () => {
         expect(service.getCollisions()).toEqual([]);
     });
 
+    it('restores the RFC-mandatory UTC marker on an absolute trigger of a named event', () => {
+        // ical-generator 11 writes the same UTC digits with and without `Z`,
+        // depending on whether the event carries a TZID (probe-trigger-utc.mjs).
+        // RFC 5545 §3.8.6.3 requires UTC, so the public generator restores the
+        // marker on that single line shape and leaves every other line alone.
+        const result = lines(appointment({timezone: 'Europe/Berlin', floating: false,
+            alarms: [{type: 'display', triggerDelay: 15, triggerUnit: 'MINUTES',
+                description: 'Named reminder', repeat: 1}]}));
+        expect(result).toContain('DTSTART;TZID=Europe/Berlin:20320207T090000');
+        expect(result).toContain('TRIGGER;VALUE=DATE-TIME:20320207T084500Z');
+        expect(result.filter(line => /^TRIGGER;VALUE=DATE-TIME:\d{8}T\d{6}$/.test(line))).toEqual([]);
+        expect(service.getCollisions()).toEqual([]);
+    });
+
     for (const frequency of ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'] as const) {
         it(`intended guard: exports ${frequency} COUNT without malformed empty EXDATE`, () => {
             const result = lines(appointment({}, {frequency, ends: 'COUNT', count: 3, interval: 1,
@@ -220,9 +236,19 @@ describe('AppointmentsService public regression guards', () => {
         });
     }
 
-    it('characterizes serialized UNTIL date-only midnight, not an invented end-of-day policy', () => {
+    it('exports an inclusive final day as a 23:59:59 wall cutoff (D5/D15)', () => {
+        // The guard fixture is floating, so the cutoff keeps wall-clock digits
+        // and no UTC suffix; the day itself is the last *included* day.
         const parsed = rule(lines(appointment({}, {frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-02-10'})));
-        expect(parsed.UNTIL).toBe('20320210T000000');
+        expect(parsed.UNTIL).toBe('20320210T235959');
+        expect(parsed.COUNT).toBeUndefined();
+        expect(service.getCollisions()).toEqual([]);
+    });
+
+    it('exports the same inclusive final day as a real UTC instant for a named event', () => {
+        const parsed = rule(lines(appointment({timezone: 'Europe/Berlin', floating: false},
+            {frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-02-10'})));
+        expect(parsed.UNTIL).toBe('20320210T225959Z');
         expect(parsed.COUNT).toBeUndefined();
         expect(service.getCollisions()).toEqual([]);
     });
@@ -240,6 +266,20 @@ describe('AppointmentsService public regression guards', () => {
         ]);
     });
 
+    it('intended guard: a named event exclusion keeps its TZID and the excluded occurrence instant', () => {
+        // KL09: a named event reports the excluded occurrence as a real instant in
+        // its own zone, and the EXDATE digits are that instant read in the same
+        // zone. 09:00 Europe/Berlin on 2032-02-08 is 08:00Z, whatever the host.
+        const result = lines(appointment({timezone: 'Europe/Berlin', floating: false},
+            {frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-02-10', exclusions: [
+                {type: 'date', date: '2032-02-08'}
+            ]}));
+        expect(result.filter(line => line.startsWith('EXDATE')))
+            .toEqual(['EXDATE;TZID=Europe/Berlin:20320208T090000']);
+        expect(service.getCollisions()).toEqual([{date: new Date('2032-02-08T08:00:00Z'),
+            reason: 'excluded by user', timezone: 'Europe/Berlin'}]);
+    });
+
     it('intended guard: COUNT describes pre-exclusion occurrences and excludes only dates in that set', () => {
         const result = lines(appointment({}, {frequency: 'DAILY', ends: 'COUNT', count: 3, exclusions: [
             {type: 'date', date: '2032-02-08'}, {type: 'date', date: '2032-02-12'}
@@ -252,14 +292,48 @@ describe('AppointmentsService public regression guards', () => {
     });
 
     it('intended guard: exports bounded Augsburg holiday exclusions with their translated name', () => {
-        const result = lines(appointment({start: new Date('2032-08-07T09:00:00Z'), end: new Date('2032-08-07T10:00:00Z')}, {
+        // Holiday corrections need a named event zone (D3/D16). The collision is
+        // the excluded occurrence's own start instant (KL09), while the EXDATE
+        // keeps the 09:00 wall clock of the event in its zone.
+        const result = lines(appointment({start: new Date('2032-08-07T09:00:00Z'),
+            end: new Date('2032-08-07T10:00:00Z'), timezone: 'Europe/Berlin', floating: false}, {
             frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-08-09', exclusions: [
                 {type: 'holidays', holiday_countries: 'de', holiday_states: 'by', holiday_regions: 'a'}
             ]
         }));
-        expect(result.filter(line => line.startsWith('EXDATE')).join(',')).toContain('20320807T090000');
-        // Characterize the UTC host-local collision policy from P1C; do not silently correct it here.
-        expect(service.getCollisions()).toEqual([{date: new Date('2032-08-07T09:00:00Z'), reason: 'Augsburg Peace Festival'}]);
+        expect(result.filter(line => line.startsWith('EXDATE')).join(',')).toContain('20320808T090000');
+        expect(service.getCollisions()).toEqual([{date: new Date('2032-08-08T07:00:00Z'),
+            reason: 'Augsburg Peace Festival', timezone: 'Europe/Berlin'}]);
+    });
+
+    it('exports an all-day holiday exclusion as the DATE label it belongs to', () => {
+        // KL09-R1: an all-day event has no instant, so its zone must not reach the
+        // detector. Berlin midnight is 22:00Z the day before, which rendered
+        // EXDATE 20320807 for the excluded 2032-08-08.
+        const result = lines(appointment({allDay: true, timezone: 'Europe/Berlin', floating: false,
+            start: new Date('2032-08-07T00:00:00Z'), end: new Date('2032-08-08T00:00:00Z')}, {
+            frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-08-09', exclusions: [
+                {type: 'holidays', holiday_countries: 'de', holiday_states: 'by', holiday_regions: 'a'}
+            ]
+        }));
+        expect(result.filter(line => line.startsWith('EXDATE')))
+            .toEqual(['EXDATE;VALUE=DATE:20320808']);
+        expect(service.getCollisions()).toEqual([{date: new Date('2032-08-08T00:00:00Z'),
+            reason: 'Augsburg Peace Festival'}]);
+    });
+
+    it('keeps every continuation of a folded EXDATE list', () => {
+        // KL09-R1: an unchanged rewritten line dropped the leading space of every
+        // continuation, which turned the rest of the list into separate lines.
+        // `lines()` unfolds RFC folds, so a lost space shows up as a stranded
+        // `2032..T090000` line and a short EXDATE value list.
+        const dates = ['08', '09', '10', '11', '12', '13'].map(day => `2032-02-${day}`);
+        const result = lines(appointment({}, {frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-02-14',
+            exclusions: dates.map(date => ({type: 'date', date}))}));
+        const exdates = result.filter(line => line.startsWith('EXDATE'));
+        expect(exdates).toHaveLength(1);
+        expect(exdates[0].slice('EXDATE:'.length).split(',')).toHaveLength(6);
+        expect(result.filter(line => /^\d{8}T\d{6}/.test(line))).toEqual([]);
     });
 
     for (const [date, forward, inverse] of [
@@ -396,8 +470,10 @@ describe('AppointmentsService', () => {
         const appointment = {
             'summary': 'SEP - TDSE',
             'location': 'TU Braunschweig',
-            'start': new Date('2017-07-13T06:00:00.000Z'),
-            'end': new Date('2017-07-13T16:00:58.220Z'),
+            // The model end of an all-day appointment is the exclusive next
+            // midnight (D6); a same-day end is refused before serialization.
+            'start': new Date('2017-07-13T00:00:00.000Z'),
+            'end': new Date('2017-07-14T00:00:00.000Z'),
             'allDay': true,
             'recurringSettings': {
                 'frequency': freq,
@@ -445,12 +521,15 @@ describe('AppointmentsService', () => {
         expect(service.getICalString()).toContain('X-WR-TIMEZONE:Europe/Berlin');
         expect(service.getICalString()).toContain('BEGIN:VEVENT');
         expect(service.getICalString()).toContain('SEQUENCE:0');
-        // Both events in this calendar omit a timezone, and the approved export
-        // contract (guards above) maps an omitted timezone to floating wall time
-        // rather than to UTC or to the calendar's timezone metadata.
+        // The pre-created event in this calendar still omits a timezone, so it
+        // stays floating wall time. The tested appointment now takes the
+        // mandatory Europe/Berlin default and, because it is all-day, is written
+        // as a DATE value.
         expect(service.getICalString()).toContain('DTSTART:20170713T060000');
         expect(service.getICalString()).toContain('DTEND:20170713T160058');
         expect(service.getICalString()).not.toContain('DTSTART;TZID=Europe/Berlin:20170713T060000');
+        expect(service.getICalString()).toContain('DTSTART;VALUE=DATE:20170713');
+        expect(service.getICalString()).toContain('DTEND;VALUE=DATE:20170714');
         expect(service.getICalString()).toContain('SUMMARY:SEP - TDSE');
         expect(service.getICalString()).toContain('LOCATION:TU Braunschweig');
         expect(service.getICalString()).toContain('END:VEVENT');
@@ -470,9 +549,11 @@ describe('AppointmentsService', () => {
             'timezone': 'Europe/Berlin',
             'url': 'https://duely.tu-braunschweig.de',
             'events': [{
-                    'start': '2017-07-13T06:00:00.000Z',
-                    'end': '2017-07-13T16:00:58.220Z',
-                    'timezone': null,
+                    // The all-day model end is the exclusive next midnight (D6),
+                    // so the exported instants are day boundaries.
+                    'start': new Date('2017-07-13T00:00:00.000Z'),
+                    'end': new Date('2017-07-14T00:00:00.000Z'),
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'allDay': true,
@@ -481,8 +562,8 @@ describe('AppointmentsService', () => {
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
             'location': 'TU Braunschweig',
-            'start': new Date('2017-07-13T06:00:00.000Z'),
-            'end': new Date('2017-07-13T16:00:58.220Z'),
+            'start': new Date('2017-07-13T00:00:00.000Z'),
+            'end': new Date('2017-07-14T00:00:00.000Z'),
             'allDay': true,
             'status': 'tentative',
             'recurringSettings': {
@@ -533,7 +614,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2017-07-13T06:00:00.000Z'),
                     'end': new Date('2017-07-13T16:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -597,7 +678,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2017-07-13T06:00:00.000Z'),
                     'end': new Date('2017-07-13T16:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -663,13 +744,15 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2017-07-13T06:00:00.000Z'),
                     'end': new Date('2017-07-13T16:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
                         'freq': 'DAILY',
                         'interval': 1,
-                        'until': new Date('2017-07-20T00:00:00.000Z')
+                        // D5/D15: the stored date-only cutoff is the inclusive
+                        // final day, serialized as 23:59:59 Europe/Berlin.
+                        'until': new Date('2017-07-20T21:59:59.999Z')
                     }
                 }]
         };
@@ -729,7 +812,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2017-07-13T06:00:00.000Z'),
                     'end': new Date('2017-07-13T16:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -795,7 +878,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2100-10-13T06:00:00.000Z'),
                     'end': new Date('2100-10-13T16:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -866,9 +949,11 @@ describe('AppointmentsService', () => {
             'timezone': 'Europe/Berlin',
             'url': 'https://duely.tu-braunschweig.de',
             'events': [{
-                    'start': new Date('2100-10-13T06:00:00.000Z'),
-                    'end': new Date('2100-10-13T16:00:58.220Z'),
-                    'timezone': null,
+                    // A "last day" rule only keeps its meaning when the entered
+                    // start IS the last day; any other day is rewritten (KL10).
+                    'start': new Date('2100-10-31T06:00:00.000Z'),
+                    'end': new Date('2100-10-31T16:00:58.220Z'),
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -882,8 +967,8 @@ describe('AppointmentsService', () => {
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
             'location': 'TU Braunschweig',
-            'start': new Date('2100-10-13T06:00:00.000Z'),
-            'end': new Date('2100-10-13T16:00:58.220Z'),
+            'start': new Date('2100-10-31T06:00:00.000Z'),
+            'end': new Date('2100-10-31T16:00:58.220Z'),
             'allDay': false,
             'recurringSettings': {
                 'frequency': 'MONTHLY',
@@ -936,7 +1021,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2100-10-13T06:00:00.000Z'),
                     'end': new Date('2100-10-13T16:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -1006,7 +1091,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2100-10-13T06:00:00.000Z'),
                     'end': new Date('2100-10-13T16:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -1076,7 +1161,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2098-01-03T06:00:00.000Z'),
                     'end': new Date('2098-01-03T16:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -1148,7 +1233,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2098-01-01T06:00:00.000Z'),
                     'end': new Date('2098-01-01T16:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -1222,7 +1307,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2098-12-19T07:00:00.000Z'),
                     'end': new Date('2098-12-19T17:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -1294,7 +1379,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2098-12-19T07:00:00.000Z'),
                     'end': new Date('2098-12-19T17:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -1364,9 +1449,11 @@ describe('AppointmentsService', () => {
             'timezone': 'Europe/Berlin',
             'url': 'https://duely.tu-braunschweig.de',
             'events': [{
-                    'start': new Date('2098-12-19T07:00:00.000Z'),
-                    'end': new Date('2098-12-19T17:00:58.220Z'),
-                    'timezone': null,
+                    // A "last day" rule only keeps its meaning when the entered
+                    // start IS the last day; any other day is rewritten (KL10).
+                    'start': new Date('2098-12-31T07:00:00.000Z'),
+                    'end': new Date('2098-12-31T17:00:58.220Z'),
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -1382,8 +1469,8 @@ describe('AppointmentsService', () => {
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
             'location': 'TU Braunschweig',
-            'start': new Date('2098-12-19T07:00:00.000Z'),
-            'end': new Date('2098-12-19T17:00:58.220Z'),
+            'start': new Date('2098-12-31T07:00:00.000Z'),
+            'end': new Date('2098-12-31T17:00:58.220Z'),
             'allDay': false,
             'recurringSettings': {
                 'frequency': 'YEARLY',
@@ -1444,7 +1531,7 @@ describe('AppointmentsService', () => {
                     // test and could never match the approved contract.
                     'start': new Date('2017-07-28T07:00:00.000Z'),
                     'end': new Date('2017-07-28T17:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -1516,7 +1603,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2017-07-04T07:00:00.000Z'),
                     'end': new Date('2017-07-04T17:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -1588,7 +1675,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2017-07-04T07:00:00.000Z'),
                     'end': new Date('2017-07-04T17:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {
@@ -1658,7 +1745,7 @@ describe('AppointmentsService', () => {
             'events': [{
                     'start': new Date('2017-07-02T07:00:00.000Z'),
                     'end': new Date('2017-07-02T17:00:58.220Z'),
-                    'timezone': null,
+                    'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
                     'location': 'TU Braunschweig',
                     'repeating': {

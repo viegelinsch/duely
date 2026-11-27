@@ -1,9 +1,57 @@
 type HolidaysCountry = { country: string; state?: string; region?: string };
 type HolidaysHoliday = { date: string; start: Date; end: Date; name: string; type: string; rule: string };
-import { addDays, getISODay, getYear, isAfter, isBefore, isSameDay, parseISO, startOfDay, subDays } from 'date-fns';
+import { getISODay } from 'date-fns';
 import { Collision } from '../CollisionDetector';
 import { EventCollisionData } from '../EventCollisionData';
 import { HolidayCatalogService } from '../HolidayCatalogService';
+import { instantOfWall, wallDayNumber } from '../../shared/wall-clock';
+
+/** Milliseconds of one wall-clock day. */
+const DAY = 86400000;
+/** Last day the engine scans when a series has no UNTIL (D14). */
+const HORIZON = Date.UTC(2080, 11, 31);
+/**
+ * Widest distance between the calendar days of one instant, rounded up: UTC+14
+ * and UTC-12 lie 26 hours apart, so a holiday's country day can be two wall days
+ * away from the same occurrence's wall day.
+ */
+const ZONE_SLACK_DAYS = 2;
+
+/** The wall-day geometry of one event, computed once per detection. */
+interface EventGeometry {
+    /** Wall day number (milliseconds at UTC midnight) of the event start. */
+    firstDay: number;
+    /** Last wall day an occurrence may start on. */
+    lastDay: number;
+    /** The event's clock reading inside its wall day, in milliseconds. */
+    clock: number;
+    /** Wall days one occurrence covers. */
+    spanDays: number;
+    /** Wall duration of one occurrence, in milliseconds. */
+    duration: number;
+    /** The start value the patterns read: local midnight of `firstDay`. */
+    startMidnight: Date;
+    /** The end value the patterns read: local midnight of the last covered day. */
+    endMidnight: Date;
+}
+
+/**
+ * Local midnight of a wall day.
+ *
+ * The patterns read *local* calendar fields (`getISODay`, `getDate`, `getMonth`,
+ * `isSameDay`, `startOfWeek`, calendar distances). Handing them the local
+ * midnight of a wall day makes every one of those reads a wall read, so the
+ * outcome no longer depends on the host calendar (KL09, D1).
+ */
+function localMidnight(day: number): Date {
+    const wall = new Date(day);
+    return new Date(wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate());
+}
+
+/** The wall-clock holder of a wall day at the event's own clock reading. */
+function wallHolder(day: number, clock: number): Date {
+    return new Date(day + clock);
+}
 
 
 export abstract class RecurrencePattern {
@@ -37,113 +85,230 @@ export abstract class RecurrencePattern {
       * @return      collision dates.
       */
     public abstract isMatch(eventData: EventCollisionData, date: Date): {match: boolean, break: boolean};
+    /**
+     * Collects every excluded occurrence of a repeating event.
+     *
+     * The result is anchored in wall/zone space (KL09, D2/D4): an occurrence is
+     * identified by the wall day it starts on, a holiday by its *country's* real
+     * local day, and the reported date by the representation the event allows —
+     * a true instant in the event zone, a wall-clock holder for a floating event
+     * or a DATE label for an all-day event. Nothing here reads the host calendar.
+     * @param eventData     The data of the event.
+     * @return              The excluded occurrences, ascending by date.
+     */
     public getCollisions(eventData: EventCollisionData): Collision[] {
         const collisions: Collision[] = [];
+        const geometry = this.geometryOf(eventData);
+        // The patterns read calendar fields, so they receive local midnights of
+        // the wall days; every other comparison runs on the wall day numbers.
+        // An all-day event has no instant to report (D6), so a zone a caller
+        // still supplies is ignored here as well as in the service adapter
+        // (KL09-R1: it turned the DATE label into the previous day's instant).
+        const normalized: EventCollisionData = {...eventData,
+            start: geometry.startMidnight, end: geometry.endMidnight,
+            timezone: eventData.allDay === true ? undefined : eventData.timezone};
 
-        // check public holidays
         if (this.locations !== undefined) {
-            const holidayCatalog = new HolidayCatalogService();
-
-            let year: number = getYear(eventData.start);
-            const until = (eventData.repeating!.until === undefined)
-                ? new Date('2080-12-31') : eventData.repeating!.until;
-            const untilYear = getYear(until);
-
-            while (year <= untilYear) {
-                let holidays: HolidaysHoliday[] = holidayCatalog.getPublicHolidays(this.locations, this.language, year);
-
-                if (this.locations.length > 1) {
-                    holidays.sort((holiday1: HolidaysHoliday, holiday2: HolidaysHoliday) => {return holiday1.start.getTime() - holiday2.start.getTime(); });
-                    holidays = this.removeDuplicates(holidays, 'date');
-                }
-
-                const startDay = startOfDay(eventData.start);
-                const untilDay = startOfDay(until);
-                for (const holiday of holidays) {
-                    // `holiday.date` is a date-only string, which both libraries
-                    // read as local midnight; the old `isBefore`/`isAfter` calls
-                    // compared at day granularity, so the operands are truncated
-                    // to local midnight here as well.
-                    if (holiday.type === 'public'
-                        && isBefore(parseISO(holiday.date), startDay) === false
-                        && isAfter(parseISO(holiday.date), untilDay) === false) {
-                        let d: Date = holiday.start;
-                        const length = this.daysBetween(eventData.start, eventData.end);
-
-                        for (let i = 0; i < length; i++) {
-                            const isMatchResult = this.isMatch(eventData, d);
-
-                            if (isMatchResult.match === true) {
-                                const pushDate: Date = new Date(holiday.start);
-                                const h = eventData.start.getHours();
-                                const m = eventData.start.getMinutes();
-                                const s = eventData.start.getSeconds();
-                                const ms = eventData.start.getMilliseconds();
-                                pushDate.setHours( h, m, s, ms);
-
-                                if (collisions.length > 0) {
-                                    if (isSameDay(collisions[collisions.length - 1].date, new Date(holiday.date)) === false) {
-                                        collisions.push({date: pushDate, reason: holiday.name});
-                                    }
-                                } else {
-                                    collisions.push({date: pushDate, reason: holiday.name});
-                                }
-                            }
-
-                            if (isMatchResult.break === true) {
-                                return collisions;
-                            }
-
-                            d = subDays(d, 1);
-                        }
-                    }
-                }
-
-                year++;
-            }
+            this.holidayCollisions(this.locations, normalized, geometry, collisions);
         }
 
-        // check dates excluded by user
         if (this.userExclusions !== undefined) {
-            const until = (eventData.repeating!.until === undefined)
-                ? new Date('2080-12-31') : eventData.repeating!.until;
+            this.exclusionCollisions(this.userExclusions, normalized, geometry, collisions);
+        }
 
-            for (const exDate of this.userExclusions) {
-                if (+until >= +this.dateWithoutTime(exDate) && +exDate >= +this.dateWithoutTime(eventData.start)) {
-                    let d: Date = exDate;
-                    const h = eventData.start.getHours();
-                    const m = eventData.start.getMinutes();
-                    const s = eventData.start.getSeconds();
-                    const ms = eventData.start.getMilliseconds();
-                    d.setHours( h, m, s, ms);
-                    const length = this.daysBetween(eventData.start, eventData.end);
+        return collisions.sort((left: Collision, right: Collision) => +left.date - +right.date);
+    }
 
-                    for (let i = 0; i < length; i++) {
-                        const isMatchResult = this.isMatch(eventData, this.dateWithoutTime(d));
-                        const reason = this.excludedByUserReason;
+    /**
+     * The wall-day geometry of one event: where it starts, how long one
+     * occurrence lasts and where the series ends.
+     * @param eventData     The data of the event.
+     */
+    private geometryOf(eventData: EventCollisionData): EventGeometry {
+        const firstDay = wallDayNumber(eventData.start) ?? 0;
+        const untilDay = eventData.repeating?.until === undefined
+            ? HORIZON : wallDayNumber(eventData.repeating.until) ?? HORIZON;
+        const start = eventData.start.getTime();
+        const duration = Math.max(0, eventData.end.getTime() - start);
+        // An all-day end is already exclusive (D6), a timed end is inclusive and
+        // keeps the retained truncated-days rule for an overnight occurrence.
+        // Day numbers are milliseconds, so every day count is scaled by DAY.
+        const spanDays = eventData.allDay === true
+            ? Math.max(1, Math.round(((wallDayNumber(eventData.end) ?? firstDay) - firstDay) / DAY))
+            : Math.max(1, Math.trunc(duration / DAY) + 1);
 
-                        if (isMatchResult.match === true) {
-                            if (collisions.length > 0) {
-                                if (isSameDay(collisions[collisions.length - 1].date, addDays(d, i))
-                                    === false) {
-                                    collisions.push({date: addDays(d, i), reason: reason});
-                                }
-                            } else {
-                                collisions.push({date: addDays(d, i), reason: reason});
-                            }
-                        }
+        return {
+            firstDay: firstDay,
+            lastDay: Math.max(firstDay, untilDay),
+            clock: start - firstDay,
+            spanDays: spanDays,
+            duration: duration,
+            startMidnight: localMidnight(firstDay),
+            endMidnight: localMidnight(firstDay + (spanDays - 1) * DAY)
+        };
+    }
 
-                        if (isMatchResult.break === true) {
-                            return collisions;
-                        }
+    /**
+     * Adds every holiday-caused collision: the occurrences whose own interval
+     * overlaps a public holiday's country local day (D2/D4).
+     * @param locations     The locations to be considered.
+     * @param eventData     The normalized event data.
+     * @param geometry      The wall-day geometry of the event.
+     * @param collisions    The collision list to append to.
+     */
+    private holidayCollisions(locations: HolidaysCountry[], eventData: EventCollisionData, geometry: EventGeometry,
+                              collisions: Collision[]): void {
+        const holidayCatalog = new HolidayCatalogService();
+        const slack = eventData.timezone === undefined ? 0 : ZONE_SLACK_DAYS;
+        const seen = new Set<number>(collisions.map(collision => +collision.date));
+        // A country day next to the series boundary can belong to the neighbouring
+        // year, so both ends are widened by one year.
+        const firstYear = new Date(geometry.firstDay).getUTCFullYear() - 1;
+        const lastYear = new Date(geometry.lastDay).getUTCFullYear() + 1;
 
-                        d = subDays(d, 1);
-                    }
+        for (let year = firstYear; year <= lastYear; year++) {
+            let holidays: HolidaysHoliday[] = holidayCatalog.getPublicHolidays(locations, this.language, year);
+
+            if (locations.length > 1) {
+                holidays.sort((holiday1: HolidaysHoliday, holiday2: HolidaysHoliday) => {
+                    return holiday1.start.getTime() - holiday2.start.getTime();
+                });
+                holidays = this.removeDuplicates(holidays, 'date');
+            }
+
+            for (const holiday of holidays) {
+                if (holiday.type !== 'public') {
+                    continue;
+                }
+                this.collectHoliday(holiday, eventData, geometry, slack, seen, collisions);
+            }
+        }
+    }
+
+    /**
+     * Adds the occurrences one public holiday excludes.
+     * @param holiday       The public holiday.
+     * @param eventData     The normalized event data.
+     * @param geometry      The wall-day geometry of the event.
+     * @param slack         Wall days around the holiday day a named event may span.
+     * @param seen          The already-reported collision times.
+     * @param collisions    The collision list to append to.
+     */
+    private collectHoliday(holiday: HolidaysHoliday, eventData: EventCollisionData, geometry: EventGeometry,
+                           slack: number, seen: Set<number>, collisions: Collision[]): void {
+        const holidayDay = wallDayNumber(holiday.date);
+        if (holidayDay === null) {
+            return;
+        }
+
+        // An occurrence starts at most `spanDays - 1` days before the holiday day,
+        // plus the zone slack in either direction for a named event.
+        const firstCandidate = holidayDay - (geometry.spanDays - 1) * DAY - slack * DAY;
+        const lastCandidate = holidayDay + slack * DAY;
+
+        for (let day = firstCandidate; day <= lastCandidate; day += DAY) {
+            if (day < geometry.firstDay || day > geometry.lastDay) {
+                continue;
+            }
+            const isMatchResult = this.isMatch(eventData, localMidnight(day));
+            const start = wallHolder(day, geometry.clock);
+
+            if (isMatchResult.match === true && this.overlapsHoliday(holiday, start, geometry, eventData.timezone)) {
+                this.pushCollision(collisions, seen, start, holiday.name, eventData.timezone);
+            }
+
+            if (isMatchResult.break === true) {
+                // The occurrence count ends at this candidate. That bounds this
+                // holiday's window only: a later holiday's window reaches back
+                // over earlier days, which can still be real occurrences
+                // (KL09-R1, e.g. 2. Weihnachtstag behind 1. Weihnachtstag).
+                break;
+            }
+        }
+    }
+
+    /**
+     * D4: does the occurrence starting at `start` overlap the holiday's day?
+     *
+     * A named event compares the occurrence's own instants with the catalogue's
+     * half-open country-day interval `[start, end)`, so the holiday is the
+     * country's real local day (D2) and any positive overlap excludes the whole
+     * occurrence. A floating or all-day occurrence has no instant: the scan
+     * window already limits it to the holiday's wall day.
+     * @param holiday       The public holiday.
+     * @param start         The occurrence start as a wall-clock holder.
+     * @param geometry      The wall-day geometry of the event.
+     * @param timezone      The event zone, absent for a floating event.
+     */
+    private overlapsHoliday(holiday: HolidaysHoliday, start: Date, geometry: EventGeometry,
+                            timezone?: string): boolean {
+        if (timezone === undefined) {
+            return true;
+        }
+
+        const from = instantOfWall(timezone, start);
+        const to = instantOfWall(timezone, new Date(start.getTime() + geometry.duration));
+        if (from.getTime() === to.getTime()) {
+            return from.getTime() >= holiday.start.getTime() && from.getTime() < holiday.end.getTime();
+        }
+        return from.getTime() < holiday.end.getTime() && to.getTime() > holiday.start.getTime();
+    }
+
+    /**
+     * Adds every user-excluded occurrence. An exclusion names a wall day and
+     * excludes the occurrence covering that day, reported by its own start.
+     * @param userExclusions    The dates that are excluded by the user.
+     * @param eventData         The normalized event data.
+     * @param geometry          The wall-day geometry of the event.
+     * @param collisions        The collision list to append to.
+     */
+    private exclusionCollisions(userExclusions: Date[], eventData: EventCollisionData, geometry: EventGeometry,
+                                collisions: Collision[]): void {
+        const seen = new Set<number>(collisions.map(collision => +collision.date));
+
+        for (const exDate of userExclusions) {
+            const day = wallDayNumber(exDate);
+            if (day === null || day < geometry.firstDay || day > geometry.lastDay) {
+                continue;
+            }
+
+            for (let offset = 0; offset < geometry.spanDays; offset++) {
+                const candidate = day - offset * DAY;
+                if (candidate < geometry.firstDay) {
+                    continue;
+                }
+                const isMatchResult = this.isMatch(eventData, localMidnight(candidate));
+
+                if (isMatchResult.match === true) {
+                    this.pushCollision(collisions, seen, wallHolder(candidate, geometry.clock),
+                        this.excludedByUserReason, eventData.timezone);
+                }
+
+                if (isMatchResult.break === true) {
+                    // Only this exclusion's day span ends here; the remaining
+                    // exclusions are independent and may lie earlier (KL09-R1).
+                    break;
                 }
             }
         }
+    }
 
-        return collisions;
+    /**
+     * Records one excluded occurrence in the representation its event allows.
+     * @param collisions    The collision list to append to.
+     * @param seen          The already-reported collision times.
+     * @param start         The occurrence start as a wall-clock holder.
+     * @param reason        The reason shown for the collision.
+     * @param timezone      The event zone, absent for a floating event.
+     */
+    private pushCollision(collisions: Collision[], seen: Set<number>, start: Date, reason: string,
+                          timezone?: string): void {
+        const date = timezone === undefined ? start : instantOfWall(timezone, start);
+        if (seen.has(+date) === false) {
+            seen.add(+date);
+            collisions.push(timezone === undefined ? {date: date, reason: reason}
+                : {date: date, reason: reason, timezone: timezone});
+        }
     }
 
      /**
@@ -179,28 +344,14 @@ export abstract class RecurrencePattern {
         // days truncated towards zero, with the host DST offset difference
         // removed so a 23- or 25-hour local day still counts as one. A calendar
         // difference would not be equivalent: an overnight event (22:00 to
-        // 02:00) is a single day pair here, not two.
+        // 02:00) is a single day pair here, not two. Both operands are local
+        // midnights of wall days (KL09), so this is the wall-day distance.
+        //
+        // The result is zero-based (0 for the same day), which is what an
+        // interval divisor and a COUNT ordinal need; the previous inclusive
+        // `days + 1` shifted every `interval > 1` cadence by one day (KL09-R1).
         const zoneDelta = (end.getTimezoneOffset() - start.getTimezoneOffset()) * 60000;
-        const days = Math.trunc((end.getTime() - start.getTime() - zoneDelta) / 86400000);
-        return days + 1;
-    }
-
-     /**
-      * Remove the time from a date, without mutating the supplied Date.
-      *
-      * The user-exclusion branch compares the exclusion day against the event
-      * start day and afterwards copies the event's wall-clock time onto the
-      * collision date. Truncating `eventData.start` in place during the day
-      * comparison therefore dropped that time (midnight EXDATE entries and
-      * midnight user-exclusion collisions). Callers keep their own values and
-      * receive a truncated copy instead.
-      * @param date  A date.
-      * @return      The date without time.
-      */
-    protected dateWithoutTime(date: Date): Date {
-        const withoutTime = new Date(date);
-        withoutTime.setHours(0, 0, 0, 0);
-        return withoutTime;
+        return Math.trunc((end.getTime() - start.getTime() - zoneDelta) / 86400000);
     }
 
     /**

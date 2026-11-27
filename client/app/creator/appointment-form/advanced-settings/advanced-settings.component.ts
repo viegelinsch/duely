@@ -15,6 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { timeZoneNames } from '../../../shared/time-zone-names';
+import { DEFAULT_EVENT_TIMEZONE } from '../../export-plan';
 import type { Appointment } from '../../appointment';
 
 /**
@@ -55,11 +56,7 @@ export class AdvancedSettingsComponent implements OnInit, OnChanges {
   /** creates settings form */
   ngOnInit() {
     this.status = this.appointment.status;
-    this.timezone = this.storage.settings.timeZone;
-    // The default appointment is floating, so ngOnChanges built the list without
-    // the stored value; rebuild it for the effective zone so a legacy alias that
-    // Settings still lists is selectable here too, and create the form with that
-    // value instead of the placeholder ngOnChanges saw.
+    this.timezone = this.chosenTimezone();
     this.timeZoneNames = timeZoneNames(this.timezone === 'floating' ? undefined : this.timezone);
     this.createForm();
     this.appointment.timezone = this.timezone === 'floating' ? undefined : this.timezone;
@@ -69,12 +66,33 @@ export class AdvancedSettingsComponent implements OnInit, OnChanges {
 
   /** checks is timezone is changend if not its set floating, gets status change */
   ngOnChanges() {
-    this.timezone = this.appointment.floating ? 'floating' : this.appointment.timezone;
+    this.timezone = this.chosenTimezone();
     this.status = this.appointment.status;
     // A saved identifier outside the enumerated set (a legacy Moment alias) is
     // still listed, so the select shows the stored value instead of the first
     // zone in the list.
     this.timeZoneNames = timeZoneNames(this.timezone === 'floating' ? undefined : this.timezone);
+  }
+
+  /**
+   * The event zone this form starts with.
+   *
+   * The appointment's own value wins; a stored preference is the fallback, and
+   * a floating preference no longer yields an implicit floating event because
+   * Europe/Berlin is the mandatory default (KL10 user decision, 2026-11-27).
+   * Both entry points resolve it the same way, so reopening a form can never
+   * swap the zone under the user.
+   */
+  private chosenTimezone(): string {
+    if (this.appointment.floating === true || this.appointment.timezone === 'floating') {
+      return 'floating';
+    }
+    if (this.appointment.timezone) {
+      return this.appointment.timezone;
+    }
+    const stored = this.storage.settings.timeZone;
+    return stored !== undefined && stored !== null && stored !== 'floating' && stored !== ''
+      ? stored : DEFAULT_EVENT_TIMEZONE;
   }
 
   /** gets the data, checks if the form is valid */

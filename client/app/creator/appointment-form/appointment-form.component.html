@@ -77,7 +77,8 @@
 
   <!-- allDay Checkbox -->
   <label class="all-day">
-    <input type="checkbox" formControlName="allDay" [(ngModel)]="appointment.allDay">
+    <input type="checkbox" formControlName="allDay" [(ngModel)]="appointment.allDay"
+           (change)="onAllDayChange()">
     {{'ALL-DAY' | translate}}
   </label>
 

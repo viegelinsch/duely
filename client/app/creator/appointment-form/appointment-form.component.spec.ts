@@ -115,8 +115,8 @@ describe('AppointmentFormComponent', () => {
         service.addAppointment(component.appointment);
         const ics = service.getICalString().replace(/\r?\n[ \t]/g, '');
         expect(ics).toContain('SUMMARY:Form export');
-        expect(ics).toContain('DTSTART:20320327T203000');
-        expect(ics).toContain('DTEND:20320327T213000');
+        expect(ics).toContain('DTSTART;TZID=Europe/Berlin:20320327T203000');
+        expect(ics).toContain('DTEND;TZID=Europe/Berlin:20320327T213000');
     });
 
     it('updates the rendered recurrence summary after an imperative parent date change', async () => {
@@ -140,10 +140,13 @@ describe('AppointmentFormComponent', () => {
         expect(input('[formGroupName="start"] input[formControlName="time"]').value).toBe('22:00');
     });
 
-    it('advances a saved UNTIL when the real end-date input passes it', async () => {
+    it('keeps a saved UNTIL independent of the real end-date input', async () => {
+        // KL10: the end date no longer edits the stored cutoff, so an occurrence
+        // that starts on the final day keeps its full extent (D5/D13).
         await edit('[formGroupName="end"] input[formControlName="date"]', '04/05/2032');
-        expect(component.appointment.recurringSettings!.untilDate).toBe('2032-04-05');
-        expect(component.recurring.recurringForm.get('untilDate')!.value).toEqual(new Date(2032, 3, 5));
+        expect(component.appointment.recurringSettings!.untilDate).toBe('2032-04-03');
+        expect(component.recurring.recurringForm.get('untilDate')!.value).toEqual(new Date(2032, 3, 3));
+        expect(component.appointment.valid![3]).toBe(true);
     });
 
     /*it('should keep the duration when changing the start time', inject([TranslateService],

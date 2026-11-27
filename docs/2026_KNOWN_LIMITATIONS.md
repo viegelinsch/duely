@@ -14,10 +14,35 @@ its original six-diagnostic inventory is retained as history. The separately app
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
-No successor has started. The cited RFC 5545 and RFC 6868 texts are archived under `docs/rfc/`.
+[KL09-B1](#kl09-b1) and [KL11-A1](#kl11-a1) are accepted. KL11's production encoding and
+VTIMEZONE source remain blocked under the retained named-zone direction.
+[KL09-B2](#kl09-b2) is accepted as a standalone complete finite occurrence/collision plan.
+[KL10-B1](#kl10-b1) is verified and accepted. It wires that plan boundary into the creator
+preflight/public generator and into the recurrence, all-day and time-zone forms. Acceptance endorses the
+recorded follow-up order only; the host-local wall-clock serialization gate and the blocked named-zone
+encoding/source each still need their own approval, and no Git checkpoint is authorized.
+[KL10-B2](#kl10-b2) is verified and accepted: it repairs that follow-up's host-local wall-clock
+serialization on the three-host matrix. The host-local collision/EXDATE **day** policy and the blocked
+named-zone encoding/source still need their own approval, and no Git checkpoint is authorized.
+[The KL09/KL10 collision-contract gate](#kl09-kl10-gate) was opened and decided on 2026-11-27: the
+catalogue was measured host-invariant and country-anchored, the detector re-reads it with the exporting
+host's clock, and the two contract questions (the returned collision value and the 2032 oracle) are answered.
+Its decision is recorded: collisions become **true instants** in the event zone, the 2032 oracle keeps its
+15 exact zone instants, and a non-existent wall time shifts forward.
+[KL09](#kl09) then implemented that contract under "Please implement KL09 under this contract": the
+collision engine now works in wall/zone space, and the full suite is **308 passed/308 (22 files) on UTC,
+Europe/Berlin and America/Los_Angeles**, so the previously independent 2032 holiday failure is green on
+every host and this is the first green full suite. The review requested with the acceptance found four
+defects; [KL09-R1](#kl09-r1) repaired them, and the task is **accepted** for the repaired state. The
+accepted chain — KL09-B1/B2, KL10-B1/B2, KL09 and KL09-R1 — was then committed on 2026-11-27 as one
+30-file checkpoint under "Please commit the KL09/KL09-R1 change set", snapshot-verified as phase `c1`;
+no push.
+The RFC archive is under `docs/rfc/`.
 All 11 App tests pass under original Eager and final OnPush; all 14 accepted Creator tests also pass.
-Full units retain only the independent 2032 holiday failure (172 passed/173).
-Last measured lint is 0 errors/7 unchanged warnings. The accepted I2/I3/KL06/I4/I5 changes and
+Last measured lint is 0 errors/7 unchanged warnings — the same deprecation identities the register already
+recorded (4× `RouterTestingModule`, `provideAnimationsAsync`, 2× `saveAs`), and two consecutive gate runs
+diff clean.
+The accepted I2/I3/KL06/I4/I5 changes and
 KL07/KL08 records are included in the separately authorized all-current-changes checkpoint below.
 Nothing was pushed. No lint-policy change is selected. Other remediation tasks, dependency remedies
 and any further Git steps remain separately gated and unapproved.
@@ -3518,7 +3543,9 @@ raw holiday Date; installed ical-generator's native Date emitter uses host-local
 is present, while floating emission uses UTC fields. The same model therefore has both holiday-date
 and named-time export host dependence. This is a contract example, not authority for production repair;
 any chosen collision implementation is KL09, named-zone serialization/VTIMEZONE remains KL11 and
-corresponding shared boundary work must be separately scoped. No backend/dependency choice is implied.
+corresponding shared boundary work must be separately scoped. (2026-11-27: KL10-B2 repaired the
+named-time export half for `DTSTART`/`DTEND`/`EXDATE`/`TRIGGER`; the holiday-date half and the
+collision-day policy remain open.) No backend/dependency choice is implied.
 
 `batch1-observations.json` retains **76 checks: 72 passed, four failed**. The four failed diagnostic
 assumptions expected named DTSTART to remain at the model's 09:00 on Berlin/Los Angeles; the measured
@@ -4280,25 +4307,842 @@ authorized Git steps. One-shot containers have finished; the installed snapshot 
 evidence are retained. Result acceptance is recorded above; any next task remains separately gated,
 and work stops here without a successor or background monitor.
 
+<a id="kl09-b1"></a>
+#### KL09-B1 — Shared wall/instant/DATE boundary foundation
+- **Status:** ACCEPTED. **Owner:** coordinator. Completed and accepted 2026-11-26.
+- **Result acceptance:** "I accept both results and approve KL09-B2." This accepts the standalone
+  foundation and authorizes B2 only, not export integration, a Git checkpoint or another successor.
+- **Authorization:** "Please work on KL09-B1 and KL11-A1 in parallel." Accepted KL08 and KL09-A1 supply
+  the applicable contracts. This authorization selects no successor, commit or push.
+- **Tracked scope:** new `client/app/shared/date-boundary.ts`, its standalone spec, and this register.
+  Existing wall-clock helpers, EventCollisionData, recurrence/collision/export services, UI, persistence,
+  dependency manifests, raw holiday oracle and accepted tests are unchanged. No production call site
+  imports the new module; the normalized contract is available for a separately approved integration.
+
+**Supported contract and explicit failure boundary**
+- Tagged immutable `WallTime`, `Instant` and `DateOnly` distinguish UTC-shaped wall holders from actual
+  instants and date labels. Adapters copy model inputs and return fresh Dates; milliseconds survive.
+  Four-digit Gregorian DATE representability is a serialization domain, not a recurrence horizon cap.
+  Invalid dates, rollover and bypassed representation tags fail rather than being reinterpreted.
+- `zoneRules` accepts a copied, contiguous, finite UTC offset table with source provenance. The caller
+  owns completeness and correctness against its chosen timezone database; this validator does not
+  establish either from an arbitrary table. Intl checks the zone identifier only, retaining aliases.
+  Offsets are exact milliseconds, including historical seconds. No installed timezone-data source,
+  sampler, numeric resource budget or implicit extrapolation is selected.
+- Every supplied segment is inverted. First-fold resolution retains the alternatives and picks the
+  earliest instant once. Gaps shift by their actual size, not by a fixed hour or to a boundary, while
+  keeping nominal and resolved wall values separate. Fixtures cover Berlin, Los Angeles, Lord Howe,
+  an Apia timed skipped day and a historical Paris second offset.
+- Coverage is half-open. A deliberately conservative wall corridor rejects boundary requests that
+  could require offsets outside the table, even when one visible candidate exists. Missing coverage
+  or an intervening transition that defeats a simple gap shift fails `OUTSIDE_COVERAGE`; no partial
+  occurrence or shortened correction window is returned.
+- Named seeds resolve both entered endpoints and calculate real elapsed duration. Later named
+  occurrences add that duration on the instant timeline; their end wall is a projection, never a
+  second first-fold resolution. Floating occurrences remain wall intervals with no invented instant
+  or zone. Zero-duration timed points are representable internally; ICS point encoding is not selected.
+- All-day DATE identity is zone-free. The supplied end is already exclusive: no extra UI day is added.
+  Evaluation uses explicit-zone civil midnights, yielding 23/25-hour fixtures. Missing/repeated civil
+  midnights fail `UNSUPPORTED_CIVIL_MIDNIGHT`, pending a product policy distinct from timed gap/fold rules.
+- Other typed failures are `INVALID_DATE`, `INVALID_INSTANT`, `INVALID_RULES`, `NEGATIVE_DURATION` and
+  `INVALID_IDENTITY`. Internal identity is series + positive ordinal + nominal start; it is not ICS UID,
+  RECURRENCE-ID or a COUNT/exclusion decision. This single-occurrence boundary neither merges nor
+  deduplicates different nominal starts that resolve to one instant. That batch policy, shifted-final-day
+  UNTIL membership, ordered expansion and full-span holiday evaluation remain gated before KL09-B2.
+
+**Fresh verification and historical delta**
+- Docker-only retained-image runs pass **36/36 focused tests in each of UTC, Europe/Berlin and
+  America/Los_Angeles**. Literal expected instants/offsets are independent of the resolver; fixture
+  tables are not claims of worldwide or future legal timezone coverage.
+- Three container-only mutations are detected: second-fold choice (2 failures), fixed-one-hour gap
+  (3 failures) and wall-duration substitution (2 failures). Unmutated source is unchanged by those probes.
+- Before: **172 passed/173** units. After: **208 passed/209**. The sole failing name is unchanged:
+  `CollisionDetector > should return all holidays of Lower Saxony and the city of Augsburg in Bavaria
+  of the year 2032`. The raw 15-date/reason oracle and its incompatible occurrence assertion are not
+  repaired, suppressed or accepted as correct by B1. All previously passing tests remain passing.
+- Lint is **0 errors/7 unchanged warnings**; spec type checking and the development build pass.
+  An initial spec formatting error was fixed; its failed `candidate` lint report remains preserved.
+  E2E, production packaging and real calendar UI/import testing were not rerun for this unwired module.
+- Evidence is under `.git/duely-batch-20261126/parallel-b1-a1/`: `entry.json`, `baseline-gates.json`,
+  `focused-confirm-gates.json`, `candidate-confirm-gates.json` and `mutation-report.json`, with immutable
+  stdout/stderr. Final preservation/source-binding gates and an evidence seal are recorded alongside.
+- **Commit:** none authorized or made; nothing staged or pushed. Result acceptance and any Git checkpoint
+  remain separate. The recommendation at completion was acceptance followed by separately scoped B2;
+  B2 is now approved below. The original B1 behavior and sealed evidence remain unchanged. (Fulfilled
+  2026-11-27: `date-boundary.ts` and its spec are part of the 30-file checkpoint authorized by "Please
+  commit the KL09/KL09-R1 change set".)
+
+<a id="kl09-b2"></a>
+#### KL09-B2 — Complete finite occurrence and collision plan
+- **Status:** ACCEPTED. **Owner:** coordinator. Completed 2026-11-26, accepted 2026-11-27.
+- **Result acceptance:** "I accept B2 and approve KL10-B1." This accepts the standalone plan and
+  authorizes KL10-B1 only, not a Git checkpoint or any other successor. Acceptance does not make the
+  unchanged 2032 holiday assertion green or correct.
+- **Authorization:** "I accept both results and approve KL09-B2."
+- **Scope:** standalone ordered finite DAILY/WEEKLY/MONTHLY/YEARLY expansion and full-span collision
+  evaluation, strong new tests and this register. Accepted B1 files, legacy recurrence/collision/public
+  export paths and the raw 15-date/reason oracle remain unchanged. No UI, persistence, dependency,
+  encoding/source selection, Git checkpoint or successor is authorized.
+- **Explicit B2 choices:** nominal-day inclusive UNTIL membership, first valid civil-day boundaries for
+  missing midnights (a fully skipped day reaches the next existing day), first repeated midnight, and
+  merging coincident equal intervals while retaining nominal aliases/reasons. COUNT applies before
+  exclusions and merging. Adjustment notices and complete-coverage failures belong to this boundary;
+  these choices do not rewrite B1's single-occurrence helper or select an ICS identity encoding.
+- **Evidence:** `.git/duely-batch-20261126/kl09-b2-r1/`; entry binds the accepted B1/A1 document and
+  313 sealed prior artifacts. Required commands run in the retained Docker image, without reinstalling.
+
+**Complete standalone contract**
+`DatesAndCollisions/occurrence-plan.ts` and its spec add a new explicit request/result boundary, not a
+wrapper around the old holiday matchers. The legacy APIs and their 2080 fallback remain unchanged;
+this plan does not use them or claim they are repaired. No export/UI call site consumes this plan.
+- The request distinguishes named wall seeds, floating wall seeds and already-exclusive all-day DATE
+  seeds. Rules are revalidated/copied at entry. Results freeze the complete nominal sequence, merged
+  resolved-interval sequence, inclusion/exclusion partitions, nominal aliases and all distinct reasons.
+  No partial result/stream escapes when a requested occurrence, endpoint or provider cannot be covered.
+- DAILY uses calendar-day steps. WEEKLY uses unique selected weekdays and an **explicit** week start;
+  the new boundary selects neither a host/default Monday nor the legacy matcher’s Sunday assumption.
+  MONTHLY/YEARLY cover start day, last day, positive/reverse weekday ordinal and positive/reverse
+  workday grouping. WORK includes Monday–Friday when the seed is a weekday and Saturday–Sunday when
+  it is a weekend; it does not subtract holidays while calculating that ordinal. YEARLY keeps the seed
+  month. Forward/reverse ordinals derive from the seed’s actual month, with interval alignment retained.
+- Invalid Gregorian dates and missing fifth weekdays are skipped without consuming COUNT. Positive
+  integer COUNT limits nominal scheduled starts before exclusions/merging; generated shifted gaps
+  consume it. Inclusive UNTIL is a DATE label evaluated against the nominal day, not a resolved gap
+  projection or the occurrence end. Explicit UTC exact cutoff is a distinct named-only request type;
+  it remains an instant cutoff. The boundary does not guess legacy value representations.
+- Named starts retain B1’s first-fold/actual-gap rules and resolved seed elapsed duration. Computed ends
+  are projected without a second fold inversion. Floating clocks/milliseconds remain zone-free. B2’s
+  separate all-day evaluator inverts finite rules for first valid/first repeated civil boundaries; it
+  does not change B1’s unsupported-midnight helper. A fully skipped DATE may have an empty real civil
+  interval: its identity/COUNT remain, with an `empty-civil-day` notice; it is not a timed point.
+- Timed positive-duration overlaps are half-open; zero-duration timed points use containment. User
+  date exclusions become full event-zone civil intervals (floating exclusions remain wall intervals),
+  not holiday-midnight timestamps. Full overnight/multi-day spans are evaluated even after the final
+  nominal UNTIL day. Unrelated user-date years do not demand rule coverage outside the request span.
+  Equal resolved intervals merge after nominal COUNT selection, retaining every nominal alias and the
+  union of distinct holiday/user reason identities, rather than replenishing COUNT or dropping reasons.
+- Each holiday provider must return source-attributed **complete** real-interval coverage over the
+  entire evaluated range, including carry-in holidays and adjacent country years. Empty intervals alone
+  do not prove coverage. The optional `countryHolidaySource` adapter examines every intersecting offset
+  segment and loads all touched country civil years, including preceding/following years. Its annual
+  contract includes all public intervals intersecting that year, not just holidays labeled in it.
+  This is a provider obligation, not a certification of arbitrary data or a selected production backend.
+  The existing stateful catalogue service is unchanged; no shared mutable cache or trimmed data is added.
+- Explicit failures include `FINITE_REQUIRED`, `INVALID_REQUEST`, `SELECTOR_MISMATCH`,
+  `UNREPRESENTABLE_RANGE`, `HOLIDAY_ZONE_REQUIRED`, `INCOMPLETE_HOLIDAYS`, `RESOURCE_FAILURE`, plus
+  applicable B1 date/rule/coverage errors. Four-digit DATE representability is not a numeric product
+  horizon cap. COUNT exhausting that domain fails rather than returning a prefix. Infinite recurrence
+  is outside this complete-plan API; uncorrected NEVER handling remains a future export boundary.
+
+**Unchosen integration semantics and operational limits**
+DTSTART not matching its selector is rejected `SELECTOR_MISMATCH`: the new boundary neither inserts an
+orphan seed nor silently moves it. Resolving existing mismatched model values and selecting a UI week
+start require an explicit future decision. This unsupported boundary does not select either policy.
+Likewise, notices are structured plan data, not implemented UI disclosures. Nominal identity is not an
+ICS UID/RECURRENCE-ID mapping; retained named-zone encoding/source remain blocked under KL11-A1.
+Provider coverage declarations cannot prove their data’s truth or future legislation. Synchronous
+materialization uses memory proportional to the finite plan and reasons; allocation RangeErrors fail
+without returning a prefix, but process-level OOM recovery is not guaranteed. No timeout, cancellation,
+worker/preflight integration, arbitrary numeric budget or resource-risk waiver is selected. Those
+operational safeguards must be approved and measured before wiring the public generator/save boundary.
+
+**Verification and baseline delta**
+- `focused-final-gates.json`: **52/52 tests on each of UTC, Europe/Berlin and America/Los_Angeles**.
+  Whole selector/date lists, real start/end lists, exclusions, all reason identities and aliases are
+  asserted; source string presence is not the occurrence oracle. Literal offset tables include real
+  Berlin/Lord Howe/Apia cases and deliberately synthetic midnight transitions, not worldwide coverage.
+- `baseline-gates.json` is **208 passed/209** units; `candidate-final-gates.json` is **260 passed/261**.
+  The only failing name is unchanged: `CollisionDetector > should return all holidays of Lower Saxony
+  and the city of Augsburg in Bavaria of the year 2032`. Neither the raw 15-date/reason oracle nor the
+  incompatible legacy occurrence assertion was changed, suppressed or accepted as correct. A separate
+  B2 guard checks all 15 raw instants/reasons before checking the 15 original occurrence exclusions.
+- Lint is **0 errors/7 unchanged warnings**; spec type checking and development build pass. E2E,
+  production packaging, real calendar imports and UI/export integration were not rerun for this module.
+- `mutation-report.json` detects all **6** deliberate defects: lost final UNTIL day, extra COUNT start,
+  rolled invalid month day, lost alias merging, dropped secondary reasons and omitted country year.
+  Mutations only affect a disposable container tree, never the workspace or accepted B1 files.
+- The first diagnostic had **43 passed/45** focused tests on each host and one unused-import lint error.
+  Its two weekend expected lists incorrectly treated February 8, 2032 as the second rather than third
+  weekend day (February 1 is Sunday). The literal expectations were corrected with an independent
+  calendar-day guard; no legacy fixture was changed. Failed first reports remain preserved alongside
+  the r2/final runs; successful reruns do not erase diagnostic history.
+- `stress-report.json` validates every start/end for **366 and 36,525 daily** plus **1,500 monthly** UTC
+  occurrences. The largest fixture reaches January 1, 2132 and took about **132 ms**, with an observed
+  heap delta of about **54 MB**. The monthly fixture reaches December 2156. These isolated single-zone,
+  no-exclusion measurements are not UI latency, peak memory, a resource budget or backend coverage.
+- Final source/document/protected-state gates and evidence sealing are recorded alongside. Original
+  B1/A1 artifacts, dependencies, Git index/HEAD, legacy tests and other register sections stay intact.
+- **Commit:** none authorized or made; nothing staged or pushed. **Recommendation:** accept B2, then
+  separately scope KL10-B1 preflight/UI integration and the bounded named-zone source/encoding follow-up.
+  Resolve mismatched-start/week-start semantics and operational safeguards before integration. No
+  successor is started, and B2 acceptance is not inferred from its implementation authorization.
+  (Fulfilled 2026-11-27: B2 accepted and KL10-B1 authorized; the week-start question was decided as
+  Monday and the operational safeguard as a 50,000 planned-start ceiling. `occurrence-plan.ts` and its spec
+  are part of the 30-file checkpoint authorized by "Please commit the KL09/KL09-R1 change set".)
+
+<a id="kl10-b1"></a>
+#### KL10-B1 — Creator preflight and public-generator integration
+- **Status:** ACCEPTED. **Owner:** coordinator. Implemented and verified 2026-11-27, accepted 2026-11-27.
+- **Result acceptance:** "I follow your recommendation." Read against this section's closing
+  recommendation, it accepts KL10-B1 and endorses the stated follow-up order. It authorizes neither
+  follow-up's implementation, nor a Git checkpoint, nor any successor.
+- **Authorization:** "I accept B2 and approve KL10-B1." This authorized this integration task only, not a
+  Git checkpoint or another successor. KL09-B2 acceptance is recorded above with the same sentence.
+- **Tracked scope:** new `client/app/creator/export-plan.ts` and its spec, the public generator and
+  preflight in `appointments.service.ts` and its spec, the recurrence/all-day/time-zone form wiring
+  (`appointment-form`, `recurring-settings`, `advanced-settings`, `creator`) with their specs,
+  `custom-validators.integer()`, the `en`/`de` i18n keys and this register. No dependency, lockfile,
+  persistence schema, raw holiday oracle or encoding/VTIMEZONE decision changed. Nothing committed.
+- **Approved KL10 choices:** a mandatory event time zone with `Europe/Berlin` when nothing is selected;
+  incompatible month/year selectors are **rewritten with a visible notice**, not rejected; a **50,000
+  planned-start ceiling**; Monday week start (`WKST=MO`).
+
+**Public boundary**
+`prepareExport()` validates every appointment and returns one complete decision, never a prefix:
+`INVALID_START`, `INVALID_INTERVAL`, `INVALID_COUNT`, `INVALID_UNTIL`, `UNTIL_BEFORE_START`,
+`FINITE_END_REQUIRED`, `CORRECTION_HORIZON`, `FLOATING_HOLIDAYS`, `INVALID_WEEKLY_DAYS`,
+`INVALID_ALL_DAY_RANGE`, `RESOURCE_LIMIT`, plus the notices `INCLUSIVE_UNTIL`, `DEFAULT_TIMEZONE`,
+`SELECTOR_REWRITTEN`, `WEEKDAY_ADDED`. `getICalString()` throws `ExportBlockedError` instead of emitting a
+partial calendar, and the Creator runs the same preflight **before** `StorageService.saveText`, so a blocked
+plan neither downloads nor saves anything. Notices are rendered as localized text; they never silently edit
+the model. D5/D15 turns the stored inclusive final day into an explicit cutoff (named 23:59:59 in the event
+zone, a wall holder for floating events, a DATE label for all-day events); D6 keeps the exclusive all-day
+model end and converts the UI picker day exactly once; D13 requires a whole-number COUNT and a cutoff on or
+after the first start day; D3/D16 accept holiday corrections on a defaulted or explicit named zone and refuse
+an explicitly floating event; D14 requires a finite end and refuses a COUNT whose bound passes the retained
+engine's 2080 horizon; D1 wall components stay unchanged and no end-date listener rewrites the saved UNTIL.
+
+**Defects found by the new guards and fixed here**
+- `monthFields()` compared the monthly selector against `'LAST'` instead of the model's `'MONTHINV'`, so a
+  last-day rule exported without `BYMONTHDAY=-1`. The focused spec caught it on its first run.
+- ical-generator 11 drops the RFC-mandatory `Z` from an absolute VALARM trigger as soon as the event carries
+  a `TZID` (probes: `...T084500Z` floating vs `...T084500` named; string triggers throw). The public generator
+  restores the marker on that single line shape and rewrites nothing else.
+- The end-date control and its picker model were not refreshed after a start-day change, so an all-day
+  appointment could display the exclusive end day; both views now derive from one `displayEndDay()`.
+- Advanced settings resolved the zone differently on open and on change, so a reopened form could switch
+  away from the stored preference; one `chosenTimezone()` now serves both paths.
+
+**Verification and baseline delta**
+- `focused-second-gates.json`: **33/33** new export-plan tests on each of UTC, Europe/Berlin and
+  America/Los_Angeles; lint 0 errors (7 unchanged deprecation warnings) and spec `tsc` clean.
+- `candidate-second-gates.json` (UTC): **295 passed/296**, the only failure being the unchanged
+  `CollisionDetector > should return all holidays of Lower Saxony and the city of Augsburg in Bavaria of the
+  year 2032`; lint 0/7, spec type check and development build pass.
+- `suite-berlin-*.{stdout,stderr}` records a deliberate non-UTC whole-suite probe: 11 failed/296 against
+  8 failed/173 for the same suite built from `git archive HEAD` (`baseline-tree/`, `suite-baseline-*`).
+  The extra cases are the creator/form exports that now carry the default named zone. They expose a
+  **pre-existing** host-local rendering behaviour: the model stores wall components in UTC fields while
+  ical-generator formats the host-local reading, so exported wall digits shift on a non-UTC host for floating
+  and named events alike. This task neither introduced nor repaired that; it widens the exposure because a
+  new appointment is no longer floating. It is recorded as an open limitation, not accepted as correct.
+  (Repaired 2026-11-27 by KL10-B2 for `DTSTART`/`DTEND`/`EXDATE`/`TRIGGER`; the collision-day half of
+  the same host dependence remains open.)
+- `mutation-report.json` / `mutation-detail.json` detect **7/7** deliberate defects, each with its named
+  guard: floating holiday corrections, removed start ceiling, bare-midnight cutoff, dropped last-day rule,
+  silently floating default zone, non-integer COUNT and a same-day all-day range. Mutations only touch the
+  disposable container tree.
+- `resource-report.json` measures the approved ceiling: one event at 50,000 starts plans in **7.74 ms**
+  (first call, includes module warm-up), 50,001 starts is refused in **0.03 ms** with `RESOURCE_LIMIT`, 200
+  events at 50,000 starts plan in **1.90 ms**, and 200 events at 1,000 starts in **2.11 ms**. Serializing one
+  5,000-start event takes **1.23 ms** and 377 bytes, because the generator writes one RRULE line. These are
+  planning costs, not UI latency, peak Electron memory or holiday-scan coverage.
+- Characterization specs updated to the accepted contracts (mandatory default zone, inclusive cutoff, no
+  end-date-driven UNTIL, named-zone alarms, last-day rules that start on the last day); a new service guard
+  asserts the restored `Z` on a named event's absolute trigger. No assertion was suppressed or skipped.
+- **Evidence:** `.git/duely-batch-20261127/kl10-b1/` holds the Docker runners, every stdout/stderr,
+  gate/mutation/resource reports, the `HEAD` baseline tree and the entry seal; `evidence-seal.json` binds the
+  artifacts and the 19 changed or new sources, and `seal-verification.json` re-reads them. All commands ran in
+  the retained snapshot image with networking disabled; nothing was installed on the host.
+- **Commit:** none authorized or made; nothing staged or pushed. **Recommendation:** accept KL10-B1, then
+  separately gate the host-local wall-clock serialization limitation measured above (it is the largest
+  remaining export risk) and the still-blocked named-zone encoding/source under KL11-A1. No successor starts
+  here. (Fulfilled 2026-11-27: KL10-B1 accepted under "I follow your recommendation" as the first accepted
+  result; both follow-ups remain separately gated and unstarted. `export-plan.ts` and its spec are part of
+  the 30-file checkpoint authorized by "Please commit the KL09/KL09-R1 change set".)
+
+<a id="kl10-b2"></a>
+#### KL10-B2 — Host-local wall-clock serialization repair
+- **Status:** ACCEPTED. **Owner:** coordinator. Implemented and verified 2026-11-27, accepted 2026-11-27.
+- **Result acceptance:** "I accept KL10-B2." It accepts this repair and its measured three-host result. It
+  authorizes no successor, no Git checkpoint and no dependency, lockfile, persistence, encoding or
+  VTIMEZONE change; the host-local collision/EXDATE **day** policy and the blocked named-zone
+  encoding/source under KL11-A1 remain separately gated and unstarted.
+- **Authorization:** "Characterize and repair", selected for the follow-up that KL10-B1's closing
+  recommendation gated ("accept KL10-B1, then separately gate the host-local wall-clock serialization
+  limitation … and the still-blocked named-zone encoding/source under KL11-A1") under "I follow your
+  recommendation." The selected option reads: **same measurement plus a test-first fix in one task,
+  verified on the three-host matrix and the full suite, stopping before any named-zone encoding or
+  VTIMEZONE change.** No Git checkpoint, dependency, lockfile, persistence change, encoding decision or
+  VTIMEZONE source is authorized or made. Nothing staged or committed.
+- **Tracked scope:** `client/app/creator/appointments.service.ts` (one rewrite pass and its helpers) and
+  `appointments.service.spec.ts` (one new public guard), plus this register. No plan, validator, form,
+  i18n, persistence or dependency file changed.
+
+**WHAT was wrong**
+Duely stores picked wall components in the **UTC fields** of its `Date` values (D1,
+`shared/wall-clock.ts`). ical-generator 11.1.3 formats a value that carries a zone from the
+**host-local** fields and only reads the UTC fields (with `Z`) when no zone is present — decoded from
+`dist/index.mjs`: `d(timezone, value, dateOnly, floating)` takes local date/time once a zone exists and
+UTC fields otherwise, and `f(...)` adds `;TZID=` from the event's own data. `DTSTAMP` and `UNTIL` use the
+calendar-level zone; `DTSTART`/`DTEND`/`TRIGGER`/timed `EXDATE` use the event zone, all-day `EXDATE`
+the calendar zone. Measured on the real service before the repair (`probe-before-*`, three hosts): a
+09:00–10:00 Berlin event exported `…T100000` on a Berlin host and `…T010000` on a Los Angeles host, with
+its alarm moved to `…T094500Z` / `…T004500Z`; a 06:00 wall recurrence exported `…T080000` and
+`20320712T230000` with its exclusion moved the same way; an all-day 2032-08-07 event exported
+`VALUE=DATE:20320806` in Los Angeles. Floating events, `UTC` events, `UNTIL` and `DTSTAMP` were already
+host-invariant, because the production calendar carries no default zone.
+
+**WHAT the repair does**
+`getICalString()` now post-processes `calendar.toString()`: `restoreWallClock()` walks the `VEVENT`
+blocks, reads each block's own event from `calendar.events()` and rewrites the date values of `DTSTART`,
+`DTEND`, `EXDATE` and `TRIGGER` from the UTC fields of the stored value (`wallDayText`/
+`wallDateTimeText`), keeping every parameter, the fold positions and the byte length
+(`replaceDateValues` substitutes only an equal-length value and leaves anything else alone). The values
+handed to the generator stay untouched, so its `toJSON()`, the collision input and every accepted
+characterization remain the same object; on a UTC host the five cases shared with the before probe
+differ only in `DTSTAMP` (`probe-after3-UTC` vs `probe-before-UTC`). A zone-free (floating or `UTC`)
+event is never rewritten, an all-day `EXDATE` only when a zone is actually in play, and the existing
+single-line absolute-`TRIGGER` `Z` restoration still runs afterwards.
+- Rejected alternative: normalising the `Date` values into local fields before the call. It produced a
+  correct ICS but changed the generator's own `toJSON()` instants, so a Berlin host failed 20 and a Los
+  Angeles host 22 focused tests on `expected 2017-07-13T00:00:00.000Z to deeply equal …22:00:00.000Z`:
+  the measurement would have described a different object than the one the app stores. That attempt was
+  abandoned rather than adapted; its logs (`focused-a-*`) remain with the evidence.
+
+**Measured before/after** (retained image, `TZ` per run; before = control tree below)
+
+| Scope | UTC | Europe/Berlin | America/Los_Angeles |
+| --- | --- | --- | --- |
+| Focused 4-spec scope, accepted KL10-B1 service | 125/125 pass | 11 failed/125 | 13 failed/125 |
+| Focused 4-spec scope, repaired service | 125/125 pass | 1 failed/125 | 3 failed/125 |
+| Whole suite (297), repaired service | 1 failed | 2 failed | 4 failed |
+| Whole suite (296), KL10-B1 sealed probe | 295/296 | 11 failed/296 | not measured |
+
+- The control tree is the candidate tree with only `appointments.service.ts` reverted; its sha256 is
+  `8fea1537632203062c3ed8fb3765f626320c021af912222417d033a5fdde4ec4`, exactly the hash KL10-B1 sealed,
+  so the before column is provably the accepted file and not a reconstruction by paraphrase
+  (`make-control.mjs`, `control-tree.json`, `control-c-*`). Its spec is byte-identical to the candidate.
+- Every remaining failure is a **strict subset** of that control column and belongs to the separate
+  host-local collision-**day** policy (KL09/KL10 scope): `CollisionDetector > should return all holidays
+  of Lower Saxony and the city of Augsburg in Bavaria of the year 2032` on all three hosts, the Augsburg
+  holiday-exclusion guard on Berlin, and the explicit-exclusion/COUNT/creator collision guards in Los
+  Angeles (which exclude 02-07/02-08 instead of 02-08/02-09). Their **digits** are now the wall digits;
+  only the **chosen days** differ. This task neither introduced nor repaired that policy.
+- `candidate-b-gates.json` (UTC): 296 passed/297 with the single unchanged 2032 holiday identity, lint 0
+  errors (7 unchanged dependency warnings), spec `tsc` clean and the development build complete.
+
+**Guards and mutation probe**
+- The pre-existing characterization guards are this repair's acceptance tests: named wall components, the
+  default-zone event, the absolute-trigger `Z`, all-day labels and the creator/form exports were red on
+  the non-UTC hosts at KL10-B1 and are green now.
+- New guard `intended guard: a named event exclusion keeps its TZID and the wall clock of the excluded
+  day` asserts that the single `EXDATE;TZID=Europe/Berlin:` property carries one wall time per collision
+  the detector reports, so it stays invariant to the still-open day policy while still detecting wrong
+  digits. It is red on Berlin and Los Angeles in the control tree and green on all three hosts with the
+  repair.
+- `mutation-report.json` (r2): **5/5** deliberate defects detected on Berlin — restoration dropped, wall
+  time read from local fields, `DTEND` restored from the start, `EXDATE` restored from the start, trigger
+  restoration dropped — while only **2/5** are visible on a UTC host, which is why the three-host matrix
+  is the gate. The first round (`v1-mutation-*`) is preserved: the `EXDATE`-from-start mutant survived
+  because the older explicit-exclusion guard used a floating event, and that gap produced the new guard
+  above. Mutations only ever touch the disposable container tree.
+- **Still open (unchanged here):** host-local collision/EXDATE day selection; `DTSTAMP`/`UNTIL`
+  formatting under an injected zoned calendar (production keeps the calendar zone-free, so both stay
+  UTC); all-day `EXDATE` under an injected zoned calendar (production all-day values already use the
+  zone-free branch); named-zone encoding and VTIMEZONE source under KL11-A1; browser/Electron consumer
+  and interactive edit verification.
+- **Evidence:** `.git/duely-batch-20261127/kl10-b2/` holds `gates.mjs`, `make-control.mjs`,
+  `probe-service.mjs` with its harness revisions and every host result, `mutation-probe.mjs`, the control
+  tree, the `focused-*`/`control-*`/`candidate-b-*`/`suite-b-*` logs and the entry seal. All commands ran
+  in the retained `duely-kl07-retained:20261120` image with `--pull never`; nothing was installed on the
+  host and the host tree stayed read-only. The seal binds the evidence and sources as they stood at
+  verification; these acceptance lines were added afterwards, exactly as KL10-B1 recorded its own
+  acceptance after sealing.
+
+**WHY accepted as sufficient, WHAT risk remains, WHAT would change the decision**
+The repair is confined to serialization and re-reads only digits the model already owns, so no accepted
+plan contract, collision input, stored value or capability is re-characterized, and a UTC-only build
+still emits exactly what it emitted before. The risk is ownership of four property shapes: a generator
+revision that changes folds or adds a date property (no `RECURRENCE-ID` is emitted today) must re-verify
+`restoreWallClock`, and the untouched day policy can still produce calendars whose excluded **days**
+vary by host. A generator upgrade that formats zoned values from UTC fields itself would delete the pass
+outright; a KL09/KL10 day-policy repair would make the remaining collision guards host-invariant and
+remove the last non-UTC failures; a stricter consumer requiring VTIMEZONE is KL11-A1's decision, not
+this task's.
+
+- **Commit:** none authorized or made; nothing staged or pushed. **Recommendation:** accept KL10-B2, then
+  separately gate the host-local collision/EXDATE **day** policy (KL09/KL10) and the still-blocked
+  named-zone encoding/source under KL11-A1. No successor starts here. (Fulfilled 2026-11-27: KL10-B2
+  accepted under "I accept KL10-B2." as the second accepted result; both follow-ups remain separately
+  gated and unstarted. The checkpoint this clause withheld was later authorized by "Please commit the
+  KL09/KL09-R1 change set": the form components, validators, locale text and `export-plan.ts` are part of
+  the 30-file commit, which carries no push.)
+
+<a id="kl09-kl10-gate"></a>
+#### KL09/KL10 collision-contract gate — measured opening (2026-11-27)
+- **Status:** DECIDED 2026-11-27 (true instants, exact zone oracle, forward DST mapping). Two contract
+  questions were open at opening; both are answered below. No production source, spec, oracle or lockfile
+  was changed to open or to close this gate, and no implementation is authorized.
+- **Authorization:** "Please work next on gate KL09/KL10." This executes the decision gate both tasks
+  already carry: measure the host dependence, present the contract options and ask in a small batch. It
+  authorizes no implementation, no oracle rewrite, no dependency change and no Git step.
+- **Tracked opening scope:** this record and evidence under `.git/duely-batch-20261127/kl09-kl10/`. The
+  tree is unchanged (`client/` sources and specs untouched; 23 worktree entries, 0 staged).
+
+**The mechanism, read from the sources.** `CollisionDetector` only dispatches by frequency; the behaviour
+lives in `RecurrencePattern.getCollisions()`, which mixes two calendars.
+
+1. The catalogue is **country-anchored and host-invariant**. `date-holidays` 3.39.1 returns `start`/`end`
+   as real instants of the holiday country's local day. Measured byte-identical on UTC, Europe/Berlin and
+   America/Los_Angeles: `Neujahr` `2032-01-01` → `2031-12-31T23:00:00.000Z`; `Augsburger Friedensfest`
+   `2032-08-08` → `2032-08-07T22:00:00.000Z`; `Reformationstag` `2032-10-31` → `2032-10-30T22:00:00.000Z`
+   (the 25-hour day already recorded in the KL08-D4 batch). The country interval D2 requires is therefore
+   available and does not depend on the exporting computer.
+2. The detector re-reads that instant with the **exporting host's** local calendar: `pushDate = new
+   Date(holiday.start)` followed by `setHours(eventData.start.getHours(), …)`. `eventData.start` is a wall
+   holder (D1: wall components in the UTC fields), so `getHours()` is the host's reading of it, never the
+   event's wall time. `startOfDay`, `getYear`, `isSameDay`, `dateWithoutTime` (`setHours(0,0,0,0)`),
+   `subDays`/`addDays` and `daysBetween`'s `getTimezoneOffset` correction all use the host calendar too.
+   `EventCollisionData` carries no zone, so D2 cannot be satisfied by this code even in principle.
+
+Mechanically the written value is "the host's local calendar day of country midnight, at the host's clock
+reading of the event's wall start". When the host *is* the holiday country's zone that reduces to the label
+day at the wall time, which is why a Berlin host looks correct and every other host drifts.
+
+**Measured collisions** (real classes; fixture wall times are the UTC fields; `probe-r2-*`)
+
+| Fixture | UTC | Europe/Berlin | America/Los_Angeles |
+| --- | --- | --- | --- |
+| Daily wall 09:00 from 08-07, until `2032-12-31T23:59:59Z` | 08-07, 08-14, 10-02, 10-31, 12-24, 12-25 at 09:00Z | 08-08, 08-15, 10-03, 11-01, 12-25, 12-26, **2033-01-01** (09:00Z summer, 10:00Z winter) | 08-07, 08-14, 10-02, 10-31 at 09:00Z, 12-24, 12-25 at 10:00Z |
+| All-day 08-07→08-08, same holidays | 12 entries for 6 days (label−1, duplicated) | 7 entries (6 label days + the 2033 over-scan) | 12 entries for 6 days (label day, duplicated) |
+| Wall 09:00 on 02-07, exclusions `2032-02-08`/`2032-02-09` (UTC-midnight holders) | 02-08, 02-09 at 09:00Z | same as UTC | **02-07, 02-08** at 09:00Z |
+| Wall 00:00 on 02-07, same exclusions | 02-08, 02-09 at 00:00Z | same | same (instant only) |
+
+Three further facts fall out of the same arithmetic: a Berlin host scans 2033 because `getYear` reads the
+until instant `2032-12-31T23:59:59Z` as 2033 and then adds a `Neujahr` that lies after that instant; a
+2-day all-day span pushes two identical collisions per holiday on UTC and LA (`isSameDay` against
+`new Date(holiday.date)` fails there) and one on Berlin; and the country-day overlap rule D4 chose is not
+implemented at all — the code compares start days, never intervals.
+
+**The 2032 oracle expects a third representation.** `CollisionDetector.spec.ts` pins 15 values as
+Berlin-midnight instants (`2032-01-01T00:00:00+01:00` … `2032-12-26T00:00:00+01:00`, i.e. 23:00Z/22:00Z) for
+a fixture whose wall start is `new Date('2032-01-01')` (wall 00:00, no event zone in the fixture). The raw
+catalogue half of that test passes on every host (the catalogue is host-invariant); the collision half fails
+on all three, with different reasons: UTC receives the label−1 day at 00:00Z, Berlin the label day at 00:00Z,
+and Los Angeles a mixed set — the host's 16:00 reading of the wall start written onto the country-midnight
+day, which lands on the label day in winter (`2032-01-01T00:00:00Z` received against `2031-12-31T23:00:00Z`)
+and on the day before in summer (`2032-03-28T23:00:00Z` received against `2032-03-28T22:00:00Z`). The
+expectation is neither the country interval nor a wall holder — it is a pre-D1 instant oracle, which is why
+the register has always called redesigning it an API-contract decision rather than a test repair.
+
+**Options derived from the already-chosen contracts.** D1 (host must not change collision/EXDATE identity),
+D2 (holiday-country day, not the event-calendar date label), D3/D16 (named zone required, floating blocked),
+D4 (any positive-duration overlap, exclude the whole original occurrence by its original start) and D6
+(date-only labels must not shift by host offsets) already fix the *semantics*. What was still open at
+opening was the **representation of the value the API returns and the oracle asserts**.
+
+- **Option A — wall-holder identity, zone-interval decision (recommended).** `Collision.date` stays the
+excluded occurrence's wall start (UTC fields = wall components, D1), `EventCollisionData` gains the event's
+zone and floating flag from `toCollisionData()`, and holiday eligibility is decided by mapping that wall
+start into the event zone with `TZDate` and testing D4's overlap against the catalogue's `[start, end)`.
+All-day occurrences are decided by their date label (D6). User exclusions are day arithmetic in the model's
+wall space (`wallDayNumber`/`wallDateFromParts`) instead of `setHours`. Consequences: EXDATE identity and
+KL10-B2's digit restoration are untouched; the Berlin host's **day** becomes the host-independent contract
+(its 2033 over-scan and its winter Δoffset digits are corrected, not preserved);
+outcomes that are visibly wrong today are corrected (UTC/LA day drift, the 2033 over-scan, the duplicate
+all-day collisions, the missing overlap rule). Cost: one zoned conversion per occurrence, and the 15-entry
+oracle plus one characterization test must be rewritten (question 2).
+- **Option B — true instants.** `Collision.date` becomes the real instant of the excluded occurrence in the
+event zone. The 15 Berlin-midnight expectations survive unchanged for a wall-00:00 Berlin event, but EXDATE
+digits must then be derived from the instant plus the event zone, which reopens KL10-B2's accepted repair and
+its guard, and user exclusions (date labels, not instants) need a defined instant — under the decision, the
+event-zone instant of the label day at the event wall, with floating events keeping a wall holder. The
+Creator's collision rendering would also have to become zone-aware. Higher cost, more reopened evidence.
+- **Option C — keep host-local, characterize.** No production change; the 2032 oracle and the Augsburg guard
+become characterizations of host-dependent output, the three Los Angeles guards stay red or are weakened, and
+D1's host-invariance clause remains unmet for collisions and EXDATE days. The suite cannot be green under
+UTC without rewriting the oracle anyway.
+
+**Explicit user decisions — 2026-11-27.** Presented as three small questions; the exact selections are:
+
+- **KL09 collision value — CHOSEN:** `True instants`. `Collision.date` becomes the real instant of the
+excluded occurrence in the event zone. The recommended wall-holder option was **not** selected.
+- **2032 oracle — CHOSEN:** `Exact zone instants`. The 15 date/reason expectations stay byte-identical.
+- **DST gap — CHOSEN:** `Shift forward (Recommended)`. A wall time that does not exist in the event zone
+  maps onto the first existing instant (`02:30` → `03:30` on 2032-03-28 in Europe/Berlin) under an explicit
+  guard, matching what the export already serializes.
+
+Read against the options above, these select **Option B** with the instant oracle. The consequence chain,
+recorded here so implementation cannot drift from the decision:
+
+1. **Timed named events** produce instants from the occurrence's wall start in the event zone (wall 09:00 on
+   2032-08-08 in Europe/Berlin → `2032-08-08T07:00:00Z`) and are excluded by D4's overlap against the
+   catalogue's `[start, end)`.
+2. **Floating timed events** have no instant, and D1/D3 forbid substituting the host zone. Their collisions
+   therefore stay wall holders (a documented representation split); D3/D16 already block holiday exclusions
+   on floating events, so the split only affects user exclusions.
+3. **All-day events** keep D6's DATE identity: the collision is the date label and `EXDATE;VALUE=DATE`
+   stays label-based, because no instant exists.
+4. **EXDATE digits** for a named timed event become the instant rendered in the event zone; floating and
+   all-day keep KL10-B2's behaviour. KL10-B2's guard equates digits with the collision's UTC fields, which
+   only holds for the floating branch, so it must be re-expressed rather than kept as written.
+5. **The 2032 fixture must declare `Europe/Berlin`.** Every one of the 15 pinned instants already equals the
+   Berlin instant of the label day at the fixture's wall 00:00 (`2032-01-01T00:00:00+01:00` =
+   `2031-12-31T23:00:00Z`, … `2032-12-26T00:00:00+01:00`), so the oracle passes unchanged once the fixture
+   carries the zone; the raw-catalogue half is untouched.
+6. **The characterization test** `characterizes every holiday collision with the event host-local time, not
+   country midnight` is replaced by a host-invariance assertion plus D2/D4 interval guards; it currently
+   builds its expectation from the host's own `getHours()`, so it cannot survive Option B.
+7. **Consumers.** The Creator's collision rendering and any `Date` display must show the instant in the
+   event zone, otherwise a Berlin event is rendered host-shifted. `wall-clock.ts`'s header comment names the
+   retained local-context policy for "collision days, exclusion days, picker days" and must be corrected
+   for the first two; picker days are unchanged.
+8. **Re-measurement is required, not assumed.** The Berlin Augsburg guard's pinned `2032-08-07T09:00:00Z`
+   must become the instant `2032-08-08T07:00:00Z` (its `EXDATE` digit `20320808T090000`), the Los Angeles
+   exclusion guards must become host-invariant, and the UTC/LA day drift, the 2033 over-scan and the
+   duplicate all-day collisions must all be re-measured rather than predicted here.
+
+**Status after this batch:** the contract is DECIDED; **no implementation is authorized or started**. No
+source, spec, oracle or lockfile line was changed by the gate, and no Git step is authorized. Choosing an
+option recorded a decision, not a task.
+
+**Residual risk in the decided contract.** A wall time that does not exist in the event zone (02:30 on
+2032-03-28 in Europe/Berlin) has no instant; the decided rule is `TZDate`'s forward mapping onto the first
+existing instant, guarded explicitly. Countries whose catalogue zone differs from the event zone are handled
+by the instant comparison but deserve a guard. The floating/all-day representation split in items 2–3 is
+intentional but must be documented where consumers read `Collision.date`.
+
+`@date-fns/tz` 1.5.0 is already a production dependency used by `export-plan.ts` and `wall-clock.ts`, so no
+install, lockfile change or network access is implied. The header comment of `wall-clock.ts` currently
+documents the retained local-context policy for "collision days, exclusion days, picker days" and must be
+corrected in the same task; picker days are out of scope. The decided contract is not measured yet on the
+three-host matrix, and it changes neither the blocked named-zone encoding/source under KL11-A1 nor any
+dependency, lockfile or persisted value.
+
+**Evidence.** `.git/duely-batch-20261127/kl09-kl10/` holds `run-spec.mjs` and its `spec-detector-*`
+stdout/stderr/summary for the three hosts (`CollisionDetector.spec.ts`: 4 passed/1 failed everywhere, the
+2032 test only), `probe-collisions.mjs` with `probe-harness-r2.ts`, `probe-r2-<host>-raw.txt` and
+`probe-r2-<host>.json`, and `probe-collisions-r1`'s failed harness beside it. The rejected `r1` run is kept
+(`wx` writes, nothing erased). `record-gate.mjs` then bound the three selections to this register text, the
+eight read sources and the thirteen measured artifacts: `gate-choice-record.json` records
+`implementationAuthorized: false`, and `gate-choice-verification.json` re-read it with **3 selections,
+8 sources, 13 artifacts, 0 mismatches**. All commands ran in the retained snapshot image with networking
+disabled (`--network none --pull never`, workspace mounted read-only); no host installation, no host test run.
+
+**Commit:** none authorized or made; nothing staged or pushed. The register is the only tracked artifact
+of this gate. (Fulfilled 2026-11-27: this register text is part of the 30-file checkpoint authorized by
+"Please commit the KL09/KL09-R1 change set"; the gate's evidence stays git-excluded under `.git` not
+because of that clause but because evidence is never tracked.)
+The record's `registerHash` binds the register text as it stood when the record was written;
+this evidence note was added afterwards, so the current file hash differs from it by design — the same
+documented drift KL10-B2's acceptance produced, and the reason `gate-choice-verification.json` verifies the
+record against itself rather than against a later edit.
+
 <a id="kl09"></a>
 #### KL09 — Implement the chosen collision and EXDATE contract
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** approved KL08 collision contract.
+- **Status:** IMPLEMENTED, reviewed and **ACCEPTED 2026-11-27** after the [KL09-R1 repair](#kl09-r1). The
+  acceptance given with the review request stayed unrecorded until the four findings it produced were
+  repaired and re-measured — see [the review](#kl09-review). The contract itself was DECIDED in
+  [the measured collision-contract gate](#kl09-kl10-gate) and was not changed. **Owner:** coordinator.
+  **Needs:** approved KL08 collision contract (D1–D4, D6, D16), satisfied.
+- **Authorization:** "Please implement KL09 under this contract" — the contract being the gate's three
+  selections (true instants, exact zone instants, forward DST mapping). No acceptance, oracle replacement,
+  dependency/lockfile change or Git step is included.
 - **Sources:** (a.2/a.7), (m); patterns, EventCollisionData, appointments.service.ts, collision/public-export guards.
 - **Decision gate:** Implement only the chosen contract; pause for missing semantics or oracle conflicts.
 - **Scope:** Separate holiday identity from excluded occurrence where required; remove host dependence only if approved. Preserve the independent 15-date/reason 2032 catalogue oracle. If host-local behavior is retained, characterize it without claiming the incompatible raw-instant collision assertion repaired; redesigning that assertion requires an explicit API-contract decision.
 - **Exit/evidence:** Actual recurrence exclusions, reasons, order/deduplication, overnight/input immutability, floating/named-zone and DST behavior across hosts verified; exact accepted failing-name delta recorded.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, unresolved semantics or oracle conflicts; explain the needed response.
-- **Commit:** After approval and acceptance, commit approved boundary changes, strong tests and baseline delta under the commit contract.
+- **Commit:** authorized by "Please commit the KL09/KL09-R1 change set". The KL09 files import the
+  previously untracked `export-plan.ts` and the KL09 specs instantiate the modified form components, so the
+  KL09 set alone is not a buildable unit: the checkpoint covers the whole uncommitted accepted chain
+  (KL09-B1/B2, KL10-B1/B2, KL09, KL09-R1) — the 30 files `git status` listed — verified as one snapshot in
+  phase `c1` before the commit was made. Subject: `fix: implement the KL09 collision contract and repair its
+  four review findings`. No push and no successor; the resulting hash belongs to the next documentation
+  update, as earlier checkpoints did.
+
+##### KL09 measured result — 2026-11-27
+
+The decided contract is implemented: `Collision.date` is the excluded occurrence's real instant in the event
+zone, the 2032 oracle keeps its fifteen exact zone instants byte-identical, and a wall time that does not
+exist in the event zone shifts forward. Eleven files under `client/` carry the change.
+
+**Mechanism, as shipped.**
+
+1. `shared/wall-clock.ts` gained `instantOfWall(zone, wall)`, `zoneWallDateTimeText(zone, instant)`,
+   `formatZoneDate(value, zone?)` and a `DAY` constant, and its header now states the split: picker days stay
+   host-local, collision and exclusion days do not. `instantOfWall` uses only zone reads — the offsets one
+   day before and one day after the wall reading give the two instants a transition can produce, a candidate
+   that renders the wall text back exactly wins (earlier first, so a fold resolves to its first occurrence),
+   and when neither does the wall time lies in a spring-forward gap and the first candidate is the forward
+   mapping (`02:30` → `03:30`). `new TZDate(y, m, d, h, mi, zone)` was rejected for this because it resolves
+   a fold from the *host* zone, which the gate measured.
+2. `EventCollisionData` carries `timezone?` (present only for a named timed event) and `allDay?`; `Collision`
+   carries `timezone?`, documented as present exactly when `date` is a real instant.
+3. `RecurrencePattern.getCollisions` is a wall/zone engine: one geometry per call (wall day numbers for the
+   start and the UNTIL, the event's `clock` inside its day, `spanDays` from an exclusive all-day end or the
+   retained truncated-days rule, `duration`, and the local midnights the patterns read), holiday candidates
+   scanned over `holidayDay ± ZONE_SLACK_DAYS` (two days — the widest distance between the calendar days of
+   one instant), D4 decided by comparing the occurrence's own `[start, end)` instants with the catalogue's
+   half-open country day, collisions deduplicated by time and sorted ascending. `isMatch` receives local
+   midnights of wall days, which turns every calendar read the subclasses make into a wall read, so the four
+   pattern classes are untouched and host-independent.
+4. `appointments.service.ts` passes `timezone: floating ? undefined : timezone` plus `allDay`, and the EXDATE
+   branch renders a named timed collision with `zoneWallDateTimeText(zone, instant)` while the floating and
+   all-day branches keep `wallDayText`.
+5. `creator.component.html` renders `collisionDate(collision)` = `formatZoneDate(date, timezone)`, so a
+   collision is displayed in the zone it was recorded in.
+
+**Measured gates** — retained image `duely-kl07-retained:20261120`, Node 26.13.1, tz 2026e,
+`--network none --pull never`, workspace mounted read-only; `gate-run.mjs`, phase `i5`, thirteen gates:
+
+| Gate | Result |
+| --- | --- |
+| `tsc -p` app / spec / server / electron | 0 / 0 / 0 / 0 |
+| `eslint .` | 0 errors, 7 warnings — the identities the register already recorded, and two consecutive runs diff clean |
+| build development / production | 0 / 0 |
+| focused (4 files) under UTC, Europe/Berlin, America/Los_Angeles | 93 / 93 each |
+| full `npm test` (22 files) under the same three hosts | **303 / 303 each** |
+
+Baseline for comparison: 296 passed/297 with the independent 2032 holiday failure under UTC. The six added
+or promoted guards are `shared/wall-clock.spec.ts`'s four zone-boundary tests, the all-day DATE-label guard
+and the zone-difference guard.
+
+**Corrections the measurement produced** (each observed, none predicted):
+
+- The Augsburg holiday collision is `2032-08-08T07:00:00Z` on every host (the retained Berlin behaviour was
+  `2032-08-07T09:00:00Z`), with EXDATE digits `20320808T090000`.
+- The Berlin-host 2033 over-scan is gone: the year loop is widened by one year for the unclamped `UNTIL`
+  label, but every candidate is clamped to `[firstDay, lastDay]`, so no holiday after `UNTIL` is reported.
+- The duplicate all-day collisions are gone: `spanDays` uses the exclusive end (D6) and the list is
+  deduplicated by time.
+- D4 now exists in the code: a Los Angeles occurrence at wall 22:00 on 08-07 is excluded by Augsburg's 08-08
+  country day and reported by its own start, `2032-08-08T05:00:00Z` — the same fixture returned `[]`
+  before.
+- `Reformationstag` 2032 is `2032-10-31T08:15:23.125Z`, not `07:15`: the 2032 Berlin transition is 03:00 on
+  10-31, so a 09:15 occurrence that day is already CET. The engine was right and the new expectation wrong;
+  iteration `i3` measured the single failure identically on all three hosts.
+- A wall/day arithmetic bug was caught by the same matrix: `wallDayNumber` returns milliseconds, so day
+  counts must be scaled by `DAY`. Unscaled iteration `i2` emitted `.001Z`/`.002Z` collisions (`73` instead
+  of `15`) on every host.
+
+**Representation split, at the paths that consume `Collision.date`.** A named timed event yields an instant
+plus `timezone`; a floating timed event yields a wall holder with no `timezone` (D1/D3 forbid substituting
+the host zone, and D3/D16 already block holiday exclusions there, so only user exclusions are affected); an
+all-day event yields the DATE label itself, because no instant exists.
+
+**Residual notes.** `instantOfWall` probes the offsets one day either side of the wall reading, which covers
+every real tz transition; `TZDate.getTimezoneOffset()` follows `Date` semantics (UTC − local), the sign the
+candidate uses. A holiday country whose zone differs from the event zone is decided by the instant
+comparison and guarded by the Los Angeles test. Collisions stay bounded by D14's 2080 horizon when a series
+has no `UNTIL`. KL11-A1's named-zone encoding/source and KL10's `UNTIL`/all-day serialization are unchanged.
+
+**Evidence.** `.git/duely-batch-20261127/kl09/` holds: `probe-tz.mjs` and `probe-tz2.mjs` with the
+rejected `r1` and corrected `r2` raw readings on all three hosts, `gate-run.mjs`, and the `i1`–`i5`
+stdout/stderr/summary/run artifacts. `i1` retains the two `TS2552` diagnostics (`TZDate` not imported) and
+the gates it blocked, `i2` the four failing tests of the millisecond bug, `i3` the single wrong
+`Reformationstag` expectation, `i4` the first all-green run (302/302) and `i5` the run with the all-day guard
+(303/303). `record-implementation.mjs` then bound the measured result to this register text, the eleven
+sources and 27 retained gate artifacts: `kl09-implementation-record-sealed.json` records 28 measured checks
+with `accepted: false`, and `kl09-implementation-verification-sealed.json` re-read it with **11 sources,
+27 artifacts, 28 observations, 0 mismatches**. Nothing was erased; every write was exclusive, and the
+earlier `kl09-implementation-record.json`/`-verification.json` pair is kept with the register text as it
+stood before this closing paragraph — the same documented `registerHash` drift the gate produced.
+
+<a id="kl09-review"></a>
+##### KL09 review — 2026-11-27
+
+The requested code review examined the working-tree diff of the eleven files and raised four findings. Each
+was re-measured here in the retained image with `review-probe.mjs` (phase `rp3`), which writes a probe spec
+into the disposable container tree only — the workspace stayed read-only, and the results are identical on
+UTC, Europe/Berlin and America/Los_Angeles.
+
+1. **An all-day event keeps its zone, so its collision is an instant instead of a DATE label** (blocking,
+   contract items 3/8). `collisionData()` sends `timezone` for every non-floating event, and D3/D16 block
+   holidays only for floating ones, so a 2032-08-07..08 all-day event in `Europe/Berlin` reports
+   `2032-08-07T22:00:00Z` plus a zone. The EXDATE branch then renders `wallDayText` of that instant,
+   `20320807` — the day *before* the excluded 08-08. The same fixture without a zone is correct
+   (`2032-08-08T00:00:00Z`, `20320808`), which is exactly why the added guard, which deletes the zone,
+   missed this.
+2. **A COUNT break aborts the whole scan** (blocking). `collectHoliday`'s `true` return ends
+   `holidayCollisions`, and `exclusionCollisions`'s `return` ends the exclusion loop, although both visit
+   windows that reach back over earlier days. Measured: a Berlin `DAILY;COUNT=1` event starting 2032-12-26
+   reports **no** collision (its bounded `UNTIL` variant correctly reports `2032-12-26T08:00:00Z`), and user
+   exclusions `[2032-03-20, 2032-02-08]` with `COUNT=2` report **nothing**, although 02-08 is the second
+   occurrence.
+3. **A folded EXDATE list loses its continuation** (high). `restoreWallClock` strips the leading space of
+   every continuation (`slice(1)`) and, when the rewrite is unchanged — the floating and all-day paths —
+   pushes those stripped segments back, so the second line no longer starts with a space and the list is
+   malformed.
+4. **`DAILY` with `interval > 1` is off by one day** (high). `daysBetween` returns the inclusive calendar
+   distance (`days + 1`), so the interval modulo selects the wrong days: a 2032-02-07 start with
+   `interval: 2` and exclusions on 02-08/02-09 reports 02-08 — not an occurrence — and misses 02-09, the
+   real second one. Interval 1 is unaffected, which is why the suite is green.
+
+**Disposition:** findings 1–3 sit inside KL09's own contract; finding 4 is pre-existing arithmetic that the
+rewritten engine now applies uniformly. The repair batch [KL09-R1](#kl09-r1) below carries all four fixes;
+this review record itself repaired and accepted nothing.
+
+**Evidence.** `.git/duely-batch-20261127/kl09/review-probe.mjs` with `rp1`–`rp3-<host>.stdout/.stderr` and the
+`rp2`/`rp3-<host>-summary.txt` probe lines. `rp1` is kept: it failed to compile (implicit `any` in the probe
+spec) and measured nothing. `record-implementation.mjs record review2` then re-bound this text with the
+probe included: `kl09-implementation-record-review2.json` and its verification hold 11 sources, 35
+artifacts and 31 observations with 0 mismatches. The earlier `-review` pass is kept with the text as it
+stood before this count correction.
+
+<a id="kl09-r1"></a>
+##### KL09-R1 repair — 2026-11-27, accepted
+
+- **Authorization:** the review disposition question was answered with "Repair first (KL09-R1)", which also
+  authorizes recording the repaired state and the earlier acceptance together. No other task starts here.
+- **Status:** COMPLETE and **ACCEPTED**; the four review findings are repaired, each with a guard that fails
+  without its fix.
+
+**The four repairs.**
+
+1. **All-day events carry no zone.** `collisionData()` sends `timezone: floating || allDay ? undefined :
+   timezone`, and `getCollisions` ignores a zone a caller still supplies when `allDay` is set, so the
+   collision stays a DATE label and its EXDATE is the excluded day, not the day before.
+2. **A COUNT break stops one window.** `collectHoliday` breaks out of its own candidate window and returns
+   nothing; `exclusionCollisions` breaks out of one exclusion's day span. Neither ends the surrounding scan,
+   because a later window reaches back over earlier candidate days.
+3. **A folded line keeps its continuations.** When the rewrite is unchanged, `restoreWallClock` re-emits the
+   original first segment plus every later segment with its leading space restored.
+4. **The day distance is zero-based.** `daysBetween` returns the plain wall-day distance and
+   `DailyRecurrencePattern` compares `diff / interval + 1 > count`, so a non-unit interval selects the real
+   occurrence days instead of the days between them.
+
+**Measured** (same retained image and read-only workspace; `gate-run.mjs` phase `i6`, thirteen gates):
+`tsc` 0/0/0/0, `eslint` 0 errors/7 warnings with the same identities, both builds 0, focused (4 files)
+**98/98** and full suite (22 files) **308/308** on UTC, Europe/Berlin and America/Los_Angeles. The five added
+guards are the detector's all-day-with-zone, non-unit-interval, count-window and exclusion-order tests plus
+the service's all-day DATE-label and folded-continuation guards.
+
+**Negative control.** `negative-control.mjs` phase `nc2` restores the four pre-repair behaviours in the
+*disposable* tree only and runs the focused specs: **6 tests fail**, exactly the six new guards (all-day DATE
+label in detector and service, folded continuation, non-unit interval, count window, exclusion order). `nc1`
+is kept: it reverted the return type too loosely and failed to compile, so it measured nothing.
+
+**Evidence.** `.git/duely-batch-20261127/kl09/` with the `i6-*` gate artifacts, `negative-control.mjs` and
+`nc1`/`nc2`, bound by `record-implementation.mjs record r1` into
+`kl09-implementation-record-r1.json` and its verification.
+
+**Commit:** the checkpoint authorized by "Please commit the KL09/KL09-R1 change set" is the one described
+in [KL09](#kl09): the 30-file snapshot, verified as phase `c1`, no push.
+`record-implementation.mjs record commit` then binds the committed register text to the `c1` artifacts as
+`kl09-implementation-record-commit.json` and its verification.
 
 <a id="kl10"></a>
 #### KL10 — Implement approved UNTIL, all-day and horizon behavior
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** corresponding KL08 choices; KL09 where shared boundaries require it.
+- **Status:** PROPOSED; its previously open clause — the collision/EXDATE **day** boundary shared with KL09 —
+  is now implemented and measured with [KL09](#kl09) and awaits acceptance there. **Owner:** coordinator.
+  **Needs:** corresponding KL08 choices; KL09 where shared boundaries require it. D5/D15, D6, D13, D14,
+  D3/D16 and the horizon notice are implemented and accepted under KL10-B1/B2; UNTIL/all-day serialization
+  is verified.
 - **Sources:** unresolved (a.4) semantics, (h.3), (m); recurrence forms/validators/wall-clock/export boundaries.
 - **Decision gate:** Confirm any missing behavior or persisted-value migration decision before changing it.
 - **Scope:** Implement selected UI semantics and RFC serialization consistently; preserve hydration/wall clocks. Explain finite-horizon limits in UI/exports; no silent truncation or widening.
 - **Exit/evidence:** Final-day timed events, RFC-exclusive all-day DTEND, COUNT/UNTIL/NEVER, leap years, DST, reopening, old values and approved exclusion horizon guarded.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or missing behavior/migration choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved boundary/validation changes and regression evidence under the commit contract.
+
+<a id="kl11-a1"></a>
+#### KL11-A1 — Consumer, finite-range and named-zone encoding assessment
+- **Status:** assessment ACCEPTED; explicit direction recorded; production encoding/VTIMEZONE source
+  BLOCKED. **Owner:** coordinator. Completed and accepted 2026-11-26.
+- **Result acceptance:** "I accept both results and approve KL09-B2." Acceptance retains the stated
+  parser/consumer limits and blocked encoding/source; it does not authorize a named-zone follow-up.
+- **Authorization:** "Please work on KL09-B1 and KL11-A1 in parallel." This is a decision/probe task, not
+  production export integration. It changes only this register; isolated tooling/evidence lives under
+  `.git/duely-batch-20261126/parallel-b1-a1/`. Production dependencies and their lockfile are unchanged.
+- **Explicit user choices:** `Standards parser only`; `Self-contained finite export (Recommended)`;
+  then `Retain named-zone direction`. The selected option explicitly keeps encoding and timezone source
+  blocked until remaining parser/correction coverage is resolved. The recommended UTC alternative was
+  **not** selected. No new encoding, backend, VTIMEZONE source, consumer risk waiver or successor follows.
+- **Range:** preserve KL08 D14's complete finite UNTIL/COUNT request requirement, including all qualifying
+  endpoints. Neither 2080 nor the editable +100-year UI suggestion is a cap or coverage guarantee. No
+  arbitrary numeric budget or truncation is selected. Infinite named-zone self-containment and future
+  legal changes remain unguaranteed; no NEVER behavior was changed by this assessment.
+
+**Isolated parser evidence, not universal RFC or application conformance**
+The retained generator 11.1.3 (MIT) was exercised with isolated `ical.js` 2.2.1 (MPL-2.0), pinned with
+registry integrity and scripts disabled. Provisioning occurred in Docker; all consumption probes then
+ran with networking disabled. This tooling is not a new application dependency. Literal finite Berlin
+VTIMEZONE observances are fixture data, not a selected production source. All candidate calendars are
+retained, including failed diagnostics and unadapted generator output.
+
+`parser-r3-comparison.json` passes the six required positive cases and deliberate uncorrected-COUNT
+negative control in each of three hosts, plus host-result invariance. There are **14 observations per
+host**, including four mismatches; a green runner does not mean every candidate passed. Complete start/
+end lists, DATE versus wall labels, UTC DTSTAMP and relative DISPLAY alarm triggers are examined. No
+Apple Calendar, Google Calendar, Outlook, alarm delivery or interactive recurrence edit was tested.
+
+| Candidate | Observed result and boundary |
+| --- | --- |
+| Compact named RRULE + shifted RDATE | Reducing native COUNT to 2 did not yield the three chosen starts: this parser retained the nonexistent generated time. Unchanged COUNT + RDATE also fails the negative control. A valid every-other-day skeleton + added RDATE passes, but is not a general correction algorithm. |
+| Named COUNT=1 + UTC RDATE | Three finite gap-fixture starts/endpoints pass with fixture VTIMEZONE; mixed UTC RDATE matching alone does not establish all endpoint or recurrence-edit behavior. |
+| Named recurring DTEND across a fold | The later endpoint becomes 03:30 local (three elapsed hours) instead of the chosen second 02:30 (two hours). Native parser expansion does not satisfy D12 in this fixture. |
+| Named master + detached UTC endpoints | Parser matching succeeds, but UTC RECURRENCE-ID with local DTSTART violates RFC 5545 §3.8.4.4. A separately preserved trusted fixture adapter emits local TZID RECURRENCE-ID with UTC DTSTART/DTEND and passes. This per-property adapter is not supplied by the tested generator API and is not production code. |
+| Full finite UTC COUNT=1 + unique UTC RDATE | Gap/fold elapsed endpoints and a unique EXDATE pass without VTIMEZONE. Series UID and relative alarm trigger remain; the exported set is not a named-zone editing rule. This comparison alternative was not selected. |
+| Independent UTC VEVENTs | Explicit starts/ends pass; alarms are copied per event. Grouped recurrence identity/editing changes and payload growth make this a materially different product policy, also not selected. |
+| Floating and all-day | Zone-free wall labels and exclusive VALUE=DATE boundaries/exclusions pass. The report's UTC-shaped comparison strings for these two cases are labels, **not** actual instants. |
+
+The duplicated-RDATE/EXDATE diagnostic leaves one excluded duplicate in this parser. A distinct
+unique-RDATE/EXDATE guard passes; observed output was never normalized to hide the mismatch. Future
+writers must own uniqueness and nominal-to-export identity before emission, not rely on parser repair.
+This does not select how two nominal starts sharing an instant should be merged or excluded.
+
+**Normative and serializer findings**
+- Archived RFC 5545 §3.3.10 requires nonexistent generated local times to be ignored without consuming
+  native COUNT. KL08's shifted starts consuming app COUNT therefore need an owned correction mapping;
+  a parser that retains the gap is not an authoritative oracle for that RFC rule.
+- §3.8.5.3 requires the same exact DTEND-derived duration across instances; the fold mismatch above is
+  a consumer implementation limit, not evidence that the chosen duration is unrepresentable in ICS.
+  §3.8.5.2/§3.8.5.3 give EXDATE precedence and ignore duplicate instances. §3.8.4.4 requires the local
+  form of RECURRENCE-ID when the original DTSTART is local, even if exception endpoints use UTC.
+- §3.2.19/§3.6.5 require a corresponding VTIMEZONE for each used TZID and valid information for all
+  recurrence instances. Recognizing an IANA name without payload rules is not self-containment.
+- Setting the generator's calendar default zone name in the first fixture removed the required Z from
+  DTSTAMP and from unzoned detached fields. A generator callback with calendar `name: null` retained
+  UTC metadata/exception endpoints while event-level TZID triggered the fixture VTIMEZONE. This is a
+  tested candidate configuration, not a production fix. RFC §3.8.7.2 still requires UTC DTSTAMP.
+- The first VTIMEZONE fixture combined observance DTSTART and RDATE; this parser omitted that DTSTART.
+  Splitting finite observances made the fixture's offsets correct. The first failed report and the
+  intermediate r2 report remain preserved; r3 adds the local RECURRENCE-ID normative distinction.
+  Parser acceptance is not a full standards-validator result. Millisecond ICS precision, PERIOD RDATE,
+  every alarm variant, monthly/yearly selectors and complete production correction sets remain untested.
+
+**Payload, identity, source and maintenance trade-offs**
+`payload-report.json` validates complete literal UTC stress lists, not named-zone expansion or a
+product horizon. At 100/1,000/36,525 starts, finite-series payloads are **2,122 / 18,043 / 646,451 bytes**;
+independent-event payloads are **24,383 / 243,983 / 8,974,133 bytes**. At the largest size gzip is
+103,710 versus 328,915 bytes. These are fixture measurements, not consumer size limits. The independent
+parser path took about 164 seconds because ICAL.Event's default constructor scans sibling events for
+exceptions on every event; this harness cost must not be presented as application/export performance.
+
+Compact named output can reduce repeated starts but adds correction/count/EXDATE ownership. Full
+finite named starts remain O(occurrences), need complete VTIMEZONE plus exact endpoint exceptions,
+and must retain stable nominal RECURRENCE-ID and series identity. Trusted raw recurring strings and
+per-property adapters require syntax ownership, escaping and independent consumption guards; untrusted
+model fields must not become raw ICS. No imported parser patch, raw-input relaxation or dependency
+replacement is justified by these probes alone.
+
+A production transition source remains unselected. Existing @date-fns/tz `tzScan` samples month/day/
+hour offsets; it does not establish complete finite transition data or exact historical-second
+boundaries. B1 therefore accepts explicit source-bound offset tables instead. A pinned database-backed
+source would need full requested-zone/range and endpoint coverage, provenance, license/distribution
+review, rule-update ownership and finite VTIMEZONE serialization/consumption tests before selection.
+Handwritten fixture rules or consumer timezone lookup are not accepted substitutes. No trimmed
+country/zone dataset, provider license assumption or claim about future legislation is introduced.
+
+**Outcome and next gate**
+Retain named-zone self-contained finite export as the explicit direction. Keep production encoding
+and VTIMEZONE source blocked; existing export behavior is unchanged. Recommendation: after separate
+result acceptance, approve a bounded named-zone follow-up covering complete rule sourcing, owned
+COUNT/gap corrections, local recurrence identity and UTC endpoint formatting. Pair its eventual
+integration with the separately approved complete occurrence plan and preflight; do not automatically
+start KL09-B2, KL10 or parent KL11. Commit/push requires separate authorization.
 
 <a id="kl11"></a>
 #### KL11 — Decide and implement named-zone export self-containment

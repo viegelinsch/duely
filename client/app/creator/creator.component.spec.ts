@@ -187,8 +187,8 @@ describe('CreatorComponent', () => {
         expect(lines).toContain('SUMMARY:KL06 export guard');
         expect(lines).toContain('LOCATION:Braunschweig');
         expect(lines).toContain('DESCRIPTION:Created through real form.');
-        expect(lines).toContain('DTSTART:20320405T090000');
-        expect(lines).toContain('DTEND:20320405T100000');
+        expect(lines).toContain('DTSTART;TZID=Europe/Berlin:20320405T090000');
+        expect(lines).toContain('DTEND;TZID=Europe/Berlin:20320405T100000');
         expect(lines).toContain('STATUS:CONFIRMED');
         expect(lines).toContain('X-WR-CALNAME:Duely');
         expect(lines.filter(line => line.startsWith('RRULE:'))).toEqual([]);
@@ -218,7 +218,7 @@ describe('CreatorComponent', () => {
     }
 
     it('preserves shared appointments through add remove collapse and reopen', () => verifyListEvents());
-    it('refreshes recurrence labels and the parent-adjusted UNTIL picker', () => verifyRecurrenceUpdates());
+    it('refreshes recurrence labels and keeps the saved UNTIL independent of the end date', () => verifyRecurrenceUpdates());
     it('preserves rendered alarm edits export and removal across reopen', () => verifyAlarms());
     it('renders real exclusion collisions and edited debug JSON after generation', () => verifyCollisions());
     it('exports rendered advanced status timezone and all-day controls', () => verifyAdvanced());
@@ -295,9 +295,11 @@ describe('CreatorComponent', () => {
         await edit('input[formControlName="untilDate"]', '4/7/2032');
         expect(serviceAtCreator().events[0].recurringSettings?.untilDate).toBe('2032-04-07');
         await edit('[formGroupName="end"] input[formControlName="date"]', '4/8/2032');
-        expect(serviceAtCreator().events[0].recurringSettings?.untilDate).toBe('2032-04-08');
-        expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[formControlName="untilDate"]')?.value).toBe('4/8/2032');
-        expect(appointmentForm().recurring.recurringForm.get('untilDate')?.value).toEqual(new Date(2032, 3, 8));
+        // KL10: the end date no longer rewrites the stored cutoff. The inclusive
+        // final day stays what the user chose in the recurrence form (D5/D13).
+        expect(serviceAtCreator().events[0].recurringSettings?.untilDate).toBe('2032-04-07');
+        expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[formControlName="untilDate"]')?.value).toBe('4/7/2032');
+        expect(appointmentForm().recurring.recurringForm.get('untilDate')?.value).toEqual(new Date(2032, 3, 7));
         expect(serviceAtCreator().events[0].valid).toEqual([true, true, true, true]);
     }
 
@@ -343,7 +345,10 @@ describe('CreatorComponent', () => {
         expect(rule).toContain('FREQ=DAILY');
         expect(lines.find(line => line.startsWith('EXDATE'))).toContain('20320406T090000');
         expect(component.collisions).toBe(serviceAtCreator().getCollisions());
-        expect(component.collisions).toEqual([{ date: new Date('2032-04-06T09:00:00.000Z'), reason: en['EXCLUDED BY USER'] }]);
+        // KL09: the valid form is a named Europe/Berlin event at 09:00, so the
+        // excluded occurrence is the real 07:00Z instant of that wall clock.
+        expect(component.collisions).toEqual([{ date: new Date('2032-04-06T07:00:00.000Z'),
+            reason: en['EXCLUDED BY USER'], timezone: 'Europe/Berlin' }]);
         const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('table.duely-table tbody tr');
         expect(rows).toHaveLength(1);
         expect([...rows[0].querySelectorAll('td')].map(cell => cell.textContent)).toEqual(['Apr 06 2032', en['EXCLUDED BY USER']]);

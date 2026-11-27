@@ -21,7 +21,9 @@ export class DailyRecurrencePattern extends RecurrencePattern {
 
             if (diff % eventData.repeating!.interval === 0) {
                 if (eventData.repeating!.count !== undefined) {
-                    if (diff / eventData.repeating!.interval > eventData.repeating!.count) {
+                    // `diff` is zero-based, so the occurrence ordinal is
+                    // diff / interval + 1 (KL09-R1).
+                    if (diff / eventData.repeating!.interval + 1 > eventData.repeating!.count) {
                         return {match: false, break: true};
                     } else {
                         return {match: true, break: false};

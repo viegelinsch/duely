@@ -10,10 +10,16 @@ type HolidaysCountry = { country: string; state?: string; region?: string };
  * The type Collision.
  */
 export interface Collision {
-    /** The date of a collision. */
+    /**
+     * The excluded occurrence, in the representation its event allows (KL09):
+     * a real instant in `timezone`, a wall-clock holder for a floating event or
+     * a DATE label for an all-day event.
+     */
     date: Date;
     /** The reason of a collision. */
     reason: string;
+    /** The event zone, present exactly when `date` is a real instant. */
+    timezone?: string;
 }
 
 /**

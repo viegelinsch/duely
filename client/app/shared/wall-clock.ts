@@ -1,5 +1,5 @@
 import { format, isValid, parse } from 'date-fns';
-import { tz } from '@date-fns/tz';
+import { TZDate, tz } from '@date-fns/tz';
 
 /**
  * Date-model boundary shared by the appointment forms, the calendar service and
@@ -13,14 +13,19 @@ import { tz } from '@date-fns/tz';
  *
  * `@date-fns/tz` supplies the explicit UTC context, so every wall-clock format
  * or field replacement is a zoned computation instead of a chain of mutable
- * `setUTC*` calls. Operations that mirror the old Moment *local-mode* behaviour
- * (collision days, exclusion days, picker days) still run in the local context;
- * changing that context would change the host-local collision policy that D1
- * deliberately retained.
+ * `setUTC*` calls. Picker days stay host-local because a `MatDatepicker` works
+ * in the host calendar. Collision and exclusion days are no longer host-local
+ * (KL09): a named event resolves them in its own zone with `instantOfWall`, a
+ * floating or all-day event keeps a wall holder or a DATE label.
  */
 
 /** Explicit UTC context for wall-clock reads and writes. */
 const utcWallClock = tz('UTC');
+
+const DAY = 86400000;
+
+/** Wall-clock text that reproduces a model value exactly, fold resolution included. */
+const EXACT_WALL_TEXT = "yyyy-MM-dd'T'HH:mm:ss.SSS";
 
 /** The wall-clock text of a model value, for example `2032-04-03` or `22:00`. */
 export function formatWallDate(date: Date, pattern = 'yyyy-MM-dd'): string {
@@ -108,4 +113,52 @@ export function clampWallHour(hour: number): number {
 /** Duely's historical guard against impossible control values. */
 export function clampWallMinute(minute: number): number {
   return minute >= 60 ? 59 : minute;
+}
+
+/** The wall-clock reading `timezone` shows at `instant`. */
+function zoneReading(timezone: string, instant: Date): string {
+  return format(instant, EXACT_WALL_TEXT, {in: tz(timezone)});
+}
+
+/**
+ * The instant at which `timezone` shows the wall clock carried by `wall`.
+ *
+ * `new TZDate(...fields, zone)` is not usable for this: it resolves an
+ * ambiguous wall time (the repeated hour of a DST fold) from the *host* zone, so
+ * the same model value produced a different instant on a Berlin host than on a
+ * UTC host (KL09 probe-tz, 2032-10-31 02:30 Berlin). Only zone reads enter this
+ * mapping:
+ *
+ * - the offsets one day before and one day after the wall reading give the two
+ *   instants a transition can produce;
+ * - a candidate that reproduces the wall reading exactly wins, the earlier one
+ *   first, so a fold resolves to its first occurrence;
+ * - when neither does, the wall time does not exist (a spring-forward gap) and
+ *   the first candidate is the forward mapping onto the first existing instant
+ *   (`02:30` becomes `03:30`).
+ */
+export function instantOfWall(timezone: string, wall: Date): Date {
+  const naive = wall.getTime();
+  const offsetBefore = new TZDate(naive - DAY, timezone).getTimezoneOffset();
+  const offsetAfter = new TZDate(naive + DAY, timezone).getTimezoneOffset();
+  const first = new Date(naive + offsetBefore * 60000);
+  const target = format(wall, EXACT_WALL_TEXT, {in: utcWallClock});
+  if (zoneReading(timezone, first) === target) {
+    return first;
+  }
+  const second = new Date(naive + offsetAfter * 60000);
+  return zoneReading(timezone, second) === target ? second : first;
+}
+
+/** `YYYYMMDDTHHMMSS` of `instant` as `timezone` reads it, for iCalendar values. */
+export function zoneWallDateTimeText(timezone: string, instant: Date): string {
+  return format(instant, "yyyyMMdd'T'HHmmss", {in: tz(timezone)});
+}
+
+/**
+ * Calendar-day text of a collision, read in the context the collision was
+ * recorded in: the event zone for a real instant, the wall clock otherwise.
+ */
+export function formatZoneDate(value: Date, timezone?: string, pattern = 'MMM dd yyyy'): string {
+  return format(value, pattern, {in: timezone === undefined ? utcWallClock : tz(timezone)});
 }

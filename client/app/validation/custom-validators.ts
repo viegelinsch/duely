@@ -26,6 +26,23 @@ export class CustomValidators {
   }
 
   /**
+   * Generates a function that rejects fractional values.
+   *
+   * A recurrence COUNT describes whole occurrences; 2.5 is not representable in
+   * RFC 5545 and must not be truncated silently.
+   * @return Validator function
+   */
+  public static integer(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value as unknown;
+      if (value === null || value === undefined || value === '') {
+        return null;
+      }
+      return Number.isInteger(Number(value)) ? null : {'integer': value};
+    };
+  }
+
+  /**
    * Generates a function that checks whether the supplied
    * value is greater than the provided minimum
    * @return Validator function

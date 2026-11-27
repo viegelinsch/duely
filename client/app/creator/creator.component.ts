@@ -11,6 +11,8 @@ import { AppointmentsService } from './appointments.service';
 import { Appointment } from './appointment';
 import { FormBuilder } from '@angular/forms';
 import { Collision } from '../DatesAndCollisions/CollisionDetector';
+import { ExportIssue, ExportNotice } from './export-plan';
+import { formatZoneDate } from '../shared/wall-clock';
 
 import { StorageService } from '../storage/storage.service';
 
@@ -40,6 +42,10 @@ export class CreatorComponent implements OnInit {
   visible: boolean[] = [true];
   public valid: boolean[][] = [];
   public collisions: Collision[] = [];
+  /** Blocking findings of the last export attempt (KL08 D3/D13/D14/D16). */
+  public exportIssues: ExportIssue[] = [];
+  /** Inclusive-day and normalization notes of the last export attempt. */
+  public exportNotices: ExportNotice[] = [];
 
   /** constructs a CreatorComponent */
   constructor(private fb: FormBuilder, private appointmentsService: AppointmentsService, private translate: TranslateService,
@@ -70,8 +76,34 @@ export class CreatorComponent implements OnInit {
         }
       }
     }
+    // KL10: the export plan is decided before anything is serialized or saved.
+    // A blocked plan leaves the download untouched; it never writes a prefix.
+    const plan = this.appointmentsService.prepareExport();
+    this.exportIssues = [...plan.issues];
+    this.exportNotices = [...plan.notices];
+    if (!plan.ok) {
+      this.cdr.markForCheck();
+      return;
+    }
     this.storage.saveText(this.appointmentsService.getICalString().toString());
     this.collisions = this.appointmentsService.getCollisions();
+    this.cdr.markForCheck();
+  }
+  /** Localized text for one blocking export finding. */
+  exportIssue(issue: ExportIssue): string {
+    return this.translate.instant('EXPORT ISSUE ' + issue.code, {detail: issue.detail ?? ''}) as string;
+  }
+  /**
+   * Calendar day of one collision, read in the context it was recorded in: the
+   * event zone for a named event, the wall clock for a floating one and the DATE
+   * label for an all-day one (KL09).
+   */
+  collisionDate(collision: Collision): string {
+    return formatZoneDate(collision.date, collision.timezone);
+  }
+  /** Localized text for one export notice. */
+  exportNotice(notice: ExportNotice): string {
+    return this.translate.instant('EXPORT NOTICE ' + notice.code, {detail: notice.detail ?? ''}) as string;
   }
   /** adds an appointment form */
   addAppointment(): void {
