@@ -1,5 +1,39 @@
 # Duely — Known Limitations
 
+## Where we are and what is ahead
+
+Rough map, not a dependency proof: the groups below are this register's own sections, and the arrows only
+mark what the register already gates. The task sections further down remain authoritative.
+
+```text
+SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL07 audit
+         --- KL08 date/recurrence contract, D1-D16 decided
+         --- KL09-A1 feasibility | KL09-B1/B2 boundary + plan | KL10-B1/B2 preflight + wall clock
+         --- KL09 collision contract (+R1) | KL10 UNTIL/all-day/horizon
+             committed e265604 (30 files) and 6d38cba (3 files); suite 314/314 on three hosts
+              |
+              v
+NOW ------ KL11-A1 assessment accepted; named-zone direction retained
+         --- production encoding + VTIMEZONE source BLOCKED
+              |
+              v   open decision: which transition source
+AHEAD ---- export      KL11 named-zone self-containment
+(33 tasks) forms       KL12 dual form/model binding
+           foundation  KL02 platform policy | KL04 image exposure | KL05 tooling findings
+           holiday     KL13 (bounded security assessment may start now) -> KL14 -> KL15 -> KL16
+           currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
+           product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
+           desktop     KL33 | KL34 | KL35
+           closing     KL36 | KL37 | KL38 | KL39 | KL40
+              all PROPOSED: nothing starts without its own approval; no task launches a successor
+```
+
+Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
+where the open choice is, and everything below it is proposed and unapproved. Only two items already have a
+defined next step — [KL11](#kl11)'s transition-source choice (begun as a bounded source study, paused before
+any production change) and [KL13](#kl13)'s remediation decision, whose security-only assessment need not
+wait for the export work.
+
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
 accepted. The separately approved KL03-L1 config repair is verified, accepted and complete;
