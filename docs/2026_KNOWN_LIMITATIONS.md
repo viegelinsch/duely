@@ -14,15 +14,17 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              suite 314/314 -> 328/328 on three hosts
          --- KL13 security half: three holiday findings, withdrawn advisory, chain retained
              accepted and committed 2026-11-27 as d75188a (1 file)
+         --- KL05 tooling: lint pair to 10.15.0/8.73.0, then two scoped packager overrides;
+             full audit 14 -> 0, deb payload identical, committed 2026-11-27
               |
               v
-NOW ------ KL05 lint half applied 2026-11-27: 8 of 14 findings closed, 6 packager findings open
+NOW ------ nothing decided awaits acceptance
          --- KL11 COUNT/gap corrections and KL13's backend half stay proposed and unapproved
               |
               v
 AHEAD ---- export      KL11 named-zone self-containment
 (33 tasks) forms       KL12 dual form/model binding
-           foundation  KL02 platform policy | KL04 image exposure | KL05 packager half (open)
+           foundation  KL02 platform policy | KL04 image exposure
            holiday     KL13 backend half (proposed) -> KL14 -> KL15 -> KL16
            currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
@@ -33,9 +35,9 @@ AHEAD ---- export      KL11 named-zone self-containment
 
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
 what is decided but not yet accepted, and everything below it is proposed and unapproved. [KL11](#kl11)'s
-encoding and [KL13](#kl13)'s security half are accepted and committed; [KL05](#kl05) is the one item
-currently decided-but-unaccepted, because it cannot be executed as specified
-([record](#kl05-provision)), and KL11's COUNT/gap corrections and KL13's holiday backend remain proposed.
+encoding, [KL13](#kl13)'s security half and [KL05](#kl05)'s tooling remedies are accepted and committed;
+nothing is currently decided-but-unaccepted, and KL11's COUNT/gap corrections and KL13's holiday backend
+remain proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -93,7 +95,10 @@ could not be resolved, installed or audited offline. One authorized registry win
 candidate into a throwaway image, `duely-kl05-candidate:20261127`, where the full audit falls from 14
 moderate to 6, production stays at 0, and the accepted lint baseline is reproduced exactly. The pair was
 approved and [applied](#kl05-impl) the same day: `eslint` 10.15.0 and `typescript-eslint` 8.73.0, eight
-findings closed, all 13 gates green in phase `p2`. KL05 itself stays open for the six packager findings.
+findings closed, all 13 gates green in phase `p2`. The packager half then closed the last six with two
+scoped overrides ([record](#kl05-packager)): the full audit is now **0**, production 0, and a deb built
+from the overridden tree is payload-identical to one built from the unmodified tree and launches on
+`app://duely`. All fifteen baseline moderate rows are accounted for.
 The RFC archive is under `docs/rfc/`.
 All 11 App tests pass under original Eager and final OnPush; all 14 accepted Creator tests also pass.
 Last measured lint is 0 errors/7 unchanged warnings — the same deprecation identities the register already
@@ -1879,6 +1884,13 @@ requirements below continue to govern every still-active finding and any propose
 | `minimatch`, `GHSA-g3hv-75wg-m249`, globparts-amplification denial of service: `@electron/universal`, `@eslint/config-array`, `@eslint/js`, `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `@typescript-eslint/type-utils`, `@typescript-eslint/typescript-estree`, `@typescript-eslint/utils`, `app-builder-lib`, `dmg-builder`, `electron-builder`, `electron-builder-squirrel-windows`, `eslint`, `minimatch`, `typescript-eslint` (15 moderate, development scope). | [KL03](#kl03) maps versions, callers and input trust; [KL05](#kl05) implements approved tooling remedies. [KL19](#kl19) supplies compatibility constraints, not an automatic framework rollback. Packager changes need renewed Linux package evidence; [KL17](#kl17) applies only if an Electron runtime change is separately selected. |
 | `deepmerge`, `GHSA-gcqx-w48m-w2h4`, prototype poisoning of returned objects: `date-holidays`, `date-holidays-parser`, `deepmerge` (3 low, present in full and production audits). | [KL03](#kl03) assesses reachability and remedy choices; [KL13](#kl13) selects the holiday-chain remedy; [KL14](#kl14) implements it. [KL04](#kl04) may reduce unnecessary server-installed dependencies, but must not mislabel their removal from an image as a browser/Electron holiday-backend fix. |
 
+**Current-count qualification — KL05, 2026-11-27:** both audits now report zero findings
+(`{"info":0,"low":0,"moderate":0,"high":0,"critical":0}`), production scope included. Of the fifteen
+moderate rows, eight closed with the lint pair and six with two scoped packager overrides; the fifteenth,
+`@eslint/js`, was not reported in the tree measured before either change. The three low `deepmerge` rows
+were withdrawn rather than repaired. This is a measured count of one tree, not a claim that the advisory
+class is gone everywhere.
+
 **Alternatives comparison required for each root advisory:** evaluate a fixed upstream release or
 compatible parent upgrade; any verified supported backport; a narrowly scoped transitive override;
 an owned reproducible security patch/fork; dependency replacement or removal where behavior permits;
@@ -2201,6 +2213,16 @@ coordinator days, not measured implementation time; acceptance work is included 
 | Tool replacement/removal | Lint removal loses typed diagnostics; replacing ESLint/angular-eslint is a migration. Packager removal loses the measured deb workflow; swapping it requires installer/payload/licence/route/sandbox evidence and does not imply changing Electron. | Not a security-only shortcut; multi-day migration with a separately approved scope. |
 | npm's historical downgrades | ESLint **9.39.5** is explicitly registry-deprecated/unsupported. typescript-eslint **8.36.0** requires ESLint 8/9 and TypeScript `>=4.8.4 <5.9.0`, disjoint from Angular build's `>=6.0 <6.1`; its family would lose current compiler support. ESLint 9 alone is allowed by angular-eslint 22, so no fictitious Angular peer conflict is claimed. electron-builder **25.1.0**'s `node >=14` engine and `^25` parent ranges do not prove a fixed resolved tree, current Electron 45 compatibility, retained 26.x fixes or equivalent deb behavior. | Reject as the recommendation: supported lint fixes now exist, and no compatible net-security case establishes a necessary downgrade. Old candidates were metadata comparisons, not installed/accepted artifacts. A later downgrade recommendation would require the full lost-fix/API/platform/security inventory and acceptance specified above. |
 | Containment / wait for upstream | Keep untrusted build inputs out of privileged/release jobs, retain strict locks and visible advisories, and recheck compatible packager releases. This changes exposure policy, not vulnerable package versions. | Six packager findings may remain **OPEN** with coordinator/KL05 ownership. Any DEFERRED/residual-risk acceptance needs an explicit user decision and dated revisit trigger; none was granted here. |
+
+**Superseded for the packager chain, 2026-11-27.** This supersedes the six still-open rows of the
+observation table above and the "simple parent upgrade", "scoped overrides" and "containment" rows of
+the alternatives table, all measured before [KL05's packager half](#kl05-packager) probed the tree with
+all three candidates. The scoped-override rejection does not carry over to the accepted change: that probe
+kept `@electron/universal` at 2.0.3 while forcing minimatch 11 beneath it, which left universal's own
+9.0.9 invalid. Moving universal to 3.0.6 *and* scoping minimatch 11.0.9 to `app-builder-lib@26.18.1`
+installs clean, audits 0/0 and produces a payload-identical deb. The parent-upgrade and containment rows
+stay accurate as statements about released parents: none widens `minimatch` on its own, which is why an
+override was needed at all.
 
 ESLint/typescript-eslint are MIT-licensed; minimatch 11.0.9 declares **BlueOak-1.0.0**, already
 present through glob. Candidate licence/provenance inventories still belong to implementation
@@ -3238,9 +3260,9 @@ Git work remain separately unapproved; no other successor starts automatically.
 
 <a id="kl05"></a>
 #### KL05 — Remediate the 15 moderate tooling findings and maintain dependency constraints
-- **Status:** LINT HALF APPLIED AND COMMITTED 2026-11-27 ([record](#kl05-impl)); the six packager findings
-  remain open inside this task. **Owner:** coordinator. **Needs:** satisfied for the lint half; the
-  packager half still needs its own comparison and approval.
+- **Status:** DONE 2026-11-27. The lint half ([record](#kl05-impl)) closed eight of the fifteen rows; the
+  packager half ([record](#kl05-packager)) closed the other six with two scoped overrides. Full audit 0,
+  production 0, deb payload identical, phase `p3` 13/13. **Owner:** coordinator. **Needs:** satisfied.
 - **Sources:** (b.12/b.13/b.14), (d.2/d.6), (m.1); manifests/lockfile and [18-finding audit ledger requirements](#audit-remediation).
 - **Decision gate:** Obtain explicit approval of the compared remedy before new overrides, patches, replacements, major upgrades or downgrades; reassess existing overrides on evidence too. A downgrade requires the documented consequences, non-downgrade comparison and supported compatibility case, not merely a lower audit count.
 - **Scope:** Apply the selected minimatch/ESLint/typescript-eslint/electron-builder-chain remediation across all affected instances. Keep angular-eslint coherent and Angular 22/TypeScript 6 support intact unless a wider migration is separately approved. Check versions, dist-tags, deprecation flags, peers, advisory regressions and optional boolean/tooling chains in Docker; use reproducible strict installs across manifests. No force audit repair, blind global override, unapproved downgrade, handwritten optional nodes or host install.
@@ -3330,7 +3352,7 @@ and summaries.
 #### KL05 lint half — applied, gated and committed (2026-11-27)
 
 - **Status:** APPLIED 2026-11-27 in the same change set that carries this record; phase `p2` is 13/13.
-  The packager half of KL05 is untouched and still open. **Owner:** coordinator.
+  The packager half followed the same day ([record](#kl05-packager)). **Owner:** coordinator.
 - **Authorization:** 2026-11-27 — "I approve.", answering the stated plan: copy the candidate manifest and
   lock out of the image into the workspace, run the full 13-gate phase `p2` offline in the same image,
   write the before/after ledger, and commit the dependency change and the record together.
@@ -3368,15 +3390,127 @@ the production-scope audit stays at 0.
 The image's `package.json` and `package-lock.json` are byte-identical to the committed ones
 (`b22f7d41…` / `8c0e52ff…`), so the gated tree is the committed tree — the discipline phase `c2` established.
 
-**What stays open in KL05**
+**What was still open after this change, and was closed the same day**
 The six packager findings: `electron-builder` 26.18.1 with its four dependents, plus the older `minimatch`
-copies nested under `@electron/universal`, `@electron/asar`, `filelist` and `app-builder-lib`. They need a
+copies nested under `@electron/universal`, `@electron/asar`, `filelist` and `app-builder-lib`. They needed a
 packager-chain comparison with fresh Linux deb build/install/payload/launch evidence, which this change
-deliberately does not attempt.
+deliberately did not attempt; [the next record](#kl05-packager) then applied and proved one.
 
 **Evidence.** `.git/duely-batch-20261127/kl05/` — `candidate-package.json` and
 `candidate-package-lock.json` (the applied bytes), `p2-console.txt`, the `p2-*-summary.txt` files and
 `p2-run.json`.
+
+<a id="kl05-packager"></a>
+#### KL05 packager half — two scoped overrides, packaged and committed (2026-11-27)
+
+- **Status:** APPLIED 2026-11-27 in the same change set that carries this record; phase `p3` is 13/13 and
+  both audits report zero. KL05 is DONE. **Owner:** coordinator.
+- **Authorization:** 2026-11-27 — "Can you bundle all offline work once for now and then work on KL05? I am
+  approving all necessary steps at once to get KL05 done."
+- **Change:** two `overrides` entries and nothing else in `package.json`:
+
+```json
+"overrides": {
+  "glob": "^14.0.4",
+  "tar": "^7.5.22",
+  "@electron/universal": "3.0.6",
+  "app-builder-lib@26.18.1": { "minimatch": "11.0.9" }
+}
+```
+
+The lock moves 233 lines, net -189, all inside the packager subtree.
+
+**Why no released parent could carry the fix**
+
+The six open rows all hung off one advisory, so the first question was whether a released parent already
+shipped a fixed copy. Measured 2026-11-27, it does not:
+
+| Fact | Value |
+| --- | --- |
+| `electron-builder` `latest` / `v26` / `next` | 26.18.0 / **26.18.1** / 27.0.0-alpha.15 |
+| `@electron/universal` `latest` | 3.0.6 |
+| `minimatch` `latest` | 11.0.9 |
+| `GHSA-g3hv-75wg-m249` | medium, published 2026-10-30, not withdrawn, `>= 7.0.0, < 11.0.1`, first patched **11.0.1** |
+| `app-builder-lib` 26.18.1 dependencies | `minimatch ^10.2.5`, `@electron/universal 2.0.3` (exact pin) |
+| `app-builder-lib` 27.0.0-alpha.15 dependencies | `minimatch ^10.2.5`, `@electron/universal ^3.0.6` |
+| `@electron/universal` 3.0.6 dependencies | `@electron/asar ^4.0.0`, `debug`, `plist` — no `minimatch` |
+
+The tree already resolves `v26` 26.18.1, one release ahead of `latest`, and even the `next` alpha declares
+`minimatch ^10.2.5`. No released or pre-released parent offers a fixed copy, so the remedy has to be a
+scoped override — and the decision gate requires that override to be compared, not assumed.
+
+**Candidate comparison — installed in a copy of the real tree and audited**
+
+| Candidate | Overrides | Full audit | Resolved copies |
+| --- | --- | --- | --- |
+| A | `@electron/universal 3.0.6` | 5 moderate | `minimatch` 3.1.5 under `@electron/asar`, 5.1.9 under `filelist`, 10.2.6 at the top level (from `app-builder-lib`/`dmg-builder`), 11.0.9 in the lint copies |
+| B | A + `app-builder-lib@26.18.1: {minimatch: 11.0.9}` | **0** | `minimatch` 11.0.9 everywhere except 11.0.5 under `glob` (outside the range) |
+| C | B + `dir-compare@4.2.0: {minimatch: 11.0.9}` | 0 | identical to B — nothing left to reach |
+
+A parent-scoped override applies across that parent's whole subtree and dedupes it, so B also collapses
+`@electron/asar`'s and `filelist`'s copies onto 11.0.9; C only proved that no further scope was needed.
+B is the smallest change that reaches zero and is what was applied.
+
+**What the six rows became**
+
+| Ledger row | Package | Before | Remedy | After |
+| --- | --- | --- | --- | --- |
+| 1 | `@electron/universal` | 2.0.3 | override to 3.0.6; 3.0.6 carries no `minimatch` | not reported |
+| 9-12 | `app-builder-lib`, `dmg-builder`, `electron-builder`, `electron-builder-squirrel-windows` | 26.18.1 | inherit the scoped `minimatch` override | not reported |
+| 14 | `minimatch` (packager copies) | 3.1.5 / 5.1.9 / 10.2.6; only 10.2.6 inside the range | scoped override dedupes the subtree onto 11.0.9 | not reported |
+
+**Deb evidence — one commit, two artifacts**
+
+Built in a network-enabled container from two copies of the same commit: `npm run build:electron:prod`,
+then `npx electron-builder --projectDir dist/electron --linux deb --arm64 --publish never`. The baseline
+copy was untouched; the candidate copy received only the two overrides above.
+
+| Comparison | Baseline | Candidate |
+| --- | --- | --- |
+| Artifact size | 97,279,436 B | 97,279,480 B |
+| `dpkg-deb -f` control, whole file | `Installed-Size: 287945`, same `Depends`/`Recommends` | identical |
+| `dpkg-deb -c` payload list | 120 entries + `changelog.gz` at 147 B | identical but for `changelog.gz` at 148 B |
+| Payload sha256 manifest | one differing line, `changelog.gz` | same |
+| `changelog.gz` content | FPM stamps its build time: `17:03:03` | `17:03:22`; text otherwise identical |
+| `postinst` | — | byte-identical to baseline |
+| Clean `dpkg -i` (no `--force-depends`) | — | exit 0; `ldd /opt/Duely/duely` reports no unresolved library |
+| Launch | — | exit 133 as root without `--no-sandbox` (container property); with `--no-sandbox` under `xvfb-run` the served page is `app://duely/settings`, title `Duely - iCal generator` |
+
+The only difference between the two artifacts is FPM's own timestamp inside `changelog.gz`. This says
+nothing about macOS or Windows artifacts: no such artifact was built, `@electron/universal` participates
+only in macOS universal builds, and this record does not assert them.
+
+**Residual risk, and when this record expires**
+
+- `@electron/universal` 2.0.3 -> 3.0.6 is a major bump against an exact pin held by `app-builder-lib`.
+  Its effect is confined to macOS universal merges, which the deb evidence cannot exercise.
+- `app-builder-lib`'s own range still says `^10.2.5`; the override forces 11.0.9 inside that subtree, a
+  major beyond what it declares. It is parent-scoped, so nothing outside that subtree sees 11, and the
+  payload comparison above shows no packaging behaviour change.
+- **Revisit trigger:** an `app-builder-lib`/`dmg-builder` release whose own range is `^11` (then both
+  overrides are withdrawn), or any deb-build difference that is not FPM's timestamp.
+
+**Gates — phase `p3`, in `duely-kl05-packager:20261127` with `--network none --pull never`**
+
+| Gate | Result |
+| --- | --- |
+| four `tsc -p … --noEmit` projects | exit 0 |
+| `eslint .` | exit 0, `7 problems (0 errors, 7 warnings)` — the accepted baseline |
+| `build.mjs --mode development` / `--mode production` | exit 0 / exit 0 |
+| focused five specs, UTC / Berlin / Los Angeles | 118/118, 118/118, 118/118 |
+| full suite, UTC / Berlin / Los Angeles | 328/328, 328/328, 328/328 |
+
+The image's `package.json` and `package-lock.json` are byte-identical to the committed ones
+(`30f8ad93…` / `bad5105e…`), so the gated tree is the committed tree. Offline audits in that tree: full
+0, production 0, `npm ls` 0 invalid / 0 missing; the 191 optional rows are pre-existing.
+
+**Evidence.** `.git/duely-batch-20261127/kl05/` — `meta-recheck.sh`/`meta-recheck.txt`, `advisory.json`,
+`advisory-and-alpha.txt`, `max-override2.sh` with `max2-a.txt`/`max2-b.txt`/`max2-c.txt`,
+`package-run.sh`/`package-run-console.txt`, the `pkg-*` install/versions/build/package logs,
+`deb-base-*`/`deb-cand-*` control/list/sha/payload files, `deb-changelog.txt`, `launch2.sh`,
+`deb-install-final.txt`, `deb-launch-sandbox2.log`, `deb-cdp2.json`/`cdp2-status.txt`,
+`candidate2-package.json`/`candidate2-package-lock.json` (the applied bytes), `base.deb`/`cand.deb`, and
+the `p3-*` logs and summaries.
 
 ### Safety nets, date behavior and forms
 
