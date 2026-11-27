@@ -13,16 +13,16 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              committed e265604 (30 files), 6d38cba (3 files) and 911711b (5 files);
              suite 314/314 -> 328/328 on three hosts
          --- KL13 security half: three holiday findings, withdrawn advisory, chain retained
-             accepted 2026-11-27 in its own one-file docs checkpoint
+             accepted and committed 2026-11-27 as d75188a (1 file)
               |
               v
-NOW ------ nothing decided awaits acceptance
+NOW ------ KL05 lint half applied 2026-11-27: 8 of 14 findings closed, 6 packager findings open
          --- KL11 COUNT/gap corrections and KL13's backend half stay proposed and unapproved
               |
               v
 AHEAD ---- export      KL11 named-zone self-containment
 (33 tasks) forms       KL12 dual form/model binding
-           foundation  KL02 platform policy | KL04 image exposure | KL05 tooling findings
+           foundation  KL02 platform policy | KL04 image exposure | KL05 packager half (open)
            holiday     KL13 backend half (proposed) -> KL14 -> KL15 -> KL16
            currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
@@ -32,10 +32,10 @@ AHEAD ---- export      KL11 named-zone self-containment
 ```
 
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
-what is decided but not yet accepted, and everything below it is proposed and unapproved. Nothing is
-currently decided-but-unaccepted: [KL11](#kl11)'s encoding and [KL13](#kl13)'s security half are accepted
-and committed, and what remains — KL11's COUNT/gap corrections and KL13's holiday backend — is proposed
-and needs its own approval.
+what is decided but not yet accepted, and everything below it is proposed and unapproved. [KL11](#kl11)'s
+encoding and [KL13](#kl13)'s security half are accepted and committed; [KL05](#kl05) is the one item
+currently decided-but-unaccepted, because it cannot be executed as specified
+([record](#kl05-provision)), and KL11's COUNT/gap corrections and KL13's holiday backend remain proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -85,8 +85,15 @@ day as `911711b`, snapshot-verified as phase `c2`, no push. The COUNT/gap correc
 exceptions stay open.
 [KL13](#kl13)'s security-only half was then assessed on 2026-11-27 ([record](#kl13-security)): the three
 holiday findings' advisory is withdrawn, the audited lock is byte-identical to the shipped lock, and the
-recommendation is to retain the chain unchanged. It was **accepted** the same day in a one-file docs
-checkpoint, and no package, manifest or lock was changed.
+recommendation is to retain the chain unchanged. It was **accepted** and committed the same day as
+`d75188a`, and no package, manifest or lock was changed.
+[KL05](#kl05) was opened next and reported **blocked on provisioning** ([record](#kl05-provision)): the
+retained image has no network and its npm cache holds only the installed versions, so the candidate pair
+could not be resolved, installed or audited offline. One authorized registry window then installed the
+candidate into a throwaway image, `duely-kl05-candidate:20261127`, where the full audit falls from 14
+moderate to 6, production stays at 0, and the accepted lint baseline is reproduced exactly. The pair was
+approved and [applied](#kl05-impl) the same day: `eslint` 10.15.0 and `typescript-eslint` 8.73.0, eight
+findings closed, all 13 gates green in phase `p2`. KL05 itself stays open for the six packager findings.
 The RFC archive is under `docs/rfc/`.
 All 11 App tests pass under original Eager and final OnPush; all 14 accepted Creator tests also pass.
 Last measured lint is 0 errors/7 unchanged warnings — the same deprecation identities the register already
@@ -3231,13 +3238,145 @@ Git work remain separately unapproved; no other successor starts automatically.
 
 <a id="kl05"></a>
 #### KL05 — Remediate the 15 moderate tooling findings and maintain dependency constraints
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL03 selects the approved tooling remedy.
+- **Status:** LINT HALF APPLIED AND COMMITTED 2026-11-27 ([record](#kl05-impl)); the six packager findings
+  remain open inside this task. **Owner:** coordinator. **Needs:** satisfied for the lint half; the
+  packager half still needs its own comparison and approval.
 - **Sources:** (b.12/b.13/b.14), (d.2/d.6), (m.1); manifests/lockfile and [18-finding audit ledger requirements](#audit-remediation).
 - **Decision gate:** Obtain explicit approval of the compared remedy before new overrides, patches, replacements, major upgrades or downgrades; reassess existing overrides on evidence too. A downgrade requires the documented consequences, non-downgrade comparison and supported compatibility case, not merely a lower audit count.
 - **Scope:** Apply the selected minimatch/ESLint/typescript-eslint/electron-builder-chain remediation across all affected instances. Keep angular-eslint coherent and Angular 22/TypeScript 6 support intact unless a wider migration is separately approved. Check versions, dist-tags, deprecation flags, peers, advisory regressions and optional boolean/tooling chains in Docker; use reproducible strict installs across manifests. No force audit repair, blind global override, unapproved downgrade, handwritten optional nodes or host install.
 - **Exit/evidence:** Before/after ledger accounts for all 15 baseline moderate package findings and any new findings; full/production/image audits, clean peer/engine-strict installs, typed/template lint diagnostics and relevant type/build/unit/E2E gates verified against the accepted failing-name baseline. Packager changes additionally require fresh Linux deb build/install/payload/launch evidence without assuming native macOS/Windows support or silently changing Electron. If no safe candidate exists, present exact rejected alternatives and obtain explicit user deferral with owner/mitigation/revisit trigger; no manufactured remedy.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or package-policy decisions; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved dependency changes or the conditional outcome under the commit contract.
+
+<a id="kl05-provision"></a>
+#### KL05 provisioning — one authorized registry window (2026-11-27)
+
+- **Status:** PROVISIONED 2026-11-27, then superseded the same day by the application below
+  ([record](#kl05-impl)); kept as the record of how the image was built. **Owner:** coordinator.
+- **Authorization:** 2026-11-27 — "Please continue with KL05" opened the task, then "Follow your
+  recommendation" selected option 1 below.
+- **What this is not:** not an approval of the remedy. The candidate is installed in an image and
+  measured; `package.json` and `package-lock.json` in this repository are untouched.
+
+**Observation — measured in the retained image**
+
+Every gate runs with `--network none --pull never`, and the image's npm cache holds the installed versions
+only. Nothing about the candidate can be resolved, installed, audited or exercised here:
+
+| Command | Result |
+| --- | --- |
+| `npm view eslint@10.15.0 version` | `EAI_AGAIN registry.npmjs.org` |
+| `npm view eslint@10.15.0 version --offline` | `ENOTCACHED` |
+| `npm view typescript-eslint@8.73.0 version --offline` | `ENOTCACHED` |
+| `npm install --dry-run --offline eslint@10.15.0` | `ENOTCACHED` (stops before resolution completes) |
+
+A cache probe counted one entry for each installed version and none for either candidate.
+
+**What is still verifiable offline, and was verified**
+
+| Fact | Value |
+| --- | --- |
+| Installed pair | `eslint` 10.14.0, `typescript-eslint` 8.72.2, `@typescript-eslint/parser` 8.72.2 |
+| `angular-eslint` 22.6.0 peers | `eslint ^9.0.0 \|\| ^10.0.0`, `typescript-eslint ^8.0.0` |
+| `typescript-eslint` 8.72.2 peers | `eslint ^8.57.0 \|\| ^9.0.0 \|\| ^10.0.0`, `typescript >=4.8.4 <6.1.0` |
+| `eslint` engines | `node ^20.19.0 \|\| ^22.13.0 \|\| >=24` |
+| Existing root overrides | `glob ^14.0.4`, `tar ^7.5.22` |
+
+So the parents' declared ranges admit the pair. Before the window that table was the whole of the
+verifiable surface; the window then measured the candidate's own tree, its audit result and its
+diagnostics.
+
+**Provisioning options — option 1 was selected and executed**
+
+1. **Authorized registry window.** Done: one run without `--network none` (still `--pull never`),
+   installing into the disposable container copy only.
+2. **Pre-provisioned image.** Not needed once 1 was authorized; kept as the fallback if the window is
+   ever refused.
+3. **Stay blocked.** Superseded for the evidence phase; still describes the repository state, since no
+   dependency has been applied.
+
+**Provisioning result — the one registry window, 2026-11-27**
+
+| Step | Result |
+| --- | --- |
+| `npm view eslint@10.15.0` | `10.15.0`, no deprecation notice |
+| `npm install --save-dev --save-exact --strict-peer-deps --engine-strict eslint@10.15.0 typescript-eslint@8.73.0` | exit 0, "added 3 packages, and changed 14 packages" |
+| Installed pair | `eslint` 10.15.0; `typescript-eslint`, `parser`, `eslint-plugin`, `utils`, `types`, `type-utils`, `typescript-estree`, `scope-manager`, `visitor-keys`, `project-service`, `tsconfig-utils` all 8.73.0 |
+| `npm ls --all` / `npm ls --omit=dev --all` | exit 0 both; 0 invalid, 0 missing, 0 extraneous; the 191 / 6 matches are pre-existing `UNMET OPTIONAL DEPENDENCY` rows |
+| Full audit | 14 moderate -> **6 moderate**: `@electron/universal`, `app-builder-lib`, `dmg-builder`, `electron-builder`, `electron-builder-squirrel-windows`, `minimatch` |
+| Production-scope audit | 0 -> 0 |
+| Lock delta | 17 entries, 949 -> 952 packages, all inside the lint pair plus `@eslint/config-array` 0.23.5 -> 0.23.7 and three nested `minimatch` 11.0.9 hoists; no unrelated drift |
+| Smoke gates, offline, current sources | 4/4 `tsc --noEmit` exit 0; `eslint .` exit 0 with `7 problems (0 errors, 7 warnings)` — the accepted baseline, unchanged |
+
+Image: `duely-kl05-candidate:20261127` (`sha256:5d3f761b…`, 1.62 GB), committed from the install
+container; every later gate runs it with `--network none --pull never`. The runner
+`gate-run-kl05.mjs` deliberately keeps the image's manifest and lock — copying today's would
+desynchronise them from `node_modules` — and refuses to start if the image does not ship the pair.
+
+The eight findings that close are the three `@eslint/*` and five `@typescript-eslint/*` rows; the six
+that remain are the packager chain, which KL05's scope reaches only through a separate, larger change.
+
+**Exit condition**
+Accepting this record records the measured provisioning; the image stays evaluation-only. Applying the
+pair to `package.json` and `package-lock.json`, and the before/after ledger plus the full gate matrix that
+KL05's exit criteria demand, is the remedy itself and needs the approval its decision gate names.
+
+**Evidence.** `.git/duely-batch-20261127/kl05/` — `provision-probe.txt` (the offline failures that
+motivated the window), `registry-window-probe.txt`, `peers.json`, `before.sh`/`before-state.txt`,
+`install.sh`/`install.log`, `after.sh`/`after-state.txt`, `gate-run-kl05.mjs`, and the `p1-*` smoke logs
+and summaries.
+
+<a id="kl05-impl"></a>
+#### KL05 lint half — applied, gated and committed (2026-11-27)
+
+- **Status:** APPLIED 2026-11-27 in the same change set that carries this record; phase `p2` is 13/13.
+  The packager half of KL05 is untouched and still open. **Owner:** coordinator.
+- **Authorization:** 2026-11-27 — "I approve.", answering the stated plan: copy the candidate manifest and
+  lock out of the image into the workspace, run the full 13-gate phase `p2` offline in the same image,
+  write the before/after ledger, and commit the dependency change and the record together.
+- **Change:** exactly two `devDependencies` lines, exact-pinned as that manifest already was — `eslint`
+  10.14.0 -> 10.15.0 and `typescript-eslint` 8.72.2 -> 8.73.0. Lock: 949 -> 952 packages, 17 changed
+  entries, nothing outside the lint family.
+
+**Ledger — KL01's fifteen moderate development rows**
+
+| # | Package | Before | Disposition | After |
+| --- | --- | --- | --- | --- |
+| 1 | `@electron/universal` | 2.0.3 | open, packager chain | reported |
+| 2 | `@eslint/config-array` | 0.23.5 | fixed by `eslint` 10.15.0 | not reported |
+| 3 | `@eslint/js` | 10.0.1 | unchanged; not reported in the 14 this run measured | not reported |
+| 4-8 | `@typescript-eslint/eslint-plugin`, `parser`, `type-utils`, `typescript-estree`, `utils` | 8.72.2 | fixed by `typescript-eslint` 8.73.0 | not reported |
+| 9-12 | `app-builder-lib`, `dmg-builder`, `electron-builder`, `electron-builder-squirrel-windows` | 26.18.1 | open, packager chain | reported |
+| 13 | `eslint` | 10.14.0 | fixed upstream | not reported |
+| 14 | `minimatch` | 11.0.9 under `eslint`/`typescript-eslint`; 3.1.5, 5.1.9, 9.0.9, 10.2.6 under the packager | lint copies fixed, packager copies open | reported for the packager copies |
+| 15 | `typescript-eslint` | 8.72.2 | fixed upstream | not reported |
+
+Totals: 14 reported before — the baseline's fifteenth row, `@eslint/js`, is not reported in the unchanged
+tree — 8 closed by this change, 6 open. The three withdrawn `deepmerge` production rows are unaffected:
+the production-scope audit stays at 0.
+
+**Gates — phase `p2`, in `duely-kl05-candidate:20261127` with `--network none --pull never`**
+
+| Gate | Result |
+| --- | --- |
+| four `tsc -p … --noEmit` projects | exit 0 |
+| `eslint .` | exit 0, `7 problems (0 errors, 7 warnings)` — the accepted baseline |
+| `build.mjs --mode development` / `--mode production` | exit 0 / exit 0 |
+| focused five specs, UTC / Berlin / Los Angeles | 118/118, 118/118, 118/118 |
+| full suite, UTC / Berlin / Los Angeles | 328/328, 328/328, 328/328 |
+
+The image's `package.json` and `package-lock.json` are byte-identical to the committed ones
+(`b22f7d41…` / `8c0e52ff…`), so the gated tree is the committed tree — the discipline phase `c2` established.
+
+**What stays open in KL05**
+The six packager findings: `electron-builder` 26.18.1 with its four dependents, plus the older `minimatch`
+copies nested under `@electron/universal`, `@electron/asar`, `filelist` and `app-builder-lib`. They need a
+packager-chain comparison with fresh Linux deb build/install/payload/launch evidence, which this change
+deliberately does not attempt.
+
+**Evidence.** `.git/duely-batch-20261127/kl05/` — `candidate-package.json` and
+`candidate-package-lock.json` (the applied bytes), `p2-console.txt`, the `p2-*-summary.txt` files and
+`p2-run.json`.
 
 ### Safety nets, date behavior and forms
 
@@ -5446,9 +5585,8 @@ approval. Next gate: [KL13](#kl13)'s security-only assessment, which does not de
 <a id="kl13-security"></a>
 #### KL13 security-only assessment — the three holiday findings (2026-11-27)
 
-- **Status:** ACCEPTED 2026-11-27 in the one-file docs checkpoint that carries this record; the hash is
-  recorded by the next register edit, as `911711b` was. The holiday-backend half of KL13 is untouched and
-  still PROPOSED. **Owner:** coordinator.
+- **Status:** ACCEPTED 2026-11-27 and committed as `d75188a` (1 file). The holiday-backend half of KL13 is
+  untouched and still PROPOSED. **Owner:** coordinator.
 - **Authorization:** 2026-11-27 — "I authorise option 1 + 2 as one batch", where option 2 was described as
   the bounded security-only assessment of the three propagated production findings: read-only,
   Docker-measured, no code change.
