@@ -5,7 +5,7 @@ import { subMinutes } from 'date-fns';
 import { AlarmData } from '../../alarmData';
 
 import { AlarmSettingsComponent } from './alarm-settings.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AppointmentsService } from '../../appointments.service';
 
 describe('AlarmSettingsComponent', () => {
@@ -114,5 +114,85 @@ describe('AlarmSettingsComponent', () => {
         expect(defaultAlarm.interval).toEqual(expectedInterval);
 
     }));
+
+    // KL12: the rows below replace the former [(ngModel)] mirrors, so they are
+    // exercised through the real appointment input the creator supplies.
+    function row(index: number): FormGroup {
+        return (component.alarmsForm.controls['alarms'] as FormArray).at(index) as FormGroup;
+    }
+
+    function buildWithAlarms(alarms: AlarmData[]): void {
+        const appointment = TestBed.inject(AppointmentsService).defaultAppointment();
+        appointment.start = new Date('2032-04-05T09:00:00Z');
+        appointment.end = new Date('2032-04-05T10:00:00Z');
+        appointment.alarms = alarms;
+        fixture.componentRef.setInput('appointment', appointment);
+        fixture.detectChanges();
+    }
+
+    function stored(overrides: Partial<AlarmData>): AlarmData {
+        return {type: 'display', triggerDelay: 10, triggerUnit: 'MINUTES', repeat: 1, ...overrides};
+    }
+
+    it('renders one row per stored alarm and keeps the model identity', () => {
+        buildWithAlarms([stored({description: 'first'}), stored({description: 'second'}),
+            stored({description: 'third'})]);
+        expect(component.alarms).toBe(component.appointment.alarms);
+        expect((component.alarmsForm.controls['alarms'] as FormArray).length).toBe(3);
+        expect((fixture.nativeElement as HTMLElement).querySelectorAll('.alarm')).toHaveLength(3);
+        expect(component.appointment.valid![2]).toBe(true);
+    });
+
+    it('projects an edited row into the alarm the export reads', () => {
+        buildWithAlarms([stored({description: 'first'}), stored({description: 'second'})]);
+        row(0).controls['triggerDelay'].setValue(15);
+        row(0).controls['triggerUnit'].setValue('HOURS');
+        row(0).controls['type'].setValue('audio');
+        // [formGroupName] is a property binding, so the row is addressed by its
+        // rendered card rather than by an attribute selector.
+        const note = (fixture.nativeElement as HTMLElement)
+            .querySelectorAll('.alarm')[0].querySelector<HTMLInputElement>('input[formControlName="description"]');
+        expect(note).toBeInstanceOf(HTMLInputElement);
+        note!.value = 'edited';
+        note!.dispatchEvent(new Event('input', {bubbles: true}));
+        note!.dispatchEvent(new Event('change', {bubbles: true}));
+        fixture.detectChanges();
+        const edited = component.alarms[0];
+        expect(edited.triggerDelay).toBe(15);
+        expect(edited.triggerUnit).toBe('HOURS');
+        expect(edited.type).toBe('audio');
+        expect(edited.description).toBe('edited');
+        expect(component.alarms[1].description).toBe('second');
+    });
+
+    it('derives the stored trigger from the row that was just projected', () => {
+        buildWithAlarms([stored({})]);
+        row(0).controls['triggerDelay'].setValue(15);
+        component.onTriggerChange(0);
+        expect(component.alarms[0].trigger).toEqual(new Date('2032-04-05T08:45:00.000Z'));
+        row(0).controls['triggerUnit'].setValue('HOURS');
+        component.onTriggerChange(0);
+        expect(component.alarms[0].trigger).toEqual(new Date('2032-04-04T18:00:00.000Z'));
+    });
+
+    it('keeps a stored interval in minutes when another field of the row is edited', () => {
+        // KL12: the row is seeded from `intervalMinutes`, not re-derived from the
+        // seconds, so the first edit of any other field cannot overwrite it.
+        buildWithAlarms([stored({repeat: 3, intervalMinutes: 15})]);
+        expect(row(0).controls['intervalMinutes'].value).toBe(15);
+        row(0).controls['description'].setValue('kept');
+        expect(component.alarms[0].intervalMinutes).toBe(15);
+    });
+
+    it('keeps the remaining rows aligned with their alarms after a removal', () => {
+        buildWithAlarms([stored({description: 'first'}), stored({description: 'second'}),
+            stored({description: 'third'})]);
+        component.removeAlarm(component.alarms[1]);
+        expect(component.alarms.map(item => item.description)).toEqual(['first', 'third']);
+        expect((component.alarmsForm.controls['alarms'] as FormArray).length).toBe(2);
+        row(1).controls['description'].setValue('edited third');
+        expect(component.alarms[1].description).toBe('edited third');
+        expect(component.alarms[0].description).toBe('first');
+    });
 
 });

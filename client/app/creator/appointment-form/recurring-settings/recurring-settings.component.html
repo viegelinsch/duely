@@ -11,8 +11,9 @@
   remove glyphicons become duely:add / duely:remove <mat-icon>. Bootstrap
   .form-group/.row/.col-* clones -> the layout vocabulary (.field-row, .stack,
   .field-cluster, .pattern-grid, .card). Every data-identifier, the
-  id="reminderAdd", and all formControlName + [(ngModel)] + (change)/(dateChange)
-  bindings are preserved verbatim.
+  id="reminderAdd", and all formControlName + (change)/(dateChange) bindings are
+  preserved; the [(ngModel)] mirrors are replaced by the component's explicit
+  projection (KL12).
 -->
 <div class="sepa field-row" (click)="hideSettings=!hideSettings">
   <label class="label-{{storage.getColor()}}">{{'RECURRENCE' | translate}}</label>
@@ -30,7 +31,7 @@
     <div class="field-row">
       <label>{{'REPEATS' | translate}}</label>
       <mat-form-field>
-        <select matNativeControl formControlName="frequency" [(ngModel)]="recurringSettings.frequency"
+        <select matNativeControl formControlName="frequency"
                 data-identifier="recurrence-selectbox">
           <option value="NEVER">{{'NEVER' | translate}}</option>
           <option value="DAILY">{{'DAILY' | translate}}</option>
@@ -46,7 +47,7 @@
         <div class="field-cluster">
           <label>{{'REPEATS EVERY' | translate}}</label>
           <mat-form-field class="num">
-            <input matInput formControlName="interval" [(ngModel)]="recurringSettings.interval"
+            <input matInput formControlName="interval"
                    type="number" min="1" oninput="validity.valid||(value='1');">
           </mat-form-field>
           <span class="text-div">{{'DAY(S)' | translate}}</span>
@@ -58,19 +59,19 @@
           <div class="field-cluster">
             <label>{{'REPEATS EVERY' | translate}}</label>
             <mat-form-field class="num">
-              <input matInput formControlName="interval" [(ngModel)]="recurringSettings.interval"
+              <input matInput formControlName="interval"
                      type="number" min="1" oninput="validity.valid||(value='1');">
             </mat-form-field>
             <span class="text-div">{{'WEEK(S) ON' | translate}}:</span>
           </div>
           <div class="pattern-grid">
-            <mat-checkbox formControlName="monday" [(ngModel)]="recurringSettings.monday">{{'MONDAY' | translate}}</mat-checkbox>
-            <mat-checkbox formControlName="tuesday" [(ngModel)]="recurringSettings.tuesday">{{'TUESDAY' | translate}}</mat-checkbox>
-            <mat-checkbox formControlName="wednesday" [(ngModel)]="recurringSettings.wednesday">{{'WEDNESDAY' | translate}}</mat-checkbox>
-            <mat-checkbox formControlName="thursday" [(ngModel)]="recurringSettings.thursday">{{'THURSDAY' | translate}}</mat-checkbox>
-            <mat-checkbox formControlName="friday" [(ngModel)]="recurringSettings.friday">{{'FRIDAY' | translate}}</mat-checkbox>
-            <mat-checkbox formControlName="saturday" [(ngModel)]="recurringSettings.saturday">{{'SATURDAY' | translate}}</mat-checkbox>
-            <mat-checkbox formControlName="sunday" [(ngModel)]="recurringSettings.sunday">{{'SUNDAY' | translate}}</mat-checkbox>
+            <mat-checkbox formControlName="monday">{{'MONDAY' | translate}}</mat-checkbox>
+            <mat-checkbox formControlName="tuesday">{{'TUESDAY' | translate}}</mat-checkbox>
+            <mat-checkbox formControlName="wednesday">{{'WEDNESDAY' | translate}}</mat-checkbox>
+            <mat-checkbox formControlName="thursday">{{'THURSDAY' | translate}}</mat-checkbox>
+            <mat-checkbox formControlName="friday">{{'FRIDAY' | translate}}</mat-checkbox>
+            <mat-checkbox formControlName="saturday">{{'SATURDAY' | translate}}</mat-checkbox>
+            <mat-checkbox formControlName="sunday">{{'SUNDAY' | translate}}</mat-checkbox>
           </div>
         </div>
       }
@@ -80,14 +81,14 @@
           <div class="field-cluster">
             <label>{{'REPEATS EVERY' | translate}}</label>
             <mat-form-field class="num">
-              <input matInput formControlName="interval" [(ngModel)]="recurringSettings.interval"
+              <input matInput formControlName="interval"
                      type="number" min="1" oninput="validity.valid||(value='1');">
             </mat-form-field>
             <span class="text-div">{{'MONTH(S)' | translate}}</span>
           </div>
           <label>{{'PATTERN' | translate}}</label>
           <p class="text-div">{{'PATTERNTEXT' | translate}}</p>
-          <mat-radio-group class="pattern-grid" formControlName="repByMonthly" [(ngModel)]="recurringSettings.repByMonthly">
+          <mat-radio-group class="pattern-grid" formControlName="repByMonthly">
             <mat-radio-button value="MONTH">{{month}}</mat-radio-button>
             <mat-radio-button value="MONTHINV">{{monthInv}}</mat-radio-button>
             <mat-radio-button value="WEEK">{{week}}</mat-radio-button>
@@ -103,14 +104,14 @@
           <div class="field-cluster">
             <label>{{'REPEATS EVERY' | translate}}</label>
             <mat-form-field class="num">
-              <input matInput formControlName="interval" [(ngModel)]="recurringSettings.interval"
+              <input matInput formControlName="interval"
                      type="number" min="1" oninput="validity.valid||(value='1');">
             </mat-form-field>
             <span class="text-div">{{'YEAR(S)' | translate}}</span>
           </div>
           <label>{{'PATTERN' | translate}}</label>
           <p class="text-div">{{'PATTERNTEXT' | translate}}</p>
-          <mat-radio-group class="pattern-grid" formControlName="repByYearly" [(ngModel)]="recurringSettings.repByYearly">
+          <mat-radio-group class="pattern-grid" formControlName="repByYearly">
             <mat-radio-button value="DAYMONTHYEAR">{{dayMonthYear}}</mat-radio-button>
             <mat-radio-button value="DAYMONTHYEARINV">{{dayMonthYearInv}}</mat-radio-button>
             <mat-radio-button value="WEEKYEAR">{{weekYear}}</mat-radio-button>
@@ -126,13 +127,13 @@
       <!-- ENDS -->
       <div class="field-row">
         <label>{{'ENDS' | translate}}</label>
-        <mat-radio-group class="stack" formControlName="ends" [(ngModel)]="recurringSettings.ends">
+        <mat-radio-group class="stack" formControlName="ends">
           <mat-radio-button value="NEVER">{{'NEVER' | translate}}</mat-radio-button>
           <div class="field-cluster">
             <mat-radio-button value="COUNT">{{'NUMBER OF EVENTS' | translate}}</mat-radio-button>
             @if (recurringForm.controls['ends'].value === 'COUNT') {
               <mat-form-field class="num">
-                <input matInput formControlName="count" [(ngModel)]="recurringSettings.count"
+                <input matInput formControlName="count"
                        type="number" min="1" step="1" oninput="validity.valid||(value='1');">
                 @if (recurringForm.controls['count'].hasError('integer')
                      || recurringForm.controls['count'].hasError('min')) {
@@ -149,8 +150,7 @@
                 <input matInput
                        [matDatepicker]="untilPicker"
                        formControlName="untilDate"
-                       [(ngModel)]="enddate"
-                       (dateChange)="enddate=$event.value; endDateListener($event)">
+                       (dateChange)="endDateListener($event)">
                 <mat-datepicker-toggle matSuffix [for]="untilPicker"></mat-datepicker-toggle>
                 <mat-datepicker #untilPicker showWeekNumbers="true"></mat-datepicker>
                 <mat-hint>{{ 'UNTIL HINT' | translate }}</mat-hint>
@@ -174,7 +174,7 @@
           @for (exclusion of exclusions; track $index) {
             <div [formGroupName]="$index" class="card field-cluster">
               <mat-form-field>
-                <select matNativeControl formControlName="type" [(ngModel)]="exclusion.type">
+                <select matNativeControl formControlName="type">
                   <option value="holidays">{{'HOLIDAYS' | translate}}</option>
                   <option value="date">{{'OWN DATE' | translate}}</option>
                 </select>
@@ -184,7 +184,7 @@
                 <div class="stack holiday-settings" data-identifier="holiday-settings">
                   <mat-form-field>
                     <select matNativeControl formControlName="holiday_countries" (change)="showStates($index)"
-                            [(ngModel)]="exclusion.holiday_countries" data-identifier="countries">
+                            data-identifier="countries">
                       @for (country of countries; track country[0]) {
                         <option value="{{country[0]}}">{{country[1]}}</option>
                       }
@@ -193,7 +193,7 @@
                   @if (statesVisible[$index] === true) {
                     <mat-form-field>
                       <select matNativeControl formControlName="holiday_states" (change)="showRegions($index)"
-                              [(ngModel)]="exclusion.holiday_states" data-identifier="states">
+                              data-identifier="states">
                         @for (state of states[$index]; track state[0]) {
                           <option value="{{state[0]}}">{{state[1]}}</option>
                         }
@@ -202,7 +202,7 @@
                   }
                   @if (regionsVisible[$index] === true) {
                     <mat-form-field>
-                      <select matNativeControl formControlName="holiday_regions" [(ngModel)]="exclusion.holiday_regions"
+                      <select matNativeControl formControlName="holiday_regions"
                               data-identifier="regions">
                         @for (region of regions[$index]; track region[0]) {
                           <option value="{{region[0]}}">{{region[1]}}</option>

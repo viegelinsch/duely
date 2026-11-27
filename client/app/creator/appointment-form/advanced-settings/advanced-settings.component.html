@@ -3,7 +3,7 @@
   Bootstrap .form-group/.col-*/.control-label/.btn-link/.glyphicon are replaced by
   the layout vocabulary (.field-row header, .stack body), Material form fields and a
   duely-namespaced <mat-icon> chevron. *ngIf/*ngFor -> @if/@for. The status/timezone
-  controls keep their exact formControlName + ngModel + (change) bindings; only the
+  controls keep their exact formControlName + (change) bindings; only the
   native <select> is restyled via matNativeControl. The .label-{accent} colour
   classes are preserved (supplied globally by the palette).
 -->
@@ -19,7 +19,7 @@
   <div class="stack" [formGroup]="advancedForm">
     <mat-form-field>
       <mat-label>{{"STATUS" | translate}}</mat-label>
-      <select matNativeControl formControlName="status" [(ngModel)]="status" (change)="updateAppointment()">
+      <select matNativeControl formControlName="status" (change)="updateAppointment()">
         <option value="tentative">{{"TENTATIVE" | translate}}</option>
         <option value="confirmed">{{"CONFIRMED" | translate}}</option>
         <option value="cancelled">{{"CANCELLED" | translate}}</option>
@@ -27,7 +27,7 @@
     </mat-form-field>
     <mat-form-field>
       <mat-label>{{"TIMEZONE" | translate}}</mat-label>
-      <select matNativeControl formControlName="timezone" [(ngModel)]="timezone" (change)="updateAppointment()">
+      <select matNativeControl formControlName="timezone" (change)="updateAppointment()">
         <option value="floating">{{"FLOATING" | translate}}</option>
         @for (tz of timeZoneNames; track tz) {
           <option [value]="tz">{{ tz }}</option>

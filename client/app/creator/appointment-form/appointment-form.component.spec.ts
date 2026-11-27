@@ -149,6 +149,55 @@ describe('AppointmentFormComponent', () => {
         expect(component.appointment.valid![3]).toBe(true);
     });
 
+    it('projects every text and all-day edit into the model the export reads', async () => {
+        await edit('input[formControlName="summary"]', 'Projected');
+        await edit('input[formControlName="location"]', 'Leipzig');
+        await edit('textarea[formControlName="description"]', 'Written from the control');
+        expect(component.appointment.summary).toBe('Projected');
+        expect(component.appointment.location).toBe('Leipzig');
+        expect(component.appointment.description).toBe('Written from the control');
+        const allDay = input('input[formControlName="allDay"]');
+        allDay.checked = true;
+        allDay.dispatchEvent(new Event('change', {bubbles: true}));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component.appointment.allDay).toBe(true);
+        expect(component.appointmentForm.get('allDay')!.value).toBe(true);
+        // Unchecking returns to a timed appointment, and validity is republished
+        // from the form rather than from the removed ngModel mirror.
+        allDay.checked = false;
+        allDay.dispatchEvent(new Event('change', {bubbles: true}));
+        fixture.detectChanges();
+        expect(component.appointment.allDay).toBe(false);
+        expect(component.appointmentForm.get('allDay')!.value).toBe(false);
+        expect(component.appointment.valid![0]).toBe(true);
+    });
+
+    it('hydrates the controls and the picker days from the model on a rebuilt view', async () => {
+        const appointment = TestBed.inject(AppointmentsService).defaultAppointment();
+        appointment.summary = 'Reopened';
+        appointment.location = 'Hamburg';
+        appointment.description = 'Survives a collapse';
+        appointment.allDay = true;
+        appointment.start = new Date('2032-04-05T00:00:00Z');
+        appointment.end = new Date('2032-04-07T00:00:00Z');
+        const rebuilt = TestBed.createComponent(AppointmentFormComponent);
+        rebuilt.componentRef.setInput('appointment', appointment);
+        rebuilt.detectChanges();
+        await rebuilt.whenStable();
+        const form = rebuilt.componentInstance.appointmentForm;
+        expect(form.get('summary')!.value).toBe('Reopened');
+        expect(form.get('location')!.value).toBe('Hamburg');
+        expect(form.get('description')!.value).toBe('Survives a collapse');
+        expect(form.get('allDay')!.value).toBe(true);
+        expect(form.get('start.date')!.value).toEqual(new Date(2032, 3, 5));
+        expect(form.get('start.time')!.value).toBe('00:00');
+        // KL08 D6: the model end is exclusive, so the picker shows 2032-04-06.
+        expect(form.get('end.date')!.value).toEqual(new Date(2032, 3, 6));
+        expect(form.get('end.time')!.value).toBe('00:00');
+        rebuilt.destroy();
+    });
+
     /*it('should keep the duration when changing the start time', inject([TranslateService],
         (translate: TranslateService) => {
       const testTime = moment.utc('21:30', 'HH:mm');

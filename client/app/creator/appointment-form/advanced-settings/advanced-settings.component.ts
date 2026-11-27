@@ -7,7 +7,7 @@
  */
 import { Component, Input, OnInit, OnChanges, ChangeDetectionStrategy } from '@angular/core';
 import { StorageService } from '../../../storage/storage.service';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -26,7 +26,6 @@ import type { Appointment } from '../../appointment';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
@@ -72,6 +71,9 @@ export class AdvancedSettingsComponent implements OnInit, OnChanges {
     // still listed, so the select shows the stored value instead of the first
     // zone in the list.
     this.timeZoneNames = timeZoneNames(this.timezone === 'floating' ? undefined : this.timezone);
+    // KL12: the controls are hydrated from the model. ngOnChanges runs before
+    // ngOnInit on the first pass, when the form does not exist yet.
+    this.advancedForm?.patchValue({status: this.status, timezone: this.timezone});
   }
 
   /**
@@ -102,6 +104,10 @@ export class AdvancedSettingsComponent implements OnInit, OnChanges {
 
   /** sets timezone and status if changed */
   updateAppointment(): void {
+    // KL12: the control is the source for this edit; the fields mirror it for the
+    // template and the model is written in one place.
+    this.status = this.advancedForm.controls['status'].value as string | undefined;
+    this.timezone = this.advancedForm.controls['timezone'].value as string | undefined;
     this.appointment.status = this.status;
     this.appointment.floating = this.timezone === 'floating';
     this.appointment.timezone = this.timezone === 'floating' ? undefined : this.timezone;

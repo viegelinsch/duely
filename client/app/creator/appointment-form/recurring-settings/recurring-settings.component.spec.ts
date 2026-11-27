@@ -2,7 +2,7 @@ import { inject, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 
 import { RecurringSettingsComponent } from './recurring-settings.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { StorageService } from '../../../storage/storage.service';
 import { AppointmentsService } from '../../appointments.service';
@@ -53,8 +53,10 @@ describe('RecurringSettingsComponent', () => {
     });
 
     async function revealUntil(): Promise<HTMLInputElement> {
-        component.recurringSettings.frequency = 'DAILY';
-        component.recurringSettings.ends = 'UNTIL';
+        // KL12: the controls are the source for an edit; the projection writes
+        // the model the template reads, so a reveal is driven through the form.
+        component.recurringForm.controls['frequency'].setValue('DAILY');
+        component.recurringForm.controls['ends'].setValue('UNTIL');
         component.hideSettings = false;
         component.markForCheck();
         fixture.detectChanges();
@@ -68,7 +70,7 @@ describe('RecurringSettingsComponent', () => {
     it('intended guard: hydrates the saved UNTIL calendar day on first reveal and reopening', async () => {
         const first = await revealUntil();
         expect.soft(first.value).toBe('4/3/2032');
-        expect.soft(component.enddate).toEqual(new Date(2032, 3, 3));
+        expect.soft(component.recurringForm.controls['untilDate'].value).toEqual(new Date(2032, 3, 3));
         component.hideSettings = true;
         component.markForCheck();
         fixture.detectChanges();
@@ -84,7 +86,7 @@ describe('RecurringSettingsComponent', () => {
         element.dispatchEvent(new Event('change', {bubbles: true}));
         fixture.detectChanges();
         await fixture.whenStable();
-        expect(component.enddate).toEqual(new Date(2032, 3, 5));
+        expect(component.recurringForm.controls['untilDate'].value).toEqual(new Date(2032, 3, 5));
         expect(component.recurringSettings.untilDate).toBe('2032-04-05');
         component.hideSettings = true;
         component.markForCheck();
@@ -98,6 +100,79 @@ describe('RecurringSettingsComponent', () => {
         // The mandatory default zone makes the inclusive final day a real UTC
         // instant (2032-04-05 23:59:59 Europe/Berlin = 21:59:59Z).
         expect(rule).toContain('UNTIL=20320405T215959Z');
+    });
+
+    it('projects every recurrence edit into the model the export reads', () => {
+        const form = component.recurringForm;
+        const settings = component.recurringSettings;
+        form.controls['frequency'].setValue('WEEKLY');
+        form.controls['interval'].setValue(3);
+        form.controls['monday'].setValue(true);
+        form.controls['friday'].setValue(true);
+        form.controls['repByMonthly'].setValue('WEEK');
+        form.controls['repByYearly'].setValue('WORKYEAR');
+        form.controls['ends'].setValue('COUNT');
+        form.controls['count'].setValue(7);
+        expect(settings.frequency).toBe('WEEKLY');
+        expect(settings.interval).toBe(3);
+        expect(settings.monday).toBe(true);
+        expect(settings.tuesday).toBe(false);
+        expect(settings.friday).toBe(true);
+        expect(settings.repByMonthly).toBe('WEEK');
+        expect(settings.repByYearly).toBe('WORKYEAR');
+        expect(settings.ends).toBe('COUNT');
+        expect(settings.count).toBe(7);
+        expect(component.appointment.valid![1]).toBe(true);
+    });
+
+    it('hydrates the controls from the model when the view is rebuilt', async () => {
+        const appointment = TestBed.inject(AppointmentsService).defaultAppointment();
+        appointment.start = new Date('2032-03-27T09:00:00Z');
+        appointment.end = new Date('2032-03-27T10:00:00Z');
+        const settings = appointment.recurringSettings!;
+        settings.frequency = 'WEEKLY';
+        settings.interval = 3;
+        settings.ends = 'COUNT';
+        settings.monday = true;
+        settings.wednesday = true;
+        settings.count = 7;
+        settings.repByMonthly = 'WEEK';
+        settings.repByYearly = 'WORKYEAR';
+        settings.untilDate = '2032-05-01';
+        const rebuilt = TestBed.createComponent(RecurringSettingsComponent);
+        rebuilt.componentRef.setInput('appointment', appointment);
+        rebuilt.detectChanges();
+        await rebuilt.whenStable();
+        const controls = rebuilt.componentInstance.recurringForm.controls;
+        expect(controls['frequency'].value).toBe('WEEKLY');
+        expect(controls['interval'].value).toBe(3);
+        expect(controls['ends'].value).toBe('COUNT');
+        expect(controls['monday'].value).toBe(true);
+        expect(controls['tuesday'].value).toBe(false);
+        expect(controls['wednesday'].value).toBe(true);
+        expect(controls['count'].value).toBe(7);
+        expect(controls['repByMonthly'].value).toBe('WEEK');
+        expect(controls['repByYearly'].value).toBe('WORKYEAR');
+        expect(controls['untilDate'].value).toEqual(new Date(2032, 4, 1));
+        // The rebuild must not feed the pre-hydration controls back into the model.
+        expect(settings.frequency).toBe('WEEKLY');
+        expect(settings.interval).toBe(3);
+        rebuilt.destroy();
+    });
+
+    it('keeps the exclusion rows aligned with the model when one is removed', () => {
+        component.addExclusion();
+        component.addExclusion();
+        const rows = (): FormArray => component.recurringForm.controls['exclusions'] as FormArray;
+        expect(rows().length).toBe(2);
+        (rows().at(0) as FormGroup).controls['type'].setValue('date');
+        expect(component.recurringSettings.exclusions[0].type).toBe('date');
+        component.removeExclusion(component.recurringSettings.exclusions[0]);
+        expect(component.recurringSettings.exclusions).toHaveLength(1);
+        expect(rows().length).toBe(1);
+        (rows().at(0) as FormGroup).controls['type'].setValue('holidays');
+        expect(component.recurringSettings.exclusions).toHaveLength(1);
+        expect(component.recurringSettings.exclusions[0].type).toBe('holidays');
     });
 
     it('should return countries', () => {

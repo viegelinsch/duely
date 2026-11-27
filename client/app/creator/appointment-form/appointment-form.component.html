@@ -3,7 +3,7 @@
   <!-- Title -->
   <mat-form-field appearance="fill">
     <mat-label>{{'TITLE' | translate}}</mat-label>
-    <input matInput formControlName="summary" [(ngModel)]="appointment.summary"
+    <input matInput formControlName="summary"
            type="text" [placeholder]="translate.instant('TITLE')">
     @if (appointmentForm.controls.summary.hasError('required')) {
       <mat-error>{{'REQUIRED' | translate}}</mat-error>
@@ -16,7 +16,7 @@
   <!-- Location -->
   <mat-form-field appearance="fill">
     <mat-label>{{'LOCATION' | translate}}</mat-label>
-    <input matInput formControlName="location" [(ngModel)]="appointment.location"
+    <input matInput formControlName="location"
            type="text" [placeholder]="translate.instant('LOCATION')">
     @if (appointmentForm.controls.location.hasError('maxlength')) {
       <mat-error>{{'REQUIRED25' | translate}}</mat-error>
@@ -26,7 +26,7 @@
   <!-- Description -->
   <mat-form-field appearance="fill">
     <mat-label>{{'DESCRIPTION' | translate}}</mat-label>
-    <textarea matInput formControlName="description" [(ngModel)]="appointment.description"
+    <textarea matInput formControlName="description"
               [placeholder]="translate.instant('DESCRIPTION')"
               cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
   </mat-form-field>
@@ -41,7 +41,6 @@
       <input matInput
              [matDatepicker]="startPicker"
              formControlName="date"
-             [(ngModel)]="startdate"
              (dateChange)="startDateListener($event)">
       <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
       <mat-datepicker #startPicker showWeekNumbers="true"></mat-datepicker>
@@ -62,7 +61,6 @@
       <input matInput
              [matDatepicker]="endPicker"
              formControlName="date"
-             [(ngModel)]="enddate"
              (dateChange)="endDateListener($event)">
       <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
       <mat-datepicker #endPicker showWeekNumbers="true"></mat-datepicker>
@@ -77,8 +75,8 @@
 
   <!-- allDay Checkbox -->
   <label class="all-day">
-    <input type="checkbox" formControlName="allDay" [(ngModel)]="appointment.allDay"
-           (change)="onAllDayChange()">
+    <input type="checkbox" formControlName="allDay"
+           (change)="onAllDayChange($event)">
     {{'ALL-DAY' | translate}}
   </label>
 

@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { Component, Input, OnInit, AfterViewChecked, OnChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { Appointment } from '../../appointment';
 import { Exclusion } from '../../exclusion';
 import { RecurringSettings } from '../../recurring-settings';
@@ -36,7 +36,6 @@ import { CustomValidators } from '../../../validation/custom-validators';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
@@ -88,10 +87,10 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
   public workInvYear!: string;
   public workYear!: string;
 
-  enddate!: Date | null;
-
   recurringForm!: FormGroup;
   private subscription: Subscription[] = [];
+  /** True while the controls are being rebuilt from the model. */
+  private hydrating = false;
   /** constructs an appointment form filled with standart values  */
   constructor(
     private fb: FormBuilder, 
@@ -100,7 +99,6 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
     private cdr: ChangeDetectorRef,
     private holidays: HolidayCatalogService
   ) {
-    this.enddate = null;
     this.countries = this.getCountries();
     this.states = [];
     this.regions = [];
@@ -141,7 +139,6 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
     const savedUntil = pickerDayFromWallValue(this.recurringSettings.untilDate);
     if (savedUntil !== null) {
       this.recurringForm.controls['untilDate'].setValue(savedUntil);
-      this.enddate = savedUntil;
     }
     this.subscription[0] = this.recurringForm.controls['ends'].valueChanges.subscribe((end: string) => {
       if (end === 'COUNT') {
@@ -153,11 +150,24 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
       }
       this.recurringForm.controls['count'].updateValueAndValidity();
     });
-    this.subscription[1] = (this.recurringForm.valueChanges.subscribe(() => this.endValidation()));
+    // KL12: one explicit direction. The controls are the source for an edit and
+    // every change is projected into the model the export reads before validity
+    // is republished.
+    this.subscription[1] = (this.recurringForm.valueChanges.subscribe(() => {
+      // A rebuild writes every control from the model; projecting halfway
+      // through it would write the not-yet-hydrated controls back into it.
+      if (!this.hydrating) {
+        this.projectForm();
+      }
+      this.endValidation();
+    }));
     this.subscription[2] = this.translate.onLangChange.subscribe(() => {
       this.updateRepeatsBy();
       this.markForCheck();
     });
+    // The model survives a collapse/reopen, the view does not, so the controls
+    // are hydrated from it once the form is live.
+    this.hydrateForm();
   }
 
   /** Marks this view dirty so OnPush refreshes after an imperative parent call. */
@@ -173,6 +183,66 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
   /** get the data, checks the validaton of the reccuringsettings */
   public endValidation() {
     this.appointment.valid![1] = this.recurringForm.valid;
+  }
+
+  /**
+   * Writes the edited controls into the model the export reads.
+   *
+   * KL12: this replaces the former `[(ngModel)]` mirrors. `untilDate` and each
+   * exclusion `date` keep their own listeners, because the model stores a
+   * date-only string there while the control holds a picker day.
+   */
+  private projectForm(): void {
+    const controls = this.recurringForm.controls;
+    const settings = this.recurringSettings;
+    settings.frequency = controls['frequency'].value as RecurringSettings['frequency'];
+    settings.interval = controls['interval'].value as number;
+    settings.ends = controls['ends'].value as RecurringSettings['ends'];
+    settings.monday = controls['monday'].value === true;
+    settings.tuesday = controls['tuesday'].value === true;
+    settings.wednesday = controls['wednesday'].value === true;
+    settings.thursday = controls['thursday'].value === true;
+    settings.friday = controls['friday'].value === true;
+    settings.saturday = controls['saturday'].value === true;
+    settings.sunday = controls['sunday'].value === true;
+    settings.repByMonthly = controls['repByMonthly'].value as RecurringSettings['repByMonthly'];
+    settings.repByYearly = controls['repByYearly'].value as RecurringSettings['repByYearly'];
+    settings.count = controls['count'].value as number | undefined;
+    const groups = controls['exclusions'] as FormArray;
+    for (let i = 0; i < groups.length && i < settings.exclusions.length; i++) {
+      const group = groups.controls[i] as FormGroup;
+      const exclusion = settings.exclusions[i];
+      exclusion.type = group.controls['type'].value as string;
+      exclusion.holiday_countries = group.controls['holiday_countries'].value as string | undefined;
+      exclusion.holiday_states = group.controls['holiday_states'].value as string | undefined;
+      exclusion.holiday_regions = group.controls['holiday_regions'].value as string | undefined;
+    }
+  }
+
+  /**
+   * Hydrates the controls from the model. `untilDate` is converted to a picker
+   * day in `ngOnInit`, since only that control needs the calendar conversion.
+   */
+  private hydrateForm(): void {
+    if (!this.recurringSettings) {
+      return;
+    }
+    const settings = this.recurringSettings;
+    this.recurringForm.patchValue({
+      frequency: settings.frequency,
+      interval: settings.interval,
+      ends: settings.ends,
+      monday: settings.monday,
+      tuesday: settings.tuesday,
+      wednesday: settings.wednesday,
+      thursday: settings.thursday,
+      friday: settings.friday,
+      saturday: settings.saturday,
+      sunday: settings.sunday,
+      repByMonthly: settings.repByMonthly ?? 'MONTH',
+      repByYearly: settings.repByYearly ?? 'DAYMONTHYEAR',
+      count: settings.count
+    });
   }
 
   /** The default UNTIL day: one hundred years from today, as a date-only string. */
@@ -196,12 +266,10 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
     // the cutoff when an end date passed it.
     if (startDay === null || pickedDay >= startDay) {
       this.recurringSettings.untilDate = formatWallDate(new Date(pickedDay));
-      this.enddate = value;
       return;
     }
     const saved = pickerDayFromWallValue(this.recurringSettings.untilDate);
     this.recurringForm.controls['untilDate'].setValue(saved);
-    this.enddate = saved;
   }
 
   /** Checks if there is an object recurringSetttings in the array, if not, adds it. */
@@ -212,7 +280,21 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
       }
 
       this.exclusions = this.appointment.recurringSettings!.exclusions;
+      this.rebuildControls();
+    }
+  }
+
+  /**
+   * Rebuilds the scalars and the exclusion rows as one unit, so the value
+   * changes they raise never project a half-hydrated form into the model.
+   */
+  private rebuildControls(): void {
+    this.hydrating = true;
+    try {
+      this.hydrateForm();
       this.setExclusions(this.exclusions);
+    } finally {
+      this.hydrating = false;
     }
   }
 
@@ -266,17 +348,20 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
    */
   public showStates(i: number): void {
     const exclusions = this.recurringForm.controls['exclusions'] as FormArray;
-    const country = (exclusions.controls[i] as FormGroup).controls['holiday_countries'].value as string;
+    const group = exclusions.controls[i] as FormGroup;
+    const country = group.controls['holiday_countries'].value as string;
     const states = this.getStates(country);
     this.states[i] = states ?? [];
     if (states !== undefined) {
       this.statesVisible[i] = true;
       this.regionsVisible[i] = false;
-      this.appointment.recurringSettings!.exclusions[i].holiday_states = this.states[i][0][0];
+      // KL12: the control carries the selection; the projection writes it into
+      // the model. Writing the model here would leave the select blank.
+      group.controls['holiday_states'].setValue(this.states[i][0][0]);
     } else {
       this.statesVisible[i] = false;
       this.regionsVisible[i] = false;
-      this.appointment.recurringSettings!.exclusions[i].holiday_states = '';
+      group.controls['holiday_states'].setValue('');
     }
     this.showRegions(i);
   }
@@ -287,17 +372,18 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
    */
   public showRegions(i: number): void {
     const exclusions = this.recurringForm.controls['exclusions'] as FormArray;
-    const country = (exclusions.controls[i] as FormGroup).controls['holiday_countries'].value as string;
-    const state = (exclusions.controls[i] as FormGroup).controls['holiday_states'].value as string;
+    const group = exclusions.controls[i] as FormGroup;
+    const country = group.controls['holiday_countries'].value as string;
+    const state = group.controls['holiday_states'].value as string;
     const regions = this.getRegions(country, state);
     this.regions[i] = regions ?? [];
     if (regions !== undefined) {
       this.statesVisible[i] = true;
       this.regionsVisible[i] = true;
-      this.appointment.recurringSettings!.exclusions[i].holiday_regions = this.regions[i][0][0];
+      group.controls['holiday_regions'].setValue(this.regions[i][0][0]);
     } else {
       this.regionsVisible[i] = false;
-      this.appointment.recurringSettings!.exclusions[i].holiday_regions = '';
+      group.controls['holiday_regions'].setValue('');
     }
   }
 
@@ -309,6 +395,10 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
     const index = this.exclusions.indexOf(exclusion);
     if (index > -1) {
       this.exclusions.splice(index, 1);
+      // KL12: rebuild the array so every rendered row keeps pointing at the
+      // exclusion it edits. Leaving the stale group behind shifted the
+      // projection of every later row by one.
+      this.setExclusions(this.exclusions);
     }
   }
 
@@ -371,12 +461,28 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
     };
     this.recurringSettings.exclusions.push(newExclusion);
     this.setExclusions(this.recurringSettings.exclusions);
-    const length = this.exclusions.length;
+    const length = this.recurringSettings.exclusions.length;
     this.showStates(length - 1);
-    this.recurringSettings.exclusions[length - 1].holiday_states = this.storage.settings.state != null ? this.storage.settings.state : '';
+    this.selectStoredOption(length - 1, 'holiday_states', this.storage.settings.state);
     this.showRegions(length - 1);
-    this.recurringSettings.exclusions[length - 1].holiday_regions =
-    this.storage.settings.region != null ? this.storage.settings.region : '';
+    this.selectStoredOption(length - 1, 'holiday_regions', this.storage.settings.region);
+  }
+
+  /**
+   * Re-selects a stored state or region when the refreshed option list offers
+   * it. The first option has already won at this point, which is what a manual
+   * country change should show.
+   */
+  private selectStoredOption(index: number, control: 'holiday_states' | 'holiday_regions',
+                             preferred: string | undefined): void {
+    if (preferred === undefined || preferred === '') {
+      return;
+    }
+    const options = control === 'holiday_states' ? this.states[index] : this.regions[index];
+    if ((options ?? []).some(option => option[0] === preferred)) {
+      const exclusions = this.recurringForm.controls['exclusions'] as FormArray;
+      (exclusions.controls[index] as FormGroup).controls[control].setValue(preferred);
+    }
   }
 
   /** this method gets the event and an number.

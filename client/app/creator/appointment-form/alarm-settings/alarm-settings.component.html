@@ -5,8 +5,9 @@
   .field-cluster rows, .actions) and Material form fields. *ngFor -> @for with
   `track $index` (rows are index-addressed via [formGroupName]); the functional
   [class.hidden] bindings -> @if. The add/remove glyphicons -> duely-namespaced
-  <mat-icon>. Every formControlName + [(ngModel)] + (change) + oninput binding and
-  both data-identifier attributes are preserved verbatim; the .label-{accent}
+  <mat-icon>. Every formControlName + (change) + oninput binding and both
+  data-identifier attributes are preserved; the [(ngModel)] mirrors are replaced
+  by the component's explicit row projection (KL12). The .label-{accent}
   colour classes are kept (supplied globally by the palette).
 -->
 <div class="field-row">
@@ -26,12 +27,12 @@
         <!-- trigger: delay + unit + "earlier," -->
         <div class="field-cluster">
           <mat-form-field class="num">
-            <input matInput formControlName="triggerDelay" [(ngModel)]="alarm.triggerDelay"
-                   (change)="recalculateTrigger(alarm)" type="number" min="1" oninput="validity.valid||(value='0');">
+            <input matInput formControlName="triggerDelay"
+                   (change)="onTriggerChange($index)" type="number" min="1" oninput="validity.valid||(value='0');">
           </mat-form-field>
           <mat-form-field>
-            <select matNativeControl formControlName="triggerUnit" [(ngModel)]="alarm.triggerUnit"
-                    (change)="recalculateTrigger(alarm)">
+            <select matNativeControl formControlName="triggerUnit"
+                    (change)="onTriggerChange($index)">
               <option value="MINUTES">{{'MINUTES' | translate}}</option>
               <option value="HOURS">{{'HOURS' | translate}}</option>
               <option value="DAYS">{{'DAYS' | translate}}</option>
@@ -44,7 +45,7 @@
         <!-- repeat: count + connector + (interval + unit, only when repeat !== 1) -->
         <div class="field-cluster">
           <mat-form-field class="num">
-            <input matInput formControlName="repeat" [(ngModel)]="alarm.repeat"
+            <input matInput formControlName="repeat"
                    type="number" min="1" oninput="validity.valid||(value='1');">
           </mat-form-field>
           <span class="text-div">
@@ -53,8 +54,8 @@
           </span>
           @if (alarmsArray.at($index).controls['repeat'].value !== 1) {
             <mat-form-field class="num">
-              <input matInput formControlName="intervalMinutes" [(ngModel)]="alarm.intervalMinutes"
-                     (change)="recalculateInterval(alarm)" type="number" min="1" oninput="validity.valid||(value='1');">
+              <input matInput formControlName="intervalMinutes"
+                     (change)="onIntervalChange($index)" type="number" min="1" oninput="validity.valid||(value='1');">
             </mat-form-field>
             <span class="text-div">
               {{alarmsArray.at($index).controls['intervalMinutes'].value > 1 ? translate.instant('MINUTES') : translate.instant('MINUTE')}}
@@ -66,10 +67,10 @@
         <div class="field-cluster">
           <span class="text-div">{{'NOTE' | translate}}:</span>
           <mat-form-field>
-            <input matInput formControlName="description" [(ngModel)]="alarm.description" type="text">
+            <input matInput formControlName="description" type="text">
           </mat-form-field>
           <mat-form-field>
-            <select matNativeControl formControlName="type" [(ngModel)]="alarm.type">
+            <select matNativeControl formControlName="type">
               <option value="audio">{{'PLAY TONE' | translate}}</option>
               <option value="display">{{'DISPLAY' | translate}}</option>
             </select>

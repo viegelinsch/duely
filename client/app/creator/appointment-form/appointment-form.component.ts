@@ -10,7 +10,7 @@ import {
   wallDayNumber, wallDayNumberFromPicker, withWallDay, withWallTime
 } from '../../shared/wall-clock';
 import { Component, Input, OnChanges, ViewChild, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { RecurringSettingsComponent } from './recurring-settings/recurring-settings.component';
 import { AlarmSettingsComponent } from './alarm-settings/alarm-settings.component';
 import { AdvancedSettingsComponent } from './advanced-settings/advanced-settings.component';
@@ -31,7 +31,6 @@ import { AppointmentsService } from '../appointments.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FormsModule,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
@@ -62,8 +61,6 @@ export class AppointmentFormComponent implements OnChanges, OnInit, OnDestroy {
   private advancedValid = false;
   private alarmValid = false;
   private recurringValid = false;
-  startdate!: Date | null;
-  enddate!: Date | null;
   /** constructs an appointment form filled with standart values */
   constructor(
     private fb: FormBuilder, 
@@ -77,17 +74,34 @@ export class AppointmentFormComponent implements OnChanges, OnInit, OnDestroy {
  * when someone is typing it starts the validation
  */
   ngOnInit() {
-    // Set initial dates
-    this.startdate = this.appointment.start ? new Date(this.appointment.start) : null;
-    this.enddate = this.appointment.end ? new Date(this.appointment.end) : null;
-    
-    this.subscription.add(this.appointmentForm.valueChanges.subscribe(() => this.endValidation()));
+    // KL12: one explicit direction. The reactive control is the source for an
+    // edit, and every change is projected into the model the export reads
+    // before validity is republished, so the two can never drift.
+    this.subscription.add(this.appointmentForm.valueChanges.subscribe(() => {
+      this.projectForm();
+      this.endValidation();
+    }));
   }
 /**
  * destroys subcribtion
  */
   ngOnDestroy() {
     this.subscription.unsubscribe();
+  }
+/**
+ * Writes the text controls the user edited into the model.
+ *
+ * KL12: this replaces the former `[(ngModel)]` mirrors. Only controls without a
+ * dedicated listener are projected; the date and time controls keep their own
+ * listeners because they translate a picker day or a wall time, and projecting
+ * their raw control value would skip that conversion.
+ */
+  private projectForm(): void {
+    const controls = this.appointmentForm.controls;
+    this.appointment.summary = controls['summary'].value as string;
+    this.appointment.location = controls['location'].value as string | undefined;
+    this.appointment.description = controls['description'].value as string | undefined;
+    this.appointment.allDay = controls['allDay'].value === true;
   }
 /**
  * gets typed data, validats it with form properties
@@ -243,7 +257,10 @@ export class AppointmentFormComponent implements OnChanges, OnInit, OnDestroy {
     // later. Extending the cutoff from the end date was a silent model edit.
   }
   /** Keeps an all-day appointment at one included day and refreshes the view. */
-  onAllDayChange(): void {
+  onAllDayChange(event: Event): void {
+    // KL12: the checkbox itself is authoritative, so the result does not depend
+    // on whether this handler or the value accessor sees the DOM event first.
+    this.appointment.allDay = (event.target as HTMLInputElement).checked;
     if (this.appointment.allDay) {
       const start = this.appointment.start;
       if (this.appointment.end == null || this.appointment.end.getTime() <= start.getTime()) {
@@ -254,12 +271,11 @@ export class AppointmentFormComponent implements OnChanges, OnInit, OnDestroy {
     this.endValidation();
   }
   /**
-   * Rewrites both end-day views from the model, so the picker (ngModel) and the
-   * control always show the same day as the export contract reads.
+   * Rewrites the end-day control from the model, so the picker always shows the
+   * day the export contract reads.
    */
   private refreshEndDisplay(): void {
     const day = this.displayEndDay();
-    this.enddate = day;
     this.appointmentForm.get('end.date')!.setValue(day);
     if (this.appointment.end != null) {
       this.appointmentForm.get('end.time')!.setValue(formatWallDate(this.appointment.end, 'HH:mm'));
@@ -337,14 +353,19 @@ export class AppointmentFormComponent implements OnChanges, OnInit, OnDestroy {
   }
   /** checks for validity of input of time and date form */
   ngOnChanges(): void {
-    // The picker's own model is refreshed as well: an all-day appointment shows
-    // its last included day, one day before the exclusive model end (D6).
-    this.enddate = this.displayEndDay();
-    // This is to prevent 'ExpressionChangedAfterItHasBeenCheckedError'
+    // This is to prevent 'ExpressionChangedAfterItHasBeenCheckedError'.
+    // KL12: every control is hydrated from the model here, because the model is
+    // the only thing that survives a collapse/reopen of the form. The date
+    // controls carry picker days (a Date at the host's midnight): an all-day
+    // appointment shows its last included day, one day before the exclusive
+    // model end (D6), and the start date is converted the same way.
     this.appointmentForm.patchValue({
+      summary: this.appointment.summary,
+      location: this.appointment.location,
+      description: this.appointment.description,
       allDay: this.appointment.allDay,
       start: {
-        date: formatWallDate(this.appointment.start),
+        date: pickerDayFromModel(this.appointment.start),
         time: formatWallDate(this.appointment.start, 'HH:mm')
       },
       end: {

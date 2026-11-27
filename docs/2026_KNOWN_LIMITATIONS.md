@@ -22,13 +22,14 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              overrides (9acd8d4); full audit 14 -> 0, deb payload identical
          --- KL13 backend measured and (A) retain selected; KL14 closed with no remedy, KL15 one owner
              and one set of types, KL16 catalogue as a 1.44 MB lazy chunk; suite 336/336 -> 345/345
+         --- KL12 explicit projection: 35 dual form/model bindings removed; suite 345/345 -> 355/355
               |
               v
 NOW ------ nothing decided awaits acceptance
-         --- nothing: the holiday cascade closed 2026-11-27, so no task is decided-but-unaccepted
+         --- nothing: KL12 was committed with its record and the holiday cascade closed on 2026-11-27
               |
               v
-AHEAD ---- export      KL12 dual form/model binding
+AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
 (33 tasks) foundation  KL02 platform policy | KL04 image exposure
            currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
@@ -40,8 +41,9 @@ AHEAD ---- export      KL12 dual form/model binding
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
 what is decided but not yet accepted, and everything below it is proposed and unapproved. [KL11](#kl11)'s
 encoding, [KL13](#kl13)'s two halves and [KL05](#kl05)'s tooling remedies are accepted and committed,
-and so are KL11's COUNT/gap correction and the [KL14](#kl14-remedy)–[KL16](#kl16-impl) holiday cascade;
-nothing is currently decided-but-unaccepted, and no holiday task remains proposed.
+and so are KL11's COUNT/gap correction, the [KL14](#kl14-remedy)–[KL16](#kl16-impl) holiday cascade and
+[KL12](#kl12-impl)'s explicit projection (suite **355/355** on three hosts); nothing is currently
+decided-but-unaccepted, and no holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -308,6 +310,16 @@ explicitly provides zone-based change detection. Current parent-driven recurrenc
 are at `appointment-form.component.ts:185–186,226–227`; UNTIL model/control updates at `:218–219`;
 `ngAfterViewChecked()` calls `updateRepeatsBy()` at `recurring-settings.component.ts:168–169`.
 These locations supersede the older citations below; KL01 does not refactor notification ownership.
+
+**KL12 current classification (2026-11-27):** REPAIRED. All 35 `[(ngModel)]` mirrors are gone from
+the four creator-family templates and none of the four components imports `FormsModule`
+([record](#kl12-impl)). The reactive control is now the single source for an edit: one projection on
+`valueChanges` writes the model the export reads before validity is republished, and each form
+hydrates its controls from the model when it is created or rebuilt, because the creator destroys the
+form when a card collapses. Validation stayed on the controls, `untilDate` and the exclusion dates
+kept their own wall-clock converters, no signal/DI/zoneless migration was made, and `markForCheck()`
+was not moved into `updateRepeatsBy()` — so the UNTIL path no longer needs `NgModel._updateValue()`
+to notify the view, and the view-checked hook still only recomputes label strings.
 
 - **WHAT.** The creator-family forms still combine `formControlName` and `[(ngModel)]` across
   advanced, alarm, appointment and recurrence settings. For example,
@@ -5812,7 +5824,9 @@ cases, the emitted calendars and the independent existence answers), `gate-run-k
 
 <a id="kl12"></a>
 #### KL12 — Replace dual form/model binding with explicit synchronization
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06, relevant KL07 coverage and settled date contracts.
+- **Status:** DONE 2026-11-27 and committed with this record ([record](#kl12-impl)); the gated tree is
+  the committed tree (phase `p5`, 13/13). **Owner:** coordinator. **Needs:** KL06, relevant KL07
+  coverage and settled date contracts — satisfied.
 - **Sources:** (a.9); creator-family forms and wall-clock helpers.
 - **Decision gate:** Present scoped reactive-form source-of-truth/projection alternatives; ask about validation ownership or broader signals. No automatic signals/DI/zoneless migration.
 - **Scope:** Replace load-bearing dual binding with explicit model updates, validation, subscriptions/lifecycle cleanup and current-version notifications. Recheck old OnPush assumptions against current ChangeDetectionStrategy.Eager usage. Avoid repeated dirtying from view-checked hooks.
@@ -6164,6 +6178,111 @@ reported rather than one being substituted for the other.
 - **Evidence:** `.git/duely-batch-20261127/kl14-16/` — `gate-run-kl14-16.mjs` with `p7`/`p8`,
   `bytes-run.sh` with `p9-bytes.txt`/`p9-gzip.txt`, `owner-probe.sh` with `p9b-*`, and `chunk-copy.sh`
   with the emitted `p9c-chunk-*.txt` files.
+
+<a id="kl12-impl"></a>
+#### KL12 — One explicit direction for every creator form (2026-11-27)
+
+- **Status:** DONE 2026-11-27 and committed with this record; the gated tree is the committed tree
+  (phase `p5`, 13/13). **Owner:** coordinator.
+- **Authorization:** 2026-11-27 — "Create a new provisioning window and then continue with KL12.
+  Commit your results afterwards." The provisioning window was part of the instruction because every
+  gate runs in Docker and the batch's previous packager image had been deleted when the holiday
+  cascade closed.
+- **Decision taken (the entry's gate):** the Scope sentence itself names the architecture — explicit
+  model updates, validation, subscription/lifecycle cleanup and current-version notifications, and
+  explicitly no automatic signals/DI/zoneless migration — so the alternatives are recorded below as
+  compared and rejected rather than put to the user as an open choice. Validation ownership was not
+  changed, which is the other question the gate reserved for the user.
+- **Provisioning, and why it was needed.** `duely-kl12-gates:20261127` is `node:26-slim` plus one
+  `npm ci` of HEAD's `package.json` and `package-lock.json` copied read-only into `/app`; that install
+  is the only network-reaching step in this task. The image ships node 26.13.1, npm 11.20.0, tzdata
+  2026e, `eslint` 10.15.0 and `typescript-eslint` 8.73.0, `npm ls --all` exits 0 with the same 191
+  pre-existing optional rows, and it was committed as `sha256:470fbd66…`, 1,308,170,093 B. Every later
+  phase ran with `--network none --pull never` against a read-only `/workspace`.
+
+**Compared and rejected**
+
+| Alternative | What it would have changed | Result |
+| --- | --- | --- |
+| Keep the dual bindings and add one `markForCheck()` for the UNTIL path | nothing but the deprecated binding | Rejected: it keeps all 35 mirrors and leaves the model as a second source of truth, which is the (a.9) defect itself |
+| Signals, zoneless, or DI-driven reactivity | the change-detection model for the whole app | Rejected by the entry's Scope sentence; it is a platform decision, not this task's |
+| Move validation into the model and project into the form | which side owns validity | Rejected: every consumer already reads `appointment.valid`, validators already live on the controls, and the gate reserved this question for the user |
+| Two-way `valueChanges` synchronization per control | both directions keep overwriting each other | Rejected: a feedback loop, and re-deriving a picker day from its own projection loses the wall-clock conversion |
+| **Form control as the source for an edit, one projection into the model, hydration on create/rebuild** | — | **Chosen.** It removes the deprecated binding, keeps validators where they are, and makes the export read a value that was just written instead of a mirror |
+
+**Product change**
+
+- **35 `[(ngModel)]` mirrors removed** across the four creator-family templates — appointment 6,
+  advanced 2, alarm 6, recurrence 21 — and `FormsModule` is no longer imported (or listed in `imports`)
+  by any of the four components. Both `startdate`/`enddate` fields are deleted: they existed only as
+  mirror targets, and `start.date` had been receiving a formatted **string** where the datepicker needs
+  a `Date` at the host's midnight.
+- **`AppointmentFormComponent`** projects `summary`/`location`/`description`/`allDay` on
+  `valueChanges`, reads the checkbox from the DOM event itself (`onAllDayChange(event)`, so the result
+  does not depend on listener order), and hydrates every control in `ngOnChanges` with
+  `pickerDayFromModel()` and the all-day-aware `displayEndDay()`. Date and time controls keep their own
+  listeners, because projecting their raw values would skip the wall-clock conversion.
+- **`RecurringSettingsComponent`** projects the scalar settings and each exclusion row, but
+  deliberately **not** `untilDate` or an exclusion `date`: the model stores `'YYYY-MM-DD'` strings there
+  while the controls hold picker days, and each keeps its own converter. `showStates()`/`showRegions()`
+  now write the select's control (writing the model left the select blank), `addExclusion()` re-selects a
+  stored state/region after the option list is refreshed (`selectStoredOption()`), and
+  `removeExclusion()` rebuilds the array so later rows keep pointing at the exclusion they edit.
+- **A rebuild is one unit.** `ngOnChanges` used to build the exclusion rows before hydrating the
+  scalars; with projection live, that first `setControl()` emitted a value change that would have
+  written the still-default controls back into the model and erased the saved settings on every reopen.
+  `rebuildControls()` now hydrates both halves behind a `hydrating` flag that suppresses the projection
+  for the duration, and only for the duration.
+- **`AlarmSettingsComponent`** projects each row through its own group subscription, so `triggerDelay`,
+  `triggerUnit`, `repeat`, `intervalMinutes`, `description` and `type` are written from the row the user
+  edited. `onTriggerChange()`/`onIntervalChange()` project the row *before* deriving the stored trigger
+  or seconds, and both the derivation and the removal rebuild the array. Row subscriptions moved into
+  one `Subscription` that is replaced together with the array instead of accumulating in an array that
+  was never cleared.
+- **A stored interval survives an unrelated edit.** The row was seeded with
+  `alarm.interval ? alarm.interval / 60 : 1`; under projection the first edit of *any* field would then
+  have written `1` over a stored `intervalMinutes` that had no `interval` beside it. The seed is now
+  `alarm.intervalMinutes ?? (alarm.interval ? alarm.interval / 60 : 1)`.
+- **`AdvancedSettingsComponent`** hydrates both selects in `ngOnChanges` and reads the controls in
+  `updateAppointment()` before writing `status`/`timezone`/`floating` into the model.
+- **Validation and change detection unchanged.** Validators stay on the reactive controls,
+  `appointment.valid` is still published by the same listeners (including KL08 D6's all-day rule), the
+  components stay OnPush, and no `markForCheck()` was added inside `updateRepeatsBy()` — so the (a.9)
+  safeguard against repeated dirtying from `ngAfterViewChecked()` is preserved rather than relaxed.
+
+**Errors found and fixed during the gates (recorded, not hidden)**
+
+- Phase `p1`: one `TS2533` because `this.fb.group({…})` inferred a strongly typed group whose indexed
+  control was `number | undefined`; `const group: FormGroup` restores the indexed access. The same run
+  produced 21 `@typescript-eslint/no-unsafe-assignment` errors, one per projection read, because
+  `AbstractControl.value` is `any`; each read now carries an explicit cast.
+- Phase `p2`: the spec compiler rejected `component.enddate` in the recurrence spec, which is what
+  removing that mirror means; the assertions moved to the `untilDate` control.
+- Phase `p3`: a new alarm spec addressed a row with `[formGroupName="0"]`, but `[formGroupName]` is a
+  property binding and adds no DOM attribute — the row must be reached through its rendered card. The
+  same run expected a 1-hour trigger for a row whose delay was 15 hours.
+
+**Exit evidence**
+
+- **Structural:** 35 mirrors removed, no `ngModel` left in the four templates (only comments mention
+  it), no bare `FormsModule` in the four components. `settings.component.ts` still lists
+  `FormsModule`; that file is outside this entry's scope and is left for KL34/KL35.
+- **Behavioural:** focused **200/200** on 10 files → **218/218** on 11 files, suite **345/345** →
+  **355/355** on 24 files, each on UTC, Europe/Berlin and America/Los_Angeles. The new coverage is a
+  projection test, a hydration-on-rebuild test and an exclusion-row alignment test for the recurrence
+  form, a text/all-day projection test and a rebuilt-view hydration test for the appointment form, and
+  six alarm-row tests (projection through a real rendered input, trigger derivation, the stored
+  interval, remove-then-edit alignment, one row per alarm, and the add path).
+- **The symptom the entry was filed for:** the runtime warning "It looks like you're using ngModel on
+  the same form field as formControlName" occurred **5** times per focused run at baseline and **0**
+  times in the final phase.
+- **Gates:** tsc 4/4 projects, `eslint` unchanged at 7 problems (0 errors, the same four
+  `RouterTestingModule`, one `provideAnimationsAsync`, two `saveAs` identities), both builds green.
+- **Not claimed:** no browser, E2E or desktop run; [KL36](#kl36) still owns visual/interaction
+  coverage.
+- **Evidence:** `.git/duely-batch-20261127/kl12/` — `provision.sh` with `provision-*.txt`,
+  `gate-run-kl12.mjs` with the `b0` and `p1`–`p5` logs, summaries and run records, and
+  `p5-structure.txt` for the structural check.
 
 <a id="kl14"></a>
 #### KL14 — Implement and verify the approved production holiday-chain remedy
