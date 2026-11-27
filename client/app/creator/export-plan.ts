@@ -13,6 +13,10 @@
  * - D14: corrections require complete finite coverage. The retained collision
  *   engine only scans to 2080 when no UNTIL is present, so a COUNT-ending series
  *   whose bound crosses that date is refused instead of exported partially.
+ * - KL11: a start inside a spring-forward gap has no wall time to publish, so the
+ *   plan reports it. The written digits keep their §3.3.5 meaning (offset before
+ *   the gap), which is the instant the model stores; only the clock reading a
+ *   consumer displays can differ.
  *
  * The module is pure: it validates and normalizes, it does not build an iCalendar
  * and it does not mutate the appointment.
@@ -21,7 +25,7 @@
 import { TZDate } from '@date-fns/tz';
 import type { Appointment } from './appointment';
 import type { RecurringSettings } from './recurring-settings';
-import { formatWallDate, wallDateFromParts } from '../shared/wall-clock';
+import { formatWallDate, instantOfWall, wallDateFromParts, zoneWallDateTimeText } from '../shared/wall-clock';
 
 const DAY = 86400000;
 /** Mandatory fallback when no event timezone was selected. */
@@ -58,7 +62,8 @@ export type ExportNoticeCode =
   | 'INCLUSIVE_UNTIL'
   | 'DEFAULT_TIMEZONE'
   | 'SELECTOR_REWRITTEN'
-  | 'WEEKDAY_ADDED';
+  | 'WEEKDAY_ADDED'
+  | 'NONEXISTENT_START';
 
 /** A blocking condition reported with the appointment index it belongs to. */
 export interface ExportIssue {
@@ -192,6 +197,22 @@ function resolveZone(event: Appointment): {floating: boolean; timezone?: string;
   return {floating: false, timezone: event.timezone, defaulted: false};
 }
 
+/**
+ * True when the wall clock of `value` occurs in `timezone`.
+ *
+ * KL11: a spring-forward change deletes a clock interval, so a start inside it
+ * has no wall time to publish. Reading the value back through its own zone is
+ * the whole test: `instantOfWall` resolves a deleted time with the offset before
+ * the gap, exactly as RFC 5545 §3.3.5 tells a consumer to read the written
+ * digits, so the instant survives while the clock reading does not. A repeated
+ * hour on the fall-back day resolves to its first occurrence (§3.3.5 again) and
+ * therefore counts as existing.
+ */
+function wallTimeExists(timezone: string, value: Date): boolean {
+  return zoneWallDateTimeText(timezone, instantOfWall(timezone, value)) ===
+    formatWallDate(value, "yyyyMMdd'T'HHmmss");
+}
+
 /** Position of `date` inside its own month's weekday or workday group. */
 function groupPosition(date: Date, codes: readonly string[], fromEnd: boolean): number {
   const length = lastDayOfMonth(date);
@@ -288,6 +309,9 @@ function prepareEvent(index: number, event: Appointment, issues: ExportIssue[],
   const hasUserDates = exclusions.some(exclusion => exclusion.type === 'date');
   const startLabel = formatWallDate(start);
   const startDay = dayNumber(startLabel);
+  if (!allDay && !zone.floating && !wallTimeExists(zone.timezone!, start)) {
+    notices.push({code: 'NONEXISTENT_START', appointment: index, detail: zone.timezone});
+  }
 
   let until: string | Date | undefined;
   let untilLabel: string | undefined;

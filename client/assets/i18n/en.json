@@ -144,5 +144,6 @@
   "EXPORT NOTICE INCLUSIVE_UNTIL": "The final day {{detail}} is included.",
   "EXPORT NOTICE DEFAULT_TIMEZONE": "No time zone was selected; {{detail}} is used.",
   "EXPORT NOTICE SELECTOR_REWRITTEN": "The pattern {{detail}} is not possible with this start day and was replaced by the plain day rule.",
-  "EXPORT NOTICE WEEKDAY_ADDED": "The start weekday {{detail}} was added to the weekly days."
+  "EXPORT NOTICE WEEKDAY_ADDED": "The start weekday {{detail}} was added to the weekly days.",
+  "EXPORT NOTICE NONEXISTENT_START": "This start time does not exist in {{detail}} on that day because of the daylight-saving change. The entry keeps the instant Duely stores, but other calendars may show a different clock time or skip it."
 }

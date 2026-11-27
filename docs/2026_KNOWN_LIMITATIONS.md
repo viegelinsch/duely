@@ -14,6 +14,8 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL09 collision contract (+R1) | KL10 UNTIL/all-day/horizon | KL11 VTIMEZONE encoding
              committed e265604 (30 files), 6d38cba (3 files) and 911711b (5 files);
              suite 314/314 -> 328/328 on three hosts
+         --- KL11 COUNT/gap correction: a start the zone never shows is reported, no emitted byte
+             changed; committed 2026-11-27 (5 files); suite 328/328 -> 336/336 on three hosts
          --- KL13 security half: three holiday findings, withdrawn advisory, chain retained
              accepted and committed 2026-11-27 as d75188a (1 file)
          --- KL05 tooling: lint pair to 10.15.0/8.73.0 (13db3fd), then two scoped packager
@@ -21,12 +23,11 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
               |
               v
 NOW ------ nothing decided awaits acceptance
-         --- KL11 COUNT/gap corrections and KL13's backend half stay proposed and unapproved
+         --- KL13's backend half stays proposed and unapproved
               |
               v
-AHEAD ---- export      KL11 COUNT/gap corrections (RECURRENCE-ID dormant: no code path)
-(33 tasks) forms       KL12 dual form/model binding
-           foundation  KL02 platform policy | KL04 image exposure
+AHEAD ---- export      KL12 dual form/model binding
+(33 tasks) foundation  KL02 platform policy | KL04 image exposure
            holiday     KL13 backend half (proposed) -> KL14 -> KL15 -> KL16
            currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
@@ -37,9 +38,9 @@ AHEAD ---- export      KL11 COUNT/gap corrections (RECURRENCE-ID dormant: no cod
 
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
 what is decided but not yet accepted, and everything below it is proposed and unapproved. [KL11](#kl11)'s
-encoding, [KL13](#kl13)'s security half and [KL05](#kl05)'s tooling remedies are accepted and committed;
-nothing is currently decided-but-unaccepted, and KL11's COUNT/gap corrections and KL13's holiday backend
-remain proposed.
+encoding, [KL13](#kl13)'s security half and [KL05](#kl05)'s tooling remedies are accepted and committed,
+and so is KL11's COUNT/gap correction; nothing is currently decided-but-unaccepted, and only KL13's
+holiday backend remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -58,7 +59,8 @@ its original six-diagnostic inventory is retained as history. The separately app
 [KL09-B1](#kl09-b1) and [KL11-A1](#kl11-a1) are accepted. KL11's production encoding and
 VTIMEZONE source were blocked under the retained named-zone direction; the source study then selected
 runtime ICU, and the encoding was accepted and committed on 2026-11-27 as `911711b`. Its COUNT/gap
-corrections stay open.
+corrections were then applied and committed the same day ([record](#kl11-corrections)), so KL11 is DONE;
+only the dormant detached-exception item remains, with no code path to attach to.
 [KL09-B2](#kl09-b2) is accepted as a standalone complete finite occurrence/collision plan.
 [KL10-B1](#kl10-b1) is verified and accepted. It wires that plan boundary into the creator
 preflight/public generator and into the recurrence, all-day and time-zone forms. Acceptance endorses the
@@ -86,8 +88,9 @@ and added six guards; it is **accepted**, and its two client files plus this tex
 2026-11-27 as a three-file checkpoint, snapshot-verified as phase `c1`, no push.
 [KL11](#kl11)'s production encoding followed on 2026-11-27 — a span-scoped ICU VTIMEZONE plus a
 resolve-back guard ([record](#kl11-impl)) — and is **accepted**; its five files were committed the same
-day as `911711b`, snapshot-verified as phase `c2`, no push. The COUNT/gap corrections and detached
-exceptions stay open.
+day as `911711b`, snapshot-verified as phase `c2`, no push. Its COUNT/gap correction followed the same
+day ([record](#kl11-corrections)) with every emitted byte unchanged; only the detached-exception item
+stays dormant, because no code path writes a `RECURRENCE-ID`.
 [KL13](#kl13)'s security-only half was then assessed on 2026-11-27 ([record](#kl13-security)): the three
 holiday findings' advisory is withdrawn, the audited lock is byte-identical to the shipped lock, and the
 recommendation is to retain the chain unchanged. It was **accepted** and committed the same day as
@@ -5655,7 +5658,7 @@ the TZID from a series or by rewriting a one-off whose RFC reading is already co
 | --- | --- |
 | Span-scoped table and its anchor | Implemented; the window follows the series, not a fixed horizon |
 | Owned fold rule | Closed by proof (see above); a non-conforming consumer remains the residual risk |
-| Owned COUNT/gap corrections | **Still open.** `COUNT` is passed through unchanged, so RFC 5545 §3.3.10's "ignore a nonexistent instance without consuming COUNT" stays consumer-owned; correcting it needs series splitting, which no approved code path performs |
+| Owned COUNT/gap corrections | **Closed 2026-11-27** by [the corrections record](#kl11-corrections). The decidable case — a start the zone never shows — is now reported as `NONEXISTENT_START`; the later-instance case stays consumer-owned, priced and documented, and no emitted byte changed |
 | Local `RECURRENCE-ID` | **No code path.** The writer emits no detached exception (no `recurrenceId` anywhere in `client/app`), so §3.8.4.4 has nothing to carry; it becomes live only if exceptions are added |
 | UTC endpoint formatting | `DTSTAMP`, `UNTIL` and absolute `TRIGGER` stay UTC; `DTSTART`/`DTEND` stay local by design and now resolve through the published table |
 
@@ -5683,12 +5686,92 @@ committed tree. The previously shipped state was 314/314 on 22 files.
 Accepted on 2026-11-27 ("I accept this encoding. Please commit this change set.") and committed as
 `911711b` together with this text, under the commit contract. The remaining KL11 items are corrections
 against a code path that does not exist yet (detached exceptions, series splitting) and each needs its own
-approval. Next gate: [KL13](#kl13)'s security-only assessment, which does not depend on this work.
+approval; they were then taken up as [the corrections record](#kl11-corrections). Next gate:
+[KL13](#kl13)'s security-only assessment, which does not depend on this work.
+
+<a id="kl11-corrections"></a>
+#### KL11 corrections — the gap boundary, measured and reported (2026-11-27)
+
+- **Status:** APPLIED 2026-11-27 in the same change set that carries this record; phase `p6` is 13/13.
+  Item 1 is reported where it is decidable and documented where it is not; item 2 stays dormant by
+  construction. KL11 is DONE. **Owner:** coordinator.
+- **Authorization:** 2026-11-27 — "As well I approve that you work on KL11 second and commit your
+  results."
+- **Change:** one notice code and nothing else. `export-plan.ts` now asks whether the chosen start wall
+  time occurs in the chosen zone; when a spring-forward change deletes it, the plan reports
+  `NONEXISTENT_START` with the zone as detail, in both locales, and the creator's export-notices card shows
+  it. No emitted value changed: DTSTART, RRULE, COUNT, UNTIL, EXDATE and VTIMEZONE are byte-identical for
+  every calendar that has no deleted start.
+
+**What was measured first**
+
+Probe `probe-gap.mjs`, offline in the retained image, exporting through the shipped service with stub
+collaborators and judging existence with `Intl` alone — not with the app's own helpers.
+
+| Case | Emitted | The zone at that wall time |
+| --- | --- | --- |
+| 28 March 02:30 Berlin, COUNT 3 (gap is the second instance) | `DTSTART;TZID=Europe/Berlin:20260328T023000`, `RRULE:FREQ=DAILY;COUNT=3;INTERVAL=1`, VTIMEZONE with observances at 26 March 01:00 and 29 March 02:00 | 28th and 30th exist; the 29th does not — its value resolves to 01:30Z, which the zone reads as 03:30 |
+| 29 March 02:30 Berlin, COUNT 2 (the start itself is in the gap) | `DTSTART;TZID=Europe/Berlin:20260329T023000`, `COUNT=2` | the digits name a wall time the zone never shows |
+| 28 March 09:00 Berlin, COUNT 3 (control) | unchanged shape | all three exist |
+
+**Item 1 — an instance inside a gap**
+
+The start is decidable, so it is reported. RFC 5545 §3.3.5 defines a deleted local time as the offset
+before the gap, which is what `instantOfWall` already does and what a consumer does with the written
+digits: the instant survives, the clock reading does not. That is a notice rather than a block, because
+nothing in the file is invalid — but until this change the user was told nothing.
+
+A *later* instance in the gap is a different question, and it is not decidable from the file. §3.3.10 says
+such an instance MUST be ignored and MUST NOT be counted, and the two readings of "not counted" disagree:
+reading A ends the series one occurrence early, reading B keeps expanding until `COUNT` valid occurrences
+exist. One VEVENT cannot tell a consumer which reading to use, and the representations that would settle it
+are not legal — RFC 5545 allows one `RRULE` per VEVENT (multiple `RRULE` was removed after 2445), and a
+second VEVENT with the same UID and no `RECURRENCE-ID` is undefined. The candidates therefore were:
+
+| Candidate | What it would emit | Verdict |
+| --- | --- | --- |
+| Compensated COUNT (raise COUNT by the deleted instances inside the set) | `COUNT=4` for the case above | Not applied: it moves the series' end under reading A and over-delivers under reading B, it needs the nominal set materialized per event, and it changes emitted bytes — its own approval and its own evidence |
+| Expand to one VEVENT per occurrence | N events, no `RRULE` | Rejected: loses the series and multiplies the payload |
+| Split the series into several VEVENTs | not expressible under one UID | Not a candidate |
+| Keep `COUNT` unchanged, report the decidable case, document the rest | the table above plus one notice | **Applied** |
+
+**Item 2 — local `RECURRENCE-ID` stays dormant.** Nothing in `client/app` writes a detached exception, so
+§3.8.4.4 has nothing to carry. It becomes live only if a feature adds exceptions.
+
+**Guards.** Eight plan specs, on three hosts: the deleted start is reported with its zone and appointment
+index; the same wall time one day earlier and one day later is quiet; the repeated hour of the fall-back
+day is quiet (it exists twice and §3.3.5 takes the first); a normal start, a floating appointment and an
+all-day appointment are quiet; and a second zone reports on its own change day (`America/New_York`,
+2026-03-08).
+
+**Gates — phase `p6`, in `duely-kl05-packager:20261127` with `--network none --pull never`**
+
+| Gate | Result |
+| --- | --- |
+| four `tsc -p … --noEmit` projects | exit 0 |
+| `eslint .` | exit 0, `7 problems (0 errors, 7 warnings)` — the accepted baseline |
+| `build.mjs --mode development` / `--mode production` | exit 0 / exit 0 |
+| focused five specs, UTC / Berlin / Los Angeles | 118/118, 118/118, 118/118 |
+| plan spec, UTC / Berlin / Los Angeles (phase `p5`) | 41/41, 41/41, 41/41 |
+| full suite, UTC / Berlin / Los Angeles | **336/336** (23 files) each — the eight new guards included |
+
+**Residual risk.** A consumer that reads §3.3.10 the other way still resolves the case-and-a-half above
+differently from the app; that is the documented boundary, not a defect this record hides. The notice
+covers the start only.
+
+**Revisit trigger:** a consumer report of a series ending early, an imported calendar that must round-trip
+a gap case, or a feature that introduces detached exceptions — the first two select the compensated-COUNT
+candidate, the third activates item 2.
+
+**Evidence.** `.git/duely-batch-20261127/kl11-gap/` — `probe-gap.mjs` and `probe-gap.out.txt` (the three
+cases, the emitted calendars and the independent existence answers), `gate-run-kl11.mjs` with the `p4`,
+`p5` and `p6` logs, summaries and run records.
 
 <a id="kl11"></a>
 #### KL11 — Decide and implement named-zone export self-containment
-- **Status:** ACCEPTED 2026-11-27, committed as `911711b` ([record](#kl11-impl)). **Owner:** coordinator.
-  **Needs:** applicable KL08–KL10 contracts.
+- **Status:** DONE 2026-11-27. The encoding was accepted and committed as `911711b` ([record](#kl11-impl));
+  both correction items landed the same day ([record](#kl11-corrections)) without changing an emitted byte.
+  **Owner:** coordinator. **Needs:** applicable KL08–KL10 contracts.
 - **Sources:** (i.12.2); appointments.service.ts and timezone/download guards.
 - **Decision gate:** Compare VTIMEZONE, an approved alternative export policy, or documented consumer dependency. Ask which payloads/consumers and range/horizon matter; assess maintenance, licences and payload before selecting generator dependencies.
 - **Scope:** Implement only the selected self-containment/export policy. Do not substitute a UTC recurring rule that changes local recurrence across DST; explicitly record unguaranteed infinite-range behavior.

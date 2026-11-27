@@ -310,3 +310,56 @@ describe('KL10-B1 complete decision, never a prefix', () => {
     expect(error.message).toContain('3: RESOURCE_LIMIT');
   });
 });
+
+/**
+ * KL11: a start inside a spring-forward gap has no wall time to publish.
+ *
+ * The export still succeeds, because RFC 5545 §3.3.5 defines what the written
+ * digits mean for a deleted local time (offset before the gap) and that is the
+ * instant the model stores. What the user does not get today is any hint that
+ * the clock time they picked is not the clock time a consumer will show, so the
+ * plan reports it instead of staying silent.
+ */
+describe('KL11 nonexistent local start', () => {
+  const springForward = {start: wall('2026-03-29', 2, 30), end: wall('2026-03-29', 3, 30)};
+
+  it('reports a start the zone skips on the spring-forward day', () => {
+    const plan = only(springForward);
+    expect(plan.ok).toBe(true);
+    expect(plan.notices).toEqual([{code: 'NONEXISTENT_START', appointment: 0, detail: 'Europe/Berlin'}]);
+  });
+
+  it('stays quiet one day before and one day after the same wall time', () => {
+    expect(notices(only({start: wall('2026-03-28', 2, 30), end: wall('2026-03-28', 3, 30)}))).toEqual([]);
+    expect(notices(only({start: wall('2026-03-30', 2, 30), end: wall('2026-03-30', 3, 30)}))).toEqual([]);
+  });
+
+  it('stays quiet for the repeated hour of the fall-back day, which exists twice', () => {
+    expect(notices(only({start: wall('2026-10-25', 2, 30), end: wall('2026-10-25', 3, 30)}))).toEqual([]);
+  });
+
+  it('stays quiet for a normal start, so the notice is not a blanket one', () => {
+    expect(notices(only({start: wall('2026-03-29', 9, 0), end: wall('2026-03-29', 10, 0)}))).toEqual([]);
+  });
+
+  it('stays quiet for a floating appointment, which has no zone to delete the time', () => {
+    expect(notices(only({...springForward, timezone: undefined, floating: true}))).toEqual([]);
+  });
+
+  it('stays quiet for an all-day appointment, whose start is a DATE', () => {
+    expect(notices(only({allDay: true, start: wall('2026-03-29'), end: wall('2026-03-30')}))).toEqual([]);
+  });
+
+  it('reports a deleted start in another zone on that zone\'s own change day', () => {
+    // America/New_York springs forward on 2026-03-08 at 02:00 local.
+    const plan = only({timezone: 'America/New_York', start: wall('2026-03-08', 2, 30),
+      end: wall('2026-03-08', 3, 30)});
+    expect(plan.notices).toEqual([{code: 'NONEXISTENT_START', appointment: 0, detail: 'America/New_York'}]);
+  });
+
+  it('numbers the notice with the appointment it belongs to', () => {
+    const plan = prepareExport([event({start: wall('2026-03-28', 9, 0), end: wall('2026-03-28', 10, 0)}),
+      event(springForward)]);
+    expect(plan.notices).toEqual([{code: 'NONEXISTENT_START', appointment: 1, detail: 'Europe/Berlin'}]);
+  });
+});
