@@ -98,7 +98,7 @@ function restoreWallClock(calendar: ICalCalendar): string {
       output.push(line);
       continue;
     }
-    if (block < 0 || !/^(DTSTART|DTEND|EXDATE|TRIGGER)/.test(line)) {
+    if (block < 0 || !/^(DTSTART|DTEND|EXDATE|TRIGGER|RRULE)/.test(line)) {
       output.push(line);
       continue;
     }
@@ -131,10 +131,29 @@ function restoreWallClock(calendar: ICalCalendar): string {
   return output.join(eol);
 }
 
+/**
+ * RFC 5545 §3.3.10 requires UNTIL to carry the same value type as DTSTART.
+ *
+ * An all-day series has a DATE DTSTART, and the plan hands the generator the
+ * model's inclusive day label, but generator 11 writes the last included day as
+ * a midnight DATE-TIME: `UNTIL=20320229T000000Z` for a named series and
+ * `UNTIL=20320229T000000` for a floating one (measured). Dropping that midnight
+ * keeps the same last included day and makes the value a DATE. Only this exact
+ * generated shape is rewritten; a COUNT series has no UNTIL and is untouched.
+ */
+function dateValuedUntil(line: string): string {
+  return line.replace(/UNTIL=(\d{8})T000000Z?/g, 'UNTIL=$1');
+}
+
 /** One property line of one event, in Duely's wall clock. */
 function rewriteEventLine(line: string, calendar: ICalCalendar, event: ICalEvent | undefined): string {
   if (event === undefined) {
     return line;
+  }
+  const allDay = event.allDay();
+  // Before the zone checks: a floating all-day series has no zone either.
+  if (line.startsWith('RRULE')) {
+    return allDay ? dateValuedUntil(line) : line;
   }
   // The generator falls back to the calendar-level zone when the event has none.
   const zone = event.timezone() ?? calendar.timezone();
@@ -142,7 +161,6 @@ function rewriteEventLine(line: string, calendar: ICalCalendar, event: ICalEvent
     // A zone-free value already takes the generator's UTC branch.
     return line;
   }
-  const allDay = event.allDay();
   const start = asDate(event.start());
   const storedEnd = event.end();
   const end = storedEnd === null || storedEnd === undefined ? null : asDate(storedEnd);

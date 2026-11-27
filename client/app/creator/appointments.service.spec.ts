@@ -253,6 +253,63 @@ describe('AppointmentsService public regression guards', () => {
         expect(service.getCollisions()).toEqual([]);
     });
 
+    it('keeps a leap-day final day as the end of that day in the event zone', () => {
+        const parsed = rule(lines(appointment({timezone: 'Europe/Berlin', floating: false},
+            {frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-02-29'})));
+        // 23:59:59 CET on the leap day is 22:59:59Z. 2033 has no February 29, so
+        // a day count that ignores the leap year either loses this day or shifts
+        // the cutoff; the instant proves it did neither.
+        expect(parsed.UNTIL).toBe('20320229T225959Z');
+    });
+
+    it('keeps a final day that is a DST fold as the end of that day', () => {
+        const parsed = rule(lines(appointment({timezone: 'Europe/Berlin', floating: false},
+            {frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-10-31'})));
+        // Berlin returns to CET (+01:00) at 03:00 on 2032-10-31, so 23:59:59
+        // local is 22:59:59Z — an hour later than the pre-fold offset (+02:00)
+        // would place the same wall time.
+        expect(parsed.UNTIL).toBe('20321031T225959Z');
+    });
+
+    it('keeps the wall digits of a start inside the spring-forward gap', () => {
+        const result = lines(appointment({start: new Date('2032-03-28T02:30:00Z'),
+            end: new Date('2032-03-28T03:30:00Z'), timezone: 'Europe/Berlin', floating: false},
+            {frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-03-29'}));
+        // D1 keeps the model's wall components, so the nonexistent 02:30 stays
+        // the event's wall text with its TZID (the consumer resolves it), while
+        // the final day is the 29th's real end of day in CEST.
+        expect(result).toContain('DTSTART;TZID=Europe/Berlin:20320328T023000');
+        expect(rule(result).UNTIL).toBe('20320329T215959Z');
+    });
+
+    it('does not invent a February day for a yearly series seeded on 2032-02-29', () => {
+        const result = lines(appointment({start: new Date('2032-02-29T09:00:00Z'),
+            end: new Date('2032-02-29T10:00:00Z'), timezone: 'Europe/Berlin', floating: false},
+            {frequency: 'YEARLY', ends: 'COUNT', count: 3, repByYearly: 'DAYMONTHYEAR'}));
+        const parsed = rule(result);
+        expect(result).toContain('DTSTART;TZID=Europe/Berlin:20320229T090000');
+        expect(parsed.FREQ).toBe('YEARLY');
+        expect(parsed.COUNT).toBe('3');
+        // The day comes from DTSTART, so no BYMONTHDAY can pin 28 or 1: only
+        // leap years produce an instance and COUNT spans 2032, 2036 and 2040.
+        expect(parsed.BYMONTH).toBe('2');
+        expect(parsed.BYMONTHDAY).toBeUndefined();
+    });
+
+    it('writes an all-day final day as a DATE UNTIL, matching DTSTART (RFC 5545 3.3.10)', () => {
+        const parsed = rule(lines(appointment({allDay: true, timezone: 'Europe/Berlin', floating: false,
+            start: new Date('2032-02-27T00:00:00Z'), end: new Date('2032-02-28T00:00:00Z')},
+            {frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-02-29'})));
+        expect(parsed.UNTIL).toBe('20320229');
+    });
+
+    it('writes the same DATE UNTIL for a floating all-day series', () => {
+        const parsed = rule(lines(appointment({allDay: true, timezone: undefined, floating: true,
+            start: new Date('2032-02-27T00:00:00Z'), end: new Date('2032-02-28T00:00:00Z')},
+            {frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-02-29'})));
+        expect(parsed.UNTIL).toBe('20320229');
+    });
+
     it('intended guard: exports both explicit exclusions and their public date/reason collisions', () => {
         const result = lines(appointment({}, {frequency: 'DAILY', ends: 'UNTIL', untilDate: '2032-02-10', exclusions: [
             {type: 'date', date: '2032-02-08'}, {type: 'date', date: '2032-02-09'}

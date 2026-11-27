@@ -37,6 +37,10 @@ defects; [KL09-R1](#kl09-r1) repaired them, and the task is **accepted** for the
 accepted chain — KL09-B1/B2, KL10-B1/B2, KL09 and KL09-R1 — was then committed on 2026-11-27 as one
 30-file checkpoint under "Please commit the KL09/KL09-R1 change set", snapshot-verified as phase `c1`;
 no push.
+[KL10](#kl10) then audited its own eight exit items against that shipped tree, repaired the RFC 5545
+§3.3.10 defect the audit surfaced — an all-day `UNTIL` written as a midnight DATE-TIME instead of a DATE —
+and added six guards; it is **accepted**, and its two client files plus this text were committed on
+2026-11-27 as a three-file checkpoint, snapshot-verified as phase `c1`, no push.
 The RFC archive is under `docs/rfc/`.
 All 11 App tests pass under original Eager and final OnPush; all 14 accepted Creator tests also pass.
 Last measured lint is 0 errors/7 unchanged warnings — the same deprecation identities the register already
@@ -5035,17 +5039,74 @@ in [KL09](#kl09): the 30-file snapshot, verified as phase `c1`, no push.
 
 <a id="kl10"></a>
 #### KL10 — Implement approved UNTIL, all-day and horizon behavior
-- **Status:** PROPOSED; its previously open clause — the collision/EXDATE **day** boundary shared with KL09 —
-  is now implemented and measured with [KL09](#kl09) and awaits acceptance there. **Owner:** coordinator.
-  **Needs:** corresponding KL08 choices; KL09 where shared boundaries require it. D5/D15, D6, D13, D14,
-  D3/D16 and the horizon notice are implemented and accepted under KL10-B1/B2; UNTIL/all-day serialization
-  is verified.
+- **Status:** IMPLEMENTED, measured and **ACCEPTED 2026-11-27**; the measurement is
+  [below](#kl10-measured), and the acceptance covers the two client files and this register text it gated.
+  Its shared clause — the collision/EXDATE **day** boundary — is implemented, measured and accepted with
+  [KL09](#kl09). **Owner:** coordinator. **Needs:** corresponding KL08 choices; KL09 where shared
+  boundaries require it, satisfied. D5/D15, D6, D13, D14, D3/D16 and the horizon notice are implemented and
+  accepted under KL10-B1/B2; the exit list, including UNTIL/all-day serialization, is now guarded.
 - **Sources:** unresolved (a.4) semantics, (h.3), (m); recurrence forms/validators/wall-clock/export boundaries.
 - **Decision gate:** Confirm any missing behavior or persisted-value migration decision before changing it.
 - **Scope:** Implement selected UI semantics and RFC serialization consistently; preserve hydration/wall clocks. Explain finite-horizon limits in UI/exports; no silent truncation or widening.
 - **Exit/evidence:** Final-day timed events, RFC-exclusive all-day DTEND, COUNT/UNTIL/NEVER, leap years, DST, reopening, old values and approved exclusion horizon guarded.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or missing behavior/migration choices; explain the needed response.
-- **Commit:** After approval and acceptance, commit approved boundary/validation changes and regression evidence under the commit contract.
+- **Commit:** authorized by "Please accept the KL10 implementation and commit the two client files plus the
+  register update". Scope: `appointments.service.ts`, `appointments.service.spec.ts` and this register — the
+  `f2`-measured client tree plus the acceptance text, verified as one snapshot in phase `c1` before the
+  commit was made. No push and no successor; the resulting hash belongs to the next documentation update,
+  as earlier checkpoints did.
+
+<a id="kl10-measured"></a>
+##### KL10 measured result — 2026-11-27
+
+KL10's exit list is now discharged against the shipped tree. Most of the behaviour was implemented and
+accepted under KL10-B1/B2 and the last shared clause under [KL09](#kl09); this pass audited the eight exit
+items, added the six guards that were missing and repaired the one serialization defect the audit surfaced.
+
+**The repair.** An all-day series has a DATE `DTSTART`, and RFC 5545 §3.3.10 requires `UNTIL` to carry the
+same value type, but generator 11 wrote the plan's inclusive day label as a midnight DATE-TIME:
+`UNTIL=20320229T000000Z` for a named series and `UNTIL=20320229T000000` for a floating one — the second
+spelling is what the first gate pass measured, `f1` failing on exactly that guard, and its artifacts are
+kept. `dateValuedUntil()` drops that midnight on the `RRULE` line of an all-day event only, before the zone
+branches so a floating all-day series is included too. The last included day is unchanged and the value
+type now matches `DTSTART`; no model, persisted value or recurrence semantic changed.
+
+**Exit mapping.**
+
+| Exit item | Guard |
+| --- | --- |
+| Final-day timed events | `exports an inclusive final day as a 23:59:59 wall cutoff (D5/D15)`, `exports the same inclusive final day as a real UTC instant for a named event`, plus export-plan's four D5/D15 cases |
+| RFC-exclusive all-day DTEND | `preserves supplied exclusive all-day boundaries without a time or timezone suffix`, the Creator's all-day download, export-plan's `passes an all-day cutoff as a DATE label, never shifted (D6)` |
+| COUNT/UNTIL/NEVER | export-plan's count and final-day blocks plus D14's `FINITE_END_REQUIRED`, the service's per-frequency COUNT guard |
+| Leap years | **new** `keeps a leap-day final day as the end of that day in the event zone`, `does not invent a February day for a yearly series seeded on 2032-02-29` |
+| DST | **new** `keeps a final day that is a DST fold as the end of that day`, `keeps the wall digits of a start inside the spring-forward gap`; existing `keeps duration through the real start-date listener across the DST weekend` |
+| Reopening | recurring-settings `hydrates the saved UNTIL calendar day on first reveal and reopening`, `keeps a picker-selected UNTIL day on reopening and exports it through the public flow`; advanced-settings `offers the stored alias and selects it instead of a blank control` |
+| Old values | export-plan's `treats the legacy floating sentinel like the floating flag`; the service's `should return a valid iCal string` (2017 stored appointments through the public path) |
+| Approved exclusion horizon | export-plan's D14 block and measured ceiling block; occurrence-plan's horizon cases |
+
+**Measured** (retained image, read-only workspace, `gate-run.mjs` phase `f2`, thirteen gates): `tsc`
+0/0/0/0, eslint 0 errors/7 unchanged warnings, both builds 0, focused (4 files) **104/104** and full suite
+(22 files) **314/314** on UTC, Europe/Berlin and America/Los_Angeles. The probe (`probe.mjs` phase `p2`)
+returns `UNTIL=20320229` for the all-day final day on all three hosts; phase `p1`, taken before the repair,
+returned `20320229T000000Z` on all three.
+
+**Negative control.** `negative-control.mjs` phase `nc1` restores the pre-repair line in the *disposable*
+tree only: exactly the two DATE-UNTIL guards fail, nothing else.
+
+**Evidence.** `.git/duely-batch-20261127/kl10/` holds `probe.mjs` with `p1`/`p2` and their three-host
+summaries, `gate-run.mjs` phases `f1` (kept failure) and `f2`, `negative-control.mjs` with `nc1`, and
+`record.mjs`'s `kl10-record.json` with its verification. The record's own first refusal is kept as
+`record-refusal-1.stdout`: two probe phrase checks were written with the quote in front of the value
+instead of behind it, so they failed on all three hosts; the record rejected them rather than sealing a
+claim it had not checked, and only those expectations were corrected — no measurement changed.
+
+**Commit:** the acceptance on 2026-11-27 authorized exactly the two client files and this register text.
+`commit-verify.mjs` phase `c1` re-ran the thirteen gates from the tree archived out of the commit's own
+object, and `record-commit.mjs` binds those artifacts, this final text and the commit head as
+`kl10-record-commit.json` with its verification. `kl10-record.json` was sealed before the acceptance text
+existed, so `record.mjs verify` reports that one register-hash drift by design — the same documented drift
+[KL09's gate record](#kl09-kl10-gate) carries — and `record-commit.mjs` is the pass that binds the final
+text. No push.
 
 <a id="kl11-a1"></a>
 #### KL11-A1 — Consumer, finite-range and named-zone encoding assessment
