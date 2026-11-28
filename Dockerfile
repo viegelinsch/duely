@@ -1,8 +1,14 @@
 # Duely v2.0 - Modern Development & Production Container
 # Multi-stage build for optimized production image
+#
+# The Node base is pinned by digest. A refresh is an explicit change: adopt it when
+# a new node:26-slim is published or at the next dependency cycle, and scan the
+# new digest before adopting it. This digest is Debian 13.8, published 2026-11-24;
+# the Debian 13.7 image it replaced carries one more fixable high finding (zlib1g).
+# KL04 evidence: .git/duely-batch-20261127/kl04/base-13.8-trivy-summary.txt
 
 # Stage 1: Build environment
-FROM node:26-slim AS builder
+FROM node@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS builder
 
 LABEL maintainer="Duely Developer Team"
 LABEL description="Modern build environment for Duely v2.0"
@@ -24,20 +30,36 @@ COPY . .
 RUN npm run build:prod
 
 # Stage 2: Production runtime (server only)
-FROM node:26-slim AS production-server
+FROM node@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS production-server
 
 LABEL maintainer="Duely Developer Team"
 LABEL description="Production runtime for Duely Server v2.0"
 
 WORKDIR /app
 
-# Copy the measured builder manifests before installing production dependencies.
-# This stage dependency keeps BuildKit's builder/runtime installs sequential.
-COPY --from=builder /app/package.json /app/package-lock.json ./
-RUN npm ci --omit=dev
+# Install the runtime from the server's own manifest, which declares exactly what
+# dist/server/app.js keeps external: express and compression. The root manifest
+# would also install the client-side tree (Angular, the holiday chain,
+# ical-generator) that this process never loads - 38 packages, measured in
+# .git/duely-batch-20261127/kl04/install-composition.txt. The lock keeps the
+# install reproducible; it resolves six patch/minor bumps above the root lock's
+# closure, recorded in the same directory as closure-diff.txt.
+# `--ignore-scripts` is safe here because that closure is pure JavaScript; a
+# future dependency with a native install step must revisit this flag.
+COPY server/package.json server/package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund --ignore-scripts
+
+# npm is the last thing this stage needs it for. The server command is `node`, and
+# the compose healthcheck is `node -e`; nothing at runtime shells out to npm. It
+# carries six high findings of its own (undici, brace-expansion), so it is removed
+# from the runtime filesystem rather than shipped.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 # Copy built artifacts from builder
 COPY --from=builder /app/dist/server ./dist/server
+
+# The runtime stage distributes the MPL-2.0 licence with the artefact.
+COPY LICENSE ./LICENSE
 
 EXPOSE 8000
 
@@ -46,7 +68,7 @@ USER node
 CMD ["node", "./dist/server/app.js"]
 
 # Stage 3: Development environment
-FROM node:26-slim AS development
+FROM node@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS development
 
 LABEL maintainer="Duely Developer Team"
 LABEL description="Development environment for Duely v2.0"

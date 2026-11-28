@@ -23,14 +23,16 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL13 backend measured and (A) retain selected; KL14 closed with no remedy, KL15 one owner
              and one set of types, KL16 catalogue as a 1.44 MB lazy chunk; suite 336/336 -> 345/345
          --- KL12 explicit projection: 35 dual form/model bindings removed; suite 345/345 -> 355/355
+         --- KL04 runtime: the 38 packages the server never loads and npm leave the production image;
+             install layer 192 MB -> 10.3 MB, high findings 58 -> 51, base pinned by digest
               |
               v
 NOW ------ nothing decided awaits acceptance
-         --- nothing: KL12 was committed with its record and the holiday cascade closed on 2026-11-27
+         --- nothing: KL04 and KL12 were committed with their records on 2026-11-27
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(33 tasks) foundation  KL02 platform policy | KL04 image exposure
+(33 tasks) foundation  KL02 platform policy
            currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
@@ -42,8 +44,9 @@ Read it as a position marker, not a queue: everything above `NOW` is accepted an
 what is decided but not yet accepted, and everything below it is proposed and unapproved. [KL11](#kl11)'s
 encoding, [KL13](#kl13)'s two halves and [KL05](#kl05)'s tooling remedies are accepted and committed,
 and so are KL11's COUNT/gap correction, the [KL14](#kl14-remedy)–[KL16](#kl16-impl) holiday cascade and
-[KL12](#kl12-impl)'s explicit projection (suite **355/355** on three hosts); nothing is currently
-decided-but-unaccepted, and no holiday or export task remains proposed.
+[KL12](#kl12-impl)'s explicit projection (suite **355/355** on three hosts); [KL04](#kl04-impl)'s
+production runtime is accepted and committed as well, with no suite change because no product code
+moved. Nothing is currently decided-but-unaccepted, and no holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -934,6 +937,15 @@ Remediation: [KL03](#kl03), [KL04](#kl04), [KL05](#kl05), [KL17](#kl17) for npm/
   from the locally inspected arm64 base. It is not accepted arm64 or Duely production-image evidence.
   [KL03](#kl03-evidence) records identities, candidates, exposure and gaps.
   The old 18/3/54 counts remain historical, not current totals or an accepted remediation outcome.
+- **KL04 UPDATE — 2026-11-27.** The production image was rebuilt on `node:26-slim` Debian 13.8
+  (`sha256:abe7e5a8…`) installing the server's own manifest. Measured against one trivy database:
+  before **58** high (52 Debian + 6 npm), the refreshed base alone **57** (51 + 6), after **51** high,
+  all Debian, 0 critical throughout; medium/low/unknown 116/76/15 → 77/73/15; SBOM 344 → 164
+  components. The six npm-bundled rows stop shipping because npm leaves the merged runtime filesystem,
+  not because the base layer shrank. 50 of the 51 remaining highs have no Debian 13.8 fix; `libzstd1`
+  is the one a later base refresh can close, and the next `node:26-slim` digest is adopted only with a
+  fresh scan. E2's 54 and KL03's 53 stay historical, including KL03's differently-targeted report.
+  [KL04](#kl04-impl) holds the measurements.
 - **PLATFORM SCOPE.** Linux arm64 in the container images is measured end to end. Electron 45.2.3 embeds
   Node 24.22.2 / Chromium 156.0.8078.80, which `engines` (`^26.0.0`) cannot cover because the `electron`
   devDependency pins it; the packaged main process needs only `electron`, `fs`, `path` and `url`. macOS
@@ -1248,6 +1260,10 @@ Remediation: [KL01](#kl01) preserves repaired history; [KL04](#kl04) retains the
   integrated paths, unchanged by the merge), so the entry is historical rather than current. The probe
   behaviour itself keeps C1's measured evidence; I2 re-ran the container gates but did not repeat the
   Compose healthcheck experiment.
+- **KL04 STATE (2026-11-27).** The negative control was re-run in the changed production image: the exact
+  Compose command exits **0** with the server listening and **1** against the same container with the
+  server stopped. Removing npm cannot break it — both the healthcheck and the probe use Node's bundled
+  `fetch`, and the seven route records match the pre-change image. [KL04](#kl04-impl) records the run.
 
 ---
 
@@ -1687,7 +1703,8 @@ execution and recorded baseline accepted by the user on 2026-11-11; its Git step
 this documentation checkpoint under separate explicit approval.
 KL03's assessment is `DONE`, individually approved and accepted on 2026-11-20
 [below](#kl03-evidence); remedy selection remains pending. KL06 has separate approval below;
-KL07 and KL08 are `DONE`, verified and accepted; KL02, KL04/KL05, KL09–KL40 and the retained M1 identifier remain `PROPOSED`. The existing macOS
+KL07 and KL08 are `DONE`, verified and accepted; [KL04](#kl04-impl) and [KL05](#kl05) are `DONE` with
+their records; KL02, KL09–KL40 and the retained M1 identifier remain `PROPOSED`. The existing macOS
 acceptance remains deferred until separately approved.
 The separately approved [KL03-L1](#kl03-l1) config repair is `DONE`: implemented, verified and accepted
 on 2026-11-20, with six diagnostics OPEN at that checkpoint and no dependency or repair Git authority.
@@ -3300,13 +3317,130 @@ Git work remain separately unapproved; no other successor starts automatically.
 
 <a id="kl04"></a>
 #### KL04 — Mitigate production-image exposure
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL03 and approval of the selected mitigation.
+- **Status:** DONE 2026-11-27 and committed with its [record](#kl04-impl). **Owner:** coordinator.
+  **Needs:** KL03 and approval of the selected mitigation — both satisfied.
 - **Sources:** (d.6); Dockerfile, docker-compose.yml, server manifests/build output.
 - **Decision gate:** Compare a supported refreshed Node/base image, a smaller compatible runtime without unnecessary npm/tooling, or documented retention. Decide image pinning and refresh cadence; do not assume an alternative base exists.
 - **Scope:** Compare the root production install with actual server needs; reduce shipped dependencies only through reproducible locks/installs. Preserve Node features, CA certificates, non-root execution, compression, licences and Node healthcheck.
 - **Exit/evidence:** One clean build per approved image target, SBOM/scans before/after, runtime inventory, server probes, healthcheck negative control and route/export acceptance. Record residual findings; do not promise zero CVEs or reuse old base-layer evidence.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, image/install design or unresolved vulnerabilities; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved runtime/container changes and evidence summaries under the commit contract.
+
+<a id="kl04-impl"></a>
+#### KL04 — A production runtime that ships only what the server loads (2026-11-27)
+
+- **Status:** DONE 2026-11-27 and committed with this record; the measured image is the built image
+  (`duely-kl04-after:20261127`, `sha256:8536a93c…`). **Owner:** coordinator.
+- **Authorization:** 2026-11-27 — "I approve KL04." opened the task, and the entry's design gate then
+  took two selections: "Slim install + drop npm (Recommended)" and "Pin digest, review per cycle
+  (Recommended)". The task approval on its own authorized none of the three candidate mitigations;
+  this record states what those two selections produced and what they left behind.
+- **Decision taken (the entry's gate):** the runtime stage installs the server's own manifest instead
+  of the root one, stops shipping the npm tooling it never runs, copies its licence, and pins the base
+  by digest with a review on every new `node:26-slim` or dependency cycle. The base family stays
+  `node:26-slim`: no alternative family exists locally, and an unmeasured one cannot be assumed.
+
+**Window, and what it had to reach.** One network window did everything that cannot run offline: it
+pulled the base tag (which had moved since KL03) to discover the current digest, generated
+`server/package-lock.json`, built both images, and downloaded the trivy database once. Every scan,
+probe, inventory and comparison afterwards ran with `--network none --pull never`, and the scans take
+a `docker save` tar so the scanner never needs the host daemon either.
+
+**Measured before any change** (offline; `.git/duely-batch-20261127/kl04/decision-inputs.txt`)
+
+| Fact | Value |
+| --- | --- |
+| Base KL03 measured | `node@sha256:e6bedef2…`, Debian 13.7, node 26.13.1 / npm 11.20.0 |
+| Runtime install | `npm ci --omit=dev` from the **root** manifest: 117 packages, 107,095,296 B |
+| What the server loads | `scripts/build.mjs` externalises `express` + `compression` only |
+| Installed and never loaded | 38 packages: 9 `@angular/*`, the whole `date-holidays` chain, `ical-generator`, `rxjs`, `zone.js`, `parse5`, `zod`, … |
+| Production-scope npm audit | 0 findings (KL03) — the slimming removes size and surface, not an advisory |
+
+**Compared and rejected**
+
+| Alternative | What it would have moved | Result |
+| --- | --- | --- |
+| Refreshed base image on its own | 58 high rows to 57 (Debian 13.8 fixes `zlib1g`) | Rejected as the whole remedy: it leaves all 38 unused packages and the six npm rows in place. Adopted *alongside* the install change instead. |
+| A different base family (alpine, distroless) | an unknown row set | Rejected: no image exists locally, the family change would need musl/distroless revalidation, and the entry forbids assuming an alternative base. Kept as a trigger, not a plan. |
+| Remove npm only | 58 to 52 high rows | Rejected: the 192 MB install layer, which is where the size actually is, would stay. |
+| Documented retention | nothing | Rejected: every reachable row and the whole 38-package surplus are removable without touching the served artefact. |
+| **Server-manifest install, npm removal, digest pin, licence copy** | — | **Chosen.** It is the only option that moves both the size and the row count, and every part of it is checkable offline. |
+
+**Product change**
+
+- **`server/package-lock.json` is new and committed.** The runtime stage installs from
+  `server/package.json` (express 5.3.0, compression 1.8.2) through a lock resolved once in the window;
+  `npm ci --omit=dev --no-audit --no-fund --ignore-scripts` installs 70 top-level packages /
+  2,688,804 B instead of 95 / 107,095,296 B. The root `package.json` and `package-lock.json` are
+  untouched. The new closure differs from the root lock's closure of the same two externals in six
+  patch/minor bumps — `encodeurl` 2.0.0→2.0.3, `es-object-atoms` 1.1.1→1.1.2, `object-inspect`
+  1.13.4→1.14.0, `on-finished` 2.4.1→2.4.2, `range-parser` 1.2.1→1.3.0, `router` 2.2.0→2.3.0 — which
+  the wire-level probes below cover. `--ignore-scripts` is safe because that closure is pure
+  JavaScript; a future native dependency must revisit the flag.
+- **npm leaves the runtime filesystem.** `rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm
+  /usr/local/bin/npx` runs in its own layer after the install. The base layer still contains npm, so
+  the pull does not shrink from this step; the merged filesystem and every scanner that reads it no
+  longer contain `undici@6.28.0` or `brace-expansion@5.0.9`. Nothing at runtime needs npm: the command
+  is `node`, and the Compose healthcheck is `node -e`.
+- **The base is pinned by digest** at `node@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5`
+  (Debian 13.8, node 26.13.1, created 2026-11-24) in all three stages, with the review rule written
+  beside it. The tag had moved since KL03 measured 13.7, so the pin is the currently supported digest,
+  scanned before adoption.
+- **`LICENSE` is copied into the runtime stage** (`sha256:2684de17…`, identical to the repository
+  file). The stage previously distributed no project licence at all.
+- **Unchanged deliberately:** `USER node` (uid 1000), the Node-bundled 118 TLS roots, `EXPOSE 8000`,
+  the command, the Compose healthcheck, the `builder` and `development` stages' tooling, and
+  `dist/server` itself — including `app.js.map`, which sits outside `static/` and is therefore never
+  served.
+
+**Errors found and fixed during the window (recorded, not hidden)**
+
+- The first probe reported **400** for both bundle assets. The cause was the probe, not the image:
+  `node:http` needs an origin-form path and the bundle names in `index.html` are relative. A probe that
+  silently "proved" a broken asset route would have been worse than no probe, so the normalisation is
+  now explicit and the run is repeated in both images.
+- `trivy image` inside a container cannot see the host daemon, and with `--network none` it cannot fall
+  back to a registry. The scans now feed the scanner a `docker save` tar, which is both offline and
+  independent of the daemon.
+- `grep -c` exits 1 on zero matches, which aborted the lock script under `set -e` after the install had
+  already succeeded; the verification steps were re-run to completion rather than inferred.
+
+**Exit evidence**
+
+- **Two clean builds, one per target:** before from HEAD's Dockerfile on the KL03 digest
+  (`duely-kl04-before:20261127`), after from the changed Dockerfile (`duely-kl04-after:20261127`).
+- **Scans (same database, `--skip-db-update`, 0 critical throughout):** before **58** high
+  (52 Debian + 6 npm) / 116 medium / 76 low / 15 unknown; the refreshed base alone **57** high
+  (51 + 6); after **51** high, all Debian / 77 medium / 73 low / 15 unknown. The delta decomposes
+  exactly: `zlib1g` disappears with 13.8 (58→57), the six npm rows disappear with npm (57→51).
+  SBOM components fall from **344** to **164**.
+- **Size:** the install layer falls from **192 MB to 10.3 MB**; the saved-and-compressed image from
+  128,803,858 to 88,268,152 B (−31%); `docker image inspect .Size` from 613,675,663 to 391,206,213 B.
+  The base layers themselves are unchanged in size.
+- **The served artefact is byte-identical:** all 31 files under `/app/dist/server` hash the same in
+  both images, so the client bundle that performs the ICS export cannot have changed; the route
+  evidence below is wire-level, not a browser run.
+- **Routes:** 7 of 7 records identical — `/`, `/creator`, `/index.html`, the hashed `polyfills` and
+  `styles` bundles, the SPA fallback for a missing asset, and `/` under `Accept-Encoding: gzip`
+  (200, `content-encoding: gzip`, 2271 B) — including with `router` 2.3.0.
+- **Healthcheck control:** the Compose command exits **0** with the server listening and **1** against
+  the same container with the server stopped, in both images; recorded in (h.6).
+- **Runtime inventory:** uid 1000, node v26.13.1, `npm`/`npx` absent (`npm --version` now fails with a
+  module-not-found error), 118 TLS roots, `/app` = `LICENSE dist node_modules package-lock.json
+  package.json`, and the server starts under the image's own command.
+- **Recipe audit:** the new runtime tree audits at 0/0/0/0/0 in a clean container, and
+  `npm ls --omit=dev --all` exits 0 with no invalid, missing or extraneous entry.
+- **Residual findings, not claimed as zero:** 50 of the 51 high rows carry no fixed version in Debian
+  13.8 at this DB date; `libzstd1` is fixable by a later base refresh, and the next `node:26-slim`
+  digest is adopted only with a fresh scan. Medium, low and unknown rows moved from 116/76/15 to
+  77/73/15.
+- **Not claimed:** no browser, E2E or desktop run; [KL36](#kl36) still owns visual and interaction
+  coverage. No `docker compose up` of the full stack was performed either.
+- **Evidence:** `.git/duely-batch-20261127/kl04/` — `measure-base.sh`, `measure-install.py`,
+  `decision-inputs.txt`, `make-server-lock.sh`, `measure-image.sh`, `probe.mjs`, `scan.sh`,
+  `summarize.py`, `acceptance.sh`, with `*-build.log`, `*-trivy.json`/`-summary.txt`,
+  `*-sbom.cdx.json`, `*-probe.json`, `*-dist-server.sha256`, `dist-server-diff.txt` and
+  `closure-diff.txt`.
 
 <a id="kl05"></a>
 #### KL05 — Remediate the 15 moderate tooling findings and maintain dependency constraints
