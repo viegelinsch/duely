@@ -107,6 +107,9 @@
       "minimatch": "11.0.9"
     }
   },
+  "browserslist": [
+    "baseline widely available on 2026-05-07"
+  ],
   "engines": {
     "node": "^26.0.0",
     "npm": "^11.20.0"

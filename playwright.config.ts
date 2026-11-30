@@ -30,8 +30,17 @@ export default defineConfig({
   /* Timeout for expect() assertions (10 s). */
   expect: { timeout: 10_000 },
 
-  /* Configure projects for the two server targets. Chromium only — the Docker
-   * image installs just the Chromium headless shell (§8 of TESTING_GUIDE). */
+  /* Configure projects for the two server targets.
+   *
+   * Browser policy (KL02, 2026-11-30): the build target is the tracked
+   * `browserslist` query in package.json — "baseline widely available on
+   * 2026-05-07", which esbuild resolves to chrome119, edge119, firefox119,
+   * ios17.0 and safari17.0. That is a build target, not a support claim.
+   * Verified support is Chromium only: the Docker image provisions just the
+   * Chromium headless shell (§8 of TESTING_GUIDE), and the desktop app runs
+   * Chromium as embedded by Electron. Firefox and WebKit are pinned by the
+   * Playwright lock but are neither installed nor claimed here; a Linux WebKit
+   * run would not be Safari evidence in any case. */
   projects: [
     {
       name: 'dev',

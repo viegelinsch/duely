@@ -63,6 +63,9 @@ typings/
 # Playwright test artifacts
 playwright-report/
 test-results/
+# The browser-target policy lives in package.json ("browserslist") so it is
+# tracked with the manifest. A .browserslistrc here would be a second,
+# untracked source for the same policy; keep this line and edit package.json.
 .browserslistrc
 
 # Build output. Everything under /dist is generated: `npm run build`,

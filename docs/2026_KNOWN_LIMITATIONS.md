@@ -25,15 +25,16 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL12 explicit projection: 35 dual form/model bindings removed; suite 345/345 -> 355/355
          --- KL04 runtime: the 38 packages the server never loads and npm leave the production image;
              install layer 192 MB -> 10.3 MB, high findings 58 -> 51, base pinned by digest
+         --- KL02 platform policy: the Baseline browser target is tracked, Chromium is the only
+             verified engine, Linux x64 committed-unverified; production build byte-identical
               |
               v
 NOW ------ nothing decided awaits acceptance
-         --- nothing: KL04 and KL12 were committed with their records on 2026-11-27
+         --- nothing: KL02, KL04 and KL12 were committed with their records (2026-11-30/27)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(33 tasks) foundation  KL02 platform policy
-           currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
+(33 tasks) currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
@@ -46,7 +47,9 @@ encoding, [KL13](#kl13)'s two halves and [KL05](#kl05)'s tooling remedies are ac
 and so are KL11's COUNT/gap correction, the [KL14](#kl14-remedy)–[KL16](#kl16-impl) holiday cascade and
 [KL12](#kl12-impl)'s explicit projection (suite **355/355** on three hosts); [KL04](#kl04-impl)'s
 production runtime is accepted and committed as well, with no suite change because no product code
-moved. Nothing is currently decided-but-unaccepted, and no holiday or export task remains proposed.
+moved. [KL02](#kl02-impl) is the newest record: the browser target is now tracked, Chromium is the
+only verified engine, and Linux x64 is committed but unverified. Nothing is currently
+decided-but-unaccepted, and no foundation, holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -512,6 +515,12 @@ Remediation: [KL02](#kl02) targets/support policy and [KL36](#kl36) actual cover
   must not be presented as verified Angular build targets or as a tested support matrix.
 - **WHAT WOULD CHANGE THE DECISION.** Agree supported browsers, add a tracked target configuration,
   and verify the builder's effective targets and application behaviour on those browsers.
+- **KL02 RESOLUTION — 2026-11-30.** The policy is tracked in `package.json`
+  (`"browserslist": ["baseline widely available on 2026-05-07"]`), the same set Angular 22.2.6
+  substituted while none was declared, so the production build stayed byte-identical (31 files,
+  2,748,695 B) and the resolved targets are unchanged. Verified support remains Chromium only, and
+  Linux x64 is committed but unverified; [KL02](#kl02-impl) holds the matrix and the triggers.
+  `.browserslistrc` stays gitignored on purpose, so the manifest remains the single source.
 
 ### (b.7) Invalid-input feedback remains a native blocking alert
 
@@ -1703,8 +1712,9 @@ execution and recorded baseline accepted by the user on 2026-11-11; its Git step
 this documentation checkpoint under separate explicit approval.
 KL03's assessment is `DONE`, individually approved and accepted on 2026-11-20
 [below](#kl03-evidence); remedy selection remains pending. KL06 has separate approval below;
-KL07 and KL08 are `DONE`, verified and accepted; [KL04](#kl04-impl) and [KL05](#kl05) are `DONE` with
-their records; KL02, KL09–KL40 and the retained M1 identifier remain `PROPOSED`. The existing macOS
+KL07 and KL08 are `DONE`, verified and accepted; [KL02](#kl02-impl), [KL04](#kl04-impl) and
+[KL05](#kl05) are `DONE` with their records; KL09–KL40 and the retained M1 identifier remain
+`PROPOSED`. The existing macOS
 acceptance remains deferred until separately approved.
 The separately approved [KL03-L1](#kl03-l1) config repair is `DONE`: implemented, verified and accepted
 on 2026-11-20, with six diagnostics OPEN at that checkpoint and no dependency or repair Git authority.
@@ -2160,13 +2170,102 @@ or successor was triggered by acceptance or this documentation-only commit.
 
 <a id="kl02"></a>
 #### KL02 — Decide browser and platform support, then encode the approved policy
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL01's current evidence; does not block independent security mitigation.
+- **Status:** DONE 2026-11-30 and committed with its [record](#kl02-impl). **Owner:** coordinator.
+  **Needs:** KL01's current evidence — satisfied.
 - **Sources:** (b.6), (d.4/d.6), (f) Windows prerequisite, (l), (m.2); package.json, angular.json, playwright.config.ts, .gitignore.
 - **Decision gate:** Ask which browser families/versions and desktop OS/architectures are commitments versus experimental targets. Separately ask about native exceptions for M1/Windows. Do not infer Safari support from Linux Playwright WebKit or Windows support from targets.
 - **Scope:** Encode the approved tracked browser policy, inspect effective Angular targets, and provision approved Docker browser projects. Chromium-only and broader support are both valid choices.
 - **Exit/evidence:** Separate support intent from verified support; record effective targets, actual tested matrix, unsupported environments and revisit triggers.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, policy or environment decisions; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved targets, test configuration and support records under the commit contract.
+
+<a id="kl02-impl"></a>
+#### KL02 — A tracked browser policy, and what is actually verified (2026-11-30)
+
+- **Status:** DONE 2026-11-30 and committed with this record. **Owner:** coordinator.
+- **Authorization:** 2026-11-30 — "Please work on KL02." The entry's decision gate then took three
+  selections: "Baseline target, Chromium verified (Recommended)", "Add Linux x64 as a commitment",
+  and "Keep both deferred (Recommended)" for the M1/Windows native exceptions.
+- **Decision taken:** the browser build target is the tracked Baseline query below, which is the set
+  Angular already substituted; the only verified engine is Chromium; Linux x64 joins the committed
+  desktop targets and stays explicitly unverified until an amd64 artifact is built, installed and
+  launched; macOS and Windows keep their own gates.
+
+**Measured before any change** (offline, `duely-kl12-gates:20261127`; `.git/duely-batch-20261130/kl02/`)
+
+| Fact | Value |
+| --- | --- |
+| Tracked policy | none — `browserslist.findConfig` returns `undefined`, no manifest key, and `.browserslistrc` is gitignored |
+| Effective build target | Angular 22.2.6 substitutes its own default: **164 entries** from `baseline widely available on 2026-05-07` |
+| Resolved esbuild targets | `chrome119.0, edge119.0, firefox119.0, ios17.0, safari17.0` |
+| Engines the lock pins | Playwright 1.65.0 — chromium 158.0.8127.18 (rev 1254), firefox 159.0 (rev 1572), webkit 27.2 (rev 2388) |
+| Engines actually provisioned | Chromium only (`Dockerfile:110`), used by the two Chromium projects |
+| Desktop runtime | Electron 45.2.3 embeds Chromium 156.0.8078.80; only a Linux arm64 deb was ever built |
+
+**Product change**
+
+- `package.json` gains `"browserslist": ["baseline widely available on 2026-05-07"]`. The tracked
+  policy names the set the builder already computed, so it records the intent instead of moving it.
+- `.gitignore` still ignores `.browserslistrc`, now with a comment saying why: a second, untracked
+  source for the same policy is a trap, and the manifest is the one place to edit.
+- `playwright.config.ts` keeps its two Chromium projects; its header now states the policy — build
+  target versus verified engines, and that a Linux WebKit run would not be Safari evidence.
+- **Unchanged:** dependencies, `package-lock.json`, the Dockerfile, the provisioned browsers and the
+  project list. No browser was installed or removed.
+
+**Verification** (one container, `--network none --pull never`; three runs of
+`scripts/build.mjs --mode production --target server`)
+
+| Build | `package.json` | Files | Total | Result |
+| --- | --- | --- | --- | --- |
+| `head` | as committed before this task | 31 | 2,748,695 B | baseline |
+| `policy` | with the tracked query | 31 | 2,748,695 B | **0 files differ from `head`** |
+| `head2` | `head` again | 31 | 2,748,695 B | **0 files differ from `head`** — the build is reproducible here |
+
+- **The key reaches esbuild.** With `["safari 12"]` in the same place, the production build fails
+  inside `zone.js`: `Transforming destructuring to the configured target environment ("safari12.0")
+  is not supported yet`. A policy the builder ignored could not produce that error.
+- **A correction to this task's own gate statement.** The gate said a narrower Chromium-only policy
+  would change the emitted bytes and re-open the budgets. Measured: `["last 2 Chrome versions"]`
+  resolves to `chrome156.0` and emits **the same 31 files, byte for byte**. Nothing in this tree needs
+  downleveling between chrome 119 and chrome 156, so the choice was about intent and compatibility,
+  not about the bundle. The measured result stands in place of the assumption.
+- **Gates:** `eslint playwright.config.ts` exits 0; `npm ci --dry-run --omit=dev` against the
+  untouched lock exits 0 after resolving 117 packages, so the new key does not desynchronise the
+  lock, and `package-lock.json` has no diff. The root `tsconfig.json` is not a gate project — running
+  it sweeps `*.spec.ts` without test types and reports pre-existing errors — so it was not used as one.
+
+**Support intent versus verified support**
+
+| Target | Status | Evidence |
+| --- | --- | --- |
+| Chromium, web build | verified engine | Playwright 1.65.0 Chromium 158.0.8127.18, the only engine any recorded E2E gate ran |
+| Chromium, desktop | verified engine | Electron 45.2.3, Chromium 156.0.8078.80 |
+| Linux arm64 deb | verified platform | B12/E1/E2/R2 built, installed, read back and launched it; not re-run here |
+| Linux x64 deb | **committed, unverified** | no amd64 artifact has been built, installed or launched |
+| macOS | unsupported | [M1](#m1) stays deferred behind its own native, user-operated gate |
+| Windows | unsupported | [KL37](#kl37) stays deferred behind its own gate |
+| Firefox 119+ | build target only | pinned by the lock, never provisioned or run |
+| Safari 17+ / iOS 17+ | build target only | no Apple engine was ever run; Linux WebKit would not be evidence |
+| Edge 119+ | build target only | Chromium-based, but never run as Edge |
+
+**Residual and required evidence, not a support claim**
+
+- **Linux x64 is committed and has no evidence.** What it needs, under its own approval: an `amd64`
+  deb built from this tree, `dpkg -i` in an amd64 environment, a launch under Xvfb, the five route
+  states plus the empty-storage redirect and both locales, and the sandbox/entitlement read-back —
+  with any CPU emulation named. Until then no Linux x64 claim is made anywhere.
+- **Firefox and WebKit stay pinned but uninstalled.** Enabling them is a provisioning change with a
+  measured cost, and it belongs to whoever needs engine evidence, not to a policy edit.
+- **Not claimed:** no browser run, no E2E run, no dev-image rebuild, no deb, no macOS or Windows work.
+
+**Revisit triggers**
+
+- Angular's own baseline date advancing: the build would then warn that the configured browsers fall
+  outside Angular's support, so the date here moves in the same change as the Angular upgrade.
+- Any request for a browser family beyond Chromium: provisioning, projects and a measured matrix.
+- Any Linux x64 artifact work: it replaces the "unverified" row with evidence.
+- [KL36](#kl36) owns the visual and interaction matrix; this record defines support scope, not coverage.
 
 <a id="kl03"></a>
 #### KL03 — Assess all audit findings and select evidence-based remediation
