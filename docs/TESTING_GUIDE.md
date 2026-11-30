@@ -1,7 +1,7 @@
 # Duely — Testing Guide
 
 **Stack:** Vitest through Angular's `@angular/build:unit-test` builder · Playwright for visual/E2E
-checks · Electron 45.2.3 on the `app://duely` protocol · Angular 22 · TypeScript 6 · Docker
+checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScript 6 · Docker
 `node:26-slim` (Node 26 updates retained; B0/A1/A4/A2/I3/D2/B12/I4/E1/E1a/E2 verified).
 `package.json` / `package-lock.json` are authoritative for declared / resolved versions.
 **Documentation consolidated:** 2026-11-09, against source at `f527f26` and existing migration records.

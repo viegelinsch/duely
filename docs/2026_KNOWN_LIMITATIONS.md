@@ -28,14 +28,16 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL02 platform policy: the Baseline browser target is tracked, Chromium is the only
              verified engine; production build byte-identical, and the amd64 deb is built,
              installed and launched under Rosetta emulation (2026-11-30)
+         --- KL17 runtime: Electron 45.2.3 → 45.5.0 (Node 24.22.3, Chromium 156.0.8078.109),
+             both Linux debs rebuilt, installed and launched, audit still 0 (2026-11-30)
               |
               v
 NOW ------ nothing decided awaits acceptance
-         --- nothing: KL02, KL04 and KL12 were committed with their records (2026-11-30/27)
+         --- nothing: KL02, KL04, KL12 and KL17 were committed with their records (2026-11-30/27)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(33 tasks) currency    KL17 | KL18 | KL19 | KL20 | KL21 | KL22
+(33 tasks) currency    KL18 | KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
@@ -48,9 +50,11 @@ encoding, [KL13](#kl13)'s two halves and [KL05](#kl05)'s tooling remedies are ac
 and so are KL11's COUNT/gap correction, the [KL14](#kl14-remedy)–[KL16](#kl16-impl) holiday cascade and
 [KL12](#kl12-impl)'s explicit projection (suite **355/355** on three hosts); [KL04](#kl04-impl)'s
 production runtime is accepted and committed as well, with no suite change because no product code
-moved. [KL02](#kl02-impl) is the newest record: the browser target is now tracked, Chromium is the
-only verified engine, and its Linux x64 commitment now has its own [record](#kl02-x64) — built,
-installed and launched under emulation. Nothing is currently
+moved. [KL02](#kl02-impl) is the newest platform record: the browser target is now tracked, Chromium
+is the only verified engine, and its Linux x64 commitment has its own [record](#kl02-x64) — built,
+installed and launched under emulation. [KL17](#kl17-impl) is the newest runtime record: the Electron
+pin moved from 45.2.3 to 45.5.0, both Linux debs were rebuilt, installed and launched, and the app
+payload stayed byte-identical. Nothing is currently
 decided-but-unaccepted, and no foundation, holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
@@ -957,10 +961,16 @@ Remediation: [KL03](#kl03), [KL04](#kl04), [KL05](#kl05), [KL17](#kl17) for npm/
   is the one a later base refresh can close, and the next `node:26-slim` digest is adopted only with a
   fresh scan. E2's 54 and KL03's 53 stay historical, including KL03's differently-targeted report.
   [KL04](#kl04-impl) holds the measurements.
-- **PLATFORM SCOPE.** Linux arm64 in the container images is measured end to end. Electron 45.2.3 embeds
-  Node 24.22.2 / Chromium 156.0.8078.80, which `engines` (`^26.0.0`) cannot cover because the `electron`
-  devDependency pins it; the packaged main process needs only `electron`, `fs`, `path` and `url`. macOS
-  packaging stays with the deferred task **M1** in (l) and Windows stays unverified.
+- **KL17 UPDATE — 2026-11-30.** The Electron pin moved 45.2.3 → 45.5.0 (Node 24.22.2 → 24.22.3,
+  Chromium 156.0.8078.80 → 156.0.8078.109) with the application payload byte-identical, both Linux
+  debs rebuilt, installed and launched, and `npm audit` still **0 findings** in both scopes — the same
+  result the unchanged HEAD lock produces on the same day, so the bump neither fixed nor added one.
+  [KL17](#kl17-impl) holds the measurements.
+- **PLATFORM SCOPE.** Linux arm64 and Linux x64 are both measured end to end, the latter under
+  Rosetta emulation. Electron 45.5.0 ([KL17](#kl17-impl)) embeds Node 24.22.3 / Chromium
+  156.0.8078.109, which `engines` (`^26.0.0`) cannot cover because the `electron` devDependency pins
+  it; the packaged main process needs only `electron`, `fs`, `path` and `url`. macOS packaging stays
+  with the deferred task **M1** in (l) and Windows stays unverified.
 
 ---
 
@@ -1683,6 +1693,9 @@ registry facts are rechecked when individually approved, not assumed permanently
   relaunched `app://duely` window, a re-measured deb and a re-scanned container; `sass` with a
   byte-comparison of the production stylesheet plus the build gates; TypeScript when `@angular/build`
   widens its peer range.
+- **UPDATE 2026-11-30 by KL17.** `electron` is no longer unpulled: the pin moved 45.2.3 → 45.5.0 with
+  rebuilt, installed and launched debs on both Linux targets ([record](#kl17-impl)). `sass` and
+  `typescript` keep their entries above unchanged.
 
 ### (m.2) Linux packaging scope is the deb only
 
@@ -6636,13 +6649,126 @@ reported rather than one being substituted for the other.
 
 <a id="kl17"></a>
 #### KL17 — Refresh Electron with renewed runtime and deb evidence
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL03/KL05; security urgency may move it earlier.
+- **Status:** DONE 2026-11-30 and committed with [this record](#kl17-impl); the currency row no longer lists it. **Owner:** coordinator. **Needs:** KL03/KL05, satisfied.
 - **Sources:** (m.1), (d.2/d.4/d.6), (f).
 - **Decision gate:** Confirm the currently published compatible non-deprecated version and whether to apply it; the document's 45.3.0 mention is not permanently newest.
 - **Scope:** Update only the approved Electron scope; rebuild/provision once per image target and renew development/packaged Linux evidence.
 - **Exit/evidence:** Embedded Node/Chromium recorded; deb installed/payload read back; app://duely routes/locales/base resolution launched; sandbox/isolation and relevant scans verified. Older runtime/package results stay historical.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, version choices or runtime/packaging blockers; explain the needed response.
 - **Commit:** After approval and acceptance, commit Electron pin/lock changes and fresh acceptance records under the commit contract.
+
+<a id="kl17-impl"></a>
+#### KL17 — Electron 45.2.3 to 45.5.0, both Linux debs rebuilt, installed and launched (2026-11-30)
+
+- **Status:** DONE 2026-11-30 and committed with this record. **Owner:** coordinator.
+- **Authorization:** 2026-11-30 — "I autorize KL17". The entry's decision gate then took two
+  selections: "Apply 45.5.0 (Recommended)" and "Renew arm64 and amd64 (Recommended)".
+- **Decision taken:** the pin moves to **45.5.0**, the newest stable Electron on `latest`, which is
+  not deprecated, carries no breaking change in any intervening release, and is named by no
+  advisory; the app payload stays byte-identical and only the runtime moves.
+
+**Facts at the gate** (measured 2026-11-30; `registry-facts.json`, `release-notes.json` in
+`.git/duely-batch-20261130/kl17/`)
+
+| Fact | Value |
+| --- | --- |
+| `latest` and `45-x-y` | 45.5.0, published 2026-11-24 |
+| Newest stable major | 45; 46 exists only as `46.0.0-alpha.14` |
+| Pin before | 45.2.3 (2026-11-04), not deprecated, `engines` `node >= 22.12.0` |
+| Intervening releases | 45.3.0, 45.3.1, 45.3.2, 45.3.3, 45.3.4, 45.4.1, 45.5.0 — none deprecated, none with a breaking-change section, none naming a CVE/GHSA |
+| Embedded runtime | Node 24.22.3, Chromium 156.0.8078.109, V8 15.6.75.63 (was 24.22.2 / 156.0.8078.80 / 15.6.75.27) |
+| electron-builder | 26.18.1 stays; dist-tags `latest` 26.18.0 and `v26` 26.18.1, so nothing newer exists |
+
+The Chromium major does not move (156 to 156), so [KL02](#kl02-impl)'s build target and support
+statements are untouched. The one security-relevant note in the range is 45.3.1's certificate-trust
+fix (eMudhra's revoked RSA intermediates); nothing in the range is an advisory remedy, so this is a
+currency and bug-fix bump, not a security patch.
+
+**Product change** (3 files)
+
+- `package.json` and `electron/package.json`: `"electron": "45.2.3"` → `"electron": "45.5.0"`,
+  exact, no range.
+- `package-lock.json`: regenerated by npm itself (`npm install --save-dev --save-exact
+  electron@45.5.0 --package-lock-only --ignore-scripts`), then proven minimal by a structural diff:
+  `added []`, `removed []`, `changed ['', 'node_modules/electron']`. The new row carries
+  `integrity sha512-rBQ0Czu1…`, the same three dependencies and `engines >= 22.12.0`, and
+  `lockfileVersion` stays 3. No transitive package moved.
+- Nothing else: browser policy, build scripts, electron-builder config and client code are unchanged,
+  and the emitted payload proves it below.
+
+**Evidence, one image and one deb per architecture** (images `duely-kl17-arm64:20261130` and
+`duely-kl17-amd64:20261130`; containers `node:26-slim`, Node 26.13.1, npm 11.20.0, electron-builder
+26.18.1, kernel 7.0.14-linuxkit; `npm ci --engine-strict` accepted the new lock in both, and
+`npm install-scripts ls` still lists the same five skipped install scripts — `electron` has none)
+
+| Fact | arm64 (native) | x64 (Rosetta emulation) |
+| --- | --- | --- |
+| Container | `aarch64`, `dpkg arm64`, CPU implementer `0x61` (arm64 exposes no model name) | `x86_64`, `dpkg amd64`, `VirtualApple @ 2.50GHz` |
+| Package | `duely_2.0.0_arm64.deb`, 97,241,196 B, `sha256 52971462…` | `duely_2.0.0_amd64.deb`, 102,318,684 B, `sha256 286ceca0…` |
+| Control | `Architecture: arm64`, `Installed-Size: 287,768` | `Architecture: amd64`, `Installed-Size: 282,902` |
+| Launcher | `ELF 64-bit LSB pie executable, ARM aarch64`, 226,758,024 B | `ELF 64-bit LSB pie executable, x86-64`, 234,638,664 B |
+| App payload | 27 files, 2,686,125 B, bundle `be1c2841…`, licence `2684de17…` | identical |
+| postinst | 2,855 B, both branches present | identical |
+
+- `dpkg -i` exits 0 on both: 144 files, `/usr/bin/duely` through `update-alternatives`,
+  `/usr/share/applications/duely.desktop`, and the **namespace branch** (`0755`, root:root) because
+  `unshare --user true` succeeds in these containers.
+- The payload is the same 27 files with the same hashes as the 45.2.3 record and the main bundle is
+  still `be1c2841…`: no application byte moved, only the runtime.
+
+**Launch, both modes, both architectures** (26 checks packaged, 25 development; `--network none`)
+
+- The runtime reports `Duely/2.0.0 Chrome/156.0.8078.109 Electron/45.5.0`; the window is 800×600 and
+  titled "Duely - iCal generator".
+- Seven route states pass: the empty-storage redirect to `/settings`, `settings`, `about`, `legal`,
+  `404`, a deep unknown path, and the seeded creator at `/`. English and German labels render from
+  the i18n asset ("Timezone"/"Language", "Zeitzone"/"Sprache").
+- 25 of 25 requests stayed on `app://`; 0 console errors, 0 page exceptions, 0 failed requests; a
+  root launch without `--no-sandbox` is still refused.
+- **Development and packaged agree by hash:** the runtime the image fetched (`dist/version 45.5.0`)
+  and the launcher dpkg installed have the same sha256 on each architecture (`f8a96d67…` arm64,
+  `7daeab5c…` x64), so the deb ships exactly the npm-installed runtime.
+
+**Sandbox**
+
+- arm64: the renderer — from the browser's own `SystemInfo.getProcessInfo`, not argv — runs as uid
+  1000 with `Seccomp: 2` and `NoNewPrivs: 1`; `/opt/Duely/chrome-sandbox` is `0755` root:root and no
+  process carries `--no-sandbox`.
+- x64 under Rosetta: the same privilege guard, `Seccomp: 0`, with Chromium's own line
+  `Lacking support for seccomp-bpf sandbox.` — identical to the [KL02 x64 record](#kl02-x64) and
+  still a property of the translation layer, not of this bump.
+
+**Scans** (arm64 image, network on; `scans-arm64.json`, `scans-x64.json`)
+
+- `npm audit` on the KL17 lock: **0 info / 0 low / 0 moderate / 0 high / 0 critical** in the full
+  tree and 0 in the production scope. The committed HEAD lock audits identically on the same day
+  (`audit-compare/`), so the bump neither added nor removed a finding; the post-KL05 zero stands.
+- The GitHub advisory set holds 79 entries and 277 `electron` ranges; **no** unwithdrawn range
+  matches 45.2.3 or 45.5.0.
+
+**What this replaces, and what it does not**
+
+- B12/E1/E2/I4/R2 and the [KL02 x64 record](#kl02-x64) keep their own numbers on 45.2.3; this record
+  is the current runtime statement and those stay the history behind it.
+- The `engines` (`^26.0.0`) gap is unchanged in kind: Electron still embeds a Node the manifest can
+  never cover (24.22.3 now), which [KL19](#kl19) and (d.4) own.
+
+**Support ledger**
+
+| Target | Before | Now |
+| --- | --- | --- |
+| Linux arm64 deb | verified on 45.2.3 (B12/E1) | **verified on 45.5.0**: build, install, payload, launch, routes, locales, offline, `Seccomp: 2` |
+| Linux x64 deb | verified under emulation on 45.2.3 | **verified under emulation on 45.5.0**; the BPF layer stays unproven there |
+| macOS, Windows | unsupported | unchanged; [M1](#m1) and [KL37](#kl37) own them |
+
+**Not claimed:** no native amd64 hardware, no macOS or Windows work, no signing, no CI, no AppImage,
+no E2E or visual matrix, no base-image refresh (the base and its trivy rows are untouched).
+
+**Revisit triggers**
+
+- The next Electron release: same cycle — registry facts, pin, both images, both debs, both modes.
+- An advisory naming 45.5.0: the entry's urgency rule then applies.
+- A base-image bump: [KL04](#kl04-impl)'s re-scan rule governs the container rows, not this record.
 
 <a id="kl18"></a>
 #### KL18 — Refresh Sass independently of the theme redesign

@@ -87,7 +87,7 @@
     "@types/node": "26.6.6",
     "angular-eslint": "22.6.0",
     "concurrently": "10.0.7",
-    "electron": "45.2.3",
+    "electron": "45.5.0",
     "electron-builder": "26.18.1",
     "esbuild": "0.28.2",
     "eslint": "10.15.0",
