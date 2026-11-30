@@ -32,14 +32,17 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              both Linux debs rebuilt, installed and launched, audit still 0 (2026-11-30)
          --- KL18 currency: Sass 1.108.1 → 1.108.2; production CSS byte-identical (20,949 B stylesheet,
              27 files/2,686,125 B payload), build/lint/355 tests green on both sides (2026-11-30)
+         --- KL19 compatibility: TypeScript 7 is stable (7.0.2, `latest`) but two published peer
+             ranges exclude it; recorded as a measured hold, pin stays 6.0.3 (2026-11-30)
               |
               v
 NOW ------ nothing decided awaits acceptance
-         --- nothing: KL02, KL04, KL12, KL17 and KL18 were committed with their records (2026-11-30/27)
+         --- nothing: KL02, KL04, KL12, KL17, KL18 and KL19 were committed with their records
+             (2026-11-30/27)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(33 tasks) currency    KL19 | KL20 | KL21 | KL22
+(33 tasks) currency    KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
@@ -58,7 +61,10 @@ installed and launched under emulation. [KL17](#kl17-impl) is the newest runtime
 pin moved from 45.2.3 to 45.5.0, both Linux debs were rebuilt, installed and launched, and the app
 payload stayed byte-identical. [KL18](#kl18-impl) is the newest currency record: Sass moved from
 1.108.1 to 1.108.2 and the production stylesheet, its inlined critical CSS and all 27 emitted files
-came out byte-identical under both compilers. Nothing is currently
+came out byte-identical under both compilers. [KL19](#kl19-impl) is the newest compatibility record:
+TypeScript 7 is stable, but two published peer ranges — Angular's `>=6.0 <6.1` and
+typescript-eslint's `>=4.8.4 <6.1.0` — exclude it, so the pin stays at 6.0.3 as a measured hold
+rather than an omission. Nothing is currently
 decided-but-unaccepted, and no foundation, holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
@@ -1673,11 +1679,12 @@ date-model boundary it established is documented in the code: `Appointment.start
 `Date`s whose **UTC fields** carry the picked wall clock, and `client/app/shared/wall-clock.ts` is the
 only converter between the wall-clock and instant views.
 
-### (m.1) The remaining deliberately unpulled version
+### (m.1) The peer-gated TypeScript hold
 
 Remediation: Electron [KL17](#kl17), Sass [KL18](#kl18), peer-gated TypeScript [KL19](#kl19);
-registry facts are rechecked when individually approved, not assumed permanently current. KL17 and
-KL18 are applied; only the peer-gated TypeScript entry is still open.
+registry facts are rechecked when individually approved, not assumed permanently current. All three
+are closed: KL17 and KL18 applied, and KL19 recorded the TypeScript hold together with the two peer
+ceilings that produce it.
 
 - **WHAT.** At closure, 43 of the 46 root-manifest entries, both `server/` entries and the `electron/`
   entry were at the newest published version. Three were not pulled: `electron` **45.2.3** (45.3.0
@@ -1705,6 +1712,11 @@ KL18 are applied; only the peer-gated TypeScript entry is still open.
   and the emitted production CSS is byte-identical under both compilers ([record](#kl18-impl)).
   `typescript` keeps its entry above unchanged; it moves only when `@angular/build` widens its peer
   range.
+- **UPDATE 2026-11-30 by KL19.** `typescript` is resolved as a measured hold rather than an omission
+  ([record](#kl19-impl)): 7.0.2 is stable and is npm's `latest`, but `@angular/build`
+  (22.2.6 **and** 22.3.0) and `@angular/compiler-cli` declare `>=6.0 <6.1`, and typescript-eslint
+  8.73.0 caps at `>=4.8.4 <6.1.0`. npm refuses the install with ERESOLVE; the override that would
+  bypass it is exactly what KL19's gate forbids. Nothing in the tree changed.
 
 ### (m.2) Linux packaging scope is the deb only
 
@@ -6760,7 +6772,8 @@ currency and bug-fix bump, not a security patch.
 - B12/E1/E2/I4/R2 and the [KL02 x64 record](#kl02-x64) keep their own numbers on 45.2.3; this record
   is the current runtime statement and those stay the history behind it.
 - The `engines` (`^26.0.0`) gap is unchanged in kind: Electron still embeds a Node the manifest can
-  never cover (24.22.3 now), which [KL19](#kl19) and (d.4) own.
+  never cover (24.22.3 now), which (d.4) owns; [KL19](#kl19-impl) settled only the TypeScript peer
+  question and left this open.
 
 **Support ledger**
 
@@ -6907,13 +6920,85 @@ lines including the same 94 known jsdom icon-registry errors — pre-existing no
 
 <a id="kl19"></a>
 #### KL19 — Maintain the framework/compiler/module compatibility gate
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL05.
+- **Status:** DONE 2026-11-30 ([record](#kl19-impl)) as a measured hold: TypeScript stays 6.0.3
+  because two published peer ranges exclude 7. **Owner:** coordinator. **Needs:** KL05, satisfied.
 - **Sources:** (b.12/b.13), (c.1/c.7), (e), (m.1).
 - **Decision gate:** Ask before framework/tooling majors. TypeScript 7 is conditional on the selected builder's actual peer range; no ignored peers/suppression shortcut.
 - **Scope:** Check peers, dist-tags, APIs, engines and embedded-runtime constraints. Keep node16 resolution unless a demonstrated supported migration warrants change. Never restore Webpack merely for a runner.
 - **Exit/evidence:** Approved compatible changes pass app/spec/server/Electron/E2E type gates, lint/build/tests, or the precise incompatibility/hold and revisit trigger are recorded.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, major upgrades or compatibility blockers; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved compatible migrations or the updated hold under the commit contract.
+
+<a id="kl19-impl"></a>
+#### KL19 — TypeScript 7 is stable but peer-gated; measured hold on 6.0.3 (2026-11-30)
+
+- **Status:** DONE 2026-11-30 and committed with this record, as a documented hold. **Owner:**
+  coordinator. No dependency changed.
+- **Authorization:** 2026-11-30 — the question "is TypeScript 7 already stable?" was asked against
+  this entry, followed by "Have you closed KL19 accordingly? If not do so."
+- **Decision taken:** the pin stays at **6.0.3**. The gate's question is answered — TypeScript 7 has
+  been stable and is npm's `latest` — but two independent published peer ranges in this tree's own
+  lockfile exclude it, and the entry's gate forbids the `--force`/`--legacy-peer-deps`/override
+  shortcut that would be needed to install it.
+
+**Facts measured 2026-11-30** (`npm view` under `node:26-slim`, Node 26.13.1, npm 11.20.0)
+
+| Fact | Value |
+| --- | --- |
+| `typescript` `latest` | 7.0.2, published 2026-07-08, not deprecated, `engines node >=16.20.0` |
+| Lineage | 6.0.3 (2026-04-16) → 7.0.1-rc (2026-06-18) → 7.0.2; no plain 7.0.0 was published |
+| Other channels | `beta` 7.1.0-beta (2026-10-20); `next` daily `7.1.0-dev.*` |
+| Pin here | 6.0.3, not deprecated |
+
+**The two ceilings, read from this lockfile**
+
+| Package | Locked version | `peerDependencies.typescript` |
+| --- | --- | --- |
+| `@angular/build` | 22.2.6 | `>=6.0 <6.1` |
+| `@angular/compiler-cli` | 22.2.5 | `>=6.0 <6.1` |
+| `typescript-eslint` | 8.73.0 | `>=4.8.4 <6.1.0` |
+| `@typescript-eslint/utils` | 8.73.0 | `>=4.8.4 <6.1.0` |
+| `@typescript-eslint/typescript-estree` | 8.73.0 | `>=4.8.4 <6.1.0` |
+| `@angular-eslint/eslint-plugin` | 22.6.0 | `*` — no constraint of its own |
+
+- The Angular ceiling is **not staleness**: `@angular/build` and `@angular/compiler-cli` **22.3.0** —
+  the newest published, above this tree's 22.2.6/22.2.5 — still declare `>=6.0 <6.1`, as does
+  `22.3.0-rc.0`. Moving Angular would not widen it.
+- The lint ceiling is **independent**, so moving Angular alone would still be refused:
+  `typescript-eslint` and both `@typescript-eslint/*` packages cap at `<6.1.0`.
+
+**Measured refusal.** `npm install typescript@7.0.2 --package-lock-only --dry-run` against a copy of
+this manifest and lock: **ERESOLVE** — "Found: typescript@7.0.2 … peer typescript@">=4.8.4 <6.1.0"
+from @typescript-eslint/utils", with npm offering only `--force` or `--legacy-peer-deps`. Those are
+precisely the shortcuts the gate prohibits, and either would yield a resolution Angular's compiler
+cannot be trusted to drive.
+
+**Not measured, deliberately.** No typecheck of this tree under TypeScript 7 was attempted. Reaching
+that state requires the forbidden override, and Angular's compiler treats its TypeScript range as a
+compatibility statement rather than a suggestion; the hold rests on the published ranges, not on a
+guess about downstream failures.
+
+**Also out of scope.** `node16` module resolution is unchanged (no supported migration was
+demonstrated), the Webpack runner stays retired, and no Angular minor (22.2.6/22.2.5 → 22.3.0) was
+taken — that is a separate currency decision, not this gate. The Node `engines` gap (the manifest
+says `^26.0.0`, Electron embeds 24.22.3) is also untouched: [KL19](#kl19-impl) settled the TypeScript
+peer question only, and (d.4) remains the statement for the embedded runtime.
+
+**What this replaces, and what it does not**
+
+- (m.1)'s TypeScript entry is resolved: it is no longer "deliberately unpulled" but **blocked by two
+  published peer ranges**, which is what that entry predicted in the abstract ("TypeScript cannot
+  move until the build peer range does"). The ranges are now attached to the prediction.
+- Nothing in the tree changed, so no build, test, lint, packaging or stylesheet evidence is
+  superseded — including [KL18](#kl18-impl)'s byte-identical CSS baseline.
+
+**Revisit triggers**
+
+- `@angular/build` **and** `@angular/compiler-cli` publishing a range that admits 7.x, **and**
+  typescript-eslint doing the same. Either one alone is insufficient and must not be worked around.
+- TypeScript 7.1 reaching `latest` while those ranges stand: still a hold, not a new decision.
+- An advisory naming 6.0.3: the urgency rule applies and needs its own assessment, peer conflict or
+  not.
 
 <a id="kl20"></a>
 #### KL20 — Reassess and migrate the deprecated animation path
@@ -7207,7 +7292,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (k.3) | [KL06](#kl06)/[KL07](#kl07) coverage/dead-code audit and individually approved follow-ups. |
 | (k.4) | [KL36](#kl36) region-bounded interpretation, no fake repair or weakened assertion. |
 | (l) | [M1](#m1) separate interactive native acceptance. |
-| (m.1) | Electron [KL17](#kl17) and Sass [KL18](#kl18) applied; peer-gated TypeScript [KL19](#kl19) remains; recheck registry facts at execution. |
+| (m.1) | Electron [KL17](#kl17) and Sass [KL18](#kl18) applied; TypeScript [KL19](#kl19) closed as a peer-gated hold; recheck registry facts at execution. |
 | (m.2) | [KL38](#kl38) deb/optional formats; [M1](#m1) macOS; [KL37](#kl37) Windows, no inferred support. |
 
 ### Dependency schedule
@@ -7219,7 +7304,8 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 - **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36).
 - **Downloads/desktop:** Stable export completion + [KL31](#kl31) + accepted KL17 → [KL33](#kl33), preserving routing/base behavior.
 - **Currency:** KL17 and KL18 landed 2026-11-30 as independent package scopes ([KL17](#kl17-impl),
-  [KL18](#kl18-impl)); KL19 is compatibility-triggered, not an instruction to install TypeScript 7 now.
+  [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges
+  exclude TypeScript 7, so reopening it needs both to widen first.
 - **Platforms:** Final relevant client/runtime/storage state → separately approved [M1](#m1)/KL37/KL38 where wanted. Unwanted/unavailable formats stay explicitly deferred and do not block KL39.
 - **Closure:** Only approved completed scopes → KL36 where applicable → [KL39](#kl39). KL40 precedes applicable final server/package acceptance despite its late ID.
 
