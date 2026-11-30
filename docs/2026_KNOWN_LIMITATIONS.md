@@ -26,7 +26,8 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL04 runtime: the 38 packages the server never loads and npm leave the production image;
              install layer 192 MB -> 10.3 MB, high findings 58 -> 51, base pinned by digest
          --- KL02 platform policy: the Baseline browser target is tracked, Chromium is the only
-             verified engine, Linux x64 committed-unverified; production build byte-identical
+             verified engine; production build byte-identical, and the amd64 deb is built,
+             installed and launched under Rosetta emulation (2026-11-30)
               |
               v
 NOW ------ nothing decided awaits acceptance
@@ -48,7 +49,8 @@ and so are KL11's COUNT/gap correction, the [KL14](#kl14-remedy)–[KL16](#kl16-
 [KL12](#kl12-impl)'s explicit projection (suite **355/355** on three hosts); [KL04](#kl04-impl)'s
 production runtime is accepted and committed as well, with no suite change because no product code
 moved. [KL02](#kl02-impl) is the newest record: the browser target is now tracked, Chromium is the
-only verified engine, and Linux x64 is committed but unverified. Nothing is currently
+only verified engine, and its Linux x64 commitment now has its own [record](#kl02-x64) — built,
+installed and launched under emulation. Nothing is currently
 decided-but-unaccepted, and no foundation, holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
@@ -2170,7 +2172,8 @@ or successor was triggered by acceptance or this documentation-only commit.
 
 <a id="kl02"></a>
 #### KL02 — Decide browser and platform support, then encode the approved policy
-- **Status:** DONE 2026-11-30 and committed with its [record](#kl02-impl). **Owner:** coordinator.
+- **Status:** DONE 2026-11-30 and committed with its [record](#kl02-impl); the Linux x64 commitment
+  it recorded has its own [evidence record](#kl02-x64). **Owner:** coordinator.
   **Needs:** KL01's current evidence — satisfied.
 - **Sources:** (b.6), (d.4/d.6), (f) Windows prerequisite, (l), (m.2); package.json, angular.json, playwright.config.ts, .gitignore.
 - **Decision gate:** Ask which browser families/versions and desktop OS/architectures are commitments versus experimental targets. Separately ask about native exceptions for M1/Windows. Do not infer Safari support from Linux Playwright WebKit or Windows support from targets.
@@ -2266,6 +2269,84 @@ or successor was triggered by acceptance or this documentation-only commit.
 - Any request for a browser family beyond Chromium: provisioning, projects and a measured matrix.
 - Any Linux x64 artifact work: it replaces the "unverified" row with evidence.
 - [KL36](#kl36) owns the visual and interaction matrix; this record defines support scope, not coverage.
+
+<a id="kl02-x64"></a>
+#### KL02 — Linux x64: an amd64 deb built, installed and launched under emulation (2026-11-30)
+
+- **Status:** DONE 2026-11-30 and committed with this record. **Owner:** coordinator.
+- **Authorization:** 2026-11-30 — "Proceed as recommended", where the recommendation was the Linux
+  x64 evidence the [record above](#kl02-impl) names as residual, with any CPU emulation named.
+- **Environment:** the only amd64 machine this project has is emulated. `uname -m` reports `x86_64`
+  and `/proc/cpuinfo` reports `VirtualApple @ 2.50GHz` with `sse4_2` — **Rosetta for Linux on an
+  Apple Silicon host** — on kernel `7.0.14-linuxkit`, with Node 26.13.1, npm 11.20.0, Electron
+  45.2.3, electron-builder 26.18.1, from tree `9a94bc9` with 0 modified files.
+
+**The artifact** (`.git/duely-batch-20261130/kl02-x64/`; images `duely-x64-evidence:20261130` and
+`duely-x64-installed:20261130`)
+
+| Fact | Value |
+| --- | --- |
+| Package | `duely_2.0.0_amd64.deb`, **102,434,016 B**, `sha256 0ab75db6…` |
+| Control | `Architecture: amd64`, `Version: 2.0.0`, `License: MPL-2.0`, `Installed-Size: 283,177`; Depends `libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0` |
+| Launcher | `ELF 64-bit LSB pie executable, x86-64`, 234,904,904 B — the packaged Electron 45.2.3 binary |
+| Client payload | 27 files, 2,686,125 B; every hash equals this tree's `scripts/build.mjs --mode production --target electron` output |
+| Main bundle | `sha256 be1c2841…`, identical to the build |
+| postinst | 2,855 B, both branches present (unshare probe, `4755` setuid, `0755` namespace) |
+
+**Install and launch** (`dpkg -i`, then `/opt/Duely/duely` as uid 1000 under Xvfb, `--network none`)
+
+- `dpkg -i` exits 0: 144 files, `/opt/Duely`, `/usr/bin/duely` via `update-alternatives`,
+  `/usr/share/applications/duely.desktop`; the postinst chose the **namespace branch** (`0755`,
+  root:root) because `unshare --user true` succeeds in this container.
+- The runtime identifies itself as `Duely/2.0.0 Chrome/156.0.8078.80 Electron/45.2.3` on
+  `X11; Linux x86_64`; the window is 800×600 and titled "Duely - iCal generator".
+- Seven route states pass: the empty-storage redirect to `/settings`, `settings`, `about`, `legal`,
+  `404`, a deep unknown path, and the seeded creator at `/`. Both locales render from the i18n
+  asset: "Timezone/Language" in English and "Zeitzone/Sprache" in German, including the German
+  label for the floating time zone.
+- 25 of 25 requests stayed on `app://`; 0 console errors, 0 page exceptions, 0 failed requests. A
+  root launch without `--no-sandbox` is still refused by Electron's own policy.
+
+**Sandbox: what this run proves, and the one layer it cannot**
+
+The renderer — identified by the browser's own `SystemInfo.getProcessInfo`, not by argv — runs as
+uid 1000 with `NoNewPrivs: 1`, and no process carries `--no-sandbox`. Its **`Seccomp` field is 0**,
+and Chromium states why in its own verbose log: `Lacking support for seccomp-bpf sandbox.` The
+kernel offers seccomp (`kill_process kill_thread trap errno user_notif trace log allow`) and
+`unshare --user true` succeeds, so this is neither the image nor the container profile: the
+*translated* x64 process cannot use the filter under Rosetta. The `Seccomp: 2` renderer measured on
+arm64 (B12/E1) therefore remains the only proof of the BPF layer. This record proves the privilege
+guard and the launch policy on x64 and claims nothing about the filter.
+
+**Environment facts worth keeping**
+
+- **Electron 45 has no install script.** Its published manifest has no `scripts.postinstall`; the
+  archive is fetched on first use or by electron-builder, so `node_modules/electron/dist` does not
+  exist after `npm ci`, and anything that assumes it does is wrong.
+- **npm 11.20 skips install scripts it was not told to allow** — `@parcel/watcher`, `lmdb`,
+  `msgpackr-extract`, `esbuild`, `electron-winstaller`. The production build is unaffected (esbuild
+  resolves its platform package), but a native-module consumer would not be.
+- **Process identity needs the browser, not `ps`.** `ps -eo args` truncates Chromium's command line,
+  `/proc/PID/exe` is `EACCES` across uids without `CAP_SYS_PTRACE`, and Rosetta prefixes every argv
+  with `/run/rosetta/rosetta`, so `--type=renderer` never appears. The two failed attempts are kept
+  as `installed-attempt1.json` and `diag*/`.
+
+**Support ledger**
+
+| Target | Before | Now |
+| --- | --- | --- |
+| Linux x64 deb | committed, unverified | **verified under emulation**: build, install, launch, routes, locales, offline; the BPF layer unverified on x64 |
+| Linux x64 on native hardware | — | still unverified; nothing is claimed beyond the emulated run |
+| Linux arm64 deb | verified (B12/E1) | unchanged |
+
+**Not claimed:** no native amd64 run, no physical CPU, no arm64 parity of the archive (the trees
+behind them differ), no signing, no CI, no AppImage, no macOS or Windows work.
+
+**Revisit triggers**
+
+- Native amd64 hardware or an amd64 CI runner: one run replaces the emulation caveat.
+- Rosetta gaining seccomp-bpf support: the filter check becomes assertable here.
+- Any decision to publish the amd64 deb: its own approval, and the signing question with it.
 
 <a id="kl03"></a>
 #### KL03 — Assess all audit findings and select evidence-based remediation
