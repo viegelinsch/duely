@@ -30,14 +30,16 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              installed and launched under Rosetta emulation (2026-11-30)
          --- KL17 runtime: Electron 45.2.3 → 45.5.0 (Node 24.22.3, Chromium 156.0.8078.109),
              both Linux debs rebuilt, installed and launched, audit still 0 (2026-11-30)
+         --- KL18 currency: Sass 1.108.1 → 1.108.2; production CSS byte-identical (20,949 B stylesheet,
+             27 files/2,686,125 B payload), build/lint/355 tests green on both sides (2026-11-30)
               |
               v
 NOW ------ nothing decided awaits acceptance
-         --- nothing: KL02, KL04, KL12 and KL17 were committed with their records (2026-11-30/27)
+         --- nothing: KL02, KL04, KL12, KL17 and KL18 were committed with their records (2026-11-30/27)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(33 tasks) currency    KL18 | KL19 | KL20 | KL21 | KL22
+(33 tasks) currency    KL19 | KL20 | KL21 | KL22
            product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
@@ -54,7 +56,9 @@ moved. [KL02](#kl02-impl) is the newest platform record: the browser target is n
 is the only verified engine, and its Linux x64 commitment has its own [record](#kl02-x64) — built,
 installed and launched under emulation. [KL17](#kl17-impl) is the newest runtime record: the Electron
 pin moved from 45.2.3 to 45.5.0, both Linux debs were rebuilt, installed and launched, and the app
-payload stayed byte-identical. Nothing is currently
+payload stayed byte-identical. [KL18](#kl18-impl) is the newest currency record: Sass moved from
+1.108.1 to 1.108.2 and the production stylesheet, its inlined critical CSS and all 27 emitted files
+came out byte-identical under both compilers. Nothing is currently
 decided-but-unaccepted, and no foundation, holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
@@ -1669,10 +1673,11 @@ date-model boundary it established is documented in the code: `Appointment.start
 `Date`s whose **UTC fields** carry the picked wall clock, and `client/app/shared/wall-clock.ts` is the
 only converter between the wall-clock and instant views.
 
-### (m.1) Three deliberately unpulled versions
+### (m.1) The remaining deliberately unpulled version
 
 Remediation: Electron [KL17](#kl17), Sass [KL18](#kl18), peer-gated TypeScript [KL19](#kl19);
-registry facts are rechecked when individually approved, not assumed permanently current.
+registry facts are rechecked when individually approved, not assumed permanently current. KL17 and
+KL18 are applied; only the peer-gated TypeScript entry is still open.
 
 - **WHAT.** At closure, 43 of the 46 root-manifest entries, both `server/` entries and the `electron/`
   entry were at the newest published version. Three were not pulled: `electron` **45.2.3** (45.3.0
@@ -1696,6 +1701,10 @@ registry facts are rechecked when individually approved, not assumed permanently
 - **UPDATE 2026-11-30 by KL17.** `electron` is no longer unpulled: the pin moved 45.2.3 → 45.5.0 with
   rebuilt, installed and launched debs on both Linux targets ([record](#kl17-impl)). `sass` and
   `typescript` keep their entries above unchanged.
+- **UPDATE 2026-11-30 by KL18.** `sass` is no longer unpulled either: the pin moved 1.108.1 → 1.108.2
+  and the emitted production CSS is byte-identical under both compilers ([record](#kl18-impl)).
+  `typescript` keeps its entry above unchanged; it moves only when `@angular/build` widens its peer
+  range.
 
 ### (m.2) Linux packaging scope is the deb only
 
@@ -6772,13 +6781,129 @@ no E2E or visual matrix, no base-image refresh (the base and its trivy rows are 
 
 <a id="kl18"></a>
 #### KL18 — Refresh Sass independently of the theme redesign
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL01/KL05.
+- **Status:** DONE 2026-11-30 ([record](#kl18-impl)): 1.108.2 shipped with byte-identical production
+  CSS. **Owner:** coordinator. **Needs:** KL01/KL05, satisfied.
 - **Sources:** (m.1), (b.9); manifest/lockfile and styles.
 - **Decision gate:** Confirm candidate release/changelog/compatibility and ask about substantive stylesheet changes if produced.
 - **Scope:** Apply the approved Sass-only update and compare emitted production CSS before subsequent theme redesign where possible. A byte delta requires assessment, not automatic rejection or suppression.
 - **Exit/evidence:** Clean Docker install/builds, CSS comparison and focused visual checks for real deltas; accepted new stylesheet baseline recorded.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, candidate choice or material CSS deltas; explain the needed response.
 - **Commit:** After approval and acceptance, commit Sass-only dependency changes and comparison records under the commit contract.
+
+<a id="kl18-impl"></a>
+#### KL18 — Sass 1.108.1 to 1.108.2, emitted production CSS byte-identical (2026-11-30)
+
+- **Status:** DONE 2026-11-30 and committed with this record. **Owner:** coordinator.
+- **Authorization:** 2026-11-30 — "Please prune docker build cache and images. And then proceed with
+  KL18." The entry's decision gate then took two selections: "Apply 1.108.2 (Recommended)" and
+  "Assess, then decide (Recommended)" for the case where the stylesheet still moved.
+- **Decision taken:** the pin moves to **1.108.2**. It is the only published release above 1.108.1,
+  carries no deprecation, is documented as having no user-visible changes, and leaves the production
+  stylesheet byte-identical — so the conditional delta assessment never had to run.
+
+**Facts at the gate** (measured 2026-11-30; `css-before.json`, `css-after.json`, `compare.json` in
+`.git/duely-batch-20261130/kl18/`)
+
+| Fact | Value |
+| --- | --- |
+| `latest` | 1.108.2 (no other stable dist-tag) |
+| Pin before | 1.108.1, not deprecated |
+| Releases between | none — `1.108.1` and `1.108.2` are adjacent in the published list (335 versions) |
+| Changelog 1.108.2 | "No user-visible changes." |
+| Unreleased | `1.109.0-dev` adds a `color-opacity` deprecation; not published, not a candidate |
+| `engines` | `node >=20.19.0` — identical in both versions |
+| Dependencies | `chokidar ^5.0.0`, `immutable ^5.1.5`, `source-map-js >=0.6.2 <2.0.0` — identical in both versions |
+| Builder contract | `@angular/build` 22.2.6 declares no `sass` peer (unlike `less`, `postcss`, `tailwindcss`); it imports the root manifest's `sass` |
+
+**Product change** (2 files)
+
+- `package.json`: `"sass": "1.108.1"` → `"sass": "1.108.2"`, exact, no range.
+- `package-lock.json`: regenerated by npm itself (`npm install --package-lock-only
+  --ignore-scripts`), then read back: the diff is exactly two hunks — the root pin and the
+  `node_modules/sass` row (`version`, `resolved`, `integrity`). The new integrity
+  `sha512-kugK8dj…` equals the value this task read from the registry independently. `lockfileVersion`
+  stays 3 and no transitive package moved: `chokidar` 5.0.0, `immutable` 5.1.10, `source-map-js`
+  1.2.2 and `readdirp` 5.1.1 on both sides.
+- Nothing else: no stylesheet, build script, configuration or client code changed.
+
+**Evidence, one image per side** (images `duely-kl18-before:20261130` and `duely-kl18-after:20261130`;
+`node:26-slim`, Debian 13, Node 26.13.1, npm 11.20.0, arm64 native)
+
+- `npm ci` ran once per image at build time (786 packages, about 19 s, the same five `allowScripts`
+  notices as every other gate); every measurement afterwards ran with `--network none`, so no result
+  depends on the registry.
+- Each side recorded 8 of 8 checks: the installed compiler is the expected version, the manifest pin,
+  the lockfile and `node_modules/sass` agree, the compiler reports itself as `dart-sass`, the
+  production client build exits 0, the compiler emits no warning or deprecation, the three known
+  esbuild non-ESM notices are still the only others, a stylesheet is emitted, and `index.html` sits in
+  the nested layout the runtime resolves.
+
+**CSS comparison**
+
+- Both sides emit **27 files / 2,686,125 B** — the same payload total the [KL17](#kl17-impl) record
+  measured for the shipped app: 0 changed, 0 added, 0 removed.
+- The stylesheet is byte-identical: `styles-TLKQQXXL.css`, 20,949 B,
+  `sha256 0c637f9d…`. So is everything downstream of it — `index.html` 10,984 B
+  (`sha256 ad749753…`), the inlined critical CSS 9,427 B (`sha256 dfe8d64f…`) and the main bundle
+  `main-CBMWEQ3N.js` 767,502 B.
+- Zero Sass warnings or deprecations on either side. The only three warnings are the long-standing
+  esbuild notices (`file-saver`, `deepmerge`, `moment-timezone` are not ESM), unchanged in count.
+- No visual check was run, and none is possible: a byte-identical payload cannot render differently.
+  That is recorded rather than presented as a check that passed.
+
+**Accepted stylesheet baseline** (the pre-redesign reference [KL27](#kl27) must measure against)
+
+| Artifact | Bytes | sha256 |
+| --- | --- | --- |
+| `styles-TLKQQXXL.css` | 20,949 | `0c637f9dd39bc30784b8c5ad15e0c60e1121d2d6a1e8bd36e2c8680ac58340da` |
+| inlined critical CSS in `index.html` | 9,427 | `dfe8d64f7f81ff75a624604a29ccfa685b10d542844d1ace58d219d8f664d75c` |
+| `index.html` | 10,984 | `ad749753a50dece520e4ed6d416249209df8a78c2f2875925823b454482532b9` |
+| `dist/server/static/browser` total | 2,686,125 | 27 files, identical on both sides |
+
+**Gates on both sides** (offline, same images; `gates-before.json`, `gates-after.json`)
+
+| Gate | Sass 1.108.1 | Sass 1.108.2 |
+| --- | --- | --- |
+| production build, all targets | exit 0, 5,664 ms | exit 0, 5,565 ms |
+| lint | exit 0 | exit 0 |
+| unit tests | 24 files, **355/355** passed | 24 files, **355/355** passed |
+
+Both sides produced `dist/server/static`, `dist/electron/static`, `dist/server/app.js`,
+`dist/electron/index.js` and the Electron manifest, and both unit runs printed the same 1,189 output
+lines including the same 94 known jsdom icon-registry errors — pre-existing noise, not a regression.
+
+**What this replaces, and what it does not**
+
+- (m.1)'s `sass` row is closed by measurement, not by assumption: its rule said a Sass bump "moves the
+  CSS the production build is pinned to byte-for-byte"; for this release it did not. The rule stays
+  the operating instruction for the next one.
+- (b.9) is untouched. `client/styles.scss:2-4` still describes removed `@import`s; that wording is
+  [KL34](#kl34)'s scope.
+- `docs/TESTING_GUIDE.md` still lists `sass` 1.108.1 in the D4 batch and 1.108.2 under "Left
+  deliberately" in the 2026-11-10 dependency-refresh record. Both are statements about that cycle and
+  stay historical; this record is the current statement.
+- No theme, contrast or palette work is implied, and [KL27](#kl27) still owns it. The baseline above is
+  what KL27 must show as its own before-state.
+- The tree contains no `color.alpha()` or `color.opacity()` call and no live `@import`, so the
+  `color-opacity` deprecation that `1.109.0` will add has nothing to fire on today.
+
+**Support ledger**
+
+| Surface | Before | Now |
+| --- | --- | --- |
+| Production stylesheet | compiled by Sass 1.108.1 (all earlier records) | **compiled by Sass 1.108.2, byte-identical** |
+| Browser CSS baseline | 20,949 B / `0c637f9d…` from the KL02/KL12 era | unchanged, re-measured under both compilers |
+
+**Not claimed:** no theme, palette or contrast change, no visual or E2E matrix, no switch to
+`sass-embedded`, no Dart Sass 2.0 deprecation audit beyond the two APIs above, no `1.109.0` (unreleased).
+
+**Revisit triggers**
+
+- `1.109.0` shipping the `color-opacity` deprecation: recheck for `color.alpha`/`color.opacity` and
+  whether the build starts printing a deprecation.
+- A stylesheet change landing before [KL27](#kl27): rebuild and re-record the baseline above.
+- A Dart Sass 2.0 release, or any Sass release whose changelog is not "no user-visible changes":
+  repeat this two-image comparison rather than assuming byte identity.
 
 <a id="kl19"></a>
 #### KL19 — Maintain the framework/compiler/module compatibility gate
@@ -7082,7 +7207,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (k.3) | [KL06](#kl06)/[KL07](#kl07) coverage/dead-code audit and individually approved follow-ups. |
 | (k.4) | [KL36](#kl36) region-bounded interpretation, no fake repair or weakened assertion. |
 | (l) | [M1](#m1) separate interactive native acceptance. |
-| (m.1) | Electron [KL17](#kl17), Sass [KL18](#kl18), peer-gated TypeScript [KL19](#kl19); recheck registry facts at execution. |
+| (m.1) | Electron [KL17](#kl17) and Sass [KL18](#kl18) applied; peer-gated TypeScript [KL19](#kl19) remains; recheck registry facts at execution. |
 | (m.2) | [KL38](#kl38) deb/optional formats; [M1](#m1) macOS; [KL37](#kl37) Windows, no inferred support. |
 
 ### Dependency schedule
@@ -7093,7 +7218,8 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
 - **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36).
 - **Downloads/desktop:** Stable export completion + [KL31](#kl31) + accepted KL17 → [KL33](#kl33), preserving routing/base behavior.
-- **Currency:** KL17 and KL18 are independent package scopes; security urgency can move Electron earlier. KL19 is compatibility-triggered, not an instruction to install TypeScript 7 now.
+- **Currency:** KL17 and KL18 landed 2026-11-30 as independent package scopes ([KL17](#kl17-impl),
+  [KL18](#kl18-impl)); KL19 is compatibility-triggered, not an instruction to install TypeScript 7 now.
 - **Platforms:** Final relevant client/runtime/storage state → separately approved [M1](#m1)/KL37/KL38 where wanted. Unwanted/unavailable formats stay explicitly deferred and do not block KL39.
 - **Closure:** Only approved completed scopes → KL36 where applicable → [KL39](#kl39). KL40 precedes applicable final server/package acceptance despite its late ID.
 
