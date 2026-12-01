@@ -37,6 +37,8 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL27 theme/contrast: neutral surfaces plus the whole primary role per accent; 8 accents
              x 2 modes, 704 judged samples 144 failing → 0, minimum 5.55:1; color-scheme and one
              visible brand mark 16/16 (2026-12-01)
+         --- about page 0dff9ef: one brand mark per theme, eight technology tiles (TypeScript,
+             Material, Express added), every mark halved; suite 355/355 (2026-12-01)
               |
               v
 NOW ------ nothing decided awaits acceptance
@@ -1469,6 +1471,36 @@ named-zone contract/VTIMEZONE; (i.12.3) [KL29](#kl29) removal propagation, coord
 - **WHAT WOULD CHANGE THE DECISION.** A user-authorized UI/export pass that reproduces each behaviour in
   a browser or parser, fixes it with the semantics above, and updates the affected E2E assertions
   rather than deleting them.
+
+### (i.13) The About page's brand marks: one theme swap, eight tiles, three dated logos
+
+Recorded after commit `0dff9ef` (2026-12-01); no remediation is outstanding.
+
+- **WHAT.** `about.component.html` rendered one Duely mark (`assets/duely.svg`, a black wordmark with a
+  `#be1d3c` accent) on `--mat-sys-surface-container-lowest`, which dark mode resolves to
+  `rgb(5.73%, 5.73%, 5.73%)` — about **1.06:1**, i.e. invisible. The page now carries both assets and
+  lets CSS choose: `:host-context([data-theme='dark'])` shows `duely_only_white.svg`, the same rule the
+  toolbar has used since [KL27](#kl27-impl). Measured in Chromium, light shows `logo-on-light` only and
+  dark shows `logo-on-dark` only, with the mark **308.7 px** wide in both.
+- The technology grid went from five tiles to eight (`repeat(4, 1fr)`, two rows at every width):
+  Electron, Node, TypeScript, JavaScript, Angular, Angular Material, HTML5, Express. The three new files
+  are 630×630 badges built like `javascript.svg`: `typescript.svg` uses the official `#3178C6` design,
+  while `material.svg` (`#6750A4`, the Material 3 baseline purple, "MD") and `express.svg` (black on
+  white, "ex") are **typographic stand-ins**, because neither project publishes a standalone mark. Every
+  mark was halved at render time — the logo to **308.7 px**, each icon to **107.25 px** against a 944 px
+  card — while the column tracks kept their width.
+- **WHY ACCEPTED (the residual gap).** Three tiles still carry their projects' pre-rebrand artwork:
+  Angular's 2016 shield (`#DD0031` / `#C3002F`), Electron's teal atom (`#47848F`, an Inkscape 0.92
+  export) and Node's light green (`#8CC84B`). Replacing them is a branding decision that needs official
+  artwork, not a defect repair; the JavaScript (`#F7DF1E`) and HTML5 (`#E44D26`) marks still match the
+  projects' current use.
+- **RISK.** A reader can take the MD and ex badges for official logos, and three tiles name their
+  projects with artwork those projects no longer use. Nothing functional moves: export, routing and
+  storage are untouched, and the relabelled "THEME MODE" toggle (now "Theme (light/dark)" /
+  "Design (hell/dunkel)") still stores the literal `dark` / `light`.
+- **WHAT WOULD CHANGE THE DECISION.** Official artwork is supplied, or the user decides to replace the
+  three dated files or recolour the `ex` tile; then swap the assets, re-measure both themes, and update
+  this item rather than opening a new one.
 
 ---
 
