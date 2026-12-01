@@ -1,7 +1,5 @@
-@use '../../../palette' as palette;
-
 hr {
-  border-top: 1px solid palette.$clr-background;
+  border-top: 1px solid var(--mat-sys-outline-variant);
 }
 
 .field-row > label {

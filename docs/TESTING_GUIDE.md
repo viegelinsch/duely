@@ -293,9 +293,10 @@ stable count (Known Limitations (b.3)).
 The user-approved reduced final visual pass captured **10 full-page PNGs** (five routes × two themes
 at **1440×900**) under `.git/duely-p13-shots/`. Every route had 0 console/page errors; Creator had
 one dual-binding deprecation warning. Body background remained `rgb(221, 221, 221)` in both themes,
-confirming the accepted hardcoded-shell defect. This was not a full 72-state interaction check or
-an Electron launch. Coverage gaps are recorded in Known Limitations (k.1)–(k.2), with desktop runtime
-separately in (f).
+confirming the accepted hardcoded-shell defect — which KL27 repaired on 2026-12-01, so those PNGs are
+the Phase 13 record of that state, not a description of today's shell. This was not a full 72-state
+interaction check or an Electron launch. Coverage gaps are recorded in Known Limitations (k.1)–(k.2),
+with desktop runtime separately in (f).
 
 ### Pre-upgrade baseline — P0, 2026-11-09
 

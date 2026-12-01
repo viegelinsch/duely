@@ -34,16 +34,19 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              27 files/2,686,125 B payload), build/lint/355 tests green on both sides (2026-11-30)
          --- KL19 compatibility: TypeScript 7 is stable (7.0.2, `latest`) but two published peer
              ranges exclude it; recorded as a measured hold, pin stays 6.0.3 (2026-11-30)
+         --- KL27 theme/contrast: neutral surfaces plus the whole primary role per accent; 8 accents
+             x 2 modes, 704 judged samples 144 failing → 0, minimum 5.55:1; color-scheme and one
+             visible brand mark 16/16 (2026-12-01)
               |
               v
 NOW ------ nothing decided awaits acceptance
-         --- nothing: KL02, KL04, KL12, KL17, KL18 and KL19 were committed with their records
-             (2026-11-30/27)
+         --- nothing: KL02, KL04, KL12, KL17, KL18, KL19 and KL27 were committed with their
+             records (2026-11-27 to 2026-12-01)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(33 tasks) currency    KL20 | KL21 | KL22
-           product     KL23 | KL24 | KL25 | KL26 | KL27 | KL28 | KL29 | KL30 | KL31 | KL32
+(32 tasks) currency    KL20 | KL21 | KL22
+           product     KL23 | KL24 | KL25 | KL26 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
@@ -64,8 +67,10 @@ payload stayed byte-identical. [KL18](#kl18-impl) is the newest currency record:
 came out byte-identical under both compilers. [KL19](#kl19-impl) is the newest compatibility record:
 TypeScript 7 is stable, but two published peer ranges — Angular's `>=6.0 <6.1` and
 typescript-eslint's `>=4.8.4 <6.1.0` — exclude it, so the pin stays at 6.0.3 as a measured hold
-rather than an omission. Nothing is currently
-decided-but-unaccepted, and no foundation, holiday or export task remains proposed.
+rather than an omission. [KL27](#kl27-impl) is the newest theme record: surfaces are neutral, each
+accent stamps its whole primary role, and all eight accents in both modes clear AA — **0 of 704**
+judged samples failing, minimum **5.55:1**. Nothing is currently decided-but-unaccepted, and no
+foundation, holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -579,13 +584,13 @@ Remediation: [KL34](#kl34) separately approvable low-risk comment scope.
 - **WHAT WOULD CHANGE THE DECISION.** A scoped comment correction retaining the actual module-order
   requirement without referring to nonexistent imports.
 
-### (b.10) Unused palette helper families remain alongside live label classes
+### (b.10) Unused palette helper families — REMOVED by KL27 (2026-12-01)
 
-Remediation: [KL34](#kl34) proved helper cleanup; live token/palette behavior [KL27](#kl27).
+Remediation: [KL34](#kl34) proved helper cleanup; live token/palette behavior is [KL27](#kl27-impl)'s.
 
-- **WHAT.** `client/_palette.scss:26-88` retains eight bare-colour background classes and eight
+- **WHAT.** `client/_palette.scss:26-88` retained eight bare-colour background classes and eight
   `.border-*` classes. Current `storage.getColor()` template interpolation constructs `.label-*`
-  names, not these two families; `.label-*` definitions at `:90-120` remain actively used.
+  names, not these two families; `.label-*` definitions at `:90-120` remained actively used.
 - **WHY ACCEPTED.** Phase 7 deliberately retained the helpers under a cleanup deferral until the
   final colour interpolation disappeared. That scope decision is not proof that unused background
   helpers are required by the live label bindings.
@@ -593,6 +598,13 @@ Remediation: [KL34](#kl34) proved helper cleanup; live token/palette behavior [K
   Deleting the whole palette or live label family would break current appearance.
 - **WHAT WOULD CHANGE THE DECISION.** A scoped cleanup proving each candidate has no static or
   dynamically generated consumers, preserving the accent map, live labels and actual swatches.
+- **RESOLVED 2026-12-01.** That cleanup happened inside [KL27](#kl27-impl), because eight raw accent
+  hexes could not answer what `on-primary` should be, so the palette had to become the accent map.
+  The eight bare-colour classes and eight `.border-*` classes went with the hexes;
+  `client/_palette.scss` is now `$accents`, `$text-tone` and the sixteen `.label-*` rules (eight
+  accents × light/dark). All nine template uses are `label-{{storage.getColor()}}`; a grep of
+  `client/**/*.html` finds no `.red`, `.border-*` or literal accent class, so no consumer was left
+  behind. [KL34](#kl34) keeps only its other scopes.
 
 ### (b.11) Express runtime/type skew — REPAIRED by C1 (2026-11-10)
 
@@ -1308,25 +1320,43 @@ labelled unconfirmed-by-pixels). **`/legal`'s raw-i18n-keys-on-cold-load defect 
 fixed by Phase 10.3. The observations below survive the retired task board; the later reduced
 Phase 13 visual pass is preserved separately in `docs/TESTING_GUIDE.md` §4.
 
+**Re-measured 2026-12-01 by [KL27](#kl27-impl).** Every item below that names KL27 as its remediation
+was measured again against the built app — computed styles for all eight accents in both modes, plus
+PNG pixel samples of the shell, card, toolbar and text field in one light and one dark capture. The
+numbers quoted in (i.1)–(i.5) and (i.7) are the 2026-09-14 baseline and stay as history; each item now
+carries its measured outcome.
+
 - **(i.1) Dark theme only half-applies.** `body { background: #ddd }` and `.card { background:
   #ffffff }` are **hardcoded**, so the page background and cards never invert in dark mode. *Risk:*
   a light page shell around dark content. *Changes when:* the hardcoded hexes are replaced with
-  `--mat-sys-*` tokens. Remediation: [KL27](#kl27).
+  `--mat-sys-*` tokens. Remediation: [KL27](#kl27). **UPDATE 2026-12-01 by [KL27](#kl27-impl):**
+  repaired — `body` reads `--mat-sys-surface-container` and `.card` `--mat-sys-surface-container-lowest`,
+  and both themes now paint from the same tokens (the light shell's #ddd is gone).
 - **(i.2) 9 labels at contrast 1.29 in dark theme.** Nine Material radio/field labels land at
   contrast **1.29** once Recurrence is expanded with a Monthly/Yearly pattern. *Risk:* effectively
   illegible text. *Changes when:* the label colour is token-derived. Remediation: [KL27](#kl27).
+  **UPDATE 2026-12-01 by [KL27](#kl27-impl):** repaired — the nine Recurrence radio labels measure
+  **14.94:1** in dark mode; nothing recoloured them individually, Material's own `--mat-sys-on-surface`
+  now reaches them.
 - **(i.3) `on-primary` never accent-derived.** Filled-button labels and their icons land at
   **2.14–2.96** contrast because `--mat-sys-on-primary` is never re-derived per accent. *Risk:* low
   button-label contrast under some accents. *Changes when:* the theme emits a per-accent `on-primary`.
-  Remediation: [KL27](#kl27).
+  Remediation: [KL27](#kl27). **UPDATE 2026-12-01 by [KL27](#kl27-impl):** repaired — `on-primary` is
+  stamped per accent and mode, and the worst filled-button pair measures **6.44:1**.
 - **(i.4) `color-scheme` never set to `dark`.** Native checkbox/time/select popups stay light in dark
   mode. *Risk:* jarring native widgets. *Changes when:* `color-scheme: dark` is emitted under
-  `[data-theme='dark']`. Remediation: [KL27](#kl27).
+  `[data-theme='dark']`. Remediation: [KL27](#kl27). **UPDATE 2026-12-01 by [KL27](#kl27-impl):**
+  repaired — `:root` emits `color-scheme: light`, `[data-theme='dark']` emits `dark`, and
+  `index.html` declares `<meta name="color-scheme" content="light dark">`; the computed scheme matches
+  the theme in **16/16** accent/mode combinations.
 - **(i.5) White-on-white brand logo in the light theme.** `assets/duely_only_white.svg` is invisible
   against the default light toolbar (`color="primary"` is inert on `mat-toolbar` under Material 20 and
   `--mat-toolbar-container-background-color` is undefined). *Risk:* the brand mark disappears.
   *Changes when:* the toolbar container colour is defined or a theme-appropriate logo variant is used.
-  Remediation: [KL27](#kl27).
+  Remediation: [KL27](#kl27). **UPDATE 2026-12-01 by [KL27](#kl27-impl):** repaired — the toolbar is a
+  surface bar with a defined container colour, and the shell carries both logo assets while CSS shows
+  exactly one (measured as exactly one visible mark in **16/16** combinations; the light-theme mark
+  measures **6.12:1**).
 - **(i.6) An 8 px horizontal scrollbar on every route at every viewport.** `html, body { width: 100% }`
   combined with the UA default `body { margin: 8px }` (never reset). *Risk:* a permanent spurious
   scrollbar. *Changes when:* the body margin is reset. Remediation: [KL34](#kl34), [KL36](#kl36).
@@ -1334,6 +1364,9 @@ Phase 13 visual pass is preserved separately in `docs/TESTING_GUIDE.md` §4.
   `class="label-red"`, so the icon stays red even under a blue accent. *Risk:* accent-inconsistent
   icon. *Changes when:* the class is token-derived. Remediation: [KL27](#kl27), with destructive
   versus accent semantics explicitly decided rather than treating red as inherently defective.
+  **UPDATE 2026-12-01 by [KL27](#kl27-impl):** decided by the gate — the icon follows the accent
+  (`class="label-{{storage.getColor()}}"`), and red is the red accent rather than a reserved
+  destructive colour.
 - **(i.8) Dead `showWeekNumbers` markup.** `<mat-datepicker showWeekNumbers="true">` is dead markup —
   `MatDatepicker` has no such `@Input`. *Risk:* none functional (inert attribute); misleading intent.
   *Changes when:* the attribute is removed or week numbers are implemented properly.
@@ -6873,6 +6906,21 @@ no E2E or visual matrix, no base-image refresh (the base and its trivy rows are 
 | `index.html` | 10,984 | `ad749753a50dece520e4ed6d416249209df8a78c2f2875925823b454482532b9` |
 | `dist/server/static/browser` total | 2,686,125 | 27 files, identical on both sides |
 
+**Re-recorded 2026-12-01 by [KL27](#kl27-impl).** The table above is exactly the before-state KL27
+measured against, and it is now history rather than the current baseline — that task changed the
+stylesheet on purpose:
+
+| Artifact | Before (KL18) | After (KL27) |
+| --- | --- | --- |
+| production stylesheet | `styles-TLKQQXXL.css`, 20,949 B, `0c637f9d…` | `styles-EJJAZWVQ.css`, 27,168 B, `99088200f44512debaf04ea4ccfc953affa92a23f8e867a7d047e5ff2a1bec14` |
+| inlined critical CSS in `index.html` | 9,427 B, `dfe8d64f…` | 10,545 B, `dcfe65c45e632ec9e85114d398a1399a6d663ca479ebd4158f7fec3c97fa28d7` |
+| `index.html` | 10,984 B, `ad749753…` | 12,420 B, `1e4331c74acc926140561da003fb5537f1824f53c8303218ebd4941a4d600798` |
+| `dist/server/static/browser` | 27 files / 2,686,125 B | 27 files / 2,693,492 B |
+
+The stylesheet grew 6,219 B: the neutral base, the eighteen-token role block per accent and mode, and
+the `color-scheme` declarations. The production build still reports `styles-EJJAZWVQ.css 27.17 kB |
+2.79 kB` and an initial total of 1.03 MB / 219.39 kB, inside the configured budgets with no warning.
+
 **Gates on both sides** (offline, same images; `gates-before.json`, `gates-after.json`)
 
 | Gate | Sass 1.108.1 | Sass 1.108.2 |
@@ -6895,8 +6943,9 @@ lines including the same 94 known jsdom icon-registry errors — pre-existing no
 - `docs/TESTING_GUIDE.md` still lists `sass` 1.108.1 in the D4 batch and 1.108.2 under "Left
   deliberately" in the 2026-11-10 dependency-refresh record. Both are statements about that cycle and
   stay historical; this record is the current statement.
-- No theme, contrast or palette work is implied, and [KL27](#kl27) still owns it. The baseline above is
-  what KL27 must show as its own before-state.
+- No theme, contrast or palette work is implied by that comparison, and [KL27](#kl27) owned it. The
+  baseline above is what KL27 showed as its own before-state on 2026-12-01, and it was replaced by
+  the re-record in the same section afterwards.
 - The tree contains no `color.alpha()` or `color.opacity()` call and no live `@import`, so the
   `color-opacity` deprecation that `1.109.0` will add has nothing to fire on today.
 
@@ -6905,7 +6954,7 @@ lines including the same 94 known jsdom icon-registry errors — pre-existing no
 | Surface | Before | Now |
 | --- | --- | --- |
 | Production stylesheet | compiled by Sass 1.108.1 (all earlier records) | **compiled by Sass 1.108.2, byte-identical** |
-| Browser CSS baseline | 20,949 B / `0c637f9d…` from the KL02/KL12 era | unchanged, re-measured under both compilers |
+| Browser CSS baseline | 20,949 B / `0c637f9d…` from the KL02/KL12 era | unchanged under two compilers, then **replaced on 2026-12-01** by KL27's 27,168 B / `99088200…` |
 
 **Not claimed:** no theme, palette or contrast change, no visual or E2E matrix, no switch to
 `sass-embedded`, no Dart Sass 2.0 deprecation audit beyond the two APIs above, no `1.109.0` (unreleased).
@@ -6914,7 +6963,9 @@ lines including the same 94 known jsdom icon-registry errors — pre-existing no
 
 - `1.109.0` shipping the `color-opacity` deprecation: recheck for `color.alpha`/`color.opacity` and
   whether the build starts printing a deprecation.
-- A stylesheet change landing before [KL27](#kl27): rebuild and re-record the baseline above.
+- A stylesheet change landing after the KL27 re-record: rebuild and re-record the baseline above. The
+  pre-KL27 half of this trigger fired on 2026-12-01 — [KL27](#kl27-impl) changed the stylesheet and
+  re-recorded the baseline under its own heading.
 - A Dart Sass 2.0 release, or any Sass release whose changelog is not "no user-visible changes":
   repeat this two-image comparison rather than assuming byte identity.
 
@@ -7074,13 +7125,162 @@ peer question only, and (d.4) remains the statement for the embedded runtime.
 
 <a id="kl27"></a>
 #### KL27 — Repair theme, contrast, native color scheme and brand visibility together
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL02, KL18 where available and current Material contract.
-- **Sources:** (i.1–5/i.7); theme/layout/palette/global styles, navbar/logo.
+- **Status:** DONE 2026-12-01 ([record](#kl27-impl)). **Owner:** coordinator. **Needs:** KL02 and KL18,
+  satisfied.
+- **Sources:** (i.1–5/i.7), (b.10); theme/layout/palette/global styles, navbar/logo.
 - **Decision gate:** Agree contrast target (recommend WCAG 2.2 AA), exact hexes versus tonal palettes, toolbar/logo and destructive red versus accent styling. Red may be deliberate semantics, not a defect.
 - **Scope:** Derive approved surfaces/text/on-primary pairs; repair dark shell/cards, field/button/icon contrast, native color-scheme and light logo visibility. Remeasure old contrast numbers; primary alone does not derive every foreground.
 - **Exit/evidence:** All eight accents/both modes meet the selected contrast target and approved representative interactions/visibility checks.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or accessibility/branding/color choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit coherent theme changes and contrast/visibility evidence under the commit contract.
+
+<a id="kl27-impl"></a>
+#### KL27 — Neutral surfaces, the whole primary role per accent, both modes at AA (2026-12-01)
+
+- **Status:** DONE 2026-12-01 and committed with this record. **Owner:** coordinator. Ten client files
+  changed; no dependency, route, storage key or export format moved.
+- **Authorization:** 2026-12-01 — "I approve that you work on KL27." The decision gate was answered
+  before the first edit.
+
+**The gate, answered 2026-12-01**
+
+| Question | Answer |
+| --- | --- |
+| Contrast target | **WCAG 2.2 AA** — 4.5:1 text, 3:1 large text and non-text graphics |
+| Exact hexes or tonal palettes | **Material tonal palettes** |
+| Toolbar and logo | **Surface toolbar with the logo swapped per theme** |
+| Remove icon | **Follows the accent**; red is not a reserved destructive colour |
+
+**Two root causes, not one palette that needed tuning**
+
+- *The theme stamped one token.* `_theme.scss` overrode `--mat-sys-primary` per accent and left the
+  rest of the role at red's values, so dark mode put `on-primary #690100` — a red-palette tone — on
+  every accent's primary and measured **1.27:1**. A foreground does not follow a background unless
+  something derives it: `on-primary`, `primary-container`, `primary-fixed*`, `inverse-primary`,
+  `surface-tint` and `tertiary` all had to move with the accent.
+- *Surfaces were raw hexes.* `body { background: #ddd }`, `.card { background: #ffffff }` and the
+  Material "fill" field container came from the red palette, so every accent sat on pink-tinted
+  surfaces and dark mode kept a light shell around dark content. The surfaces are now chroma-free,
+  which is why the field fill is `#e3e3e3` rather than `#f5ddda`.
+
+**What changed** (10 files)
+
+| File | Change |
+| --- | --- |
+| `client/_palette.scss` | rewritten: `$accents` maps the eight stored names to published palettes, `$text-tone` picks 40 on light and 80 on dark, and 16 `.label-*` rules are emitted. The eight raw hexes, eight background classes and eight `.border-*` classes are gone |
+| `client/styles/_theme.scss` | rewritten: a chroma-free neutral base, `duely-accent-role()` and `duely-accent-tokens()` stamping 18 role tokens per accent, and `color-scheme` on `:root` and `[data-theme='dark']` |
+| `client/styles.scss` | `body` and the splash screen read surface tokens; the splash swaps logo per theme |
+| `client/styles/_layout.scss` | `.card` reads `--mat-sys-surface-container-lowest` and `--mat-sys-on-surface` |
+| `client/app/app.component.html` | the inert `color="primary"` is gone; both logo assets live in one `.brand` anchor |
+| `client/app/app.component.scss` | toolbar container/text hooks, a hairline border, and a `:host-context([data-theme='dark'])` logo toggle |
+| `client/index.html` | `<meta name="color-scheme" content="light dark">`, two splash images |
+| `client/app/creator/creator.component.html` | `label-red` → `label-{{storage.getColor()}}` |
+| `client/app/creator/appointment-form/appointment-form.component.scss` | palette import removed; `hr` reads `--mat-sys-outline-variant` |
+| `client/app/app.component.spec.ts` | asserts both logo variants instead of one |
+
+**The accent identity** (tone 40 light / tone 80 dark, read back from the built CSS)
+
+| Accent | Hex before | Palette now | light `primary` | dark `primary` |
+| --- | --- | --- | --- | --- |
+| `red` | `#be1e3c` | red | `#c00100` | `#ffb4a8` |
+| `green` | `#89a400` | chartreuse | `#326b00` | `#70e000` |
+| `blue` | `#0080b4` | blue | `#343dff` | `#bec2ff` |
+| `orange` | `#fa6e00` | orange | `#964900` | `#ffb787` |
+| `violet` | `#760076` | violet | `#7d00fa` | `#d5baff` |
+| `pink` | `#cc0099` | magenta | `#a900a9` | `#ffabf3` |
+| `darkgreen` | `#007156` | spring-green | `#006d33` | `#00e472` |
+| `darkblue` | `#005374` | azure | `#005cbb` | `#abc7ff` |
+
+- The mapping was measured, not guessed: every published palette's ramp was dumped and the OKLCH hue
+  distance computed against each stored hex. The hue-only optimum would have turned `green` into a
+  mustard yellow; the final map keeps hue closeness, keeps names plausible and leaves no two accents
+  identical. Only four accents have a namesake palette with a matching hue.
+- AA is then structural rather than tuned: every tone 40 measures **6.43–6.50:1** on white and every
+  tone 80 is the pastel Material uses for a dark `primary`.
+- Material's published palettes carry no `tertiary` sub-map, so `mat.theme()` mirrors `tertiary` from
+  `primary` — which is exactly why the mixin stamps `tertiary*` too. Otherwise a blue accent would
+  still have had a red tertiary.
+- The brand mark was not recoloured. `assets/duely.svg` keeps its own `#be1d3c`; the accent is the
+  product's palette, the logo is the brand's.
+
+**How it was measured** (images `duely-kl27-before:20261201` and `duely-kl27-after:20261201`;
+`node:26-slim`, Node 26.13.1, Playwright 1.65.0, Chromium 158.0.8127.18, 800×900)
+
+- Two images: the before side built from HEAD `fc95e99`, the after side from the working tree. The
+  after image's copies of all ten changed files were hashed against the working tree and match, so
+  the numbers describe the tree this record is committed with.
+- `measure.cjs` seeds `localStorage['settings']` with each theme and accent, loads Creator with the
+  appointment form expanded and Settings, and records computed colour, size, text and background
+  chain for 17 named samples. `report.cjs` judges them offline against WCAG 2.2 — 1.4.3 at 4.5:1 (3:1
+  for large text), 1.4.11 at 3:1 for icons, the field indicator and the brand mark — walking ancestors
+  and alpha-compositing the effective background.
+- Both runs cover the same matrix: 2 modes × 8 accents × 44 judged samples = **704 rows**. No sample
+  group matched nothing and no colour failed to parse in either run; a silent hole counts as a
+  failure, not a pass.
+- The screenshots (`shots-before/`, `shots-after/`, 32 PNGs each) and PNG pixel samples back the
+  computed values in one light and one dark capture: dark shell `#202020`, card `#0f0f0f`, toolbar
+  `#0f0f0f`, field `#474747`; light shell `#eeeeee`, card and toolbar `#ffffff`, field `#e3e3e3`; the
+  brand region of the light capture contains the red mark after the change and was white-on-white
+  before.
+
+**Contrast, before and after**
+
+| Sample | Need | Before | After | Verdict |
+| --- | --- | --- | --- | --- |
+| `toolbar.logo` | 3 | **1.00** | 6.12 | FIXED |
+| `button.filled` / `.icon` | 4.5 / 3 | **1.27** | 6.44 | FIXED |
+| `radio.label` | 4.5 | **1.29** | 14.94 | FIXED |
+| `footer.link` | 4.5 | **2.10** | 5.55 | FIXED |
+| `field.indicator` | 3 | **2.25** | 7.24 | FIXED |
+| `accent.section-label` / `button.stroked` | 4.5 | **2.85** | 6.44 | FIXED |
+| 9 further samples (`body`, `h2`, `mat-label`, `text-div`, icons, `input.text`, `select.text`, `toggle.label`) | — | pass | pass | unchanged |
+
+- Before: **144 of 704** judged samples failed, and all **16** combinations contained at least one
+  failure. After: **0 of 704** fail, worst case **5.55:1** against 4.5. Eight samples were fixed and
+  none regressed; seven moved down slightly (`body` 15.46 → 12.70, `h2`/`text-div`/`toggle.label`
+  21.00 → 14.94, three of them by 0.05 or less) because the shell is now a token surface rather than
+  `#ddd`, and all of them stay far above AA.
+- `color-scheme` matches the theme in **16/16** combinations, from **0/16**.
+- Exactly one brand mark is visible in **16/16** in both runs — the count was never the defect, the
+  1.00:1 contrast was.
+- `field.fill` is recorded, not judged: `#e3e3e3` on `#ffffff` measures **1.28:1** (it was `#f5ddda`
+  at 1.29:1). The fill is a design surface, not a required boundary — the boundary is the
+  `::before` line judged above at 7.24:1 — so it has no WCAG threshold and is reported as an
+  observation rather than dressed up as a pass.
+
+**Gates, both sides** (`gates-before.txt`, `gates-after.txt`, offline, same images)
+
+| Gate | Before | After |
+| --- | --- | --- |
+| production client build | exit 0; `styles-TLKQQXXL.css` 20,949 B / `0c637f9d…` — the KL18 baseline reproduced byte-for-byte | exit 0; `styles-EJJAZWVQ.css` 27.17 kB \| 2.79 kB, initial total 1.03 MB / 219.39 kB, no budget warning |
+| lint | 0 errors, 7 warnings | 0 errors, same 7 warnings |
+| unit tests | 24 files, **355/355** | 24 files, **355/355**, same 94 jsdom icon-registry errors |
+| E2E `--project=server` | 2 failed, 9 passed | **2 failed, 9 passed** — the same two ICS date assertions |
+
+- The two E2E failures are identical on both images (`DTSTART`/`DTEND` for the fixed floating event
+  and the bounded daily recurrence). They are date-related and pre-existing, not caused by a
+  stylesheet; [KL08](#kl08) owns those semantics and this record does not touch them.
+- The only build warnings are the three long-standing CommonJS notices (`file-saver`, `deepmerge`,
+  `moment-timezone`), unchanged in count.
+
+**What this replaces, and what it does not**
+
+- (i.1)–(i.5) and (i.7) each now carry their measured outcome. (b.10)'s two unused helper families
+  were deleted here rather than deferred again, because eight raw hexes could not answer what
+  `on-primary` should be; its cleanup condition is met, not pending.
+- The KL18 stylesheet baseline is re-recorded under its own heading: KL27 measured against the
+  20,949 B / `0c637f9d…` artifact and replaced it with 27,168 B / `99088200…`.
+- (i.6) (the 8 px scrollbar), (b.9) (the stale `@import` comment), (i.8) (`showWeekNumbers`) and the
+  remaining (b.10) cleanup scopes stay with [KL34](#kl34)/[KL36](#kl36); nothing about them changed.
+- **Not claimed:** this is measured AA for the sampled pairs on two routes, not a full WCAG
+  conformance statement. The six-route × three-viewport × two-theme × two-accent matrix is
+  [KL35](#kl35)'s. No screen-reader or accessibility-tree work is included ([KL28](#kl28)); Electron
+  was not launched (Chromium is the only verified engine, per [KL02](#kl02-impl)); the two failing E2E
+  specs are reported, not fixed.
+
+**Evidence retained** (git-excluded, `.git/duely-batch-20261201/kl27/`): `Dockerfile`, both build logs,
+`measure.cjs`, `report.cjs`, `measure-before.json`, `measure-after.json`, the gate logs, the 64
+screenshots, the palette/ramp probes and `map-accents.py`.
 
 <a id="kl28"></a>
 #### KL28 — Enable meaningful accessibility checks and complete action semantics
@@ -7146,9 +7346,9 @@ peer question only, and (d.4) remains the statement for the embedded runtime.
 
 <a id="kl34"></a>
 #### KL34 — Remove proved dead artifacts and correct misleading source guidance
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL07 for deletion evidence, KL27 for palette consumers and KL33 for obsolete environment branches, only where applicable.
+- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL07 for deletion evidence and KL33 for obsolete environment branches, only where applicable. KL27 is satisfied and already removed `_palette.scss`'s two unused helper families.
 - **Sources:** (b.4/b.9/b.10), (c.5), (i.6/i.8), proved KL07 candidates.
-- **Decision gate:** Ask before removing retained environments; decide if real week numbers are wanted. A week-number feature needs a separately scoped task. Confirm unused helper removal while preserving labels/accent/swatches.
+- **Decision gate:** Ask before removing retained environments; decide if real week numbers are wanted. A week-number feature needs a separately scoped task. The unused-helper half of this gate is closed: KL27 deleted the two families and kept the labels, accent map and swatches.
 - **Scope:** Prove static/dynamic unreachability; preserve needed configurations. Correct Sass wording/type-only imports. Reset body margin and measure overflow rather than hide it. Low-risk comment/margin/inert-attribute subscopes may be separately approved early with bounded acceptance and no automatic successors.
 - **Exit/evidence:** Approved candidates removed without live consumer damage; focused build/layout guards prove the cleanup.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or retention/deletion/week-number choices; explain the needed response.
@@ -7301,7 +7501,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 - **Early independent scopes:** [KL22](#kl22) lifecycle, [KL23](#kl23) metadata, [KL24](#kl24) copy, [KL29](#kl29) removal, [KL40](#kl40) server/licences and low-risk [KL34](#kl34) subscopes; each still needs its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
-- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36).
+- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it.
 - **Downloads/desktop:** Stable export completion + [KL31](#kl31) + accepted KL17 → [KL33](#kl33), preserving routing/base behavior.
 - **Currency:** KL17 and KL18 landed 2026-11-30 as independent package scopes ([KL17](#kl17-impl),
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges

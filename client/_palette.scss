@@ -1,120 +1,74 @@
-$clr-primary-red: #be1e3c;
-$clr-primary-green: #89a400;
-$clr-primary-blue: #0080b4;
-$clr-primary-orange: #fa6e00;
-$clr-primary-violet: #760076;
-$clr-primary-pink: #cc0099;
-$clr-primary-darkgreen: #007156;
-$clr-primary-darkblue: #005374;
-$clr-background: #ddd;
-$clr-background-main: #ffffff;
+/**
+ * Duely's accent identity.
+ *
+ * An accent is one of the published Material 3 tonal palettes, not a raw brand
+ * hex. A single hex cannot answer the question a theme has to answer — "what
+ * colour is legible *on* this fill, and what is this colour's container?" — so
+ * the previous hex-per-accent map forced every accent to inherit `on-primary`,
+ * `primary-container` and the surfaces from the red palette. That is what made
+ * seven of the eight accents miss AA in at least one role, and what tinted every
+ * text field pink under a blue accent.
+ *
+ * A published palette carries a full ramp built at fixed lightness steps, so the
+ * tone picked for accent-coloured text (40 on light surfaces, 80 on dark ones)
+ * has the same measured contrast for every accent — AA by construction rather
+ * than by per-accent tuning.
+ *
+ * The mapping keeps each accent's hue, measured in OKLCH against the twelve
+ * published palettes (see the KL27 evidence harness). Only four accents have a
+ * namesake palette with a matching hue; the other four are the nearest hue that
+ * is not already claimed, so no two accents can render identically:
+ *
+ *   red     #be1e3c  -> red            tone 40 #c00100
+ *   green   #89a400  -> chartreuse     tone 40 #326b00
+ *   blue    #0080b4  -> blue           tone 40 #343dff
+ *   orange  #fa6e00  -> orange         tone 40 #964900
+ *   violet  #760076  -> violet         tone 40 #7d00fa
+ *   pink    #cc0099  -> magenta        tone 40 #a900a9
+ *   darkgreen #007156 -> spring-green  tone 40 #006d33
+ *   darkblue #005374 -> azure          tone 40 #005cbb
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
 
-// The 8 Duely accents, keyed by the exact `data-color` values the app stores in
-// settings.color (see settings.component.html <option value="...">). Consumed by
-// styles/_theme.scss to emit the per-accent Material token overrides.
-$colors: (
-  'red': $clr-primary-red,
-  'green': $clr-primary-green,
-  'blue': $clr-primary-blue,
-  'orange': $clr-primary-orange,
-  'violet': $clr-primary-violet,
-  'pink': $clr-primary-pink,
-  'darkgreen': $clr-primary-darkgreen,
-  'darkblue': $clr-primary-darkblue,
+@use 'sass:map';
+@use '@angular/material' as mat;
+
+// Keyed by the exact `data-color` values the app stores in settings.color (see
+// settings.component.html <option value="...">).
+$accents: (
+  'red': mat.$red-palette,
+  'green': mat.$chartreuse-palette,
+  'blue': mat.$blue-palette,
+  'orange': mat.$orange-palette,
+  'violet': mat.$violet-palette,
+  'pink': mat.$magenta-palette,
+  'darkgreen': mat.$spring-green-palette,
+  'darkblue': mat.$azure-palette,
 );
 
-.red {
-  background-color: $clr-primary-red;
-}
+// The tone used for accent-coloured text and icons on a Duely surface. Dark text
+// on a light surface, the pastel tone on a dark one — the same pair Material uses
+// for `primary` itself, so a label and a filled button never disagree.
+$text-tone: (
+  light: 40,
+  dark: 80,
+);
 
-.green {
-  background-color: $clr-primary-green;
-}
+/**
+ * `.label-{accent}` colours a section label or a Material icon with the named
+ * accent. Applied in the templates as `class="label-{{storage.getColor()}}"`,
+ * i.e. always the active accent; the other seven exist so a surface can badge a
+ * fixed accent without reaching for a hex.
+ */
+@each $name, $palette in $accents {
+  .label-#{$name} {
+    color: map.get($palette, map.get($text-tone, light));
+  }
 
-.blue {
-  background-color: $clr-primary-blue;
-}
-
-.orange {
-  background-color: $clr-primary-orange;
-}
-
-.violet {
-  background-color: $clr-primary-violet;
-}
-
-.pink {
-  background-color: $clr-primary-pink;
-}
-
-.darkgreen {
-  background-color: $clr-primary-darkgreen;
-}
-
-.darkblue {
-  background-color: $clr-primary-darkblue;
-}
-
-.border-red {
-  background-color: $clr-primary-red;
-}
-
-.border-green {
-  background-color: $clr-primary-green;
-}
-
-.border-blue {
-  background-color: $clr-primary-blue;
-}
-
-.border-orange {
-  background-color: $clr-primary-orange;
-}
-
-.border-violet {
-  background-color: $clr-primary-violet;
-}
-
-.border-pink {
-  background-color: $clr-primary-pink;
-}
-
-.border-darkgreen {
-  background-color: $clr-primary-darkgreen;
-}
-
-.border-darkblue {
-  background-color: $clr-primary-darkblue;
-}
-
-.label-red {
-  color: $clr-primary-red;
-}
-
-.label-green {
-  color: $clr-primary-green;
-}
-
-.label-blue {
-  color: $clr-primary-blue;
-}
-
-.label-orange {
-  color: $clr-primary-orange;
-}
-
-.label-violet {
-  color: $clr-primary-violet;
-}
-
-.label-pink {
-  color: $clr-primary-pink;
-}
-
-.label-darkgreen {
-  color: $clr-primary-darkgreen;
-}
-
-.label-darkblue {
-  color: $clr-primary-darkblue;
+  [data-theme='dark'] .label-#{$name} {
+    color: map.get($palette, map.get($text-tone, dark));
+  }
 }

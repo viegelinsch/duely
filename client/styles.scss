@@ -1,10 +1,9 @@
 /* You can add global styles to this file, and also import other style files */
-/* Material 20 design tokens + Duely layout vocabulary. `@use` must precede the
+/* Material 3 design tokens + Duely layout vocabulary. `@use` must precede the
    legacy `@import`s below (Sass module rule). The indigo-pink prebuilt theme was
    removed here — _theme.scss replaces it with Duely-branded --mat-sys-* tokens. */
 @use './styles/theme';
 @use './styles/layout';
-@use './palette' as palette;
 
 html, body {
   height: 100%;
@@ -12,8 +11,11 @@ html, body {
   box-sizing: border-box;
 }
 
+/* The shell is a --mat-sys-* surface rather than a hardcoded #ddd: a fixed grey
+   stayed light in dark mode, which is what put light body text on a light page. */
 body {
-  background-color: palette.$clr-background;
+  background-color: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface);
 }
 
 date-input-polyfill {
@@ -28,7 +30,7 @@ date-input-polyfill {
 }*/
 
 #splashScreen {
-  background-color: white;
+  background-color: var(--mat-sys-surface);
   height: 100%;
   width: 100%;
 }
@@ -40,4 +42,18 @@ date-input-polyfill {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+}
+
+/* Two brand marks rather than one: the red mark is invisible on the dark splash
+   and the white one on the light splash. */
+#splashScreen .splash-dark {
+  display: none;
+}
+
+[data-theme='dark'] #splashScreen .splash-light {
+  display: none;
+}
+
+[data-theme='dark'] #splashScreen .splash-dark {
+  display: block;
 }

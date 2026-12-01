@@ -8,7 +8,7 @@
           @if (appointments.length > 1) {
             <button mat-stroked-button data-identifier="remove-appointment-btn"
                     (click)="removeAppointment(appointment, index)">
-              <mat-icon class="label-red" svgIcon="duely:remove"></mat-icon>
+              <mat-icon class="label-{{storage.getColor()}}" svgIcon="duely:remove"></mat-icon>
             </button>
           }
           <button mat-icon-button data-identifier="hide-full-appointment-form">

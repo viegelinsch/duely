@@ -1,5 +1,5 @@
 /**
- * Material 20 design tokens for Duely.
+ * Material 3 design tokens for Duely.
  *
  * This partial emits ONLY the `--mat-sys-*` system-level CSS custom properties
  * (color, typography, shape, state, elevation). It deliberately does NOT call
@@ -12,11 +12,29 @@
  *   data-theme="light|dark"   — set by ThemeService / the inline head script
  *   data-color="<accent>"     — one of the 8 Duely accents from _palette.scss
  *
+ * Two things about the shape of this file are load-bearing:
+ *
+ * 1. The neutral base. Surfaces come from a chroma-free copy of the red
+ *    palette's neutral and neutral-variant ramps, so the shell, the cards and
+ *    every text field stay grey under all eight accents. Deriving them from the
+ *    red palette (the previous behaviour) is what rendered every field pink under
+ *    a blue or green accent.
+ *
+ * 2. The accent blocks stamp the whole primary ROLE, not just `--mat-sys-primary`.
+ *    `mat.theme()` resolves `on-primary`, `primary-container`, `primary-fixed*`
+ *    and `inverse-primary` from the palette at build time, so overriding only
+ *    `primary` left the dark theme's `on-primary` at red's tone 20 under every
+ *    accent — the 1.27–2.96 fill contrast measured before this change. The
+ *    tertiary role is stamped identically because Material mirrors tertiary from
+ *    primary when the palette has no tertiary ramp, and would otherwise stay red.
+ *
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+@use 'sass:color';
+@use 'sass:map';
 @use '@angular/material' as mat;
 @use '../palette' as palette;
 
@@ -25,15 +43,84 @@
 $duely-font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
   "Helvetica Neue", Arial, sans-serif;
 
-// Light theme (default). `mat.theme()` establishes the full token baseline from
-// a valid M3 palette; `mat.theme-overrides()` then stamps Duely's exact brand
-// identity on top. (mat.theme() requires a *palette* for `primary` — a raw hex
-// there is invalid — so the brand red is applied via theme-overrides, which does
-// accept raw colors. This is the same mechanism the accent blocks use below.)
+// ---------------------------------------------------------------- neutral base ---
+
+/// Removes chroma in OKLCH and returns the colour in sRGB, so a ramp that was
+/// tinted toward red arrives as a pure grey ramp.
+@function duely-grey($color) {
+  @return color.to-space(color.change(color.to-space($color, oklch), $chroma: 0), rgb);
+}
+
+@function duely-grey-ramp($ramp) {
+  $out: ();
+  @each $tone, $color in $ramp {
+    $out: map.set($out, $tone, duely-grey($color));
+  }
+  @return $out;
+}
+
+$duely-base: map.merge(mat.$red-palette, (
+  secondary: duely-grey-ramp(map.get(mat.$red-palette, secondary)),
+  neutral: duely-grey-ramp(map.get(mat.$red-palette, neutral)),
+  neutral-variant: duely-grey-ramp(map.get(mat.$red-palette, neutral-variant)),
+));
+
+// -------------------------------------------------------------- accent tokens ---
+
+/// The primary role for one accent. Tones follow the Material 3 role table:
+/// light puts dark text on a mid-tone fill, dark inverts both.
+@function duely-accent-role($palette, $dark: false) {
+  @if $dark {
+    @return (
+      primary: map.get($palette, 80),
+      on-primary: map.get($palette, 20),
+      primary-container: map.get($palette, 30),
+      on-primary-container: map.get($palette, 90),
+      inverse-primary: map.get($palette, 40),
+    );
+  }
+
+  @return (
+    primary: map.get($palette, 40),
+    on-primary: map.get($palette, 100),
+    primary-container: map.get($palette, 90),
+    on-primary-container: map.get($palette, 10),
+    inverse-primary: map.get($palette, 80),
+  );
+}
+
+/// Stamps one accent's full colour role onto whatever selector it is included in.
+@mixin duely-accent-tokens($palette, $dark: false) {
+  $role: duely-accent-role($palette, $dark);
+
+  @include mat.theme-overrides(map.merge($role, (
+    primary-fixed: map.get($palette, 90),
+    primary-fixed-dim: map.get($palette, 80),
+    on-primary-fixed: map.get($palette, 10),
+    on-primary-fixed-variant: map.get($palette, 30),
+    surface-tint: map.get($role, primary),
+    tertiary: map.get($role, primary),
+    on-tertiary: map.get($role, on-primary),
+    tertiary-container: map.get($role, primary-container),
+    on-tertiary-container: map.get($role, on-primary-container),
+    tertiary-fixed: map.get($palette, 90),
+    tertiary-fixed-dim: map.get($palette, 80),
+    on-tertiary-fixed: map.get($palette, 10),
+    on-tertiary-fixed-variant: map.get($palette, 30),
+  )));
+}
+
+// ------------------------------------------------------------------ emission ---
+
+// Light theme (default). Typography is emitted once here: the font tokens do not
+// depend on `theme-type`, so the dark block only re-emits colour. `color-scheme`
+// is set explicitly because `mat.theme()` does not emit it, and without it the
+// native controls, scrollbars and Electron's window chrome stay light in dark
+// mode.
 :root {
   @include mat.theme((
     color: (
-      primary: mat.$red-palette,
+      primary: $duely-base,
       theme-type: light,
     ),
     typography: (
@@ -42,41 +129,29 @@ $duely-font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     ),
   ));
 
-  @include mat.theme-overrides((
-    primary: palette.$clr-primary-red,
-    background: palette.$clr-background,
-    surface: palette.$clr-background-main,
-  ));
+  color-scheme: light;
 }
 
-// Dark theme. The dark `theme-type` computes dark surface/background tokens from
-// the palette automatically, so only the brand primary is re-stamped here.
 [data-theme='dark'] {
   @include mat.theme((
     color: (
-      primary: mat.$red-palette,
+      primary: $duely-base,
       theme-type: dark,
     ),
-    typography: (
-      plain-family: $duely-font-stack,
-      brand-family: $duely-font-stack,
-    ),
   ));
 
-  @include mat.theme-overrides((
-    primary: palette.$clr-primary-red,
-  ));
+  color-scheme: dark;
 }
 
-// Accent overrides. For each of the 8 Duely accents, emit a light and a dark
-// selector that re-point the primary token at that accent's hex. The accent name
-// matches the `data-color` attribute set at runtime (e.g. data-color="blue").
-@each $name, $hex in palette.$colors {
+// Accent overrides. The accent name matches the `data-color` attribute set at
+// runtime (e.g. data-color="blue"). The dark selector carries the theme attribute
+// too so it outranks the bare accent selector regardless of source order.
+@each $name, $palette in palette.$accents {
   [data-color='#{$name}'] {
-    @include mat.theme-overrides((primary: $hex));
+    @include duely-accent-tokens($palette);
   }
 
   [data-theme='dark'][data-color='#{$name}'] {
-    @include mat.theme-overrides((primary: $hex));
+    @include duely-accent-tokens($palette, $dark: true);
   }
 }

@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <title>Duely - iCal generator</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Declares both schemes so the browser's own chrome (scrollbars, form
+         controls) follows the theme even before the stylesheet lands. -->
+    <meta name="color-scheme" content="light dark">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <script>
       // Set the theme attributes before the bundle parses to kill the dark-mode
@@ -21,7 +24,8 @@
   <body>
     <rac-root>
       <div id="splashScreen">
-        <img src="./assets/duely.svg">
+        <img class="splash-light" src="./assets/duely.svg" alt="">
+        <img class="splash-dark" src="./assets/duely_only_white.svg" alt="">
       </div>
     </rac-root>
   </body>

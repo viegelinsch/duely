@@ -138,7 +138,10 @@ describe('AppComponent rendered shell', () => {
         fixture.autoDetectChanges();
         await navigate('/');
         expect(fixture.componentInstance.storage).toBe(storage);
-        expect(element('mat-toolbar .brand img').getAttribute('src')).toBe('./assets/duely_only_white.svg');
+        // One mark per theme: the red brand mark on light surfaces, the white one
+        // on dark. CSS picks between them; both must be present in the shell.
+        expect(element('mat-toolbar .brand img.brand-on-light').getAttribute('src')).toBe('./assets/duely.svg');
+        expect(element('mat-toolbar .brand img.brand-on-dark').getAttribute('src')).toBe('./assets/duely_only_white.svg');
         expect(element('mat-toolbar [aria-label="Settings"] mat-icon').getAttribute('svgIcon')).toBe('duely:settings');
         const outletView = fixture.debugElement.query(By.directive(RouterOutlet));
         expect(outletView).toBeTruthy();

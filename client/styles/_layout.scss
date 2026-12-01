@@ -25,8 +25,11 @@ $bp-xs: 599.98px;
 }
 
 // The white `.rectangle` equivalent: a padded, rounded surface for content.
+// The colour is a --mat-sys-* surface tier, not a literal #ffffff: the literal
+// stayed white in dark mode while the text above it turned light (1.29:1).
 .card {
-  background-color: #ffffff;
+  background-color: var(--mat-sys-surface-container-lowest);
+  color: var(--mat-sys-on-surface);
   border-radius: 4px;
   padding: 15px;
 }

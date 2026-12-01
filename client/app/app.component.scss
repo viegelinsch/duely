@@ -1,23 +1,55 @@
 /**
  * App shell styles (Phase 5.4).
  *
- * The Bootstrap navbar was replaced by <mat-toolbar color="primary">, which
- * brings its own height, background (--mat-sys-primary), text colour and flex
- * layout. What remains here is only what the toolbar and the shared layout
- * vocabulary cannot express: the brand logo sizing, the flex spacer that pushes
- * the settings action to the right edge, and the footer link row. The footer
- * links are coloured through the accent token (--mat-sys-primary), so the old
- * `.label-{accent}` class and the unused `../palette` import are both gone.
+ * The Bootstrap navbar was replaced by <mat-toolbar>, which brings its own
+ * height, background, text colour and flex layout. The toolbar no longer asks for
+ * `color="primary"`: in Material 3 the accent is a foreground and a fill colour,
+ * never the app bar background, and the request was inert anyway (the bar
+ * measured as a plain surface). The container colour is set through the two
+ * `--mat-toolbar-container-*` hooks Material documents, plus a hairline so the
+ * bar reads as a bar against the shell.
+ *
+ * What remains here is only what the toolbar and the shared layout vocabulary
+ * cannot express: the brand mark sizing and its light/dark swap, the flex spacer
+ * that pushes the settings action to the right edge, and the footer link row. The
+ * footer links are coloured through the accent token (--mat-sys-primary), so the
+ * old `.label-{accent}` class and the unused `../palette` import are both gone.
  */
+
+mat-toolbar {
+  --mat-toolbar-container-background-color: var(--mat-sys-surface-container-lowest);
+  --mat-toolbar-container-text-color: var(--mat-sys-on-surface);
+
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
 
 .brand {
   display: inline-flex;
   align-items: center;
 
   img {
-    display: block;
     width: 118px;
     height: auto;
+  }
+
+  // One mark per theme: the red mark disappears on the dark toolbar and the
+  // white one was invisible on the light toolbar (measured 1.00:1).
+  .brand-on-light {
+    display: block;
+  }
+
+  .brand-on-dark {
+    display: none;
+  }
+}
+
+:host-context([data-theme='dark']) .brand {
+  .brand-on-light {
+    display: none;
+  }
+
+  .brand-on-dark {
+    display: block;
   }
 }
 

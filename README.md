@@ -94,16 +94,24 @@ already cover. The navbar is in document flow; routed pages do not need fixed-na
 
 ### Theme and icons
 
-- `client/_palette.scss` maps accent names to raw colours. Keys match `settings.color` exactly:
-  `red`, `green`, `blue`, `orange`, `violet`, `pink`, `darkgreen`, `darkblue`.
+- `client/_palette.scss` maps accent names to published Material tonal palettes, and is the only
+  place an accent is defined. Keys match `settings.color` exactly: `red`, `green`, `blue`, `orange`,
+  `violet`, `pink`, `darkgreen`, `darkblue`. `$text-tone` picks tone 40 for accent text on light
+  surfaces and tone 80 on dark, so every accent has the same measured contrast instead of a per-accent
+  hex. The file emits the `.label-{accent}` rules; do not add raw hexes or swatch helpers beside them.
 - `client/styles/_theme.scss` establishes light/dark M3 tokens with `mat.theme()` and applies brand
   colours with `mat.theme-overrides()`. `primary` in `mat.theme()` must be a palette map; raw hex
   belongs in overrides. Configuration keys are `theme-type`, `plain-family` and `brand-family`.
-  Use inline typography configuration rather than the deprecated typography/density helpers.
+  Use inline typography configuration rather than the deprecated typography/density helpers. The base
+  palette's surfaces are chroma-free, and each accent stamps its whole role — `on-primary`,
+  `primary-container`, `primary-fixed*`, `inverse-primary`, `surface-tint` and `tertiary*` — because
+  Material mirrors `tertiary` from `primary` and would otherwise leave one accent bleeding into
+  another. `:root` emits `color-scheme: light` and `[data-theme='dark']` emits `dark`.
 - `ThemeService.apply()` copies persisted `settings.color` / `settings.themeMode` to `<html>`
   `data-color` / `data-theme`. The inline head script in `client/index.html` sets the same attributes
   before bundle parsing to avoid a wrong-theme flash. Component SCSS should consume `--mat-sys-*`
-  tokens; accepted hardcoded-colour/contrast defects are recorded in Known Limitations (i).
+  tokens; the pre-KL27 hardcoded-colour and contrast defects and their measured outcomes are in
+  Known Limitations (i).
 - Styles use Sass `@use`, not `@import`. Material components supply their structural CSS; the theme
   does not call `all-component-themes()`. Fonts use the system stack, with no external font download.
   Do not run `ng add @angular/material` over this setup: its schematic can rewrite the custom theme,
@@ -114,10 +122,11 @@ already cover. The navbar is in document flow; routed pages do not need fixed-na
   origin the desktop build serves from. The sanitizer trust applies only to first-party build-time
   literals, never user-supplied SVG.
 
-To add an accent, add its colour and map entry in `_palette.scss`, the option in
-`settings.component.html`, and the label in **both** locale JSON files. Add swatch helper classes
-only if needed. `_theme.scss` generates both theme selectors automatically; verify generated CSS
-and appearance in Docker. EN/DE key sets must remain identical.
+To add an accent, pick a published Material palette whose hue matches the name, add it to `$accents`
+in `_palette.scss`, add the option in `settings.component.html`, and add the label in **both** locale
+JSON files. `_theme.scss` then emits both theme selectors automatically, and the tone pair keeps AA
+without per-accent tuning. Do not add a raw hex or a swatch class: verify the generated CSS, the
+`color-scheme` and the rendered appearance in Docker. EN/DE key sets must remain identical.
 
 ### Standalone components and model invariants
 
