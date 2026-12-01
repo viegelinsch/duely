@@ -4,30 +4,52 @@
  * Phase 4: the 97-line Bootstrap clone (byte-identical with legal and
  * notFound) is deleted in favour of the .page / .card / .field-row / .stack
  * layout vocabulary. Only the genuinely unique rules survive: the centred
- * Duely logo and the tech-logo grid. The grid is a fixed 5 columns because
- * the bootstrap.svg tile was removed with no replacement (5 logos remain),
- * so an auto-fill track would leave a stranded gap.
+ * Duely logo and the tech-logo grid. The grid is a fixed four columns so the
+ * eight marks form two tidy rows at every width; an auto-fill track would leave
+ * a stranded gap at some widths.
  */
 
 .logo {
   display: block;
   margin: 0 auto;
-  width: 70%;
+  width: 35%;
 }
 
 .logo img {
   width: 100%;
 }
 
+// The about card is a --mat-sys-surface-* tier, so it is near-black in dark
+// mode: the black/red mark would measure about 1.06:1 there. Same swap as the
+// toolbar — one mark per theme, chosen by the document's data-theme.
+.logo .logo-on-light {
+  display: block;
+}
+
+.logo .logo-on-dark {
+  display: none;
+}
+
+:host-context([data-theme='dark']) .logo {
+  .logo-on-light {
+    display: none;
+  }
+
+  .logo-on-dark {
+    display: block;
+  }
+}
+
 .tech-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 0.5rem;
   align-items: center;
 }
 
 .icon {
   display: block;
-  width: 100%;
+  width: 50%;
   height: auto;
+  margin-inline: auto;
 }
