@@ -1281,7 +1281,7 @@ assessment; this changes no executable gate inputs and grants no staging, commit
 ### KL21 real-provider/router harness — verified and accepted 2026-12-01
 
 [KL21's delivery record](2026_KNOWN_LIMITATIONS.md#kl21-impl) distinguishes the accepted KL20 checkpoint
-from this test-only result, now accepted and included in the authorized combined Git checkpoint.
+from this test-only result, now accepted and committed in combined checkpoint `76be4a6`.
 Docker image `duely-kl21:implementation`
 (`sha256:e29f6e7a3728c3f988ea5ec26d27153a32c528470fa462f13168d6ece604f7a0`) retains KL20's installed
 dependencies; no install, lockfile, product source or runner change occurs for KL21.
@@ -1345,8 +1345,8 @@ Local evidence under `.git/duely-batch-20261201/kl22/` includes `final-{prefligh
 all regression/negative/build/watch/compiler/lint/unit/browser logs and browser results. No fresh
 install/audit, desktop GUI/packaging, non-Chromium/real-device, accessibility or full visual claim is
 made. The unchanged E2E compiler file-list/development browser gates are not rerun; KL20 evidence
-remains historical. Existing preview/artifacts are preserved. KL21 and KL22 are accepted; the user's
-subsequent request authorizes their combined current-state commit and push, with no successor task.
+remains historical. Existing preview/artifacts are preserved. KL21 and KL22 are accepted and committed
+with KL20 as `76be4a6`; the user's request also authorizes the push, with no successor task.
 
 ---
 

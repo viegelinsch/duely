@@ -42,13 +42,14 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- UI5 picker migration: every existing timed/date-only field, verified and reviewed;
              392/392 tests on three hosts, 29 + 28 browser cases; committed 137d86f (23 files),
              accepted 2026-12-01; record (i.14)
-         --- KL20 legacy animation provider/package removed; accepted 2026-12-01
+         --- KL20 legacy animation provider/package removed; accepted and committed 2026-12-01
              suite 393/393 on three hosts; browser 37 dev + 37 server + 16 repeat, no retries
+         --- KL21 + KL22 verified and accepted 2026-12-01; committed with KL20 as 76be4a6
+             401 units on three hosts; 39 lifecycle regressions; 6 byte-identical build variants
+             real SIGINT/SIGTERM watch + 37 production browser cases; no successor authorized
               |
               v
-NOW ------ KL21 + KL22 verified and accepted (2026-12-01); combined Git checkpoint authorized
-         --- 401 units on three hosts; 39 lifecycle regressions; 6 byte-identical build variants
-             real SIGINT/SIGTERM watch + 37 production browser cases; no successor authorized
+NOW ------ no accepted task awaiting implementation; next task requires its own approval
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
@@ -87,8 +88,9 @@ browser cases and **16** production repeats, without retries. [KL21](#kl21-impl)
 coverage gives 401/401 units on three hosts; the graceful-then-force lifecycle passes 39 regressions,
 both real watch signals, six byte-identical build variants and 37 production browser cases without
 retries. The separate KL22 agent supplied regression design; implementation and serialized shared
-gates remained coordinator-owned. The subsequent request authorizes one combined current-state Git
-checkpoint and push for all three accepted tasks, with no successor work.
+gates remained coordinator-owned. The subsequent request authorized one combined current-state Git
+checkpoint and push for all three accepted tasks, with no successor work. Their 18-file implementation
+and acceptance record is committed as `76be4a6`; this final position-map/hash record follows it.
 The AHEAD marker matches its 17 PROPOSED IDs; no foundation, holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
@@ -103,9 +105,9 @@ its original six-diagnostic inventory is retained as history. The separately app
 [KL03-L1-D1-I4](#kl03-l1-d1-i4) is verified, accepted and complete for Creator.
 [KL03-L1-D1-I5](#kl03-l1-d1-i5) is verified, accepted and complete for the App shell.
 [The UI5 picker migration](#ui5-picker-impl) is verified, reviewed, accepted and committed as `137d86f`.
-[KL20](#kl20-impl), [KL21](#kl21-impl) and [KL22](#kl22-impl) are ACCEPTED; implementation and all
-scoped Docker gates are complete. The user has explicitly authorized committing and pushing their
-combined current state. No other task is authorized.
+[KL20](#kl20-impl), [KL21](#kl21-impl) and [KL22](#kl22-impl) are ACCEPTED and committed together as
+`76be4a6`; implementation and all scoped Docker gates are complete. The user explicitly authorized
+pushing their combined current state. No other task is authorized.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -7208,13 +7210,13 @@ peer question only, and (d.4) remains the statement for the embedded runtime.
 
 <a id="kl20"></a>
 #### KL20 — Reassess and migrate the deprecated animation path
-- **Status:** ACCEPTED (2026-12-01; removal implemented and Docker-verified; combined Git checkpoint and push authorized). **Owner:** coordinator. **Needs:** KL06/KL07 and current framework contracts.
+- **Status:** ACCEPTED (2026-12-01; removal implemented and Docker-verified; committed as `76be4a6`; push authorized). **Owner:** coordinator. **Needs:** KL06/KL07 and current framework contracts.
 - **Sources:** (d.3), (c.7); app.config.ts, actual Material controls and manifests.
 - **Decision gate:** Compare removal of an unused legacy path, supported replacement and temporary retention. Do not assume every overlay needs rewriting or a future major automatically fixes it.
 - **Scope:** Implement only the approved provider/animation path; remove the package only after runtime independence is demonstrated.
 - **Exit/evidence:** Actual selects/datepickers/toggles and any used menu/tooltip/feedback controls work with keyboard, completion and reduced motion. Otherwise retain a precise removal trigger.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or provider/behavior choices; explain the needed response.
-- **Commit:** After approval and acceptance, commit approved provider/package changes and targeted evidence under the commit contract.
+- **Commit:** Accepted provider/package changes and durable records committed with KL21/KL22 as `76be4a6` on 2026-12-01 under the explicit current-state Git request.
 
 <a id="kl20-assessment"></a>
 ##### KL20 — Installed runtime assessment and provider-path decision (2026-12-01)
@@ -7346,13 +7348,13 @@ this acceptance/position-map update changes documentation only.
 
 <a id="kl21"></a>
 #### KL21 — Repair meaningful test-harness/deprecation gaps
-- **Status:** ACCEPTED (2026-12-01); real-provider implementation and Docker harness gates complete; combined Git checkpoint and push authorized. **Owner:** coordinator. **Needs:** KL06 and compatible framework/runner versions.
+- **Status:** ACCEPTED (2026-12-01); real-provider implementation and Docker harness gates complete; committed as `76be4a6`; push authorized. **Owner:** coordinator. **Needs:** KL06 and compatible framework/runner versions.
 - **Sources:** (b.2/b.14), (c.7); icon providers, router specs and storage mocks.
 - **Decision gate:** Choose real icon-provider coverage versus a focused explicit double; ask before runner upgrades/workaround removal. Reconsider old spec-edit restrictions.
 - **Scope:** Replace RouterTestingModule with supported testing APIs. Prove registration/rendering rather than silence stderr; warnings are not production defects. Reproduce async-arrow/mock-hoisting through the Angular builder and remove helpers only when fixed. Warning identities matter, not old totals; saveAs autoBom belongs to KL31.
 - **Exit/evidence:** Assertions remain meaningful, SVG/router behavior is covered and runner workaround removal is demonstrated or explicitly held upstream.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or harness/runner choices; explain the needed response.
-- **Commit:** After approval and acceptance, commit meaningful tests/configuration or documented upstream holds under the commit contract.
+- **Commit:** Accepted tests and documented upstream hold committed with KL20/KL22 as `76be4a6` on 2026-12-01 under the explicit current-state Git request.
 
 <a id="kl21-assessment"></a>
 ##### KL21 — Approved harness assessment and installed-runner reproduction (2026-12-01)
@@ -7423,13 +7425,13 @@ gates did not expand KL21's scope. The subsequent acceptance and combined Git ch
 
 <a id="kl22"></a>
 #### KL22 — Harden build-process termination and diagnostics
-- **Status:** ACCEPTED (2026-12-01); selected lifecycle and all scoped Docker gates complete; combined Git checkpoint and push authorized. **Owner:** coordinator with separate KL22 assessment/regression-design agent. **Needs:** KL01.
+- **Status:** ACCEPTED (2026-12-01); selected lifecycle and all scoped Docker gates complete; committed as `76be4a6`; push authorized. **Owner:** coordinator with separate KL22 assessment/regression-design agent. **Needs:** KL01.
 - **Sources:** (b.8); scripts/build.mjs disposal/signal and child-close handlers.
 - **Decision gate:** Agree successful/rejected disposal, repeated-signal and signalled-child exit behavior before changing it.
 - **Scope:** Handle disposal rejection without unhandled promises; retain child signal diagnostics and ensure failed/signalled builds never report success. Correct adjacent misleading comments only within scope.
 - **Exit/evidence:** Docker tests demonstrate normal watch shutdown, deliberate disposal/signal failures and unaffected one-shot builds.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, exit-contract choices or reproduction blockers; explain the needed response.
-- **Commit:** After approval and acceptance, commit lifecycle fixes, targeted checks and diagnostic evidence under the commit contract.
+- **Commit:** Accepted lifecycle fixes, regression source and durable records committed with KL20/KL21 as `76be4a6` on 2026-12-01 under the explicit current-state Git request.
 
 <a id="kl22-assessment"></a>
 ##### KL22 — Approved parallel lifecycle assessment (2026-12-01)
