@@ -5,7 +5,7 @@
 Rough map, not a dependency proof: the groups below are this register's own sections, and the arrows only
 mark what the register already gates. The task sections further down remain authoritative. This section is
 refreshed whenever a task finishes, so its SHIPPED, NOW and AHEAD lines, the explainer paragraph and the
-status sentences below always describe the tree as last committed.
+status sentences below describe the committed tree and any explicitly identified uncommitted work.
 
 ```text
 SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL07 audit
@@ -39,11 +39,13 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              visible brand mark 16/16 (2026-12-01)
          --- about page 0dff9ef: one brand mark per theme, eight technology tiles (TypeScript,
              Material, Express added), every mark halved; suite 355/355 (2026-12-01)
+         --- UI5 picker migration: every existing timed/date-only field, verified and reviewed;
+             392/392 tests on three hosts, 29 + 28 browser cases; accepted checkpoint (2026-12-01)
+             includes record (i.14); its hash is recorded by the next register edit
               |
               v
 NOW ------ nothing decided awaits acceptance
-         --- nothing: KL02, KL04, KL12, KL17, KL18, KL19 and KL27 were committed with their
-             records (2026-11-27 to 2026-12-01)
+         --- UI5 migration accepted under "Please commit the current status."; no successor opened
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
@@ -71,8 +73,10 @@ TypeScript 7 is stable, but two published peer ranges — Angular's `>=6.0 <6.1`
 typescript-eslint's `>=4.8.4 <6.1.0` — exclude it, so the pin stays at 6.0.3 as a measured hold
 rather than an omission. [KL27](#kl27-impl) is the newest theme record: surfaces are neutral, each
 accent stamps its whole primary role, and all eight accents in both modes clear AA — **0 of 704**
-judged samples failing, minimum **5.55:1**. Nothing is currently decided-but-unaccepted, and no
-foundation, holiday or export task remains proposed.
+judged samples failing, minimum **5.55:1**. The separately approved [UI5 picker migration](#ui5-picker-impl)
+is implemented, verified, reviewed and accepted under "Please commit the current status." Its
+start-field prototype and complete migration are included in the authorized checkpoint; the commit
+hash is recorded by the next register edit. No foundation, holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -85,6 +89,8 @@ its original six-diagnostic inventory is retained as history. The separately app
 [KL06](#kl06) realistic positive export coverage is verified and accepted.
 [KL03-L1-D1-I4](#kl03-l1-d1-i4) is verified, accepted and complete for Creator.
 [KL03-L1-D1-I5](#kl03-l1-d1-i5) is verified, accepted and complete for the App shell.
+[The UI5 picker migration](#ui5-picker-impl) is verified, reviewed and accepted; its implementation,
+regression coverage and record are included in the user-authorized current-status checkpoint.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -1377,6 +1383,8 @@ carries its measured outcome.
   `MatDatepicker` has no such `@Input`. *Risk:* none functional (inert attribute); misleading intent.
   *Changes when:* the attribute is removed or week numbers are implemented properly.
   Remediation: [KL34](#kl34); a real week-number feature needs separate scope/approval.
+  **UPDATE 2026-12-01:** the [UI5 migration](#ui5-picker-impl) removes this Material markup; the
+  replacement shows UI5's built-in calendar week column. KL34's broader cleanup scope remains proposed.
 
 ### (i.9) The missing `<base href="/">` (backlog item e / decision D20) — evaluated, SKIPPED, then RESOLVED by B12
 
@@ -1501,6 +1509,56 @@ Recorded after commit `0dff9ef` (2026-12-01); no remediation is outstanding.
 - **WHAT WOULD CHANGE THE DECISION.** Official artwork is supplied, or the user decides to replace the
   three dated files or recolour the `ex` tile; then swap the assets, re-measure both themes, and update
   this item rather than opening a new one.
+
+<a id="ui5-picker-impl"></a>
+### (i.14) UI5 Basic DateTimePicker migration — verified, reviewed and accepted (2026-12-01)
+
+- **WHAT.** The accepted start-field prototype was extended under the user's request to complete every
+  date/time picker and review all changes. Timed start/end use the Basic UI5 `DateTimePicker`; all-day
+  start/end, recurrence `UNTIL` and explicit exclusion dates use UI5 `DatePicker`. Settings and alarms
+  have no rendered date/time picker to replace. No absolute-alarm editor was added. UI5 packages are
+  pinned to **2.29.0**; the local Angular value-accessor boundary keeps strict template/type checks,
+  without schema exemptions. The unused Material date adapter/provider was removed, not Material's
+  remaining controls.
+- **WHY ADOPTED.** The user selected the Basic UI5 control and accepted the contained prototype. The
+  datetime-adapter package was not adopted because it is an adapter, not that picker. Timed model values
+  still carry wall-clock digits in UTC fields; date-only controls still carry host-local picker days.
+  Start edits preserve duration/seconds, end edits repair ordering, all-day end remains exclusive, and
+  `UNTIL`/exclusions retain date-only storage. Active dates are required; inactive modes cannot block
+  validity. A same-calendar-day timed event now becomes one included all-day date.
+- **VERIFICATION/REVIEW.** All **12 offline Docker gates** pass: app/server/Electron/spec/E2E types,
+  dependency tree, lint, **392/392 tests (26 files)** in UTC, Europe/Berlin and America/New_York, and
+  Electron/server production builds. **29/29 Chromium E2E cases** pass, including EN/DE × light/dark ×
+  desktop/375 px phone and six EN/DE/host-timezone cases for typed/popup DST gaps, repeated clocks,
+  seconds, exports and date-only conversion. **28/28 additional repeated cases** pass with retries
+  disabled: two further runs of the eight full-mode and six host-timezone cases. Existing
+  export/collision assertions remain active. A shared German-locale startup race was repaired by
+  serializing global configuration and preloading both local calendars. Review of the complete
+  uncommitted migration found one significant issue: UI5 normalized a browser-host DST-gap clock
+  before the Angular adapter saw it. Configuring UI5's
+  internal timezone as UTC preserves those digits; event-zone resolution remains at export. The new
+  regression fails against the retained pre-fix image with **02:30:15 → 03:30:15** and passes in all
+  three browser host zones after repair. No other significant review findings were reported. Unit
+  runtime tests use an injected loader because Angular's test bundler does not support relative-module
+  Vitest mocks. Evidence is retained in `.git/duely-batch-20261201/ui5/`, particularly
+  `complete-gates.json`, `complete-browser-reviewed.log`, `complete-browser-repeat.log` and
+  `dst-negative.log`. The local preview was refreshed from the verified full-migration image.
+- **RISK.** Only Chromium is verified; phone contexts emulate touch/mobile layout and are not Safari
+  evidence. Electron production compilation/build is verified, not a new native desktop interaction
+  run. Only local EN/DE CLDR/messages and Horizon light/dark assets are configured; no SAP font download
+  or external request was observed in the full-mode cases. The pre-existing global body-margin overflow
+  is unchanged. [KL26](#kl26)'s broader live-language/draft-ambiguity acceptance remains proposed; this
+  migration does not silently close it or launch any successor.
+- **WHAT WOULD CHANGE THE DECISION.** Another browser engine, language/theme, or date-model contract is
+  approved, or a reproducible UI5 regression appears; then update the adapter and its real-browser
+  guards. At implementation handoff, the verified result remained uncommitted pending acceptance
+  and separate Git authorization.
+
+**Acceptance / Git checkpoint — 2026-12-01:** the user stated, "Please commit the current status."
+This accepts the delivered full migration and authorizes one checkpoint containing its source,
+tests, dependencies/configuration and this record, including the previously accepted prototype.
+The checkpoint hash is recorded by the next register edit. Prior uncommitted statements describe
+handoff history. No push, protected personal notes or successor task is authorized.
 
 ---
 
@@ -7166,6 +7224,11 @@ peer question only, and (d.4) remains the statement for the embedded runtime.
 - **Exit/evidence:** EN→DE→EN without reload, ambiguous typed dates, labels, existing/new forms and exported dates verified; remaining ambiguity explicitly recorded.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or typed-value interpretation choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit locale behavior and typed-date/export regressions under the commit contract.
+- **Current-source addendum (2026-12-01):** the separately approved [UI5 migration](#ui5-picker-impl)
+  replaces Material's DateAdapter with a live UI5 configuration boundary. Its unit guards preserve
+  model dates across language changes, and its browser matrix covers cold EN/DE loads. This does not
+  constitute KL26's broader EN→DE→EN/draft-ambiguity acceptance; its status remains PROPOSED, and its
+  original DateAdapter sources above are retained as historical context.
 
 <a id="kl27"></a>
 #### KL27 — Repair theme, contrast, native color scheme and brand visibility together

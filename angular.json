@@ -27,7 +27,12 @@
             "tsConfig": "client/tsconfig.app.json",
             "assets": [
               "client/favicon.ico",
-              "client/assets"
+              "client/assets",
+              {
+                "glob": "{en,de}.json",
+                "input": "node_modules/@ui5/webcomponents-localization/dist/generated/assets/cldr",
+                "output": "assets/ui5/cldr"
+              }
             ],
             "styles": [
               "client/styles.scss"

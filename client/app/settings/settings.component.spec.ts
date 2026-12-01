@@ -7,13 +7,13 @@ import { StorageService } from '../storage/storage.service';
 import { selectStorageService } from '../storage/storage.factory';
 import { NgZone, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { Router, provideRouter } from '@angular/router';
 import { Observable, Subject, firstValueFrom } from 'rxjs';
 import { routes } from '../app.routes';
 import { AutoRedirectGuard } from '../auto-redirect.guard';
 import { ThemeService } from '../theme/theme.service';
 import { provideDuelyIcons } from '../shared/icons/icon.provider';
+import { provideTestUi5Runtime } from '../shared/ui5-date-picker/ui5-date-picker.testing';
 import en from '../../assets/i18n/en.json';
 import de from '../../assets/i18n/de.json';
 
@@ -100,7 +100,7 @@ describe('SettingsComponent rendered safety', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZoneChangeDetection(), provideRouter(routes), provideHttpClient(),
-        provideNativeDateAdapter(), provideDuelyIcons(),
+        provideDuelyIcons(), provideTestUi5Runtime(),
         provideTranslateService({ loader: { provide: TranslateLoader, useValue: loader } }),
         { provide: StorageService, useFactory: selectStorageService }, AutoRedirectGuard
       ]

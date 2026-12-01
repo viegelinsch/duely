@@ -36,7 +36,6 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter } from '@angular/router';
-import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
@@ -57,17 +56,6 @@ export const appConfig: ApplicationConfig = {
     // Async so the ~30 KB animations chunk stays off the critical path; Material
     // selects/toggles/snack-bars render immediately and animate once it resolves.
     provideAnimationsAsync(),
-    provideNativeDateAdapter(),
-    // `NativeDateAdapter` falls back to en-US when no MAT_DATE_LOCALE provider
-    // exists, so the German UI rendered English month and accessibility labels
-    // (for example "April 5, 2032" instead of "5. April 2032"). The persisted
-    // language is the single source of truth for the UI language the translator
-    // loads, so the date adapter now derives its locale from the same value.
-    {
-      provide: MAT_DATE_LOCALE,
-      useFactory: (storage: StorageService) => storage.settings.language === 'de' ? 'de-DE' : 'en-US',
-      deps: [StorageService]
-    },
     // Registers the bundled duely:* SVG icon literals with MatIconRegistry.
     provideDuelyIcons(),
     provideTranslateService({

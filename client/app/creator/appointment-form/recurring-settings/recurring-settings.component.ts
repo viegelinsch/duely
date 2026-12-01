@@ -13,7 +13,7 @@ import { RecurringSettings } from '../../recurring-settings';
 import { Subscription } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatDatepickerModule, MatDatepickerInputEvent } from '@angular/material/datepicker';
+import { Ui5DatePickerComponent } from '../../../shared/ui5-date-picker/ui5-date-picker.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -39,7 +39,7 @@ import { CustomValidators } from '../../../validation/custom-validators';
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
-    MatDatepickerModule,
+    Ui5DatePickerComponent,
     MatCheckboxModule,
     MatRadioModule,
     MatIconModule,
@@ -109,7 +109,6 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
 
   /** checks selection and updates the form  */
   ngOnInit(): void {
-    // Angular Material datepicker handles i18n automatically via Angular's locale
     if (!this.appointment.recurringSettings) {
       this.appointment.recurringSettings = {
         // Default values for form data
@@ -182,6 +181,19 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
 
   /** get the data, checks the validaton of the reccuringsettings */
   public endValidation() {
+    const recurring = this.recurringForm.controls['frequency'].value !== 'NEVER';
+    const until = this.recurringForm.controls['untilDate'];
+    const untilActive = recurring && this.recurringForm.controls['ends'].value === 'UNTIL';
+    if (untilActive && until.disabled) until.enable({ emitEvent: false });
+    if (!untilActive && until.enabled) until.disable({ emitEvent: false });
+    const rows = this.recurringForm.controls['exclusions'] as FormArray;
+    for (const row of rows.controls) {
+      const group = row as FormGroup;
+      const date = group.controls['date'];
+      const active = recurring && group.controls['type'].value === 'date';
+      if (active && date.disabled) date.enable({ emitEvent: false });
+      if (!active && date.enabled) date.disable({ emitEvent: false });
+    }
     this.appointment.valid![1] = this.recurringForm.valid;
   }
 
@@ -253,7 +265,7 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
   /** gets event data, checks the end date. Checks if it is not
    * before the first start day and updates it
    */
-  endDateListener(event: MatDatepickerInputEvent<Date>): void {
+  endDateListener(event: { value: Date | null }): void {
     const value = event.value;
     if (value == null) {
       return;
@@ -423,7 +435,7 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
       repByMonthly: 'MONTH',
       repByYearly: 'DAYMONTHYEAR',
       count: null,
-      untilDate: this.defaultUntilDate(),
+      untilDate: [pickerDayFromWallValue(this.defaultUntilDate()), Validators.required.bind(Validators)],
       exclusions: this.fb.array([]),
     });
   }
@@ -488,7 +500,7 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
   /** this method gets the event and an number.
    * sets the date
    */
-  setExclusionDate(event: MatDatepickerInputEvent<Date>, i: number): void {
+  setExclusionDate(event: { value: Date | null }, i: number): void {
     if (event.value != null) {
       this.exclusions[i].date = format(event.value, 'yyyy-MM-dd');
     }
@@ -503,7 +515,7 @@ export class RecurringSettingsComponent implements OnChanges, OnInit, AfterViewC
         holiday_countries: exclusion.holiday_countries,
         holiday_states: exclusion.holiday_states,
         holiday_regions: exclusion.holiday_regions,
-        date: exclusion.date,
+        date: [pickerDayFromWallValue(exclusion.date), Validators.required.bind(Validators)],
     }));
     const exclusionsFormArray = this.fb.array(exclusionFGs);
     this.recurringForm.setControl('exclusions', exclusionsFormArray);

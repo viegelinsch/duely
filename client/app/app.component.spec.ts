@@ -23,6 +23,7 @@ import { appConfig } from './app.config';
 import { CreatorComponent } from './creator/creator.component';
 import { AppointmentsService } from './creator/appointments.service';
 import type { Appointment } from './creator/appointment';
+import { provideTestUi5Runtime } from './shared/ui5-date-picker/ui5-date-picker.testing';
 import en from '../assets/i18n/en.json';
 import de from '../assets/i18n/de.json';
 
@@ -110,7 +111,7 @@ describe('AppComponent rendered shell', () => {
         loader = new DelayedShellTranslations();
         TestBed.configureTestingModule({
             imports: [AppComponent],
-            providers: [...appConfig.providers,
+            providers: [...appConfig.providers, provideTestUi5Runtime(),
                 provideTranslateService({ loader: { provide: TranslateLoader, useValue: loader } })]
         });
     });

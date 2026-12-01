@@ -145,16 +145,12 @@
           <div class="field-cluster">
             <mat-radio-button value="UNTIL">{{'UNTIL' | translate}}</mat-radio-button>
             @if (recurringForm.controls['ends'].value === 'UNTIL') {
-              <mat-form-field class="date-field">
-                <mat-label>{{'SELECT DATE' | translate}}</mat-label>
-                <input matInput
-                       [matDatepicker]="untilPicker"
-                       formControlName="untilDate"
-                       (dateChange)="endDateListener($event)">
-                <mat-datepicker-toggle matSuffix [for]="untilPicker"></mat-datepicker-toggle>
-                <mat-datepicker #untilPicker showWeekNumbers="true"></mat-datepicker>
-                <mat-hint>{{ 'UNTIL HINT' | translate }}</mat-hint>
-              </mat-form-field>
+              <div class="date-field">
+                <rac-ui5-date-picker formControlName="untilDate" [dateOnly]="true"
+                                     [label]="('UNTIL' | translate) + ': ' + ('SELECT DATE' | translate)"
+                                     (dateChange)="endDateListener($event)"></rac-ui5-date-picker>
+                <small>{{ 'UNTIL HINT' | translate }}</small>
+              </div>
             }
           </div>
         </mat-radio-group>
@@ -214,15 +210,9 @@
               }
 
               @if (exclusion.type === 'date') {
-                <mat-form-field class="date-field">
-                  <mat-label>{{'SELECT DATE' | translate}}</mat-label>
-                  <input matInput
-                         [matDatepicker]="exclusionPicker"
-                         formControlName="date"
-                         (dateChange)="setExclusionDate($event, $index)">
-                  <mat-datepicker-toggle matSuffix [for]="exclusionPicker"></mat-datepicker-toggle>
-                  <mat-datepicker #exclusionPicker showWeekNumbers="true"></mat-datepicker>
-                </mat-form-field>
+                <rac-ui5-date-picker class="date-field" formControlName="date" [dateOnly]="true"
+                                     [label]="('EXCLUSIONS' | translate) + ' ' + ($index + 1) + ': ' + ('SELECT DATE' | translate)"
+                                     (dateChange)="setExclusionDate($event, $index)"></rac-ui5-date-picker>
               }
 
               <button mat-icon-button (click)="removeExclusion(exclusion)" type="button"

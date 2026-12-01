@@ -3,7 +3,8 @@ import { TranslateService, provideTranslateService } from '@ngx-translate/core';
 
 import { RecurringSettingsComponent } from './recurring-settings.component';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideTestUi5Runtime } from '../../../shared/ui5-date-picker/ui5-date-picker.testing';
+import type { Ui5PickerElement } from '../../../shared/ui5-date-picker/ui5-date-picker-runtime.service';
 import { StorageService } from '../../../storage/storage.service';
 import { AppointmentsService } from '../../appointments.service';
 import { HolidayCatalogService } from '../../../DatesAndCollisions/HolidayCatalogService';
@@ -21,7 +22,7 @@ describe('RecurringSettingsComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [ReactiveFormsModule, RecurringSettingsComponent],
-            providers: [provideTranslateService(), AppointmentsService, StorageService, provideNativeDateAdapter()]
+            providers: [provideTranslateService(), AppointmentsService, StorageService, provideTestUi5Runtime()]
         })
             .compileComponents();
     });
@@ -52,7 +53,7 @@ describe('RecurringSettingsComponent', () => {
         expect(component.appointment.valid![1]).toBe(true);
     });
 
-    async function revealUntil(): Promise<HTMLInputElement> {
+    async function revealUntil(): Promise<Ui5PickerElement> {
         // KL12: the controls are the source for an edit; the projection writes
         // the model the template reads, so a reveal is driven through the form.
         component.recurringForm.controls['frequency'].setValue('DAILY');
@@ -62,28 +63,27 @@ describe('RecurringSettingsComponent', () => {
         fixture.detectChanges();
         await fixture.whenStable();
         fixture.detectChanges();
-        const element = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[formControlName="untilDate"]');
+        const element = (fixture.nativeElement as HTMLElement).querySelector<Ui5PickerElement>('rac-ui5-date-picker[formControlName="untilDate"] ui5-date-picker');
         expect(element).not.toBeNull();
         return element!;
     }
 
     it('intended guard: hydrates the saved UNTIL calendar day on first reveal and reopening', async () => {
         const first = await revealUntil();
-        expect.soft(first.value).toBe('4/3/2032');
+        expect.soft(first.value).toBe('04/03/2032');
         expect.soft(component.recurringForm.controls['untilDate'].value).toEqual(new Date(2032, 3, 3));
         component.hideSettings = true;
         component.markForCheck();
         fixture.detectChanges();
         const reopened = await revealUntil();
-        expect(reopened.value).toBe('4/3/2032');
+        expect(reopened.value).toBe('04/03/2032');
         expect(component.recurringSettings.untilDate).toBe('2032-04-03');
     });
 
     it('keeps a picker-selected UNTIL day on reopening and exports it through the public flow', async () => {
         const element = await revealUntil();
         element.value = '04/05/2032';
-        element.dispatchEvent(new Event('input', {bubbles: true}));
-        element.dispatchEvent(new Event('change', {bubbles: true}));
+        element.dispatchEvent(new CustomEvent('change', {detail: {value: element.value, valid: true}}));
         fixture.detectChanges();
         await fixture.whenStable();
         expect(component.recurringForm.controls['untilDate'].value).toEqual(new Date(2032, 3, 5));
@@ -91,7 +91,7 @@ describe('RecurringSettingsComponent', () => {
         component.hideSettings = true;
         component.markForCheck();
         fixture.detectChanges();
-        expect((await revealUntil()).value).toBe('4/5/2032');
+        expect((await revealUntil()).value).toBe('04/05/2032');
         const service = TestBed.inject(AppointmentsService);
         service.addAppointment(component.appointment);
         const ics = service.getICalString().replace(/\r?\n[ \t]/g, '');
@@ -100,6 +100,51 @@ describe('RecurringSettingsComponent', () => {
         // The mandatory default zone makes the inclusive final day a real UTC
         // instant (2032-04-05 23:59:59 Europe/Berlin = 21:59:59Z).
         expect(rule).toContain('UNTIL=20320405T215959Z');
+    });
+
+    it('rejects empty and invalid active cutoffs, but ignores the inactive date', async () => {
+        const picker = await revealUntil();
+        picker.dispatchEvent(new CustomEvent('change', {detail: {value: '02/31/2032', valid: false}}));
+        fixture.detectChanges();
+        expect(component.appointment.valid![1]).toBe(false);
+        expect(component.recurringSettings.untilDate).toBe('2032-04-03');
+        picker.dispatchEvent(new CustomEvent('change', {detail: {value: '', valid: true}}));
+        fixture.detectChanges();
+        expect(component.recurringForm.controls['untilDate'].hasError('required')).toBe(true);
+        component.recurringForm.controls['ends'].setValue('NEVER');
+        expect(component.appointment.valid![1]).toBe(true);
+        expect(component.recurringForm.controls['untilDate'].disabled).toBe(true);
+    });
+
+    it('hydrates, edits and removes UI5 exclusion dates without shifting remaining rows', async () => {
+        await revealUntil();
+        component.addExclusion();
+        component.addExclusion();
+        const rows = component.recurringForm.controls['exclusions'] as FormArray;
+        (rows.at(0) as FormGroup).controls['type'].setValue('date');
+        (rows.at(1) as FormGroup).controls['type'].setValue('date');
+        component.markForCheck();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const pickers = (fixture.nativeElement as HTMLElement).querySelectorAll('[formArrayName="exclusions"] ui5-date-picker');
+        pickers[1].dispatchEvent(new CustomEvent('change', {detail: {value: '04/06/2032', valid: true}}));
+        fixture.detectChanges();
+        expect(component.exclusions[1].date).toBe('2032-04-06');
+        pickers[0].dispatchEvent(new CustomEvent('change', {detail: {value: '', valid: true}}));
+        fixture.detectChanges();
+        expect(component.appointment.valid![1]).toBe(false);
+        component.removeExclusion(component.exclusions[0]);
+        component.markForCheck();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component.exclusions).toHaveLength(1);
+        expect(component.exclusions[0].date).toBe('2032-04-06');
+        const remaining = (fixture.nativeElement as HTMLElement).querySelector<Ui5PickerElement>('[formArrayName="exclusions"] ui5-date-picker')!;
+        expect(remaining.value).toBe('04/06/2032');
+        remaining.dispatchEvent(new CustomEvent('change', {detail: {value: '04/07/2032', valid: true}}));
+        fixture.detectChanges();
+        expect(component.exclusions[0].date).toBe('2032-04-07');
+        expect(component.appointment.valid![1]).toBe(true);
     });
 
     it('projects every recurrence edit into the model the export reads', () => {

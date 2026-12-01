@@ -11,7 +11,6 @@ import { AdvancedSettingsComponent } from './appointment-form/advanced-settings/
 import { ReactiveFormsModule } from '@angular/forms';
 import { NgZone, provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { provideHttpClient } from '@angular/common/http';
 import { Observable, Subject, firstValueFrom } from 'rxjs';
 import { Router, provideRouter } from '@angular/router';
@@ -22,6 +21,8 @@ import type { Appointment } from './appointment';
 import * as FileSaver from 'file-saver';
 import { WebStorageService } from '../storage/web-storage.service';
 import { provideDuelyIcons } from '../shared/icons/icon.provider';
+import { provideTestUi5Runtime } from '../shared/ui5-date-picker/ui5-date-picker.testing';
+import { ui5DateTimeText } from '../shared/ui5-date-picker/ui5-date-picker.component';
 import { HolidayCatalogueUnavailable, loadHolidayCatalogue } from '../DatesAndCollisions/holiday-catalogue';
 import en from '../../assets/i18n/en.json';
 import de from '../../assets/i18n/de.json';
@@ -68,7 +69,7 @@ describe('CreatorComponent', () => {
             imports: [ReactiveFormsModule, CreatorComponent,
                 AppointmentFormComponent, AdvancedSettingsComponent, AlarmSettingsComponent,
                 RecurringSettingsComponent],
-            providers: [provideZoneChangeDetection(), provideNativeDateAdapter(), provideHttpClient(),
+            providers: [provideTestUi5Runtime(), provideZoneChangeDetection(), provideHttpClient(),
                 provideDuelyIcons(), provideTranslateService(), AppointmentsService,
                 { provide: StorageService, useFactory: selectStorageService }]
         }).compileComponents();
@@ -133,20 +134,38 @@ describe('CreatorComponent', () => {
         expect(element.value).toBe(value);
     }
 
+    async function editStartDate(value: string): Promise<void> {
+        await fixture.whenStable();
+        const picker = (fixture.nativeElement as HTMLElement).querySelector('ui5-datetime-picker');
+        if (!picker) throw new Error('Missing UI5 start-date/time control');
+        const text = ui5DateTimeText(new Date(value + 'T09:00:00Z'), 'en');
+        TestBed.inject(NgZone).run(() => picker.dispatchEvent(new CustomEvent('change', {
+            detail: { value: text, valid: true }
+        })));
+        await fixture.whenStable();
+    }
+
+    async function editPicker(selector: string, value: string): Promise<void> {
+        await fixture.whenStable();
+        const picker = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement & { value: string }>(selector);
+        if (!picker) throw new Error('Missing UI5 control: ' + selector);
+        picker.value = value;
+        TestBed.inject(NgZone).run(() => picker.dispatchEvent(new CustomEvent('change', { detail: { value, valid: true } })));
+        await fixture.whenStable();
+    }
+
     async function fillValidForm(): Promise<void> {
         const service = serviceAtCreator();
         await edit('input[formControlName="summary"]', 'KL06 export guard');
         await edit('input[formControlName="location"]', 'Braunschweig');
         await edit('textarea[formControlName="description"]', 'Created through real form.');
-        await edit('[formGroupName="start"] input[formControlName="date"]', '4/5/2032');
-        await edit('[formGroupName="end"] input[formControlName="date"]', '4/5/2032');
-        await edit('[formGroupName="start"] input[formControlName="time"]', '09:00');
-        await edit('[formGroupName="end"] input[formControlName="time"]', '10:00');
+        await editStartDate('2032-04-05');
+        await editPicker('[formGroupName="end"] ui5-datetime-picker', '04/05/2032, 10:00:00 AM');
         const form = appointmentForm().appointmentForm;
         expect(form.valid).toBe(true);
         expect(form.get('summary')?.value).toBe('KL06 export guard');
-        expect(form.get('start.time')?.value).toBe('09:00');
-        expect(form.get('end.time')?.value).toBe('10:00');
+        expect(form.get('start.dateTime')?.value).toEqual(new Date('2032-04-05T09:00:00Z'));
+        expect(form.get('end.dateTime')?.value).toEqual(new Date('2032-04-05T10:00:00Z'));
         expect(service.events[0].valid).toEqual([true, true, true, true]);
         expect(service.events[0].summary).toBe('KL06 export guard');
         expect(service.events[0].location).toBe('Braunschweig');
@@ -320,17 +339,17 @@ describe('CreatorComponent', () => {
         await clickRendered('[data-identifier="expand-recurring"]');
         await chooseNative('[data-identifier="recurrence-selectbox"]', 'MONTHLY');
         expect((fixture.nativeElement as HTMLElement).querySelector('mat-radio-button[value="MONTH"]')?.textContent?.trim()).toBe(en.EVERY + ' 5. ' + en['OF THE MONTH']);
-        await edit('[formGroupName="start"] input[formControlName="date"]', '4/6/2032');
+        await editStartDate('2032-04-06');
         expect((fixture.nativeElement as HTMLElement).querySelector('mat-radio-button[value="MONTH"]')?.textContent?.trim()).toBe(en.EVERY + ' 6. ' + en['OF THE MONTH']);
         await chooseNative('[data-identifier="recurrence-selectbox"]', 'DAILY');
         await clickRendered('mat-radio-button[value="UNTIL"] input');
-        await edit('input[formControlName="untilDate"]', '4/7/2032');
+        await editPicker('rac-ui5-date-picker[formControlName="untilDate"] ui5-date-picker', '04/07/2032');
         expect(serviceAtCreator().events[0].recurringSettings?.untilDate).toBe('2032-04-07');
-        await edit('[formGroupName="end"] input[formControlName="date"]', '4/8/2032');
+        await editPicker('[formGroupName="end"] ui5-datetime-picker', '04/08/2032, 10:00:00 AM');
         // KL10: the end date no longer rewrites the stored cutoff. The inclusive
         // final day stays what the user chose in the recurrence form (D5/D13).
         expect(serviceAtCreator().events[0].recurringSettings?.untilDate).toBe('2032-04-07');
-        expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[formControlName="untilDate"]')?.value).toBe('4/7/2032');
+        expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement & { value: string }>('rac-ui5-date-picker[formControlName="untilDate"] ui5-date-picker')?.value).toBe('04/07/2032');
         expect(appointmentForm().recurring.recurringForm.get('untilDate')?.value).toEqual(new Date(2032, 3, 7));
         expect(serviceAtCreator().events[0].valid).toEqual([true, true, true, true]);
     }
@@ -369,7 +388,7 @@ describe('CreatorComponent', () => {
         await edit('rac-recurring-settings input[formControlName="count"]', '3');
         await clickRendered('[data-identifier="add-exclusion-button"]');
         await chooseNative('rac-recurring-settings select[formControlName="type"]', 'date');
-        await edit('rac-recurring-settings input[formControlName="date"]', '4/6/2032');
+        await editPicker('[formArrayName="exclusions"] ui5-date-picker', '04/06/2032');
         expect(serviceAtCreator().events[0].recurringSettings?.exclusions[0].date).toBe('2032-04-06');
         const lines = await downloadedLines();
         const rule = lines.find(line => line.startsWith('RRULE:'));
@@ -403,16 +422,16 @@ describe('CreatorComponent', () => {
         expect(lines).toContain('DTSTART;TZID=Europe/Berlin:20320405T090000');
         expect(lines).toContain('DTEND;TZID=Europe/Berlin:20320405T100000');
         await chooseNative('rac-advanced-settings select[formControlName="timezone"]', 'floating');
-        await edit('[formGroupName="end"] input[formControlName="date"]', '4/6/2032');
+        await editPicker('[formGroupName="end"] ui5-datetime-picker', '04/06/2032, 10:00:00 AM');
         await clickRendered('input[formControlName="allDay"]');
         expect(serviceAtCreator().events[0].allDay).toBe(true);
-        expect((fixture.nativeElement as HTMLElement).querySelector('input[formControlName="time"]')).toBeNull();
+        expect((fixture.nativeElement as HTMLElement).querySelector('ui5-datetime-picker')).toBeNull();
         const allDay = await downloadedLines();
         expect(allDay).toContain('DTSTART;VALUE=DATE:20320405');
         expect(allDay).toContain('DTEND;VALUE=DATE:20320406');
         await clickRendered('input[formControlName="allDay"]');
         expect(serviceAtCreator().events[0].allDay).toBe(false);
-        expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('[formGroupName="start"] input[formControlName="time"]')?.value).toBe('09:00');
+        expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement & { value: string }>('ui5-datetime-picker')?.value).toBe('04/05/2032, 09:00:00 AM');
     }
 });
 
@@ -445,8 +464,8 @@ describe('CreatorComponent routed startup', () => {
         localStorage.setItem('settings', JSON.stringify({ language: 'en', timeZone: 'floating' }));
         loader = new DelayedCreatorTranslations();
         TestBed.configureTestingModule({
-            providers: [provideZoneChangeDetection(), provideRouter(routes), provideHttpClient(),
-                provideNativeDateAdapter(), provideDuelyIcons(), AutoRedirectGuard,
+            providers: [provideTestUi5Runtime(), provideZoneChangeDetection(), provideRouter(routes), provideHttpClient(),
+                provideDuelyIcons(), AutoRedirectGuard,
                 provideTranslateService({ loader: { provide: TranslateLoader, useValue: loader } }),
                 { provide: StorageService, useFactory: selectStorageService }]
         });

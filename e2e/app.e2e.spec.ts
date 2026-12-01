@@ -1,4 +1,4 @@
-import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 async function creator(page: Page, language = 'en'): Promise<void> {
@@ -9,18 +9,16 @@ async function creator(page: Page, language = 'en'): Promise<void> {
 
 async function fillAppointment(page: Page, summary: string): Promise<void> {
   await page.locator('input[formControlName="summary"]').fill(summary);
-  const start = page.locator('[formGroupName="start"] input[formControlName="date"]');
-  await start.fill('04/05/2032');
+  const picker = page.locator('[formGroupName="start"] ui5-datetime-picker');
+  const german = await picker.evaluate(element =>
+    (element as HTMLElement & { displayFormat: string }).displayFormat.startsWith('dd.MM.yyyy'));
+  const start = picker.locator('input');
+  await start.fill(german ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
   await start.press('Tab');
-  const end = page.locator('[formGroupName="end"] input[formControlName="date"]');
-  await end.fill('04/05/2032');
+  await expect(start).toHaveValue(german ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
+  const end = page.locator('[formGroupName="end"] ui5-datetime-picker input');
+  await end.fill(german ? '05.04.2032, 10:00:00' : '04/05/2032, 10:00:00 AM');
   await end.press('Tab');
-  const startTime = page.locator('[formGroupName="start"] input[formControlName="time"]');
-  await startTime.fill('09:00');
-  await startTime.press('Tab');
-  const endTime = page.locator('[formGroupName="end"] input[formControlName="time"]');
-  await endTime.fill('10:00');
-  await endTime.press('Tab');
 }
 
 async function downloadICS(page: Page, info: TestInfo): Promise<string[]> {
@@ -38,6 +36,13 @@ async function downloadICS(page: Page, info: TestInfo): Promise<string[]> {
   return lines;
 }
 
+async function floatingEvent(page: Page): Promise<void> {
+  await page.locator('rac-advanced-settings button.section-toggle').click();
+  const timezone = page.locator('rac-advanced-settings select[formControlName="timezone"]');
+  await timezone.selectOption('floating');
+  await expect(timezone).toHaveValue('floating');
+}
+
 async function daily(page: Page): Promise<void> {
   await page.locator('[data-identifier="expand-recurring"]').click();
   const frequency = page.locator('select[formControlName="frequency"]');
@@ -52,6 +57,164 @@ function recurrence(lines: string[]): Record<string, string> {
   const rules = lines.filter(line => line.startsWith('RRULE:'));
   expect(rules).toHaveLength(1);
   return Object.fromEntries(rules[0].slice(6).split(';').map(part => part.split('=')));
+}
+
+async function selectPickerDay(page: Page, picker: Locator, language: string, day: number, timed = false): Promise<void> {
+  await picker.evaluate(element => {
+    element.addEventListener('open', () => element.setAttribute('data-e2e-popup', 'open'));
+    element.addEventListener('close', () => element.setAttribute('data-e2e-popup', 'closed'));
+  });
+  const mobile = await page.evaluate(() => /iPhone/.test(navigator.userAgent));
+  if (mobile) await picker.getByRole('button', {name: language === 'de' ? 'Auswahl öffnen' : 'Open Picker', exact: true}).click();
+  else await picker.locator('input').press('F4');
+  await expect(picker).toHaveAttribute('data-e2e-popup', 'open');
+  await page.getByRole('gridcell', {name: language === 'de' ? `${day}. April 2032` : `April ${day}, 2032`, exact: true}).click();
+  if (timed) {
+    const hours = page.getByRole('spinbutton', {name: language === 'de' ? 'Stunden' : 'Hours', exact: true});
+    await hours.click();
+    await hours.press('ArrowUp');
+    await page.getByRole('button', {name: 'OK', exact: true}).click();
+  }
+  await expect(picker).toHaveAttribute('data-e2e-popup', 'closed');
+}
+
+for (const language of ['en', 'de'] as const) for (const theme of ['light', 'dark'] as const) {
+  for (const mobile of [false, true]) {
+    test(`complete UI5: ${language} ${theme} ${mobile ? 'phone' : 'desktop'} all modes`, async ({browser}, info) => {
+      test.setTimeout(90_000);
+      const baseURL = info.project.use.baseURL!;
+      const context = await browser.newContext({baseURL,
+        viewport: {width: mobile ? 375 : 1440, height: mobile ? 812 : 1000},
+        isMobile: mobile, hasTouch: mobile,
+        ...(mobile ? {userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'} : {})});
+      const page = await context.newPage();
+      const errors: string[] = [], external: string[] = [];
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('request', request => { if (new URL(request.url()).origin !== new URL(baseURL).origin) external.push(request.url()); });
+      try {
+        await page.goto('/');
+        await page.evaluate(settings => localStorage.setItem('settings', JSON.stringify(settings)), {language, themeMode: theme, timeZone: 'Europe/Berlin'});
+        await page.goto('/');
+        await fillAppointment(page, 'All UI5 modes');
+        const end = page.locator('[formGroupName="end"] ui5-datetime-picker');
+        await selectPickerDay(page, end, language, 6, true);
+        await expect(end.locator('input')).toHaveValue(language === 'de' ? '06.04.2032, 11:00:00' : '04/06/2032, 11:00:00 AM');
+        await expect(page.locator('[formGroupName="start"] ui5-datetime-picker input')).toHaveValue(language === 'de' ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
+        await end.locator('input').click();
+        await end.locator('input').fill('invalid');
+        await end.locator('input').press('Tab');
+        await expect(page.locator('[formGroupName="end"] [role="alert"]')).toBeVisible();
+        const blocked = page.waitForEvent('dialog');
+        page.once('dialog', dialog => { void dialog.dismiss(); });
+        await page.locator('#generate-ical-btn').click();
+        expect((await blocked).message()).toContain(language === 'de' ? 'fehlerhaft' : 'invalid');
+        await end.locator('input').fill(language === 'de' ? '05.04.2032, 10:00:00' : '04/05/2032, 10:00:00 AM');
+        await end.locator('input').press('Tab');
+        await daily(page);
+        await page.locator('mat-radio-button[value="UNTIL"] input').check();
+        const until = page.locator('rac-ui5-date-picker[formControlName="untilDate"] ui5-date-picker');
+        await until.locator('input').fill(language === 'de' ? '07.04.2032' : '04/07/2032');
+        await until.locator('input').press('Tab');
+        await selectPickerDay(page, until, language, 7);
+        await page.locator('[data-identifier="add-exclusion-button"]').click();
+        await page.locator('[formArrayName="exclusions"] select[formControlName="type"]').selectOption('date');
+        const exclusion = page.locator('[formArrayName="exclusions"] ui5-date-picker');
+        await exclusion.locator('input').fill(language === 'de' ? '06.04.2032' : '04/06/2032');
+        await exclusion.locator('input').press('Tab');
+        await selectPickerDay(page, exclusion, language, 6);
+        const timed = await downloadICS(page, info);
+        expect(timed).toContain('DTEND;TZID=Europe/Berlin:20320405T100000');
+        expect(recurrence(timed).UNTIL).toBe('20320407T215959Z');
+        expect(timed.filter(line => line.startsWith('EXDATE')).join(',')).toContain('20320406T090000');
+        await page.locator('input[formControlName="allDay"]').check();
+        const startDay = page.locator('[formGroupName="start"] ui5-date-picker');
+        const endDay = page.locator('[formGroupName="end"] ui5-date-picker');
+        await expect(page.locator('ui5-datetime-picker')).toHaveCount(0);
+        await selectPickerDay(page, startDay, language, 6);
+        await selectPickerDay(page, endDay, language, 7);
+        await page.screenshot({path: info.outputPath('all-pickers.png'), fullPage: true, animations: 'disabled'});
+        const allDay = await downloadICS(page, info);
+        expect(allDay).toContain('DTSTART;VALUE=DATE:20320406');
+        expect(allDay).toContain('DTEND;VALUE=DATE:20320408');
+        expect(recurrence(allDay).UNTIL).toBe('20320407');
+        expect(allDay.filter(line => line.startsWith('EXDATE')).join(',')).toContain('20320406');
+        await page.locator('input[formControlName="allDay"]').uncheck();
+        await expect(end.locator('input')).toHaveValue(language === 'de' ? '08.04.2032, 10:00:00' : '04/08/2032, 10:00:00 AM');
+        for (const picker of await page.locator('rac-ui5-date-picker').all()) {
+          const bounds = await picker.boundingBox();
+          expect(bounds).not.toBeNull();
+          expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(mobile ? 375 : 1440);
+        }
+        expect(errors).toEqual([]);
+        expect(external).toEqual([]);
+      } finally { await context.close(); }
+    });
+  }
+}
+
+for (const hostZone of ['UTC', 'Europe/Berlin', 'America/New_York']) {
+  for (const language of ['en', 'de'] as const) {
+    test(`UI5 wall clocks: ${hostZone} ${language} DST gaps and date-only values`, async ({browser}, info) => {
+      const baseURL = info.project.use.baseURL!;
+      const context = await browser.newContext({baseURL, timezoneId: hostZone});
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', error => errors.push(error.message));
+      const text = (month: number, day: number, hour: number, minute: number, second: number): string => {
+        const pad = (value: number): string => String(value).padStart(2, '0');
+        return language === 'de'
+          ? `${pad(day)}.${pad(month)}.2032, ${pad(hour)}:${pad(minute)}:${pad(second)}`
+          : `${pad(month)}/${pad(day)}/2032, ${pad(hour)}:${pad(minute)}:${pad(second)} AM`;
+      };
+      try {
+        await page.goto('/');
+        await creator(page, language);
+        await page.locator('input[formControlName="summary"]').fill('Wall clock guard');
+        await floatingEvent(page);
+        const start = page.locator('[formGroupName="start"] ui5-datetime-picker input');
+        const end = page.locator('[formGroupName="end"] ui5-datetime-picker input');
+        // Both spring gaps and the repeated fall hour remain wall-clock digits.
+        for (const [month, day, hour] of [[3, 14, 2], [3, 28, 2], [11, 7, 1]]) {
+          await start.fill(text(month, day, hour, 30, 15));
+          await start.press('Tab');
+          await end.fill(text(month, day, hour, 45, 45));
+          await end.press('Tab');
+          await expect(start).toHaveValue(text(month, day, hour, 30, 15));
+          await expect(end).toHaveValue(text(month, day, hour, 45, 45));
+          const lines = await downloadICS(page, info);
+          const dayText = `2032${String(month).padStart(2, '0')}${String(day).padStart(2, '0')}`;
+          expect(lines).toContain(`DTSTART:${dayText}T0${hour}3015`);
+          expect(lines).toContain(`DTEND:${dayText}T0${hour}4545`);
+        }
+        await start.fill(text(3, 27, 2, 30, 15));
+        await start.press('Tab');
+        await end.fill(text(3, 27, 2, 45, 45));
+        await end.press('Tab');
+        for (const field of ['start', 'end']) {
+          const picker = page.locator(`[formGroupName="${field}"] ui5-datetime-picker`);
+          await picker.locator('input').press('F4');
+          await expect(page.locator('ui5-calendar:visible')).toBeVisible();
+          // Sunday labels include a localized non-working-day annotation.
+          await page.getByRole('gridcell', {name: new RegExp(language === 'de'
+            ? '^28\\. März 2032(?: |$)' : '^March 28, 2032(?: |$)')}).click();
+          await page.getByRole('button', {name: 'OK', exact: true}).click();
+          await expect(page.locator('ui5-calendar:visible')).toHaveCount(0);
+        }
+        await expect(start).toHaveValue(text(3, 28, 2, 30, 15));
+        await expect(end).toHaveValue(text(3, 28, 2, 45, 45));
+        const popupLines = await downloadICS(page, info);
+        expect(popupLines).toContain('DTSTART:20320328T023015');
+        expect(popupLines).toContain('DTEND:20320328T024545');
+        await page.locator('input[formControlName="allDay"]').check();
+        await expect(page.locator('[formGroupName="start"] ui5-date-picker input')).toHaveValue(language === 'de' ? '28.03.2032' : '03/28/2032');
+        await expect(page.locator('[formGroupName="end"] ui5-date-picker input')).toHaveValue(language === 'de' ? '28.03.2032' : '03/28/2032');
+        const allDay = await downloadICS(page, info);
+        expect(allDay).toContain('DTSTART;VALUE=DATE:20320328');
+        expect(allDay).toContain('DTEND;VALUE=DATE:20320329');
+        expect(errors).toEqual([]);
+      } finally { await context.close(); }
+    });
+  }
 }
 
 test.describe('Duely Application', () => {
@@ -94,6 +257,7 @@ test.describe('Duely Application', () => {
   test('should generate an ICS file with fixed floating event semantics', async ({ page }, info) => {
     await creator(page);
     await fillAppointment(page, 'ICS Download Test');
+    await floatingEvent(page);
     const lines = await downloadICS(page, info);
     expect(lines).toContain('SUMMARY:ICS Download Test');
     expect(lines).toContain('DTSTART:20320405T090000');
@@ -163,6 +327,7 @@ test.describe('Duely Application', () => {
   test('intended guard: exports bounded daily recurrence without malformed empty EXDATE', async ({ page }, info) => {
     await creator(page);
     await fillAppointment(page, 'Recurring Test');
+    await floatingEvent(page);
     await daily(page);
     const lines = await downloadICS(page, info);
     expect(lines).toContain('SUMMARY:Recurring Test');
@@ -182,12 +347,13 @@ test.describe('Duely Application', () => {
     test(`intended guard: real explicit exclusion, collision reason and EXDATE in ${language}`, async ({ page }, info) => {
       await creator(page, language);
       await fillAppointment(page, 'Exclusion guard');
+      await floatingEvent(page);
       await daily(page);
       await page.locator('[data-identifier="add-exclusion-button"]').click();
       await page.locator('select[formControlName="type"]').selectOption('date');
-      const exclusion = page.locator('[formArrayName="exclusions"] input[formControlName="date"]');
+      const exclusion = page.locator('[formArrayName="exclusions"] ui5-date-picker input');
       await expect(exclusion).toBeVisible();
-      await exclusion.fill('04/06/2032');
+      await exclusion.fill(language === 'de' ? '06.04.2032' : '04/06/2032');
       await exclusion.press('Tab');
       await page.screenshot({path: info.outputPath(`exclusion-${language}.png`), fullPage: true});
       const lines = await downloadICS(page, info);
@@ -199,7 +365,7 @@ test.describe('Duely Application', () => {
       await expect(rows.locator('td').nth(1)).toHaveText(language === 'en' ? 'excluded by user' : 'vom Benutzer ausgeschlossen');
     });
 
-    test(`renders Settings metadata and Material calendar date labels in ${language}`, async ({ page }, info) => {
+    test(`renders Settings metadata and UI5 calendar date labels in ${language}`, async ({ page }, info) => {
       await creator(page, language);
       await page.goto('/settings');
       const labels = language === 'en' ? ['Calendar name', 'Product ID', 'Calendar URL'] : ['Kalendername', 'Produkt-ID', 'Kalender-URL'];
@@ -209,13 +375,97 @@ test.describe('Duely Application', () => {
       await page.screenshot({path: info.outputPath(`settings-${language}.png`), fullPage: true});
       await page.goto('/');
       await fillAppointment(page, 'Locale guard');
-      const startField = page.locator('[formGroupName="start"] mat-form-field').first();
-      await expect(startField.locator('mat-label')).toHaveText(language === 'en' ? 'Select date' : 'Datum auswählen');
-      await startField.locator('mat-datepicker-toggle button').click();
-      await expect(page.locator('mat-calendar')).toBeVisible();
-      await page.screenshot({path: info.outputPath(`datepicker-${language}.png`), fullPage: true});
-      // NativeDateAdapter is currently en-US even in German; this intended locale guard remains red.
-      await expect(page.locator(`mat-calendar button[aria-label="${language === 'en' ? 'April 5, 2032' : '5. April 2032'}"]`)).toBeVisible();
+      const endField = page.locator('[formGroupName="end"] ui5-datetime-picker');
+      await expect(endField.locator('input')).toHaveAccessibleName(language === 'en' ? 'To: Select date and time' : 'Bis: Datum und Uhrzeit auswählen');
+      await endField.locator('input').press('F4');
+      await expect(page.locator('ui5-calendar:visible')).toBeVisible();
+      await page.screenshot({path: info.outputPath(`datepicker-${language}.png`)});
+      await expect(page.getByRole('gridcell', {name: language === 'en' ? 'April 5, 2032' : '5. April 2032', exact: true})).toBeVisible();
     });
+  }
+
+  for (const language of ['en', 'de'] as const) {
+    for (const theme of ['light', 'dark'] as const) {
+      test(`UI5 pickers: ${language} ${theme} calendar, validation and export`, async ({ page }, info) => {
+        const errors: string[] = [];
+        const requests: string[] = [];
+        page.on('pageerror', error => errors.push(error.message));
+        page.on('request', request => requests.push(request.url()));
+        await page.evaluate(settings => localStorage.setItem('settings', JSON.stringify(settings)),
+          { language, themeMode: theme, color: 'blue', timeZone: 'floating' });
+        await page.goto('/');
+        await fillAppointment(page, 'UI5 prototype');
+        const picker = page.locator('[formGroupName="start"] ui5-datetime-picker');
+        const input = picker.locator('input');
+        // UI5 restores focus after popup animations. Wait for its public events
+        // so a still-running transition cannot overwrite the next interaction.
+        await picker.evaluate(element => {
+          element.addEventListener('open', () => element.setAttribute('data-e2e-popup', 'open'));
+          element.addEventListener('close', () => element.setAttribute('data-e2e-popup', 'closed'));
+        });
+        await expect(input).toHaveValue(language === 'de' ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
+        await expect(input).toHaveAccessibleName(language === 'de' ? 'Ab: Datum und Uhrzeit auswählen' : 'From: Select date and time');
+
+        // Test the actual theme variables, not just the surrounding page's color.
+        const background = await picker.evaluate(element => {
+          const probe = document.createElement('span');
+          probe.style.backgroundColor = getComputedStyle(element).getPropertyValue('--sapField_Background');
+          document.body.appendChild(probe);
+          const color = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return color;
+        });
+        const channels = background.match(/\d+/g)?.map(Number) ?? [];
+        expect(channels.length).toBeGreaterThanOrEqual(3);
+        const brightness = channels.slice(0, 3).reduce((sum, value) => sum + value, 0) / 3;
+        if (theme === 'dark') expect(brightness).toBeLessThan(100);
+        else expect(brightness).toBeGreaterThan(200);
+
+        await input.press('F4');
+        await expect(picker).toHaveAttribute('data-e2e-popup', 'open');
+        const calendar = page.locator('ui5-calendar:visible');
+        await expect(calendar).toBeVisible();
+        await page.screenshot({ path: info.outputPath(`ui5-${language}-${theme}.png`) });
+        await page.getByRole('gridcell', { name: language === 'de' ? '6. April 2032' : 'April 6, 2032', exact: true }).click();
+        const hours = page.getByRole('spinbutton', { name: language === 'de' ? 'Stunden' : 'Hours', exact: true });
+        await expect(hours).toBeVisible();
+        await hours.click();
+        await hours.press('ArrowUp');
+        await page.screenshot({ path: info.outputPath(`ui5-time-${language}-${theme}.png`) });
+        await page.getByRole('button', { name: 'OK', exact: true }).click();
+        await expect(picker).toHaveAttribute('data-e2e-popup', 'closed');
+        await expect(input).toHaveValue(language === 'de' ? '06.04.2032, 10:00:00' : '04/06/2032, 10:00:00 AM');
+        await expect(page.locator('[formGroupName="end"] ui5-datetime-picker input')).toHaveValue(language === 'de' ? '06.04.2032, 11:00:00' : '04/06/2032, 11:00:00 AM');
+        await input.press('F4');
+        await expect(picker).toHaveAttribute('data-e2e-popup', 'open');
+        await expect(calendar).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(picker).toHaveAttribute('data-e2e-popup', 'closed');
+        await expect(calendar).not.toBeVisible();
+
+        // Real typing must invalidate export while preserving the last valid model.
+        await input.click();
+        await input.fill(language === 'de' ? '31.02.2032, 09:00:00' : '02/31/2032, 09:00:00 AM');
+        await input.press('Tab');
+        await expect(page.locator('rac-ui5-date-picker [role="alert"]')).toHaveText(
+          language === 'de' ? 'Bitte ein gültiges Datum und eine gültige Uhrzeit eingeben.' : 'Enter a valid date and time.');
+        // Invalid form input must stop the download at the existing alert boundary.
+        const dialog = page.waitForEvent('dialog');
+        page.once('dialog', message => { void message.dismiss(); });
+        await page.locator('#generate-ical-btn').click();
+        expect((await dialog).message()).toContain(language === 'de' ? 'fehlerhaft' : 'invalid');
+        await input.fill(language === 'de' ? '07.04.2032, 09:00:00' : '04/07/2032, 09:00:00 AM');
+        await input.press('Tab');
+        await expect(page.locator('rac-ui5-date-picker [role="alert"]')).toHaveCount(0);
+        await daily(page);
+        const lines = await downloadICS(page, info);
+        // New appointments retain the mandatory Europe/Berlin event zone.
+        expect(lines).toContain('DTSTART;TZID=Europe/Berlin:20320407T090000');
+        expect(lines).toContain('DTEND;TZID=Europe/Berlin:20320407T100000');
+        expect(recurrence(lines).COUNT).toBe('3');
+        expect(errors).toEqual([]);
+        expect(requests.filter(url => new URL(url).origin !== new URL(page.url()).origin)).toEqual([]);
+      });
+    }
   }
 });

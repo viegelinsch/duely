@@ -36,40 +36,28 @@
   <!-- Start info (date & time) -->
   <div formGroupName="start" class="field-row">
     <label>{{'FROM' | translate}}</label>
-    <mat-form-field appearance="fill">
-      <mat-label>{{'SELECT DATE' | translate}}</mat-label>
-      <input matInput
-             [matDatepicker]="startPicker"
-             formControlName="date"
-             (dateChange)="startDateListener($event)">
-      <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
-      <mat-datepicker #startPicker showWeekNumbers="true"></mat-datepicker>
-    </mat-form-field>
-    @if (!appointmentForm.controls.allDay.value) {
-      <mat-form-field appearance="fill" class="time-field">
-        <input matInput formControlName="time" type="time"
-               (blur)="validateStartTime(); onStartTimeChange(appointmentForm.get('start.time')!.value)">
-      </mat-form-field>
+    @if (appointmentForm.controls.allDay.value) {
+      <rac-ui5-date-picker formControlName="date" [dateOnly]="true"
+                           [label]="('FROM' | translate) + ': ' + ('SELECT DATE' | translate)"
+                           (dateChange)="startDateListener($event)"></rac-ui5-date-picker>
+    } @else {
+      <rac-ui5-date-picker formControlName="dateTime"
+                           [label]="('FROM' | translate) + ': ' + ('SELECT DATE AND TIME' | translate)"
+                           (dateChange)="startDateTimeListener($event)"></rac-ui5-date-picker>
     }
   </div>
 
   <!-- End info (date & time) -->
   <div formGroupName="end" class="field-row">
     <label>{{'TO' | translate}}</label>
-    <mat-form-field appearance="fill">
-      <mat-label>{{'SELECT DATE' | translate}}</mat-label>
-      <input matInput
-             [matDatepicker]="endPicker"
-             formControlName="date"
-             (dateChange)="endDateListener($event)">
-      <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
-      <mat-datepicker #endPicker showWeekNumbers="true"></mat-datepicker>
-    </mat-form-field>
-    @if (!appointmentForm.controls.allDay.value) {
-      <mat-form-field appearance="fill" class="time-field">
-        <input matInput formControlName="time" type="time"
-               (blur)="validateEndTime(); onEndTimeChange(appointmentForm.get('end.time')!.value)">
-      </mat-form-field>
+    @if (appointmentForm.controls.allDay.value) {
+      <rac-ui5-date-picker formControlName="date" [dateOnly]="true"
+                           [label]="('TO' | translate) + ': ' + ('SELECT DATE' | translate)"
+                           (dateChange)="endDateListener($event)"></rac-ui5-date-picker>
+    } @else {
+      <rac-ui5-date-picker formControlName="dateTime"
+                           [label]="('TO' | translate) + ': ' + ('SELECT DATE AND TIME' | translate)"
+                           (dateChange)="endDateTimeListener($event)"></rac-ui5-date-picker>
     }
   </div>
 

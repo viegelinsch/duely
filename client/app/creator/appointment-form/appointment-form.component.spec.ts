@@ -1,6 +1,5 @@
 import { inject, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
-import { provideNativeDateAdapter } from '@angular/material/core';
 import { By } from '@angular/platform-browser';
 
 import { AppointmentFormComponent } from './appointment-form.component';
@@ -10,6 +9,8 @@ import { AlarmSettingsComponent } from './alarm-settings/alarm-settings.componen
 import { AdvancedSettingsComponent } from './advanced-settings/advanced-settings.component';
 import { AppointmentsService } from '../appointments.service';
 import { StorageService } from '../../storage/storage.service';
+import { provideTestUi5Runtime } from '../../shared/ui5-date-picker/ui5-date-picker.testing';
+import { ui5DateTimeText } from '../../shared/ui5-date-picker/ui5-date-picker.component';
 
 
 
@@ -21,7 +22,7 @@ describe('AppointmentFormComponent', () => {
         await TestBed.configureTestingModule({
             imports: [ReactiveFormsModule, AppointmentFormComponent,
                 RecurringSettingsComponent, AlarmSettingsComponent, AdvancedSettingsComponent],
-            providers: [provideTranslateService(), AppointmentsService, StorageService, provideNativeDateAdapter()]
+            providers: [provideTranslateService(), AppointmentsService, StorageService, provideTestUi5Runtime()]
         })
             .compileComponents();
     });
@@ -77,16 +78,84 @@ describe('AppointmentFormComponent', () => {
         fixture.detectChanges();
     }
 
-    it('should keep duration through the real start-date listener across the DST weekend', async () => {
+    async function editPicker(side: string, iso: string, valid = true): Promise<void> {
+        await fixture.whenStable();
+        const picker = (fixture.nativeElement as HTMLElement).querySelector(`[formGroupName="${side}"] ui5-datetime-picker`)!;
+        picker.dispatchEvent(new CustomEvent('change', { detail: { value: ui5DateTimeText(new Date(iso), 'en'), valid } }));
+        fixture.detectChanges();
+        await fixture.whenStable();
+    }
+
+    it('should keep duration through the combined start listener across the DST weekend', async () => {
         const update = vi.spyOn(component.recurring, 'updateRepeatsBy');
         const notify = vi.spyOn(component.recurring, 'markForCheck');
-        await edit('[formGroupName="start"] input[formControlName="date"]', '03/28/2032');
+        await fixture.whenStable();
+        await editPicker('start', '2032-03-28T22:00:00Z');
         expect(component.appointment.start).toEqual(new Date('2032-03-28T22:00:00Z'));
         expect(component.appointment.end).toEqual(new Date('2032-03-28T23:00:00Z'));
         expect(component.appointmentForm.get('end.date')!.value).toEqual(new Date(2032, 2, 28));
-        expect(input('[formGroupName="end"] input[formControlName="time"]').value).toBe('23:00');
+        expect(component.appointmentForm.get('end.dateTime')!.value).toEqual(new Date('2032-03-28T23:00:00Z'));
         expect(update).toHaveBeenCalled();
         expect(notify).toHaveBeenCalled();
+    });
+
+    it('preserves duration through midnight when date and time change together', async () => {
+        await editPicker('start', '2032-04-05T23:30:15Z');
+        expect(component.appointment.end).toEqual(new Date('2032-04-06T00:30:15Z'));
+        expect(component.appointmentForm.get('end.dateTime')!.value).toEqual(new Date('2032-04-06T00:30:15Z'));
+        expect(component.appointmentForm.get('end.date')!.value).toEqual(new Date(2032, 3, 6));
+    });
+
+    it('repairs an end before the start across month boundaries without losing seconds', async () => {
+        await editPicker('end', '2032-02-29T23:10:17Z');
+        expect(component.appointment.start).toEqual(new Date('2032-02-29T22:00:00Z'));
+        expect(component.appointment.end).toEqual(new Date('2032-02-29T23:10:17Z'));
+        await editPicker('end', '2032-02-29T21:00:05Z');
+        expect(component.appointment.start).toEqual(new Date('2032-02-29T21:00:05Z'));
+        expect(component.appointment.end).toEqual(component.appointment.start);
+    });
+
+    it('rejects invalid and empty end commits and restores validity after correction', async () => {
+        await edit('input[formControlName="summary"]', 'End validation');
+        await editPicker('end', '2032-03-27T23:00:00Z', false);
+        expect(component.appointmentForm.get('end.dateTime')!.hasError('ui5DateParse')).toBe(true);
+        expect(component.appointment.valid![0]).toBe(false);
+        expect(component.appointment.end).toEqual(new Date('2032-03-27T23:00:00Z'));
+        const picker = (fixture.nativeElement as HTMLElement).querySelector('[formGroupName="end"] ui5-datetime-picker')!;
+        picker.dispatchEvent(new CustomEvent('change', {detail: {value: '', valid: true}}));
+        fixture.detectChanges();
+        expect(component.appointmentForm.get('end.dateTime')!.hasError('required')).toBe(true);
+        await editPicker('end', '2032-03-27T23:15:00Z');
+        expect(component.appointment.valid![0]).toBe(true);
+    });
+
+    it('converts both all-day pickers once and excludes inactive controls from validity', async () => {
+        await edit('input[formControlName="summary"]', 'All-day validation');
+        const allDay = input('input[formControlName="allDay"]');
+        allDay.checked = true;
+        allDay.dispatchEvent(new Event('change', {bubbles: true}));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component.appointmentForm.get('start.dateTime')!.disabled).toBe(true);
+        expect(component.appointmentForm.get('end.dateTime')!.disabled).toBe(true);
+        expect(component.appointmentForm.get('end.date')!.value).toEqual(new Date(2032, 2, 27));
+        expect(component.appointment.end).toEqual(new Date('2032-03-28T23:00:00Z'));
+        expect(component.appointment.valid![0]).toBe(true);
+        const end = (fixture.nativeElement as HTMLElement).querySelector('[formGroupName="end"] ui5-date-picker')!;
+        end.dispatchEvent(new CustomEvent('change', {detail: {value: '03/26/2032', valid: true}}));
+        fixture.detectChanges();
+        expect(component.appointment.start).toEqual(new Date('2032-03-26T22:00:00Z'));
+        expect(component.appointment.end).toEqual(new Date('2032-03-27T23:00:00Z'));
+        expect(component.appointmentForm.get('end.date')!.value).toEqual(new Date(2032, 2, 26));
+        end.dispatchEvent(new CustomEvent('change', {detail: {value: '', valid: true}}));
+        fixture.detectChanges();
+        expect(component.appointment.valid![0]).toBe(false);
+        allDay.checked = false;
+        allDay.dispatchEvent(new Event('change', {bubbles: true}));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(component.appointmentForm.get('end.date')!.disabled).toBe(true);
+        expect(component.appointment.valid![0]).toBe(true);
     });
 
     it('guards summary input, model synchronization and validity through real input events', async () => {
@@ -106,7 +175,7 @@ describe('AppointmentFormComponent', () => {
         const child = fixture.debugElement.query(By.directive(AlarmSettingsComponent)).componentInstance as AlarmSettingsComponent;
         expect(child.alarms).toBe(alarms);
         await edit('input[formControlName="summary"]', 'Form export');
-        await edit('[formGroupName="start"] input[formControlName="time"]', '20:30', true);
+        await editPicker('start', '2032-03-27T20:30:00Z');
         expect(component.appointment.start).toEqual(new Date('2032-03-27T20:30:00Z'));
         expect(component.appointment.end).toEqual(new Date('2032-03-27T21:30:00Z'));
         expect(component.appointment.alarms).toBe(alarms);
@@ -134,16 +203,17 @@ describe('AppointmentFormComponent', () => {
     });
 
     it('intended guard: moving the end date backward must retain an already valid 22:00 start', async () => {
-        await edit('[formGroupName="end"] input[formControlName="date"]', '03/26/2032');
+        await editPicker('end', '2032-03-26T23:00:00Z');
         expect(component.appointment.end).toEqual(new Date('2032-03-26T23:00:00Z'));
         expect(component.appointment.start).toEqual(new Date('2032-03-26T22:00:00Z'));
-        expect(input('[formGroupName="start"] input[formControlName="time"]').value).toBe('22:00');
+        expect(component.appointmentForm.get('start.dateTime')!.value).toEqual(new Date('2032-03-26T22:00:00Z'));
+        expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement & { value: string }>('ui5-datetime-picker')?.value).toBe('03/26/2032, 10:00:00 PM');
     });
 
     it('keeps a saved UNTIL independent of the real end-date input', async () => {
         // KL10: the end date no longer edits the stored cutoff, so an occurrence
         // that starts on the final day keeps its full extent (D5/D13).
-        await edit('[formGroupName="end"] input[formControlName="date"]', '04/05/2032');
+        await editPicker('end', '2032-04-05T23:00:00Z');
         expect(component.appointment.recurringSettings!.untilDate).toBe('2032-04-03');
         expect(component.recurring.recurringForm.get('untilDate')!.value).toEqual(new Date(2032, 3, 3));
         expect(component.appointment.valid![3]).toBe(true);
@@ -191,10 +261,10 @@ describe('AppointmentFormComponent', () => {
         expect(form.get('description')!.value).toBe('Survives a collapse');
         expect(form.get('allDay')!.value).toBe(true);
         expect(form.get('start.date')!.value).toEqual(new Date(2032, 3, 5));
-        expect(form.get('start.time')!.value).toBe('00:00');
+        expect(form.get('start.dateTime')!.disabled).toBe(true);
         // KL08 D6: the model end is exclusive, so the picker shows 2032-04-06.
         expect(form.get('end.date')!.value).toEqual(new Date(2032, 3, 6));
-        expect(form.get('end.time')!.value).toBe('00:00');
+        expect(form.get('end.dateTime')!.disabled).toBe(true);
         rebuilt.destroy();
     });
 
