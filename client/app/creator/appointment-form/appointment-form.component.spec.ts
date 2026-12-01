@@ -11,6 +11,8 @@ import { AppointmentsService } from '../appointments.service';
 import { StorageService } from '../../storage/storage.service';
 import { provideTestUi5Runtime } from '../../shared/ui5-date-picker/ui5-date-picker.testing';
 import { ui5DateTimeText } from '../../shared/ui5-date-picker/ui5-date-picker.component';
+import { provideDuelyIcons } from '../../shared/icons/icon.provider';
+import { DUELY_ICONS } from '../../shared/icons/duely-icons';
 
 
 
@@ -22,7 +24,7 @@ describe('AppointmentFormComponent', () => {
         await TestBed.configureTestingModule({
             imports: [ReactiveFormsModule, AppointmentFormComponent,
                 RecurringSettingsComponent, AlarmSettingsComponent, AdvancedSettingsComponent],
-            providers: [provideTranslateService(), AppointmentsService, StorageService, provideTestUi5Runtime()]
+            providers: [provideTranslateService(), AppointmentsService, StorageService, provideDuelyIcons(), provideTestUi5Runtime()]
         })
             .compileComponents();
     });
@@ -42,6 +44,17 @@ describe('AppointmentFormComponent', () => {
     it('should be created', inject([TranslateService], () => {
         expect(component).toBeTruthy();
     }));
+
+    it('renders the nested form icons as registered SVG paths', () => {
+        const icons = (fixture.nativeElement as HTMLElement).querySelectorAll('mat-icon');
+        expect(icons.length).toBeGreaterThan(0);
+        for (const icon of icons) {
+            const name = icon.getAttribute('data-mat-icon-name')!;
+            expect(icon.getAttribute('data-mat-icon-namespace')).toBe('duely');
+            expect(icon.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 24 24');
+            expect(icon.querySelector('svg path')?.getAttribute('d')).toBe(DUELY_ICONS[name]);
+        }
+    });
 
     it('should set the validation correct', inject([TranslateService], () => {
         component.endValidation();

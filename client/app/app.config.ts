@@ -34,7 +34,6 @@
 import { APP_BASE_HREF, HashLocationStrategy, LocationStrategy, PathLocationStrategy } from '@angular/common';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
@@ -53,9 +52,6 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection(),
     provideRouter(routes),
     provideHttpClient(withXhr()),
-    // Async so the ~30 KB animations chunk stays off the critical path; Material
-    // selects/toggles/snack-bars render immediately and animate once it resolves.
-    provideAnimationsAsync(),
     // Registers the bundled duely:* SVG icon literals with MatIconRegistry.
     provideDuelyIcons(),
     provideTranslateService({

@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed, inject } from '@angular/core/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
-import { RouterTestingModule } from '@angular/router/testing';
 
 import { NotFoundComponent } from './notFound.component';
 import { NgZone, provideZoneChangeDetection } from '@angular/core';
@@ -24,8 +23,8 @@ describe('AboutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ NotFoundComponent, RouterTestingModule ],
-      providers: [ provideTranslateService() ]
+      imports: [ NotFoundComponent ],
+      providers: [ provideRouter([]), provideTranslateService() ]
     })
     .compileComponents();
   });

@@ -127,9 +127,129 @@ function parseArgs(argv) {
  * ------------------------------------------------------------------------ */
 
 function fail(message) {
-  process.stderr.write(`\nbuild.mjs: ${message}\n`);
-  process.exit(1);
+  throw new Error(message);
 }
+
+class BuildCancelled extends Error {
+  constructor() {
+    super('initial build cancelled');
+  }
+}
+
+// Own resources before the next awaited startup stage can fail or be cancelled.
+const lifecycle = {
+  stopping: false,
+  watchEstablished: false,
+  firstSignal: null,
+  contexts: [],
+  activeChild: null,
+  failures: new Set(),
+  shutdownPromise: null,
+};
+let finishInitial;
+const initialDone = new Promise((resolve) => { finishInitial = resolve; });
+
+function assertRunning() {
+  if (lifecycle.stopping) throw new BuildCancelled();
+}
+
+function recordFailure(label, error) {
+  if (lifecycle.failures.has(error)) return;
+  lifecycle.failures.add(error);
+  const message = error instanceof Error ? error.message : String(error);
+  process.stderr.write(`\nbuild.mjs failed (${label}): ${message}\n`);
+  if (error instanceof Error && error.errors) {
+    for (const detail of error.errors) process.stderr.write(`  ${detail.text}\n`);
+  }
+}
+
+function registerContext(context, label) {
+  lifecycle.contexts.push({context, label, disposal: null});
+}
+
+function disposeOnce(record) {
+  if (!record.disposal) {
+    // Deferring invocation also captures synchronous throws; cache before calling.
+    record.disposal = Promise.resolve().then(() => record.context.dispose()).catch((error) => {
+      recordFailure(`dispose ${record.label}`, error);
+    });
+  }
+  return record.disposal;
+}
+
+function signalExitCode(signal) {
+  return signal === 'SIGINT' ? 130 : 143;
+}
+
+function forwardActiveChild(signal) {
+  const record = lifecycle.activeChild;
+  if (!record || !record.live) return;
+  try {
+    if (record.child.kill(signal)) record.forwardedSignal = signal;
+    else recordFailure('Angular child signal', new Error(`could not forward ${signal}`));
+  } catch (error) {
+    recordFailure('Angular child signal', error);
+  }
+}
+
+function shutdown() {
+  lifecycle.stopping = true;
+  if (!lifecycle.shutdownPromise) {
+    // Pending promises alone do not keep Node alive during slow/rejected disposal.
+    const keepAlive = setInterval(() => {}, 1000);
+    lifecycle.shutdownPromise = (async () => {
+      await initialDone;
+      if (lifecycle.activeChild) await lifecycle.activeChild.closed;
+      await Promise.allSettled(lifecycle.contexts.map(disposeOnce));
+      clearInterval(keepAlive);
+      const exit = lifecycle.failures.size ? 1 : lifecycle.firstSignal && !lifecycle.watchEstablished
+        ? signalExitCode(lifecycle.firstSignal) : 0;
+      process.exit(exit);
+    })().catch((error) => {
+      recordFailure('shutdown', error);
+      process.exit(1);
+    });
+  }
+  return lifecycle.shutdownPromise;
+}
+
+function onSignal(signal) {
+  if (lifecycle.firstSignal) {
+    process.stderr.write(`\nbuild.mjs: second signal ${signal}; forcing shutdown (${signalExitCode(signal)}).\n`);
+    // Start any still-unattempted disposal synchronously before forced exit.
+    for (const record of lifecycle.contexts) {
+      if (!record.disposal) {
+        try {
+          record.disposal = Promise.resolve(record.context.dispose()).catch((error) => {
+            recordFailure(`dispose ${record.label}`, error);
+          });
+        } catch (error) {
+          recordFailure(`dispose ${record.label}`, error);
+          record.disposal = Promise.resolve();
+        }
+      }
+    }
+    const active = lifecycle.activeChild;
+    if (active?.live) {
+      // Reap the killed direct child before exiting; otherwise it can survive as
+      // an orphan/zombie under a container PID 1 that does not reap descendants.
+      active.child.once('exit', () => process.exit(signalExitCode(signal)));
+      try {
+        if (active.child.kill('SIGKILL')) return;
+      } catch (error) {
+        recordFailure('forced Angular child termination', error);
+      }
+    }
+    process.exit(signalExitCode(signal));
+  }
+  lifecycle.firstSignal = signal;
+  lifecycle.stopping = true;
+  process.stderr.write(`\nbuild.mjs: ${signal}; ${lifecycle.watchEstablished ? 'stopping watch' : 'cancelling initial build'}.\n`);
+  forwardActiveChild(signal);
+  void shutdown();
+}
+
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => onSignal(signal));
 
 function step(message) {
   process.stdout.write(`\n> ${message}\n`);
@@ -195,24 +315,29 @@ const bundleSpecs = {
 
 /**
  * Builds (or starts watching) one Node-side bundle.
- * @returns {Promise<Array<{rebuild: Function, dispose: Function}>>} watch contexts
+ * Watch contexts remain owned by the lifecycle even if startup later fails.
  */
 async function buildNodeBundle(name, mode, watch) {
+  assertRunning();
   const spec = bundleSpecs[name];
   const options = nodeBundleOptions({ ...spec, mode, watch });
   mkdirSync(path.dirname(path.join(repoRoot, spec.outfile)), { recursive: true });
 
   if (!watch) {
     await esbuild.build(options);
+    assertRunning();
     process.stdout.write(`  bundled ${describeFile(spec.outfile)}\n`);
-    return [];
+    return;
   }
 
   const context = await esbuild.context(options);
+  registerContext(context, spec.entryPoint);
+  assertRunning();
   await context.watch();
+  assertRunning();
   await context.rebuild();
+  assertRunning();
   process.stdout.write(`  bundled and watching ${spec.entryPoint}\n`);
-  return [context];
 }
 
 /* ------------------------------------------------------------------------ *
@@ -220,11 +345,12 @@ async function buildNodeBundle(name, mode, watch) {
  * ------------------------------------------------------------------------ */
 
 /**
- * Runs the local Angular CLI in-process rather than through a shell, so a
+ * Runs the local Angular CLI as a direct child without a shell, so a
  * non-zero exit is a typed failure and no `npx` lookup can pick up a different
  * CLI version.
  */
 function runNgBuild({ outputPath, configuration }) {
+  assertRunning();
   const ngEntry = path.join(repoRoot, 'node_modules', '@angular', 'cli', 'bin', 'ng.js');
   if (!existsSync(ngEntry)) {
     fail(`cannot find the Angular CLI entry point at ${ngEntry}; run 'npm install' first.`);
@@ -243,12 +369,29 @@ function runNgBuild({ outputPath, configuration }) {
       stdio: 'inherit',
       env: { ...process.env, NG_CLI_ANALYTICS: 'false' },
     });
-    child.on('error', reject);
-    child.on('close', (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
+    let finishChild;
+    const record = {child, live: true, forwardedSignal: null,
+      closed: new Promise((done) => { finishChild = done; })};
+    lifecycle.activeChild = record;
+    child.once('exit', () => { record.live = false; });
+    child.once('error', (error) => {
+      // Spawn errors and signal failures carry the output leg in their diagnostic.
+      recordFailure(`ng build --output-path=${outputPath}`, error);
+      reject(error);
+    });
+    child.once('close', (code, signal) => {
+      record.live = false;
+      if (lifecycle.activeChild === record) lifecycle.activeChild = null;
+      finishChild();
+      if (signal) {
+        if (signal === record.forwardedSignal && lifecycle.stopping) reject(new BuildCancelled());
+        else reject(new Error(`ng build --output-path=${outputPath} terminated by ${signal}`));
+      } else if (code !== 0) {
         reject(new Error(`ng build --output-path=${outputPath} exited with code ${code}`));
+      } else if (lifecycle.stopping) {
+        reject(new BuildCancelled());
+      } else {
+        resolve();
       }
     });
   });
@@ -270,10 +413,12 @@ function cleanStaticOutput(outputPath) {
 }
 
 async function buildStatic(outputPath, mode) {
+  assertRunning();
   const configuration = mode === 'production' ? 'production' : 'development';
   step(`ng build --configuration ${configuration} --output-path ${outputPath}`);
   cleanStaticOutput(outputPath);
   await runNgBuild({ outputPath, configuration });
+  assertRunning();
 
   const indexHtml = path.join(outputPath, 'browser', 'index.html');
   if (!existsSync(path.join(repoRoot, indexHtml))) {
@@ -351,16 +496,14 @@ async function main() {
     `Duely build: mode=${mode} target=${target} watch=${watch ? 'yes' : 'no'}\n`,
   );
 
-  const contexts = [];
-
   if (buildElectron) {
     step('bundle electron/main.ts');
-    contexts.push(...(await buildNodeBundle('electron', mode, watch)));
+    await buildNodeBundle('electron', mode, watch);
   }
 
   if (buildServer) {
     step('bundle server/app.ts');
-    contexts.push(...(await buildNodeBundle('server', mode, watch)));
+    await buildNodeBundle('server', mode, watch);
   }
 
   if (buildServer) {
@@ -386,6 +529,8 @@ async function main() {
     }
   }
 
+  assertRunning();
+  lifecycle.watchEstablished = watch;
   process.stdout.write('\nBuild finished.\n');
 
   if (watch) {
@@ -394,22 +539,18 @@ async function main() {
       'The Angular client is not watched here - use `npm run serve` for client ' +
       'hot reload.\n',
     );
-    for (const signal of ['SIGINT', 'SIGTERM']) {
-      process.on(signal, async () => {
-        await Promise.all(contexts.map((context) => context.dispose()));
-        process.exit(0);
-      });
-    }
   }
 }
 
-main().catch((error) => {
-  const message = error instanceof Error ? error.message : String(error);
-  process.stderr.write(`\nbuild.mjs failed: ${message}\n`);
-  if (error instanceof Error && error.errors) {
-    for (const esbuildError of error.errors) {
-      process.stderr.write(`  ${esbuildError.text}\n`);
-    }
+async function run() {
+  try {
+    await main();
+  } catch (error) {
+    if (!(error instanceof BuildCancelled)) recordFailure('initial build', error);
+    void shutdown();
+  } finally {
+    finishInitial();
   }
-  process.exit(1);
-});
+}
+
+void run();

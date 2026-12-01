@@ -9,6 +9,8 @@ import { StorageService } from '../../../storage/storage.service';
 import { AppointmentsService } from '../../appointments.service';
 import { HolidayCatalogService } from '../../../DatesAndCollisions/HolidayCatalogService';
 import { loadHolidayCatalogue } from '../../../DatesAndCollisions/holiday-catalogue';
+import { provideDuelyIcons } from '../../../shared/icons/icon.provider';
+import { DUELY_ICONS } from '../../../shared/icons/duely-icons';
 
 // KL16: the catalogue is a lazily imported chunk in the app; specs load it once.
 beforeAll(async () => { await loadHolidayCatalogue(); });
@@ -22,7 +24,7 @@ describe('RecurringSettingsComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [ReactiveFormsModule, RecurringSettingsComponent],
-            providers: [provideTranslateService(), AppointmentsService, StorageService, provideTestUi5Runtime()]
+            providers: [provideTranslateService(), AppointmentsService, StorageService, provideDuelyIcons(), provideTestUi5Runtime()]
         })
             .compileComponents();
     });
@@ -41,6 +43,19 @@ describe('RecurringSettingsComponent', () => {
     it('should be created', inject([TranslateService], () => {
         expect(component).toBeTruthy();
     }));
+
+    it('renders the registered recurrence, add and remove SVG paths', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('[data-identifier="expand-recurring"] svg path')?.getAttribute('d')).toBe(DUELY_ICONS.chevron_right);
+        component.recurringForm.controls['frequency'].setValue('DAILY');
+        host.querySelector<HTMLButtonElement>('[data-identifier="expand-recurring"]')!.click();
+        fixture.detectChanges();
+        host.querySelector<HTMLButtonElement>('[data-identifier="add-exclusion-button"]')!.click();
+        fixture.detectChanges();
+        expect(host.querySelector('[data-identifier="expand-recurring"] svg path')?.getAttribute('d')).toBe(DUELY_ICONS.expand_more);
+        expect(host.querySelector('[data-identifier="add-exclusion-button"] svg path')?.getAttribute('d')).toBe(DUELY_ICONS.add);
+        expect(host.querySelector('[data-identifier="remove-exclusion-button"] svg path')?.getAttribute('d')).toBe(DUELY_ICONS.remove);
+    });
 
     it('should update recurrence validity for COUNT and remove that constraint for UNTIL', () => {
         component.recurringForm.get('ends')!.setValue('COUNT');

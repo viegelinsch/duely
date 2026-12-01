@@ -217,6 +217,115 @@ for (const hostZone of ['UTC', 'Europe/Berlin', 'America/New_York']) {
   }
 }
 
+async function selectMaterialByKeyboard(page: Page, control: string, key: string, reduced: boolean): Promise<void> {
+  const select = page.locator(`mat-select[formControlName="${control}"]`);
+  await select.focus();
+  await select.press('Enter');
+  await expect(select).toHaveAttribute('aria-expanded', 'true');
+  const panel = page.getByRole('listbox');
+  await expect(panel).toBeVisible();
+  const duration = await panel.evaluate(element => getComputedStyle(element).animationDuration);
+  if (reduced) expect(duration.split(',').every(value => parseFloat(value) === 0)).toBe(true);
+  else expect(duration.split(',').some(value => parseFloat(value) > 0)).toBe(true);
+  if (key === 'Home' || key === 'End') await select.press(key);
+  else {
+    const labels = await panel.getByRole('option').allTextContents();
+    const index = labels.findIndex(label => label.trim() === key);
+    expect(index).toBeGreaterThanOrEqual(0);
+    await select.press('Home');
+    for (let step = 0; step < index; step++) await select.press('ArrowDown');
+  }
+  await select.press('Enter');
+  await expect(select).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toHaveCount(0);
+  await expect(select).toBeFocused();
+}
+
+for (const language of ['en', 'de'] as const) for (const reduced of [false, true]) {
+  for (const mobile of [false, true]) {
+    test(`KL20 native animation contract: ${language} ${reduced ? 'reduce' : 'normal'} ${mobile ? 'phone' : 'desktop'}`, async ({browser}, info) => {
+      const context = await browser.newContext({baseURL: info.project.use.baseURL!,
+        reducedMotion: reduced ? 'reduce' : 'no-preference',
+        viewport: {width: mobile ? 375 : 1440, height: mobile ? 812 : 1000},
+        isMobile: mobile, hasTouch: mobile,
+        ...(mobile ? {userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'} : {})});
+      const theme = language === 'en' ? 'light' : 'dark';
+      await context.addInitScript(settings => {
+        if (localStorage.getItem('settings') === null) localStorage.setItem('settings', JSON.stringify(settings));
+      }, {language, themeMode: theme, color: 'blue', debug: 'DEACTIVATED', timeZone: 'floating'});
+      const page = await context.newPage();
+      const errors: string[] = [], external: string[] = [];
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('request', request => { if (new URL(request.url()).origin !== new URL(info.project.use.baseURL!).origin) external.push(request.url()); });
+      try {
+        await page.goto('/settings');
+        await expect(page.locator('rac-settings')).toBeVisible();
+        expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(reduced);
+        await selectMaterialByKeyboard(page, 'color', 'End', reduced);
+        await selectMaterialByKeyboard(page, 'language', language === 'en' ? 'English' : 'Deutsch', reduced);
+        await selectMaterialByKeyboard(page, 'debug', 'Home', reduced);
+        const toggle = page.getByRole('switch');
+        await toggle.focus();
+        await toggle.press('Space');
+        await expect(toggle).toHaveAttribute('aria-checked', theme === 'light' ? 'true' : 'false');
+        await toggle.press('Space');
+        await expect(toggle).toHaveAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
+        await page.screenshot({path: info.outputPath('settings-controls.png'), fullPage: true});
+        await page.locator('button[type="submit"]').focus();
+        await page.locator('button[type="submit"]').press('Enter');
+        await expect(page.locator('rac-creator')).toBeVisible();
+        expect(await page.evaluate(() => {
+          const settings = JSON.parse(localStorage.getItem('settings')!) as Record<string, string>;
+          return {language:settings['language'], color:settings['color'], debug:settings['debug'], themeMode:settings['themeMode']};
+        })).toEqual({language, color:'darkblue', debug:'ACTIVATED', themeMode:theme});
+        await page.goto('/settings');
+        await expect(page.locator('mat-select[formControlName="color"]')).toContainText(language === 'en' ? 'Dark blue' : 'Dunkelblau');
+        await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
+        await page.goto('/');
+        await fillAppointment(page, 'Native animation guard');
+        const start = page.locator('[formGroupName="start"] ui5-datetime-picker');
+        await selectPickerDay(page, start, language, 5, true);
+        await expect(start.locator('input')).toHaveValue(language === 'de' ? '05.04.2032, 10:00:00' : '04/05/2032, 10:00:00 AM');
+        await page.locator('[data-identifier="expand-recurring"]').click();
+        await page.locator('select[formControlName="frequency"]').selectOption('WEEKLY');
+        const mondayHost = page.locator('mat-checkbox[formControlName="monday"]');
+        if (reduced) await expect(mondayHost).toHaveClass(/_mat-animation-noopable/);
+        else await expect(mondayHost).not.toHaveClass(/_mat-animation-noopable/);
+        const monday = mondayHost.locator('input');
+        const initiallyChecked = await monday.isChecked();
+        await monday.focus();
+        await monday.press('Space');
+        await expect(monday).toBeChecked({checked:!initiallyChecked});
+        if (!(await monday.isChecked())) await monday.press('Space');
+        for (const day of ['tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']) {
+          const checkbox = page.locator(`mat-checkbox[formControlName="${day}"] input`);
+          if (await checkbox.isChecked()) { await checkbox.focus(); await checkbox.press('Space'); }
+          await expect(checkbox).not.toBeChecked();
+        }
+        const count = page.locator('mat-radio-button[value="COUNT"] input');
+        await count.focus();
+        await count.press('Space');
+        await expect(count).toBeChecked();
+        await page.locator('input[formControlName="count"]').fill('3');
+        const timed = await downloadICS(page, info);
+        expect(timed).toContain('DTSTART;TZID=Europe/Berlin:20320405T100000');
+        expect(recurrence(timed)).toMatchObject({FREQ:'WEEKLY', COUNT:'3', BYDAY:'MO'});
+        const allDay = page.locator('input[formControlName="allDay"]');
+        await allDay.focus();
+        await allDay.press('Space');
+        await expect(allDay).toBeChecked();
+        await selectPickerDay(page, page.locator('[formGroupName="end"] ui5-date-picker'), language, 5);
+        const dateOnly = await downloadICS(page, info);
+        expect(dateOnly).toContain('DTSTART;VALUE=DATE:20320405');
+        expect(dateOnly).toContain('DTEND;VALUE=DATE:20320406');
+        expect(recurrence(dateOnly)).toMatchObject({FREQ:'WEEKLY', COUNT:'3', BYDAY:'MO'});
+        expect(errors).toEqual([]);
+        expect(external).toEqual([]);
+      } finally { await context.close(); }
+    });
+  }
+}
+
 test.describe('Duely Application', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to home page and clear localStorage before each test

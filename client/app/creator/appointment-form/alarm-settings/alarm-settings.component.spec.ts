@@ -7,6 +7,8 @@ import { AlarmData } from '../../alarmData';
 import { AlarmSettingsComponent } from './alarm-settings.component';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AppointmentsService } from '../../appointments.service';
+import { provideDuelyIcons } from '../../../shared/icons/icon.provider';
+import { DUELY_ICONS } from '../../../shared/icons/duely-icons';
 
 describe('AlarmSettingsComponent', () => {
     let component: AlarmSettingsComponent;
@@ -15,7 +17,7 @@ describe('AlarmSettingsComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [ReactiveFormsModule, AlarmSettingsComponent],
-            providers: [provideTranslateService(), StorageService, AppointmentsService]
+            providers: [provideTranslateService(), StorageService, AppointmentsService, provideDuelyIcons()]
         })
             .compileComponents();
     });
@@ -31,6 +33,14 @@ describe('AlarmSettingsComponent', () => {
     it('should be created', inject([TranslateService], () => {
         expect(component).toBeTruthy();
     }));
+
+    it('renders the registered add and remove SVG paths', () => {
+        const host = fixture.nativeElement as HTMLElement;
+        host.querySelector<HTMLButtonElement>('[data-identifier="add-alarm-button"]')!.click();
+        fixture.detectChanges();
+        expect(host.querySelector('[data-identifier="add-alarm-button"] svg path')?.getAttribute('d')).toBe(DUELY_ICONS.add);
+        expect(host.querySelector('[data-identifier="remove-alarm-button"] svg path')?.getAttribute('d')).toBe(DUELY_ICONS.remove);
+    });
 
     it('should create a form', inject([TranslateService], () => {
         component.createForm();

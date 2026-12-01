@@ -1,7 +1,7 @@
 import { inject, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslateLoader, TranslateService, provideTranslateService } from '@ngx-translate/core';
-import { RouterTestingHarness, RouterTestingModule } from '@angular/router/testing';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { SettingsComponent } from './settings.component';
 import { StorageService } from '../storage/storage.service';
 import { selectStorageService } from '../storage/storage.factory';
@@ -23,8 +23,8 @@ describe('SettingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ SettingsComponent, ReactiveFormsModule, RouterTestingModule ],
-      providers: [ provideTranslateService(), { provide: StorageService, useFactory: selectStorageService } ]
+      imports: [ SettingsComponent, ReactiveFormsModule ],
+      providers: [ provideRouter([]), provideTranslateService(), { provide: StorageService, useFactory: selectStorageService } ]
     })
     .compileComponents();
   });

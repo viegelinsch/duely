@@ -9,7 +9,6 @@ graph TD
     %% ─── root: runtime dependencies ───
     subgraph root_deps ["Runtime Dependencies"]
         direction LR
-        root_dep__angular_animations["@angular/animations\n22.2.5"]
         root_dep__angular_cdk["@angular/cdk\n22.2.6"]
         root_dep__angular_common["@angular/common\n22.2.5"]
         root_dep__angular_compiler["@angular/compiler\n22.2.5"]
@@ -21,6 +20,10 @@ graph TD
         root_dep__date_fns_tz["@date-fns/tz\n1.5.0"]
         root_dep__ngx_translate_core["@ngx-translate/core\n18.1.0"]
         root_dep__ngx_translate_http_loader["@ngx-translate/http-loader\n18.1.0"]
+        root_dep__ui5_webcomponents["@ui5/webcomponents\n2.29.0"]
+        root_dep__ui5_webcomponents_base["@ui5/webcomponents-base\n2.29.0"]
+        root_dep__ui5_webcomponents_localization["@ui5/webcomponents-localization\n2.29.0"]
+        root_dep__ui5_webcomponents_theming["@ui5/webcomponents-theming\n2.29.0"]
         root_dep_compression(["compression\n1.8.2"])
         root_dep_date_fns["date-fns\n4.4.0"]
         root_dep_date_holidays["date-holidays\n3.39.1"]
@@ -50,16 +53,16 @@ graph TD
         root_dev__types_node("@types/node\n26.6.6")
         root_dev_angular_eslint("angular-eslint\n22.6.0")
         root_dev_concurrently("concurrently\n10.0.7")
-        root_dev_electron(["electron\n45.2.3"])
+        root_dev_electron(["electron\n45.5.0"])
         root_dev_electron_builder("electron-builder\n26.18.1")
         root_dev_esbuild("esbuild\n0.28.2")
-        root_dev_eslint("eslint\n10.14.0")
+        root_dev_eslint("eslint\n10.15.0")
         root_dev_jsdom("jsdom\n31.0.0")
         root_dev_rimraf("rimraf\n6.1.4")
-        root_dev_sass("sass\n1.108.1")
+        root_dev_sass("sass\n1.108.2")
         root_dev_ts_node("ts-node\n^10.9.2")
         root_dev_typescript("typescript\n6.0.3")
-        root_dev_typescript_eslint("typescript-eslint\n8.72.2")
+        root_dev_typescript_eslint("typescript-eslint\n8.73.0")
         root_dev_vitest("vitest\n5.1.0")
     end
     root --> root_devs
@@ -67,7 +70,7 @@ graph TD
     %% ─── electron: dev dependencies ───
     subgraph electron_devs ["Dev Dependencies"]
         direction LR
-        electron_dev_electron(["electron\n45.2.3"])
+        electron_dev_electron(["electron\n45.5.0"])
     end
     electron --> electron_devs
 
@@ -83,7 +86,7 @@ graph TD
     subgraph shared_section ["🔗 Shared Across Manifests"]
         direction LR
         shared_compression[/"compression\nroot: 1.8.2 | server: 1.8.2"/]
-        shared_electron[/"electron\nroot: 45.2.3 | electron: 45.2.3"/]
+        shared_electron[/"electron\nroot: 45.5.0 | electron: 45.5.0"/]
         shared_express[/"express\nroot: 5.3.0 | server: 5.3.0"/]
     end
 

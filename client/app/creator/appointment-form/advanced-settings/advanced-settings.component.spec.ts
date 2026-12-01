@@ -4,6 +4,8 @@ import { StorageService } from '../../../storage/storage.service';
 import { AppointmentsService } from '../../appointments.service';
 import { AdvancedSettingsComponent } from './advanced-settings.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { provideDuelyIcons } from '../../../shared/icons/icon.provider';
+import { DUELY_ICONS } from '../../../shared/icons/duely-icons';
 
 describe('AdvancedSettingsComponent', () => {
   let component: AdvancedSettingsComponent;
@@ -12,7 +14,7 @@ describe('AdvancedSettingsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ AdvancedSettingsComponent, ReactiveFormsModule ],
-      providers: [ provideTranslateService(), StorageService, AppointmentsService ]
+      providers: [ provideTranslateService(), StorageService, AppointmentsService, provideDuelyIcons() ]
     })
     .compileComponents();
   });
@@ -49,6 +51,15 @@ describe('AdvancedSettingsComponent', () => {
     expect(component).toBeTruthy();
   }));
 
+  it('renders the registered SVG chevron on collapse and expansion', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('mat-icon svg path')?.getAttribute('d')).toBe(DUELY_ICONS.chevron_right);
+    host.querySelector<HTMLButtonElement>('button.section-toggle')!.click();
+    fixture.detectChanges();
+    expect(host.querySelector('mat-icon svg')?.getAttribute('viewBox')).toBe('0 0 24 24');
+    expect(host.querySelector('mat-icon svg path')?.getAttribute('d')).toBe(DUELY_ICONS.expand_more);
+  });
+
   /* TODO: test createForm / ngOnOnit & ngOnChanges */
 });
 
@@ -60,7 +71,7 @@ describe('AdvancedSettingsComponent with a stored legacy time-zone alias', () =>
     localStorage.setItem('settings', JSON.stringify({ timeZone: 'US/Eastern' }));
     await TestBed.configureTestingModule({
       imports: [ AdvancedSettingsComponent, ReactiveFormsModule ],
-      providers: [ provideTranslateService(), StorageService, AppointmentsService ]
+      providers: [ provideTranslateService(), StorageService, AppointmentsService, provideDuelyIcons() ]
     })
     .compileComponents();
   });

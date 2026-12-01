@@ -7,7 +7,8 @@
  */
 
 import { TestBed, inject, ComponentFixture } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideDuelyIcons } from './shared/icons/icon.provider';
+import { DUELY_ICONS } from './shared/icons/duely-icons';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateLoader, TranslateService, provideTranslateService } from '@ngx-translate/core';
 
@@ -15,8 +16,8 @@ import { AppComponent } from './app.component';
 import { SettingsComponent } from './settings/settings.component';
 import { StorageService } from './storage/storage.service';
 import { selectStorageService } from './storage/storage.factory';
-import { Router, RouterOutlet } from '@angular/router';
-import { NgZone } from '@angular/core';
+import { Router, RouterOutlet, provideRouter } from '@angular/router';
+import { ANIMATION_MODULE_TYPE, NgZone } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Observable, Subject, firstValueFrom } from 'rxjs';
 import { appConfig } from './app.config';
@@ -34,7 +35,6 @@ describe('AppComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [
-                RouterTestingModule,
                 FormsModule,
                 ReactiveFormsModule,
                 // AppComponent is standalone (Phase 5.4) → imported, not declared.
@@ -43,6 +43,8 @@ describe('AppComponent', () => {
                 SettingsComponent
             ],
             providers: [
+                provideRouter([]),
+                provideDuelyIcons(),
                 provideTranslateService(),
                 { provide: StorageService, useFactory: selectStorageService }
             ]
@@ -143,7 +145,10 @@ describe('AppComponent rendered shell', () => {
         // on dark. CSS picks between them; both must be present in the shell.
         expect(element('mat-toolbar .brand img.brand-on-light').getAttribute('src')).toBe('./assets/duely.svg');
         expect(element('mat-toolbar .brand img.brand-on-dark').getAttribute('src')).toBe('./assets/duely_only_white.svg');
-        expect(element('mat-toolbar [aria-label="Settings"] mat-icon').getAttribute('svgIcon')).toBe('duely:settings');
+        const settingsIcon = element('mat-toolbar [aria-label="Settings"] mat-icon');
+        expect(settingsIcon.getAttribute('svgIcon')).toBe('duely:settings');
+        expect(settingsIcon.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 24 24');
+        expect(settingsIcon.querySelector('svg path')?.getAttribute('d')).toBe(DUELY_ICONS.settings);
         const outletView = fixture.debugElement.query(By.directive(RouterOutlet));
         expect(outletView).toBeTruthy();
         const outlet = outletView.injector.get(RouterOutlet);
@@ -201,6 +206,9 @@ describe('AppComponent rendered shell', () => {
         return component;
     }
 
+    it('does not configure a legacy or no-op animation engine', () => {
+        expect(TestBed.inject(ANIMATION_MODULE_TYPE, null)).toBeNull();
+    });
     it('renders the actual shell and empty-storage Settings redirect', () => verifyEmpty());
     it('renders persisted Creator startup and applies the saved root theme', () => verifyPersisted());
     it('activates shell links and programmatic routes with empty storage', () => verifyRoutes(false));

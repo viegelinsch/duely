@@ -40,16 +40,19 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- about page 0dff9ef: one brand mark per theme, eight technology tiles (TypeScript,
              Material, Express added), every mark halved; suite 355/355 (2026-12-01)
          --- UI5 picker migration: every existing timed/date-only field, verified and reviewed;
-             392/392 tests on three hosts, 29 + 28 browser cases; accepted checkpoint (2026-12-01)
-             includes record (i.14); its hash is recorded by the next register edit
+             392/392 tests on three hosts, 29 + 28 browser cases; committed 137d86f (23 files),
+             accepted 2026-12-01; record (i.14)
+         --- KL20 legacy animation provider/package removed; accepted 2026-12-01
+             suite 393/393 on three hosts; browser 37 dev + 37 server + 16 repeat, no retries
               |
               v
-NOW ------ nothing decided awaits acceptance
-         --- UI5 migration accepted under "Please commit the current status."; no successor opened
+NOW ------ KL21 + KL22 verified and accepted (2026-12-01); combined Git checkpoint authorized
+         --- 401 units on three hosts; 39 lifecycle regressions; 6 byte-identical build variants
+             real SIGINT/SIGTERM watch + 37 production browser cases; no successor authorized
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(32 tasks) currency    KL20 | KL21 | KL22
+(17 tasks) currency    no remaining proposed currency task
            product     KL23 | KL24 | KL25 | KL26 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
@@ -75,8 +78,18 @@ rather than an omission. [KL27](#kl27-impl) is the newest theme record: surfaces
 accent stamps its whole primary role, and all eight accents in both modes clear AA — **0 of 704**
 judged samples failing, minimum **5.55:1**. The separately approved [UI5 picker migration](#ui5-picker-impl)
 is implemented, verified, reviewed and accepted under "Please commit the current status." Its
-start-field prototype and complete migration are included in the authorized checkpoint; the commit
-hash is recorded by the next register edit. No foundation, holiday or export task remains proposed.
+start-field prototype and complete migration are committed as `137d86f` (23 files, no push).
+[KL20](#kl20-impl) is implemented, verified and accepted on 2026-12-01: the unused legacy
+provider/package are removed, native Material/UI5 behavior is retained, and all final Docker gates
+pass. Its accepted result has **393/393** units on three hosts, **37 + 37** development/production
+browser cases and **16** production repeats, without retries. [KL21](#kl21-impl) and
+[KL22](#kl22-impl) are verified and accepted under "I accept your results." Real icon-provider/router
+coverage gives 401/401 units on three hosts; the graceful-then-force lifecycle passes 39 regressions,
+both real watch signals, six byte-identical build variants and 37 production browser cases without
+retries. The separate KL22 agent supplied regression design; implementation and serialized shared
+gates remained coordinator-owned. The subsequent request authorizes one combined current-state Git
+checkpoint and push for all three accepted tasks, with no successor work.
+The AHEAD marker matches its 17 PROPOSED IDs; no foundation, holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -89,8 +102,10 @@ its original six-diagnostic inventory is retained as history. The separately app
 [KL06](#kl06) realistic positive export coverage is verified and accepted.
 [KL03-L1-D1-I4](#kl03-l1-d1-i4) is verified, accepted and complete for Creator.
 [KL03-L1-D1-I5](#kl03-l1-d1-i5) is verified, accepted and complete for the App shell.
-[The UI5 picker migration](#ui5-picker-impl) is verified, reviewed and accepted; its implementation,
-regression coverage and record are included in the user-authorized current-status checkpoint.
+[The UI5 picker migration](#ui5-picker-impl) is verified, reviewed, accepted and committed as `137d86f`.
+[KL20](#kl20-impl), [KL21](#kl21-impl) and [KL22](#kl22-impl) are ACCEPTED; implementation and all
+scoped Docker gates are complete. The user has explicitly authorized committing and pushing their
+combined current state. No other task is authorized.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -432,9 +447,15 @@ Remediation: [KL23](#kl23), with defaults and blank-field behavior decided separ
   origin, or a hoster-neutral value set at build time), and a guard (or a non-empty default) that
   prevents `ical-generator` from substituting its own PRODID when the field is cleared.
 
-### (b.2) 44 icon-registration stderr warnings — TEST-HARNESS ONLY (decision D19)
+### (b.2) Icon-registration stderr warnings — historical TEST-HARNESS issue (decision D19)
 
-Remediation: [KL21](#kl21) meaningful harness coverage, not a production icon repair.
+Remediation: [KL21](#kl21-impl) meaningful real-provider coverage, not a production icon repair.
+
+**KL21 current qualification (2026-12-01; accepted):** the approved real-provider harness
+now verifies all eight registry/SVG paths and the shell/nested form icons. Full units report **0**
+icon-retrieval messages on all three time zones; the registration-disabled negative control fails.
+No stderr suppression or production icon change occurred. The counts and scope claims below are
+historical checkpoints, not descriptions of the current TestBeds.
 
 **KL01 current count:** 74 messages, matching R2's raw unit log. The 44/73 figures below remain
 historical; `provideDuelyIcons()` is currently at `app.config.ts:72`. No providers or warnings were
@@ -568,9 +589,15 @@ Remediation: [KL32](#kl32), including the option to retain native feedback expli
 - **WHAT WOULD CHANGE THE DECISION.** A user-authorized feedback/UI change with invalid-form and
   accessibility verification; do not introduce `MatSnackBar` merely to close this record.
 
-### (b.8) Two non-blocking build-script robustness findings remain unauthorized
+### (b.8) Build-process robustness — KL22 verified, accepted
 
 Remediation: [KL22](#kl22) termination/disposal contracts and diagnostics.
+
+**KL22 current qualification (2026-12-01; accepted):** the approved graceful-then-force
+lifecycle passes **39/39** process regressions, both real watch signals, six byte-identical one-shot
+build variants and **37/37** production browser cases. Every owned context is attempted once; child
+signals and cleanup failures are named. See [KL22's delivery](#kl22-impl). The original deferred
+findings below are historical, not a description of the implemented source or its approval.
 
 - **WHAT.** `scripts/build.mjs:397-402` awaits context disposal in an asynchronous signal handler
   without catching rejection (S1). Its Angular child-process close handler at `:247-253` records only
@@ -689,6 +716,10 @@ Remediation: [KL05](#kl05), [KL19](#kl19); preserve supported resolution, not a 
 
 Remediation: [KL21](#kl21) builder-path reproduction/conditional removal; [KL05](#kl05) runner maintenance.
 
+**KL21 installed-runner hold (2026-12-01):** the actual Angular builder again rejects the correctly
+top-level mock plus async-arrow probe (exit **1**); the function declaration passes (exit **0**).
+The existing storage helpers and pinned runner remain unchanged; no workaround-removal claim is made.
+
 - **WHAT.** `@vitest/mocker` now validates that `vi.mock` / `vi.hoisted` calls are registered at a
   module's top level and rejects the file at transform time with `Error: N calls in "<file>" were
   defined outside of the module's top level scope` when they are not. Under the Angular 22.2.6
@@ -780,10 +811,21 @@ Remediation: [KL35](#kl35); no framework-wide DI rewrite is automatically author
   errors (baseline 607 → 573) without a rule-downgrade campaign on real violations.
 - **RISK.** None. **WHAT WOULD CHANGE IT.** A user reversal of the decision.
 
-### (c.7) The `no-deprecated` warnings deliberately left untouched
+### (c.7) `no-deprecated` advisories — historical seven, current two storage warnings
 
 Remediation: [KL21](#kl21) router tests, [KL20](#kl20) animations, [KL31](#kl31) autoBom,
 [KL19](#kl19) future compatibility; warnings are tracked by identity, not historical totals.
+
+**KL20 current qualification (accepted 2026-12-01):** the unused
+`provideAnimationsAsync()` path is removed. Lint now reports **0 errors / 6 warnings**: the four
+`RouterTestingModule` and two storage `saveAs` advisories remain, without suppression or rule changes.
+The seven-warning A4 inventory below is historical; see [KL20's delivery record](#kl20-impl).
+
+**KL21 current qualification (2026-12-01; accepted):** four legacy router fixtures now use
+supported providers, so fresh lint reports **0 errors / 2 warnings**: unchanged `saveAs` advisories
+in Electron/web storage. KL21 explicitly authorizes those scoped legacy-fixture edits while retaining
+all accepted rendered assertions. No rule, severity or storage behavior changes; autoBom remains KL31.
+The preceding KL20 six-warning and following A4 seven-warning counts are historical checkpoints.
 
 - **WHAT.** `@typescript-eslint/no-deprecated` is severity `warn` and reports, measured on the A4 tree
   (Angular 22.2.5 / TypeScript 6.0.3), **7** advisories: `RouterTestingModule` ×4,
@@ -873,6 +915,13 @@ restore pruned Windows nodes.
 ### (d.3) Deprecated animations package — retention depends on actual usage, not a mandatory peer
 
 Remediation: [KL20](#kl20) actual provider/runtime contract and targeted acceptance.
+
+**KL20 current qualification (accepted 2026-12-01):** installed Material/CDK `22.2.6`
+uses its own CSS/reduced-motion path, not the legacy engine; UI5 `2.29.0` is independent. The approved
+removal deletes the root provider and `@angular/animations 22.2.5` dependency/package entry, with no
+replacement engine or control-animation rewrite. The final production artifact has **0** legacy
+animation/provider inputs, and real controls pass the interaction checks in [the delivery record](#kl20-impl).
+The retention rationale and blanket-overlay premise below describe A3/A4, not the current runtime.
 
 - **WHAT.** `@angular/animations ^20.3.18` is npm-deprecated. The lockfile marks its
   `@angular/platform-browser@20.3.18` peer **optional**, correcting the former mandatory-peer claim.
@@ -1559,6 +1608,10 @@ This accepts the delivered full migration and authorizes one checkpoint containi
 tests, dependencies/configuration and this record, including the previously accepted prototype.
 The checkpoint hash is recorded by the next register edit. Prior uncommitted statements describe
 handoff history. No push, protected personal notes or successor task is authorized.
+
+**Checkpoint completion:** committed as `137d86f` on `dev-v2` (23 files, 1399 insertions,
+276 deletions); working tree clean immediately afterward, no push. The earlier next-edit hash
+placeholder is historical and is resolved by this backfill.
 
 ---
 
@@ -7155,7 +7208,7 @@ peer question only, and (d.4) remains the statement for the embedded runtime.
 
 <a id="kl20"></a>
 #### KL20 — Reassess and migrate the deprecated animation path
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06/KL07 and current framework contracts.
+- **Status:** ACCEPTED (2026-12-01; removal implemented and Docker-verified; combined Git checkpoint and push authorized). **Owner:** coordinator. **Needs:** KL06/KL07 and current framework contracts.
 - **Sources:** (d.3), (c.7); app.config.ts, actual Material controls and manifests.
 - **Decision gate:** Compare removal of an unused legacy path, supported replacement and temporary retention. Do not assume every overlay needs rewriting or a future major automatically fixes it.
 - **Scope:** Implement only the approved provider/animation path; remove the package only after runtime independence is demonstrated.
@@ -7163,9 +7216,137 @@ peer question only, and (d.4) remains the statement for the embedded runtime.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or provider/behavior choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved provider/package changes and targeted evidence under the commit contract.
 
+<a id="kl20-assessment"></a>
+##### KL20 — Installed runtime assessment and provider-path decision (2026-12-01)
+
+**Authorization:** the user stated, "Please continue working on task KL20." This opens KL20's own
+assessment and acceptance workflow, not another register task. The provider/behavior choice remains
+an explicit decision gate; no source/package change, staging, commit or push has occurred here.
+
+**Observed contract.** Against `137d86f`, the retained Docker image
+`duely-ui5:verified` (`c81c94f0684952c92db11fa8cabf8b6772961d32dedcea5f2d360be97ec68bf9`)
+contains Angular `22.2.5`, Material/CDK `22.2.6` and UI5 `2.29.0`. Offline installed-package inspection
+exits 0; targeted `npm ls` also exits 0. Platform-browser's animations peer is optional. Neither
+Material nor CDK declares that peer, and their installed JavaScript contains **0** legacy animation
+engine imports/references under the recorded search patterns. The only application animation import
+is the root `provideAnimationsAsync()` path; no authored animation triggers or `animate.enter/leave`
+bindings were found. These are static contract findings, not post-removal runtime acceptance.
+
+Material's actual select uses CSS keyframes and an `animationend` completion listener. Its shared
+animation helper imports only CDK layout and Angular core, honors explicit disabled-animation DI,
+and detects `prefers-reduced-motion`. The live template census finds selects, slide-toggle,
+checkboxes, radio groups/buttons, form fields/errors, icons and toolbar; no Material menu, tooltip,
+dialog or snack-bar is used. Date/time controls are now the independent UI5 adapter. Native alert
+feedback and existing exported-calendar behavior remain part of the later interaction checks.
+
+**Compared paths / recommendation.** Remove the unused legacy provider and then its package, only
+if build/runtime independence and real keyboard/completion/reduced-motion checks pass. Keep the
+existing Material CSS and UI5 behavior; do not replace their animations. `animate.enter/leave` is
+appropriate for authored animations, but none requires migration here, so adding it has no justified
+application target. Temporary retention is the fallback if independence or interaction fails, with
+the exact blocker and removal trigger recorded. The historical A4 blanket-overlay premise in (d.3)
+is not evidence that Material `22.2.6` needs an overlay rewrite.
+
+**Evidence / remaining gate.** New, separate evidence is under
+`.git/duely-batch-20261201/kl20/`: `runtime-assessment.json`, `dependency-tree-baseline.json` and
+`control-contract.json`, with their scanner scripts. Both scans ran with `--network none`; existing
+UI5 evidence and the preview were preserved. No install, build, lint, unit or browser gate was rerun
+at this assessment-only checkpoint; the prior 392-by-three and 29+28 UI5 results remain historical,
+not a claim about the proposed removal. The provider-path decision is now required before source
+changes and the targeted/full Docker acceptance battery. The position map also corrects its stale
+32-task marker: its former AHEAD list contained 20 PROPOSED IDs; KL20 moving to NOW leaves 19.
+
+**Provider-path decision:** the user selected "Remove legacy path (Recommended)" in the KL20 decision
+question. This authorizes removal conditional on the recorded independence/interaction checks,
+preserving Material/UI5 behavior and leaving the result uncommitted for acceptance. The root provider
+and direct package/lock entry are removed; offline prune removes exactly one installed package, and
+preflight proves no unrelated manifest/lock drift. A new real-root-provider unit guard rejects both
+legacy and no-op engine registration; it fails against the original `BrowserAnimations` provider as
+expected. Eight focused browser cases cover language, motion preference and desktop/phone emulation.
+The acceptance results are recorded separately after the final gates.
+
+<a id="kl20-impl"></a>
+##### KL20 — Approved removal delivery and final Docker verification (2026-12-01)
+
+**State at verification:** implemented and verified, awaiting the user's acceptance. Approval selected
+removal, not replacement animations; this verification record did not authorize a Git step or successor.
+The starting checkpoint is `137d86f734d48db24feb6ddfb6199d3938a52a48`.
+
+**Delivered:** `client/app/app.config.ts` no longer imports or supplies `provideAnimationsAsync()`;
+`package.json` and `package-lock.json` lose only the direct animations dependency and its installed
+package entry. Platform-browser's optional-peer metadata is preserved. Material CSS, reduced-motion
+handling, UI5 runtime, authored styles and product form/export semantics are unchanged. The root-shell
+spec adds one actual-provider regression (392 → **393** tests), confirmed red with the original
+`BrowserAnimations` provider (expected exit **1**) and green after removal. Eight new browser cases
+exercise selects by keyboard, overlay completion/removal and restored focus, native motion preference,
+slide-toggle/checkbox/radio state, saved settings, UI5 timed/date-only popups and weekly COUNT exports.
+Existing full-suite cases also cover localized validation/native alert feedback and blocked exports.
+
+**Isolated identity:** the final image is `duely-kl20:final`,
+`sha256:822fc8217fda3580cf3c806c6c835e424ed0681f6d41662a63a059cd29b32f82`, derived from the retained
+`duely-ui5:verified` image. `Dockerfile.candidate` copies approved client/spec/manifests and runs
+`npm prune --offline --ignore-scripts --no-audit --no-fund`; exactly one package is removed. This is
+an offline removal verification, **not a new clean-install or registry audit**. Final preflight rejects
+unrelated manifest/lock drift; continuation verification hashes **145** source/config inputs against
+the image. All execution uses private image dependencies/output and `--network none`.
+
+| Final gate | Result |
+| --- | --- |
+| App/server/Electron/spec TypeScript + E2E file-list type-check | five exits **0**; strict-null TS2322/TS2531 count **0** |
+| `npm ls --all` | exit **0**, no dependency problems, animations package absent |
+| `npm run lint` | exit **0**, **0 errors / 6 warnings** (formerly 7); only the animation-provider warning leaves |
+| `npm test`, UTC / Europe/Berlin / America/New_York | three exits **0**, **26 files / 393 passed / 0 failed** each |
+| Production Electron/server distribution builds + production stats probe | three exits **0**; no legacy animation/provider inputs |
+| Development probe build, isolated `/tmp/kl20-development` | exit **0** |
+| Full production Chromium suite, retries 0 | exit **0**, **37/37** (29 existing + 8 KL20) |
+| KL20 production repeat, `--repeat-each=2`, retries 0 | exit **0**, **16/16** |
+| Full development Chromium suite, retries 0 | exit **0**, **37/37** |
+
+**Explained deltas / preserved failures:** initial browser capture was **29 passed / 8 failed** in the
+new fixture because it selected the wrong language by option order. A typeahead attempt also left the
+select open; explicit label lookup followed by Home/ArrowDown/Enter now verifies the intended choice
+and closure without timing sleeps or synthetic completion events. The weekly fixture explicitly clears
+other default weekdays, and its all-day end is selected before asserting exclusive `DTEND`; no product
+behavior or calendar oracle was changed. The baseline collector's first attempt expected the wrong
+stats path; the correction reads `browser-stats.json` and preserves the earlier logs. All stopped/red
+attempts remain in evidence, not acceptance totals. The unit logs retain **114** jsdom icon-retrieval
+messages per host; these are harness noise, not failed tests. The three CommonJS notices remain
+`file-saver`, `deepmerge`, `moment-timezone`; no warning rule, budget or assertion was weakened.
+
+**Artifact independence:** production JS/CSS output is **34 → 32** files and **3,751,183 → 3,677,722 B**
+(**−73,461 B**, uncompressed output sum, not transfer size). Four legacy provider/engine build inputs
+become **0**; final stats reproduce the candidate metrics. The generated `docs/dep-graph.mmd` is refreshed
+by the existing Docker-run generator, not hand-edited; it also catches up already-approved UI5/tooling
+pins that its stale snapshot omitted. No other dependency is changed.
+
+**Boundary / preservation:** desktop/phone runs are Chromium emulation, not Safari/iOS or real-device
+support. English/light and German/dark are the new motion matrix; existing UI5 cases cover both themes
+in both languages. No fresh Electron GUI launch/deb packaging, Firefox/WebKit, full KL35 visual or
+accessibility claim, online install/audit or unchanged-config compiler-negative rerun is included.
+The relevant original-provider negative control was run instead. During continuation, **11,935**
+pre-existing KL20 evidence and protected `dist/`, screenshot/report/result files stay hash-identical;
+all 145 executable inputs stay unchanged. Earlier UI5 evidence and the existing UI5 preview are not
+replaced; no KL20 verification container remains running.
+
+**Evidence:** `.git/duely-batch-20261201/kl20/` retains `final-preflight.json`, `final-gates.json` and its
+13 child-process logs; `final-browser-gates.json`, both production logs, screenshot/ICS/trace trees;
+`baseline-controls.json`, `provider-negative.log`, `baseline-stats.json`, `final-stats.json`,
+`artifact-metrics.json`, `final-artifact-contract.json`; `continuation-preflight.json`,
+`continuation-gates.json`, development build/browser logs and result tree, with the runner/config files.
+These local Git-excluded artifacts are not committed/portable. The maintained execution summary is in
+[Testing Guide §4](TESTING_GUIDE.md#kl20-verification). Historical failing-name files and baselines were
+not overwritten. Acceptance occurred before KL21/KL22 opened; the later combined Git request is recorded
+below. At this delivery checkpoint all 19 AHEAD tasks stayed PROPOSED.
+
+**Acceptance (2026-12-01):** the user stated, "I accept KL20, please proceed with KL21 an if possible
+with KL22 in parallel." KL20 is accepted; its implementation/evidence remain uncommitted because no
+new Git request was made. Only KL21 and KL22 are opened, with their own decision gates retained.
+The earlier verification counts, image identity and artifacts remain the accepted KL20 checkpoint;
+this acceptance/position-map update changes documentation only.
+
 <a id="kl21"></a>
 #### KL21 — Repair meaningful test-harness/deprecation gaps
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06 and compatible framework/runner versions.
+- **Status:** ACCEPTED (2026-12-01); real-provider implementation and Docker harness gates complete; combined Git checkpoint and push authorized. **Owner:** coordinator. **Needs:** KL06 and compatible framework/runner versions.
 - **Sources:** (b.2/b.14), (c.7); icon providers, router specs and storage mocks.
 - **Decision gate:** Choose real icon-provider coverage versus a focused explicit double; ask before runner upgrades/workaround removal. Reconsider old spec-edit restrictions.
 - **Scope:** Replace RouterTestingModule with supported testing APIs. Prove registration/rendering rather than silence stderr; warnings are not production defects. Reproduce async-arrow/mock-hoisting through the Angular builder and remove helpers only when fixed. Warning identities matter, not old totals; saveAs autoBom belongs to KL31.
@@ -7173,15 +7354,185 @@ peer question only, and (d.4) remains the statement for the embedded runtime.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or harness/runner choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit meaningful tests/configuration or documented upstream holds under the commit contract.
 
+<a id="kl21-assessment"></a>
+##### KL21 — Approved harness assessment and installed-runner reproduction (2026-12-01)
+
+The user explicitly approved KL21 after accepting KL20. Four legacy smoke-test harnesses still import
+`RouterTestingModule` (About, App, NotFound, Settings); the separately accepted routed/rendered guards
+already use supported router providers and must retain their assertions. The accepted KL20 baseline
+is 393/393 units on three hosts and six named lint warnings. Icon registration/rendering is a harness
+coverage decision, not a demonstrated production icon defect or permission to mute stderr.
+
+A two-case probe ran through the actual Angular unit-test builder in `duely-kl20:final`, offline,
+using only that container's temporary probe specs. Correct top-level `vi.hoisted`/`vi.mock` plus an
+async arrow still fails with the top-level-scope diagnostic (**exit 1**); the equivalent async function
+declaration passes (**exit 0**, one test). The installed runner workaround therefore remains required;
+no runner/dependency upgrade or storage-helper removal is selected. Evidence is separate under
+`.git/duely-batch-20261201/kl21/`: `assessment.cjs`, `assessment.json`, `hoisting-arrow.log` and
+`hoisting-declaration.log`. Existing product/spec inputs and KL20 evidence were not changed by these
+probes. KL22's independent probe ran concurrently in its own container and evidence mount.
+
+**Selected choice (2026-12-01):** the user selected **Real provider (Recommended)**. Use the real
+bundled icon initializer/registry and rendered SVG/path assertions in the affected harnesses, without
+registry doubles or stderr suppression. Supported router replacements are within KL21's approval;
+old institutional fixtures, accepted rendered assertions, lint rules and `saveAs` semantics stay intact.
+The reproduced installed-runner hold remains; no blanket spec modernization or dependency upgrade
+is authorized. Implementation is now verified below; shared builds remain serialized.
+
+<a id="kl21-impl"></a>
+##### KL21 — Meaningful harness delivery (2026-12-01; accepted)
+
+The four legacy smoke fixtures now use `provideRouter([])`; their separately accepted real-route,
+redirect, delayed-translation and rendered assertions remain intact. About/NotFound/Settings only
+change those legacy router registrations. App's basic fixture and the four nested appointment-form
+fixtures use the actual `provideDuelyIcons()` initializer. No product source, dependency, lint rule,
+storage async helper, `saveAs` argument or institutional fixture changes for KL21.
+
+The new `shared/icons/icon.provider.spec.ts` tests all **eight** catalog entries through the real
+initializer, namespace, registry and Material SVG rendering: `viewBox`, namespace/name and exact
+path data, with no HTTP providers or icon doubles. It checks missing/default/unrelated namespaces
+explicitly. The App shell now checks its actual settings SVG/path, and four new nested-form cases
+cover rendered chevrons, add/remove and nested icons. These are meaningful assertions, not log muting.
+
+Offline image `duely-kl21:implementation` is
+`sha256:e29f6e7a3728c3f988ea5ec26d27153a32c528470fa462f13168d6ece604f7a0`, derived from the accepted
+KL20 dependencies with only client test source changed. Docker results:
+
+| Gate | Actual result |
+| --- | --- |
+| Focused shell/provider/nested fixtures | exit **0**, **68/68**, six files |
+| App/spec `tsc --noEmit` | two exits **0** |
+| `npm run lint` | exit **0**, **0 errors / 2 warnings**, only the unchanged storage `saveAs` advisories |
+| Full units: UTC / Europe/Berlin / America/New_York | each exit **0**, **27 files / 401 passed / 0 failed** |
+| Positive icon-retrieval messages | **0** in each full run, previously 114 at KL20; no suppression |
+| Registration-disabled negative control | expected exit **1**, registration and SVG tests both fail (2F/2P); source restored |
+| Protected artifacts | **12,034** pre-existing KL20/dist/report/result/screenshot files hash-identical |
+
+The eight new assertions/tests explain **393 → 401** units. The first focused attempt was **65P/3F**:
+new fixture tests changed OnPush fields imperatively or left recurrence at NEVER, so the intended
+controls were not rendered. The corrected tests use the rendered toggle/add buttons and an active
+recurrence; no product behavior or accepted oracle changed. That failed log remains separate.
+
+The correctly top-level mock/async-arrow probe still fails through the installed Angular builder;
+the declaration form passes. This upstream hold is explicitly retained, with no runner upgrade or
+storage-helper removal. Evidence under `.git/duely-batch-20261201/kl21/` retains the assessment pair,
+the first focused failure, and `run-2/implementation-{preflight,gates}.json` plus every final/negative
+log. Local evidence is Git-excluded, not portable. At this delivery checkpoint KL21 was verified but
+not yet accepted or committed; only separately approved KL22 continued, and shared lifecycle/build
+gates did not expand KL21's scope. The subsequent acceptance and combined Git checkpoint are below.
+
 <a id="kl22"></a>
 #### KL22 — Harden build-process termination and diagnostics
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL01.
+- **Status:** ACCEPTED (2026-12-01); selected lifecycle and all scoped Docker gates complete; combined Git checkpoint and push authorized. **Owner:** coordinator with separate KL22 assessment/regression-design agent. **Needs:** KL01.
 - **Sources:** (b.8); scripts/build.mjs disposal/signal and child-close handlers.
 - **Decision gate:** Agree successful/rejected disposal, repeated-signal and signalled-child exit behavior before changing it.
 - **Scope:** Handle disposal rejection without unhandled promises; retain child signal diagnostics and ensure failed/signalled builds never report success. Correct adjacent misleading comments only within scope.
 - **Exit/evidence:** Docker tests demonstrate normal watch shutdown, deliberate disposal/signal failures and unaffected one-shot builds.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, exit-contract choices or reproduction blockers; explain the needed response.
 - **Commit:** After approval and acceptance, commit lifecycle fixes, targeted checks and diagnostic evidence under the commit contract.
+
+<a id="kl22-assessment"></a>
+##### KL22 — Approved parallel lifecycle assessment (2026-12-01)
+
+The user approved proceeding with KL22 where parallel work is feasible and then explicitly asked,
+"Maybe you can start a second agent working on KL22 while you are working on KL21?" A separate
+read-only agent took the lifecycle analysis/regression-design scope; coordinator-owned provisioning,
+documentation and build gates remain serialized. KL21's test-harness source and KL22's
+`scripts/build.mjs` path are disjoint; neither task authorizes dependencies or another register task.
+
+The baseline offline probe in `duely-kl20:final` demonstrates that a deliberate rejected disposal
+escapes the original async signal handler (exact handler evaluated with controlled contexts; **not**
+a full watch-process reproduction). The actual build orchestrator, with only the Angular child-close
+event injected as `(null, 'SIGTERM')`, exits **1** without printing success but reports only
+`exited with code null`, losing the signal. These are negative diagnostic observations, not fixed
+behavior. Separate evidence under `.git/duely-batch-20261201/kl22/` contains `assessment.cjs`,
+`assessment.json`, `child-signal-preload.mjs` and `signalled-child.log`. No build-script source changed.
+
+The independent agent also identifies by inspection: signal handlers are installed only after the
+initial build; created watch contexts can escape cleanup on later startup/static failure; repeated
+signals can start overlapping disposal. Its regression design includes real SIGINT/SIGTERM watch
+shutdown, rejection with all contexts attempted, early child cancellation/forwarding, repeated signals,
+partial startup failure and one-shot artifact/layout parity. These additional cases have not yet been
+reproduced. The adjacent "in-process" CLI comment is inaccurate: the script spawns a child directly.
+
+**Selected contract (2026-12-01):** the user selected **Graceful then force (Recommended)**. Preserve
+exit **0** after successful established-watch shutdown; disposal/build/independent signalled-child
+failures return **1**, naming each relevant cause. Initial-build cancellation returns **130/143**
+(SIGINT/SIGTERM), forwards the signal to the active Angular child and never prints success, even if
+the child traps cancellation and exits zero. Attempt every created context exactly once; cleanup
+rejections and synchronous throws must not escape. A second signal during pending shutdown forces
+**130/143** according to that signal, diagnoses escalation and terminates any live child. Forced exit
+overrides failure; otherwise genuine failure overrides cancellation. There is no automatic timeout;
+the second signal is the escape mechanism. Source implementation remains coordinator-owned; the
+second read-only agent supplies process-level test details while KL21 implementation proceeds.
+
+<a id="kl22-impl"></a>
+##### KL22 — Lifecycle delivery and serialized verification (2026-12-01; accepted)
+
+`scripts/build.mjs` now installs signal handlers before initial work and centrally owns created
+esbuild contexts and the live direct Angular child. Contexts register before watch/rebuild awaits;
+a completion barrier captures late creation after cancellation. Cached disposal attempts capture
+rejections and synchronous throws; all created contexts are attempted and settled. Failures throw
+into the lifecycle rather than bypassing cleanup. Child signals, numeric/spawn failures and the
+output leg are diagnosed; a cancelled child exiting zero cannot resume a successful build. The
+adjacent CLI comment correctly describes a direct subprocess, not an in-process build.
+
+Successful established-watch shutdown returns **0**; initial cancellation returns **130/143**;
+genuine build/cleanup/independent-child failure returns **1**. The second signal forces its own
+**130/143**, starts any unattempted known disposals, SIGKILLs and reaps the live child without waiting
+for stuck cleanup. Forced escalation wins over failure; otherwise failure wins over cancellation.
+No automatic timeout or dependency, build-option, output-layout or manifest change is introduced.
+
+The new portable `scripts/build.spec.mjs` uses native `node:test` and actual orchestrator subprocesses.
+A test-only ESM preload substitutes esbuild operations and the Angular executable; OS signals,
+child PIDs and child termination remain real. Event/release acknowledgments control late creation,
+partial startup, synchronous/rejected/pending disposal, independent child signals/nonzero/spawn
+failures, trapped-zero cancellation and repeated-signal force. No extracted-handler/VM-only check
+is counted as final lifecycle proof. Run it inside the Docker toolchain with
+`node --test scripts/build.spec.mjs`.
+
+Combined offline image `duely-kl2122:final` is
+`sha256:1da21811ea84116e46492bf6994139af1019360b01cd75518cbcd27c5e1753d2`, derived from the accepted
+KL20 dependencies plus KL21 tests and KL22 script/tests. Shared provisioning and gates ran serially.
+
+| Gate | Actual result |
+| --- | --- |
+| Native process regressions | exit **0**, **39/39**, no skipped/cancelled tests |
+| Original lifecycle negative control | expected exit **1**, **3F/0P**: early signal, partial-context cleanup, independent child signal |
+| Real esbuild + Angular established watch, SIGINT / SIGTERM | exits **0 / 0**, both Node contexts watching before each signal |
+| Development all / server / Electron, baseline vs candidate | six successful executions; **85 / 83 / 85** files with identical paths and SHA-256 bytes |
+| Production all / server / Electron, baseline vs candidate | six successful executions; **94 / 46 / 48** files with identical paths and SHA-256 bytes |
+| Combined units (UTC) | exit **0**, **27 files / 401 passed / 0 failed**, no icon retrieval errors |
+| Four project type-checks, dependency tree, lint | all exits **0**; lint **0 errors / 2 unchanged storage warnings** |
+| Final production server build / Chromium full suite | exits **0 / 0**, **37/37**, retries **0** |
+| Source parity / preservation | **147** source/config hashes match; **12,055** earlier protected artifacts unchanged |
+
+The first injected lifecycle run was **34P/2F**: immediate parent exit after SIGKILL left the child
+as an orphan/zombie under a non-reaping container PID 1. The fix waits only for the killed direct
+child's exit/reaping event before the forced parent exit, not for stuck context disposal. Both
+no-orphan force cases then pass; three additional first-signal/one-shot/multiple-failure guards bring
+the suite to 39. The original failed run remains evidence. Final real-build gates additionally use
+Docker `--init`; the corrected injected no-orphan cases already passed without it.
+
+**Evidence:** `.git/duely-batch-20261201/kl22/` retains assessments, both injected regression runs,
+`final-preflight.json`, `final-gates.json`, `final-output-parity.json`, every baseline/candidate and
+watch/type/lint/unit/browser/negative log, browser result tree and runner/config sources. These are
+local Git-excluded artifacts, not portable. The new native regression source is included in the
+authorized combined checkpoint.
+Earlier KL20/KL21/UI5 artifacts and the existing UI5 preview remain intact. No fresh install/audit,
+Electron GUI/package, non-Chromium/real-device support, accessibility, full visual or new stats claim
+is made; the unchanged E2E compiler file-list and development-browser gates are not rerun. KL21's
+three-zone units and KL20's accepted development/motion evidence remain their own checkpoints.
+
+**KL21/KL22 acceptance and combined Git authorization (2026-12-01):** the user stated, "I accept your
+results. Please commit and push the current state." This accepts both delivered results and authorizes
+one combined checkpoint containing the 16 modified tracked files and two new regression specs present
+at that request: KL20's provider/package/browser/dependency-graph changes, KL21's real-provider/router
+tests, KL22's lifecycle implementation/regressions, and both maintained documents. Local Git-excluded
+evidence and personal notes remain outside the commit; hooks remain enabled. Push authority covers the
+existing `dev-v2` branch on its configured `origin` fork remote, not a direct canonical-repository
+push. No successor task is authorized. The original 19-task AHEAD marker became 17 when KL21/KL22
+opened and remains 17 after their acceptance.
 
 ### Product metadata, localization, theme and accessibility
 
