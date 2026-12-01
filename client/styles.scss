@@ -11,6 +11,20 @@ html, body {
   box-sizing: border-box;
 }
 
+/* Document font. `mat.theme()` only emits --mat-sys-*-font tokens that Material
+   components consume; plain HTML (bare <label>, <p>, headings) otherwise falls
+   back to the browser default, which is a serif face — that is what rendered the
+   labels unlike the sans-serif inputs. One stack for both paths. */
+html {
+  font-family: theme.$duely-font-stack;
+}
+
+/* Native form controls do not inherit font-family. `:where()` keeps this at zero
+   specificity so Material's class-based typography still wins. */
+:where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
 /* The shell is a --mat-sys-* surface rather than a hardcoded #ddd: a fixed grey
    stayed light in dark mode, which is what put light body text on a light page. */
 body {
