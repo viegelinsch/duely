@@ -17,7 +17,8 @@
     "Till Affeldt <t.affeldt@tu-braunschweig.de>",
     "Marlen Bernier <marlen.bernier@tu-braunschweig.de>",
     "Mike Kenneth Braun <mike.braun@tu-braunschweig.de>",
-    "Frederik Kammer <f.kammer@tu-braunschweig.de>"
+    "Frederik Kammer <f.kammer@tu-braunschweig.de>",
+    "Hendrik Eggers <he@hendrikeggers.de>"
   ],
   "description": "A creator for recurring appointments",
   "keywords": [
@@ -36,7 +37,7 @@
     "npm": "^11.20.0"
   },
   "build": {
-    "appId": "de.tu-braunschweig.ical",
+    "appId": "de.duely.ical",
     "asar": false,
     "directories": {
       "output": "../"

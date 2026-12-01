@@ -400,25 +400,29 @@ a test spy" reason is gone. No cast and no modifier-only edit was used.
 
 ## (b) ACCEPTED RISKS
 
-### (b.1) Hardcoded TU Braunschweig calendar defaults + the sebbo.net PRODID leak
+### (b.1) Hardcoded calendar defaults + the sebbo.net PRODID leak
 
 Remediation: [KL23](#kl23), with defaults and blank-field behavior decided separately.
 
-- **WHAT.** `storage.service.ts:34-36` hardcodes `calendarName: 'Duely'`,
-  `calendarProdId: '//TU Braunschweig//Duely//EN'` and
-  `calendarUrl: 'https://duely.tu-braunschweig.de'`, consumed by `appointments.service.ts` (~`:64-66`,
-  `name` / `prodId` / `url`). Separately, **clearing the Product ID field** in Settings makes
-  `ical-generator` substitute its own default `PRODID:-//sebbo.net//ical-generator//EN` into the
-  exported `.ics`.
+- **WHAT.** `storage.service.ts:37-39` hardcodes `calendarName: 'Duely'`,
+  `calendarProdId: '//Duely//EN'` and `calendarUrl: 'https://duely.example.org'`, consumed by
+  `appointments.service.ts` (~`:64-66`, `name` / `prodId` / `url`). Both identifiers were
+  de-institutionalised on 2026-12-01 — the PRODID from `//TU Braunschweig//Duely//EN`, the URL from
+  `https://duely.tu-braunschweig.de` — **without migrating values already persisted**, so a settings
+  object saved earlier keeps emitting the institution and host it stored. `example.org` is reserved
+  for documentation (RFC 2606, RFC 6761 §6.5) and never resolves to a real service. Separately,
+  **clearing the Product ID field** in Settings makes `ical-generator` substitute its own default
+  `PRODID:-//sebbo.net//ical-generator//EN` into the exported `.ics`.
 - **WHY ACCEPTED.** User decision: multi-hoster configurability is deferred. The three defaults are
-  already user-overridable through the Settings form; the hardcoded values only reproduce the
-  previously-hardcoded literals so pre-existing persisted settings keep producing identical iCal
-  output.
+  already user-overridable through the Settings form, and they now name only this application and a
+  non-resolving documentation address; existing installs keep their stored values rather than being
+  rewritten in place.
 - **RISK.** An empty Product ID leaks a third-party (`sebbo.net`) identifier into a user's calendar
-  export; the TU Braunschweig defaults are institution-specific.
-- **WHAT WOULD CHANGE THE DECISION.** A decision to make the defaults hoster-neutral, and a guard
-  (or a non-empty default) that prevents `ical-generator` from substituting its own PRODID when the
-  field is cleared.
+  export; the calendar URL default does not resolve, so it is illustrative rather than a working link
+  to the deployment.
+- **WHAT WOULD CHANGE THE DECISION.** A decision to derive the defaults from the deployment (its own
+  origin, or a hoster-neutral value set at build time), and a guard (or a non-empty default) that
+  prevents `ical-generator` from substituting its own PRODID when the field is cleared.
 
 ### (b.2) 44 icon-registration stderr warnings — TEST-HARNESS ONLY (decision D19)
 
@@ -6917,9 +6921,16 @@ stylesheet on purpose:
 | `index.html` | 10,984 B, `ad749753…` | 12,420 B, `1e4331c74acc926140561da003fb5537f1824f53c8303218ebd4941a4d600798` |
 | `dist/server/static/browser` | 27 files / 2,686,125 B | 27 files / 2,693,492 B |
 
-The stylesheet grew 6,219 B: the neutral base, the eighteen-token role block per accent and mode, and
-the `color-scheme` declarations. The production build still reports `styles-EJJAZWVQ.css 27.17 kB |
-2.79 kB` and an initial total of 1.03 MB / 219.39 kB, inside the configured budgets with no warning.
+**Re-recorded again on 2026-12-01 by `1e29c40`** (`fix(typography): give every surface one sans-serif
+stack`). That commit added two `font-family` rules to `client/styles.scss` — `html` and
+`:where(button, input, select, textarea)` — and no colour declaration. It builds to
+`styles-NBTOYRGK.css`, 27,323 B, `410dd7a5b64841c25b09bfe037e697d3205dd9acd220ac81efb1115b21a36648`;
+critical CSS 10,643 B, `f1ea646422508bc7f48db409f02deb9e749ce3442d89716b4de27b6d2d70b546`;
+`index.html` 12,518 B, `2bcc9d95853312dbe56ad181146ed6e9910fa69640f03281385a4a8960e36a32`; dist 27 files /
+2,693,721 B. That is +155 B, +98 B and +229 B over the KL27 column, and 6,374 B over the KL18 baseline:
+6,219 B of it KL27's redesign, 155 B the document font. Nothing colour-bearing moved, so no contrast
+sample is affected; the build reports `styles-NBTOYRGK.css 27.32 kB | 2.86 kB` and an initial total of
+1.03 MB / 219.39 kB, inside the configured budgets with no warning.
 
 **Gates on both sides** (offline, same images; `gates-before.json`, `gates-after.json`)
 
@@ -6954,7 +6965,7 @@ lines including the same 94 known jsdom icon-registry errors — pre-existing no
 | Surface | Before | Now |
 | --- | --- | --- |
 | Production stylesheet | compiled by Sass 1.108.1 (all earlier records) | **compiled by Sass 1.108.2, byte-identical** |
-| Browser CSS baseline | 20,949 B / `0c637f9d…` from the KL02/KL12 era | unchanged under two compilers, then **replaced on 2026-12-01** by KL27's 27,168 B / `99088200…` |
+| Browser CSS baseline | 20,949 B / `0c637f9d…` from the KL02/KL12 era | unchanged under two compilers, then **replaced on 2026-12-01** by KL27's 27,168 B / `99088200…`, then rebuilt by `1e29c40` to 27,323 B / `410dd7a5…` |
 
 **Not claimed:** no theme, palette or contrast change, no visual or E2E matrix, no switch to
 `sass-embedded`, no Dart Sass 2.0 deprecation audit beyond the two APIs above, no `1.109.0` (unreleased).
@@ -6965,7 +6976,8 @@ lines including the same 94 known jsdom icon-registry errors — pre-existing no
   whether the build starts printing a deprecation.
 - A stylesheet change landing after the KL27 re-record: rebuild and re-record the baseline above. The
   pre-KL27 half of this trigger fired on 2026-12-01 — [KL27](#kl27-impl) changed the stylesheet and
-  re-recorded the baseline under its own heading.
+  re-recorded the baseline under its own heading. The post-KL27 half fired the same day: `1e29c40`
+  added the document font, and the second re-record above carries its artifact.
 - A Dart Sass 2.0 release, or any Sass release whose changelog is not "no user-visible changes":
   repeat this two-image comparison rather than assuming byte identity.
 
@@ -7262,6 +7274,9 @@ peer question only, and (d.4) remains the statement for the embedded runtime.
   stylesheet; [KL08](#kl08) owns those semantics and this record does not touch them.
 - The only build warnings are the three long-standing CommonJS notices (`file-saver`, `deepmerge`,
   `moment-timezone`), unchanged in count.
+- The 704 judged samples belong to KL27's own build (`5d8e6a6`). The typography commit `1e29c40` came
+  after it, added two `font-family` rules and no colour, and rebuilt the artifact; the KL18 re-record
+  carries those figures. No judged ratio can move.
 
 **What this replaces, and what it does not**
 
@@ -7269,7 +7284,8 @@ peer question only, and (d.4) remains the statement for the embedded runtime.
   were deleted here rather than deferred again, because eight raw hexes could not answer what
   `on-primary` should be; its cleanup condition is met, not pending.
 - The KL18 stylesheet baseline is re-recorded under its own heading: KL27 measured against the
-  20,949 B / `0c637f9d…` artifact and replaced it with 27,168 B / `99088200…`.
+  20,949 B / `0c637f9d…` artifact and replaced it with 27,168 B / `99088200…`. The typography commit
+  `1e29c40` rebuilt it afterwards to 27,323 B / `410dd7a5…`; that re-record carries the numbers.
 - (i.6) (the 8 px scrollbar), (b.9) (the stale `@import` comment), (i.8) (`showWeekNumbers`) and the
   remaining (b.10) cleanup scopes stay with [KL34](#kl34)/[KL36](#kl36); nothing about them changed.
 - **Not claimed:** this is measured AA for the sampled pairs on two routes, not a full WCAG

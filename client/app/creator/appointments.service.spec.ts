@@ -531,21 +531,21 @@ describe('AppointmentsService', () => {
         const appointments = [
             {
                 'summary': '1',
-                'location': 'TU Braunschweig',
+                'location': 'Example ORG',
                 'start': new Date('2017-07-13T06:00:00.000Z'),
                 'end': new Date('2017-07-13T16:00:58.220Z'),
                 'alarms': []
             },
             {
                 'summary': '2',
-                'location': 'TU Braunschweig',
+                'location': 'Example ORG',
                 'start': new Date('2017-07-13T06:00:00.000Z'),
                 'end': new Date('2017-07-13T16:00:58.220Z'),
                 'alarms': []
             },
             {
                 'summary': '3',
-                'location': 'TU Braunschweig',
+                'location': 'Example ORG',
                 'start': new Date('2017-07-13T06:00:00.000Z'),
                 'end': new Date('2017-07-13T16:00:58.220Z'),
                 'alarms': []
@@ -561,21 +561,21 @@ describe('AppointmentsService', () => {
         const appointments = [
             {
                 'summary': '1',
-                'location': 'TU Braunschweig',
+                'location': 'Example ORG',
                 'start': new Date('2017-07-13T06:00:00.000Z'),
                 'end': new Date('2017-07-13T16:00:58.220Z'),
                 'alarms': []
             },
             {
                 'summary': '2',
-                'location': 'TU Braunschweig',
+                'location': 'Example ORG',
                 'start': new Date('2017-07-13T06:00:00.000Z'),
                 'end': new Date('2017-07-13T16:00:58.220Z'),
                 'alarms': []
             },
             {
                 'summary': '3',
-                'location': 'TU Braunschweig',
+                'location': 'Example ORG',
                 'start': new Date('2017-07-13T06:00:00.000Z'),
                 'end': new Date('2017-07-13T16:00:58.220Z'),
                 'alarms': []
@@ -602,7 +602,7 @@ describe('AppointmentsService', () => {
         const repByYearly: 'DAYMONTHYEAR' | 'WEEKYEAR' | 'WEEKINVYEAR' = 'DAYMONTHYEAR';
         const appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             // The model end of an all-day appointment is the exclusive next
             // midnight (D6); a same-day end is refused before serialization.
             'start': new Date('2017-07-13T00:00:00.000Z'),
@@ -631,8 +631,8 @@ describe('AppointmentsService', () => {
         const text = service.getICalString();
         expect(text).toContain('BEGIN:VCALENDAR');
         expect(text).toContain('VERSION:2.0');
-        expect(text).toContain('PRODID:-//TU Braunschweig//Duely//EN');
-        expect(text).toContain('URL:https://duely.tu-braunschweig.de');
+        expect(text).toContain('PRODID:-//Duely//EN');
+        expect(text).toContain('URL:https://duely.example.org');
         expect(text).toContain('NAME:Duely');
         expect(text).toContain('X-WR-CALNAME:Duely');
         // KL11: the calendar carries no default zone *name*, so the library
@@ -646,7 +646,7 @@ describe('AppointmentsService', () => {
         expect(text).toContain('DTSTART;VALUE=DATE:20170713');
         expect(text).toContain('DTEND;VALUE=DATE:20170714');
         expect(text).toContain('SUMMARY:SEP - TDSE');
-        expect(text).toContain('LOCATION:TU Braunschweig');
+        expect(text).toContain('LOCATION:Example ORG');
         expect(text).toContain('END:VEVENT');
         expect(text).toContain('END:VCALENDAR');
     }));
@@ -655,14 +655,14 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     // The all-day model end is the exclusive next midnight (D6),
                     // so the exported instants are day boundaries.
@@ -670,13 +670,13 @@ describe('AppointmentsService', () => {
                     'end': new Date('2017-07-14T00:00:00.000Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'allDay': true,
                 }]
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2017-07-13T00:00:00.000Z'),
             'end': new Date('2017-07-14T00:00:00.000Z'),
             'allDay': true,
@@ -718,20 +718,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2017-07-13T06:00:00.000Z'),
                     'end': new Date('2017-07-13T16:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'DAILY',
                         'interval': 1
@@ -740,7 +740,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2017-07-13T06:00:00.000Z'),
             'end': new Date('2017-07-13T16:00:58.220Z'),
             'allDay': false,
@@ -782,20 +782,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2017-07-13T06:00:00.000Z'),
                     'end': new Date('2017-07-13T16:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'DAILY',
                         'interval': 1,
@@ -805,7 +805,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2017-07-13T06:00:00.000Z'),
             'end': new Date('2017-07-13T16:00:58.220Z'),
             'allDay': false,
@@ -848,20 +848,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2017-07-13T06:00:00.000Z'),
                     'end': new Date('2017-07-13T16:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'DAILY',
                         'interval': 1,
@@ -873,7 +873,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2017-07-13T06:00:00.000Z'),
             'end': new Date('2017-07-13T16:00:58.220Z'),
             'allDay': false,
@@ -916,20 +916,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2017-07-13T06:00:00.000Z'),
                     'end': new Date('2017-07-13T16:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'WEEKLY',
                         'byDay': ['TH'],
@@ -939,7 +939,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2017-07-13T06:00:00.000Z'),
             'end': new Date('2017-07-13T16:00:58.220Z'),
             'allDay': false,
@@ -982,20 +982,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2100-10-13T06:00:00.000Z'),
                     'end': new Date('2100-10-13T16:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'MONTHLY',
                         // "every 2nd wednesday": RFC 5545 spells the ordinal as
@@ -1010,7 +1010,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2100-10-13T06:00:00.000Z'),
             'end': new Date('2100-10-13T16:00:58.220Z'),
             'allDay': false,
@@ -1055,14 +1055,14 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     // A "last day" rule only keeps its meaning when the entered
                     // start IS the last day; any other day is rewritten (KL10).
@@ -1070,7 +1070,7 @@ describe('AppointmentsService', () => {
                     'end': new Date('2100-10-31T16:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'MONTHLY',
                         'byMonthDay': [-1],
@@ -1081,7 +1081,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2100-10-31T06:00:00.000Z'),
             'end': new Date('2100-10-31T16:00:58.220Z'),
             'allDay': false,
@@ -1125,20 +1125,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2100-10-13T06:00:00.000Z'),
                     'end': new Date('2100-10-13T16:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'MONTHLY',
                         // "every 3rd last wednesday": BYDAY=-3WE selects the same
@@ -1151,7 +1151,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2100-10-13T06:00:00.000Z'),
             'end': new Date('2100-10-13T16:00:58.220Z'),
             'allDay': false,
@@ -1195,20 +1195,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2100-10-13T06:00:00.000Z'),
                     'end': new Date('2100-10-13T16:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'MONTHLY',
                         'byDay': ['WE'],
@@ -1220,7 +1220,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2100-10-13T06:00:00.000Z'),
             'end': new Date('2100-10-13T16:00:58.220Z'),
             'allDay': false,
@@ -1265,20 +1265,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2098-01-03T06:00:00.000Z'),
                     'end': new Date('2098-01-03T16:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'YEARLY',
                         // "every first friday": BYDAY=1FR is emitted as
@@ -1292,7 +1292,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2098-01-03T06:00:00.000Z'),
             'end': new Date('2098-01-03T16:00:58.220Z'),
             'allDay': false,
@@ -1337,20 +1337,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2098-01-01T06:00:00.000Z'),
                     'end': new Date('2098-01-01T16:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'YEARLY',
                         // "every first wednesday": BYDAY=1WE is emitted as
@@ -1365,7 +1365,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2098-01-01T06:00:00.000Z'),
             'end': new Date('2098-01-01T16:00:58.220Z'),
             'allDay': false,
@@ -1411,20 +1411,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2098-12-19T07:00:00.000Z'),
                     'end': new Date('2098-12-19T17:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'YEARLY',
                         // "every second last friday": BYDAY=-2FR is emitted as
@@ -1438,7 +1438,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2098-12-19T07:00:00.000Z'),
             'end': new Date('2098-12-19T17:00:58.220Z'),
             'allDay': false,
@@ -1483,20 +1483,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2098-12-19T07:00:00.000Z'),
                     'end': new Date('2098-12-19T17:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'YEARLY',
                         'byDay': ['FR'],
@@ -1509,7 +1509,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2098-12-19T07:00:00.000Z'),
             'end': new Date('2098-12-19T17:00:58.220Z'),
             'allDay': false,
@@ -1555,14 +1555,14 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     // A "last day" rule only keeps its meaning when the entered
                     // start IS the last day; any other day is rewritten (KL10).
@@ -1570,7 +1570,7 @@ describe('AppointmentsService', () => {
                     'end': new Date('2098-12-31T17:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'YEARLY',
                         'byDay': ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'],
@@ -1583,7 +1583,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2098-12-31T07:00:00.000Z'),
             'end': new Date('2098-12-31T17:00:58.220Z'),
             'allDay': false,
@@ -1629,14 +1629,14 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     // The start date must BE the ordinal this case claims: the
                     // service derives BYSETPOS from the date, and 2017-07-27 is
@@ -1648,7 +1648,7 @@ describe('AppointmentsService', () => {
                     'end': new Date('2017-07-28T17:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'YEARLY',
                         'byDay': ['MO', 'TU', 'WE', 'TH', 'FR'],
@@ -1661,7 +1661,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2017-07-28T07:00:00.000Z'),
             'end': new Date('2017-07-28T17:00:58.220Z'),
             'allDay': false,
@@ -1707,20 +1707,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2017-07-04T07:00:00.000Z'),
                     'end': new Date('2017-07-04T17:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'YEARLY',
                         'byDay': ['MO', 'TU', 'WE', 'TH', 'FR'],
@@ -1733,7 +1733,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2017-07-04T07:00:00.000Z'),
             'end': new Date('2017-07-04T17:00:58.220Z'),
             'allDay': false,
@@ -1779,20 +1779,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2017-07-04T07:00:00.000Z'),
                     'end': new Date('2017-07-04T17:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'MONTHLY',
                         'byDay': ['MO', 'TU', 'WE', 'TH', 'FR'],
@@ -1804,7 +1804,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2017-07-04T07:00:00.000Z'),
             'end': new Date('2017-07-04T17:00:58.220Z'),
             'allDay': false,
@@ -1849,20 +1849,20 @@ describe('AppointmentsService', () => {
         const calendar = ical({
             name: 'Duely',
             prodId: '//TU Braunschweig//Duely//EN',
-            url: 'https://duely.tu-braunschweig.de',
+            url: 'https://duely.example.org',
             timezone: 'Europe/Berlin' // or what's configured in the settings
         });
         const correctAppointment = {
             'prodId': '//TU Braunschweig//Duely//EN',
             'name': 'Duely',
             'timezone': 'Europe/Berlin',
-            'url': 'https://duely.tu-braunschweig.de',
+            'url': 'https://duely.example.org',
             'events': [{
                     'start': new Date('2017-07-02T07:00:00.000Z'),
                     'end': new Date('2017-07-02T17:00:58.220Z'),
                     'timezone': 'Europe/Berlin',
                     'summary': 'SEP - TDSE',
-                    'location': 'TU Braunschweig',
+                    'location': 'Example ORG',
                     'repeating': {
                         'freq': 'MONTHLY',
                         'byDay': ['SA', 'SU'],
@@ -1874,7 +1874,7 @@ describe('AppointmentsService', () => {
         };
         const toBeTestedAppointment: Appointment = {
             'summary': 'SEP - TDSE',
-            'location': 'TU Braunschweig',
+            'location': 'Example ORG',
             'start': new Date('2017-07-02T07:00:00.000Z'),
             'end': new Date('2017-07-02T17:00:58.220Z'),
             'allDay': false,

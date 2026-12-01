@@ -28,12 +28,15 @@ export abstract class StorageService {
     timeZone: 'floating',
     language: 'en',
     debug: 'DEACTIVATED',
-    // iCal product metadata. The defaults reproduce the previously hardcoded
-    // literals exactly, so settings persisted before these fields existed keep
-    // producing identical iCal output (backwards compatibility).
+    // iCal product metadata. Both identifiers name this application and nothing
+    // else: `//TU Braunschweig//Duely//EN` credited the originating institution
+    // (a PRODID is what every calendar client shows as the emitter), and the URL
+    // named one host. `example.org` is reserved for documentation (RFC 2606,
+    // RFC 6761 §6.5) so it never resolves to a real service. Settings saved
+    // before this change keep their stored values; only the defaults moved.
     calendarName: 'Duely',
-    calendarProdId: '//TU Braunschweig//Duely//EN',
-    calendarUrl: 'https://duely.tu-braunschweig.de'
+    calendarProdId: '//Duely//EN',
+    calendarUrl: 'https://duely.example.org'
   };
 
   public settingsLoaded = false;

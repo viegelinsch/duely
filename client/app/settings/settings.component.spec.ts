@@ -211,8 +211,8 @@ describe('SettingsComponent rendered safety', () => {
     expect(harness.routeNativeElement?.querySelector('select[formControlName="location_states"]')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('select[formControlName="location_regions"]')).toBeNull();
     expect(input('calendarName').value).toBe('Duely');
-    expect(input('calendarProdId').value).toBe('//TU Braunschweig//Duely//EN');
-    expect(input('calendarUrl').value).toBe('https://duely.tu-braunschweig.de');
+    expect(input('calendarProdId').value).toBe('//Duely//EN');
+    expect(input('calendarUrl').value).toBe('https://duely.example.org');
     expect(harness.routeNativeElement?.querySelector('[role="switch"]')?.getAttribute('aria-checked')).toBe('false');
   });
 
