@@ -9,8 +9,8 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL24](#kl24-verification), verified 2026-12-02 and awaiting acceptance;
-uncommitted: 411/411 units on three hosts, 11/11 focused copy specs, 37/37 production E2E plus 2/2
+**Latest scoped verification:** [KL24](#kl24-verification), accepted 2026-12-02 and committed as
+`e8485b5`: 411/411 units on three hosts, 11/11 focused copy specs, 37/37 production E2E plus 2/2
 real-browser legal loads, one 1F/4P negative control, 0 errors/2 lint warnings; this does not remeasure
 earlier audit, packaging or platform claims. Pushes are deferred until KL32 finishes, so the product
 batch ships as one push.
@@ -1391,7 +1391,7 @@ that the default `example.org` URL resolves. KL23 is accepted and committed as `
 made before KL32 finishes, and no successor task starts without its own approval.
 
 <a id="kl24-verification"></a>
-### KL24 approved copy — verified 2026-12-02, awaiting acceptance
+### KL24 approved copy — verified and accepted 2026-12-02
 
 [KL24's delivery record](2026_KNOWN_LIMITATIONS.md#kl24-impl) records the four approved answers: keep
 the six Settings labels, name the shipped locale files and the key in the legal hint, propose a
@@ -1430,8 +1430,8 @@ Local evidence under `.git/duely-batch-20261202/kl24/` includes the Dockerfile, 
 Playwright configs, the browser spec, run-1/run-2 logs and the final `run-3/` preflight, gate JSON,
 every log, both browser result trees and the screenshots. No locale key, route, storage key, dependency
 or export format changed; no Settings label was reworded; no operator override exists yet — that is
-the proposed [KL41](2026_KNOWN_LIMITATIONS.md#kl41). KL24 is uncommitted: acceptance and commit are
-still separate requests, and no push happens before KL32.
+the proposed [KL41](2026_KNOWN_LIMITATIONS.md#kl41). KL24 is accepted and committed as `e8485b5`; no
+push happens before KL32.
 
 ---
 

@@ -51,12 +51,13 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              Name/Product ID required and trimmed, blank stored values resolve to Duely's identity
              at export, blank URL omitted; 408 units on three hosts, 37 production browser cases;
              stored legacy values deliberately not migrated
+         --- KL24 copy accepted 2026-12-02 and committed as e8485b5: the six Settings labels are
+             confirmed as they stand, the legal hint names the shipped locale files and the key to
+             edit, KL41 is proposed for a runtime operator override; 411 units on three hosts,
+             37 production browser cases plus 2 legal-copy cold loads
               |
               v
-NOW ------ KL24 approved copy verified 2026-12-02; awaiting acceptance
-         --- six Settings labels confirmed as they stand; the legal hint names the shipped locale
-             files and the key to edit instead of the retired static/main.bundle.js; 411 units on
-             three hosts; 37 production browser cases plus 2 legal-copy cold loads
+NOW ------ nothing in flight: KL24 is accepted and committed; no further task is approved
          --- push hold: no push before KL32 finishes, so KL24-KL32 ship as one push (2026-12-02)
               |
               v
@@ -109,7 +110,7 @@ Settings labels are confirmed exactly as they stand, and the legal hint names th
 files and the `LEGAL DEFAULT MESSAGE` key instead of the retired `static/main.bundle.js`. A
 hoster-facing override that needs no rebuild is proposed as [KL41](#kl41) and not started. KL24 left
 the AHEAD list and KL41 joined it, so the marker still matches **16** PROPOSED IDs; no foundation or
-holiday task remains proposed.
+holiday task remains proposed. KL24 is accepted and committed as `e8485b5` (5 files, no push).
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -126,8 +127,8 @@ its original six-diagnostic inventory is retained as history. The separately app
 [KL20](#kl20-impl), [KL21](#kl21-impl) and [KL22](#kl22-impl) are ACCEPTED and committed together as
 `76be4a6`; implementation and all scoped Docker gates are complete. The user explicitly authorized
 pushing their combined current state. [KL23](#kl23-impl) was then authorized separately, accepted on
-2026-12-02 and committed as `4158ed2`. [KL24](#kl24-impl) followed the same day, verified and awaiting
-acceptance with three uncommitted files. Every push is deferred until [KL32](#kl32) finishes, so the
+2026-12-02 and committed as `4158ed2`. [KL24](#kl24-impl) followed the same day, accepted and
+committed as `e8485b5`. Every push is deferred until [KL32](#kl32) finishes, so the
 whole product batch ships in one push; each task keeps its own acceptance and commit, and no
 successor task is otherwise authorized.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
@@ -7674,9 +7675,11 @@ and legal-instruction decisions remain separate.
 <a id="kl24-impl"></a>
 #### KL24 — Approved Settings copy and a legal hint that names a real file (2026-12-02)
 
-- **Status:** VERIFIED 2026-12-02; awaiting acceptance. **Owner:** coordinator. **Needs:** KL23 and
+- **Status:** ACCEPTED 2026-12-02 and committed as `e8485b5`. **Owner:** coordinator. **Needs:** KL23 and
   this task's own copy gate, both satisfied. **Authorization:** 2026-12-02 — "I accept the KL23
-  calendar metadata result, please commit. Continue with KL24."
+  calendar metadata result, please commit. Continue with KL24." **Acceptance:** 2026-12-02 — "I
+  accept KL24 - please commit and continue with KL25." The same message opens [KL25](#kl25); no push
+  is authorized before [KL32](#kl32).
 
 **The gate, answered 2026-12-02**
 
@@ -7738,8 +7741,8 @@ and the EN/DE screenshots. These are local Git-excluded artifacts, not portable.
 storage key, dependency or export format changed; no Settings label was reworded; no hoster feature is
 implemented; no legal-compliance claim is made. [KL41](#kl41) is proposed, not approved.
 
-- **Commit:** After acceptance, commit the two locale values, the parity guard and the records; pushes
-  stay held until [KL32](#kl32) finishes.
+- **Commit:** committed 2026-12-02 as `e8485b5` — the two locale values, the parity guard and both
+  maintained documents (5 files); this checkpoint records the acceptance. No push before [KL32](#kl32).
 
 <a id="kl25"></a>
 #### KL25 — Reconsider the supposedly permanent untranslated document title
@@ -7963,6 +7966,12 @@ screenshots, the palette/ramp probes and `map-accents.py`.
 #### KL31 — Decide whether FileSaver remains necessary
 - **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06/KL02; coordinate KL33's native-save contract, without requiring its implementation first.
 - **Sources:** (b.3), (c.7) autoBom, (a.1); web/Electron storage and save flow.
+- **Current state (2026-12-02):** the only lint warnings in the application are the two
+  `FileSaver.saveAs(textFile, undefined, true)` calls in `client/app/storage/web-storage.service.ts:34`
+  and `client/app/storage/electron-storage.service.ts:35`. `@typescript-eslint/no-deprecated` flags the
+  boolean `autoBom` argument; the library wants `{autoBom: ...}`. This task owns repairing them or
+  justifying a replacement — no other task does, and the count has been 0 errors / 2 warnings since
+  KL20.
 - **Decision gate:** Compare supported FileSaver options, browser Blob/object-URL download and separate Electron bridge; CJS warnings alone do not prove a defect.
 - **Scope:** Preserve filenames, calendar MIME, Unicode/content, BOM policy, user initiation, applicable cancel/errors and URL cleanup. Remove FileSaver/types only after all consumers disappear; no warning-suppression allowlist merely to hide bailouts.
 - **Exit/evidence:** Supported-browser downloads and actual ICS bytes verified; deprecated API repaired or replacement justified.
@@ -8138,7 +8147,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (i.12.1) | [KL26](#kl26) immediate DateAdapter locale behavior. |
 | (i.12.2) | [KL08](#kl08) temporal contract; [KL11](#kl11) VTIMEZONE/interoperability. |
 | (i.12.3) | [KL29](#kl29) propagation/survivor behavior coordinated with [KL28](#kl28). |
-| (j.1) | [KL24](#kl24) confirmed the six values as they stand (2026-12-02, awaiting acceptance). |
+| (j.1) | [KL24](#kl24) confirmed the six values as they stand (2026-12-02, committed `e8485b5`). |
 | (j.2) | Locale guards retained; live-locale gap [KL26](#kl26). |
 | (j.3 U1–U4) | Conventional names/endonyms retained; [KL24](#kl24) kept all four unchanged on 2026-12-02; no automatic proper-name translation. |
 | (j.3 U5) | [KL25](#kl25) title feature or conscious static-title retention, not inherent impossibility. |
