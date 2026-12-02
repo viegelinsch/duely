@@ -9,11 +9,11 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL26](#kl26-verification), accepted 2026-12-02 and committed as
-`e874497`: 421/421 units on three hosts, 41/41 focused specs, 41/41 production E2E plus 1/1 focused
-locale round trip, one 1F/31P negative control, 0 errors/2 lint warnings; this does not remeasure earlier
-audit, packaging or platform claims. KL28 is approved with its decision gate open. Pushes are deferred
-until KL32 finishes, so the product batch ships as one push.
+**Latest scoped verification:** [KL28](#kl28-verification), accepted 2026-12-02 and committed as
+`5534a82`: 426/426 units on three hosts, 84/84 focused specs, 43/43 production E2E plus 2/2 focused
+accessibility cases, three negative controls (unit, lint and browser) and 0 errors/2 lint warnings; this
+does not remeasure earlier audit, packaging or platform claims. [KL29](#kl29) is not started, and pushes
+are deferred until KL32 finishes, so the product batch ships as one push.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1525,6 +1525,62 @@ browser result trees. No route, storage key, locale key, dependency or export fo
 mounted-switch guarantee is unit-level because no product route offers a language control beside a
 picker; that boundary is recorded rather than papered over. KL26 is accepted and committed as
 `e874497`; no push happens before KL32.
+
+---
+
+<a id="kl28-verification"></a>
+### KL28 template accessibility — verified and accepted 2026-12-02
+
+[KL28's delivery record](2026_KNOWN_LIMITATIONS.md#kl28-impl) records the four approved answers: all
+11 preset rules, the chevron owning each section toggle, translated names, and evidence from the
+computed accessibility tree plus keyboard operation (no screen reader driven). Image
+`duely-kl28:implementation`
+(`sha256:2e27f68b44e385693feea4fce37bfd489de4ca23743b5d296d4b6334a1ae8859`) derives `FROM
+duely-kl26:implementation` with `COPY eslint.config.js`, `COPY client` and `COPY e2e`.
+
+| Gate | Actual result |
+| --- | --- |
+| Focused specs (shell, About, title service, parity, Creator, three section components) | exit 0, **84/84** in 8 files |
+| App/spec type-checks | exits 0 / 0 |
+| Lint | exit 0, **0 errors / 2 unchanged `file-saver` storage warnings** |
+| Effective template rules, `eslint --print-config` | **15 at `error`**, of which **11** are the accessibility tier |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **28 files / 426 passed / 0 failed** |
+| Negative control 1, `applyLanguage()` removed | expected exit 1, **2 failed / 6 passed** — exactly the two language specs |
+| Negative control 2, one caption back in a bare `<label>` | expected lint exit 1 on **`label-has-associated-control`** |
+| Negative control 3, chevron handler removed and rebuilt | expected exit 1 — the keyboard case sees `aria-expanded` stay `true` |
+| Production server build | exit 0; stylesheet **27.36 kB**, initial total **814.92 kB** (+0.86 kB) |
+| Built document | `dist/server/static/browser/index.html` carries `<html lang="en"` |
+| Production Chromium suite, `--project=server` | exit 0, **43/43**, retries 0 |
+| Focused KL28 cases (`--grep`) | exit 0, **2/2** |
+| Source parity / preservation | **130** `client`+`e2e` hashes match the image; **13,358** protected artifacts unchanged |
+
+Four layers carry the result. The lint tier is the scope guard: `mergePresetRules` spreads
+`configs.templateAccessibility` above the four syntax rules, and `eslint --print-config` is read back as
+evidence, so "enabled" is a measured 15/11 split rather than a claim. The unit layer owns the page
+language: three specs drive `DocumentTitleService` through start, a language switch and the
+no-language case, with a `TranslateService` mock that mirrors the library's real `getCurrentLang()`
+shape. The browser layer owns the affordances: `getByRole` addresses each icon-only control by the name
+a screen reader would announce, `Enter` on a focused chevron must flip `aria-expanded` and mount the
+panel, and `ariaSnapshot()` is attached as `kl28-aria-tree.yml` so the tree itself is reviewable. The
+parity layer pins all seven names in both locales and rejects a German value that only repeats the
+English one.
+
+To reproduce the browser half without the full harness, mount this task's evidence directory at
+`/evidence`, build with `npm run build:server:prod`, and run
+`npx playwright test --grep "KL28 accessible names" --config=/evidence/playwright.config.cjs`. Attempts
+1–6 are retained beside the final `run-7/`. They are worth reading in order: run-1 is the harness's own
+ESLint severity assumption, run-2 a non-unique negative-control needle, run-3 the critical-CSS attribute
+on `<html>`, run-4 a real defect (ngx-translate 18 exposes `currentLang` as a ReadonlySignal, so the
+page language never moved and only the browser case could see it), run-5 a negative control that ran
+against a stale bundle, and run-6 an off-by-tier rule count.
+
+Local evidence under `.git/duely-batch-20261202/kl28/` includes the Dockerfile, gates runner, the
+Playwright config, `implementation-template-rules.json`, all seven attempt directories and the final
+`run-7/` preflight, gate JSON, every log and all three browser result trees. No route, storage key,
+dependency or export format changed; seven locale keys were added and one scoped stylesheet rule moved
+to the shared layout file. Zero lint findings are not offered as a measure of overall accessibility, and
+no screen-reader result is claimed. KL28 is accepted and committed as `5534a82`; no push happens before
+KL32.
 
 ---
 

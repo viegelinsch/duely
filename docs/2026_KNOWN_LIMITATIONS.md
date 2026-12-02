@@ -64,7 +64,7 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              plus one focused locale round trip
               |
               v
-NOW ------ KL28 approved 2026-12-02; decision gate open on accessible names, help text and keyboard
+NOW ------ nothing in flight 2026-12-02; KL28 accepted, no successor authorized
          --- push hold: no push before KL32 finishes, so KL24-KL32 ship as one push (2026-12-02)
               |
               v
@@ -124,8 +124,12 @@ string behind, every route names its own translated title, and the pre-bootstrap
 (11 files, no push). [KL26](#kl26-impl) is the newest locale record: a language change re-renders the
 picker from the model in the new format and clears the stale parse error, so an invalid draft never
 outlives the text it described and no value is reinterpreted. It is accepted and committed as `e874497`
-(5 files, no push), so the marker now matches **13** PROPOSED IDs; [KL28](#kl28) is approved and its
-decision gate is open.
+(5 files, no push), so the marker now matches **13** PROPOSED IDs. [KL28](#kl28-impl) is the newest
+accessibility record: the eleven template accessibility rules are enforced instead of merely
+available, every icon-only control carries a translated name, the three section rows hand their
+toggle to the chevron with `aria-expanded`, decorative marks are hidden from the accessibility tree,
+and `<html lang>` follows the active language. It is accepted and committed as `5534a82` (19 files, no
+push), so the marker still matches **13** PROPOSED IDs and no task is authorized in flight.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -145,7 +149,8 @@ pushing their combined current state. [KL23](#kl23-impl) was then authorized sep
 2026-12-02 and committed as `4158ed2`. [KL24](#kl24-impl) followed the same day, accepted and
 committed as `e8485b5`. [KL25](#kl25-impl) followed the same day, accepted and committed as `4275813`.
 [KL26](#kl26-impl) is accepted on 2026-12-02 and committed as `e874497` (5 files, no push).
-[KL28](#kl28) is then approved with its decision gate open. Every push is deferred until
+[KL28](#kl28-impl) is then accepted on 2026-12-02 and committed as `5534a82` (19 files, no push).
+Every push is deferred until
 [KL32](#kl32) finishes, so the
 whole product batch ships in one push; each task keeps its own acceptance and commit, and no
 successor task is otherwise authorized.
@@ -8133,7 +8138,7 @@ screenshots, the palette/ramp probes and `map-accents.py`.
 
 <a id="kl28"></a>
 #### KL28 — Enable meaningful accessibility checks and complete action semantics
-- **Status:** APPROVED 2026-12-02 ("Please continue with KL28."); decision gate open, implementation not started. **Owner:** coordinator. **Needs:** KL02 and approved accessibility target; coordinate KL29's shared template.
+- **Status:** DONE 2026-12-02 ([record](#kl28-impl)); ACCEPTED and committed as `5534a82`. **Owner:** coordinator. **Needs:** KL02 and approved accessibility target; coordinate KL29's shared template.
 - **Sources:** (c.8), (i.11), relevant (g) tooltip/expansion choices; lint/templates.
 - **Decision gate:** Ask about the supported accessibility preset, useful help/tooltips and translated names. Tooltips alone are not accessible names.
 - **Scope:** Inventory icon actions; implement names, keyboard/focus/expanded-state semantics and appropriate headers/decorative icons. Enable selected rules without blanket suppression or hiding findings as ignored warnings.
@@ -8141,9 +8146,125 @@ screenshots, the palette/ramp probes and `map-accents.py`.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or standard/help/copy/manual acceptance choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit lint/interaction changes and clearly separated automated/manual evidence under the commit contract.
 
+<a id="kl28-impl"></a>
+#### KL28 — Enforced accessibility lint, named actions and a page language that follows the UI (2026-12-02)
+
+- **Status:** ACCEPTED 2026-12-02 and committed as `5534a82`. Nineteen client and tooling files changed;
+  no route, storage key, dependency or export format moved. **Owner:** coordinator. **Needs:** KL02 and
+  the approved accessibility target; the shared-template overlap with [KL29](#kl29) is recorded under
+  Boundaries. **Authorization:** 2026-12-02 — "Please continue with KL28." The decision gate was
+  answered before the first edit. **Acceptance:** 2026-12-02 — "I accept KL28. please commit." No
+  successor task was authorized and no push is allowed before [KL32](#kl32).
+
+**The gate, answered 2026-12-02**
+
+| Question | Answer |
+| --- | --- |
+| Lint preset | **All 11 accessibility rules** — the shipped preset is enabled as it is; no rule is disabled, downgraded or suppressed |
+| Section rows | **Chevron button owns it** — the three row divs stop being click targets; the chevron takes the handler, a translated name and `aria-expanded` |
+| Names and copy | **Translate all names** — every icon-only control announces a locale string, including the two that carried hard-coded English |
+| Evidence | **Automated tree plus keyboard** — Playwright's own accessibility snapshot and keyboard operation; no screen reader was driven and none is claimed |
+
+**What changed**
+
+| File | Change |
+| --- | --- |
+| `eslint.config.js` | `mergePresetRules(angularEslint.configs.templateAccessibility)` spread into the template block above the existing four syntax rules; nothing overridden |
+| `client/index.html` | `<html lang="en">` as the documented pre-bootstrap value |
+| `client/app/shared/document-title.service.ts` | `applyLanguage()` writes `getCurrentLang()` onto `documentElement.lang` on every apply (start, navigation, language change); an empty language never writes |
+| `client/app/shared/document-title.service.spec.ts` | Three specs (language on start, language after a switch, no write without a language); the TranslateService mock mirrors the library's real `getCurrentLang()` shape |
+| `client/app/app.component.html` | Brand and settings links announce `DUELY HOME` / `SETTINGS`; brand images are `alt=""`, the settings glyph is `aria-hidden`, and both links carry a `data-identifier` so specs no longer depend on a translated name |
+| `client/app/creator/creator.component.html` | Row click removed; the chevron owns the toggle with `TOGGLE APPOINTMENT` and `aria-expanded`; the remove button is named `REMOVE APPOINTMENT`; icons are decorative |
+| `.../recurring-settings.component.html` | Row click removed; chevron named `TOGGLE RECURRENCE` with `aria-expanded`; caption becomes a span |
+| `.../advanced-settings.component.html` | The same treatment with the existing `TOGGLE ADVANCED SETTINGS` name |
+| `.../alarm-settings.component.html` | `ADD REMINDER` and `REMOVE REMINDER` names |
+| `.../appointment-form.component.html`, `client/app/about/about.component.html` | Captions (`FROM`, `TO`, `LICENSE`, `DEVELOPER`, `ARCHITECTURE USED`) become spans; the all-day wrapper stays a `<label>` because it really contains its checkbox |
+| `client/styles/_layout.scss` | `.field-row > .field-label` keeps the no-shrink place the appointment form used to give its own labels; the now-dead scoped rule is removed |
+| `client/assets/i18n/en.json`, `de.json` | Seven keys each (156 → 163, key sets identical, CRLF preserved) |
+| `client/app/i18n-parity.spec.ts` | KL28 block pins all seven names and rejects a German value that only repeats the English one |
+| `client/app/app.component.spec.ts`, `client/app/about/about.component.spec.ts` | Toolbar links addressed by `data-identifier`, their names asserted in `expectLabels`; About captions read from `.field-label` |
+| `e2e/app.e2e.spec.ts` | KL26's settings selector moves to `data-identifier`; new KL28 describe covers the language and toolbar names across a live switch, every named icon control, keyboard operation of both toggle kinds, and one full accessibility-tree snapshot |
+
+**Behaviour**
+
+- A `<label>` that contains no control is not a caption, and `label-has-associated-control` reported 20 of
+the 24 findings. The captions are now spans; the one label that remains wraps its checkbox and keeps
+the association.
+- Four icon-only buttons had no name at all (both reminder buttons and both creator controls) and
+three toggles had no state. Worse than the missing names, the *row* was the click target, so a
+keyboard user had no reachable affordance for collapsing anything; the chevron now owns the toggle
+and reports `aria-expanded`.
+- Two names that did exist were hard-coded English (`Duely home`, `Settings`), so a German user heard
+English. Both are locale keys now, and the specs address the links by `data-identifier` instead of
+by the name they happen to show.
+- Decorative glyphs are `aria-hidden`, so the tree no longer announces an image for every icon.
+- The page language is static in `index.html` and then follows the active language at runtime, on
+start, on navigation and on a switch. ngx-translate 18 exposes `currentLang` as a ReadonlySignal, not
+a string: the first implementation read it, its `typeof === 'string'` guard never matched, and nothing
+was written. `getCurrentLang()` is the string accessor the date picker already uses.
+
+**Gates (Docker, `--network none`, run-7)**
+
+| Gate | Result |
+| --- | --- |
+| Focused specs (shell, About, title service, parity, Creator and the three section components) | exit 0, 84/84 in 8 files |
+| `tsc` app + spec | 0 errors / 0 diagnostics |
+| Lint | 0 errors / 2 unchanged `file-saver` warnings ([KL31](#kl31)) |
+| Effective template rules | 15 at `error`, of which **11** are the accessibility tier (read back from `eslint --print-config`) |
+| Full units ×3 hosts | 28 files / 426 passed / 0 failed (UTC, Europe/Berlin, America/New_York) |
+| Negative control 1 | `applyLanguage()` removed → exit 1, 2 failed / 6 passed, exactly the two language specs |
+| Negative control 2 | one caption put back in a bare `<label>` → lint exit 1 on `label-has-associated-control` |
+| Negative control 3 | chevron handler removed and rebuilt → the keyboard case fails on `aria-expanded` staying `true` |
+| Production build | exit 0; 27.36 kB stylesheet, 814.92 kB initial total (+0.86 kB) |
+| Built document | `dist/server/static/browser/index.html` carries `<html lang="en"` |
+| Production Chromium | 43/43, retries 0 |
+| Focused KL28 cases | 2/2 |
+| Sources/preservation | 130 sources hashed; 13,358 protected artifacts unchanged |
+
+**Attempts kept honestly**
+
+- run-1: focused 84/84 and lint clean, then the harness stopped in its own probe — ESLint 10 reports a
+  severity as the number `2`, not the string `'error'`. The probe normalises both.
+- run-2: units ×3 and the unit negative control green; the lint negative control never ran because its
+  needle matched all three About captions. It is narrowed to the LICENSE caption.
+- run-3: everything green until the built-index assertion — the critical-CSS pass adds
+  `data-beasties-container` to `<html>`, so the exact-tag regex missed. The regex now pins the
+  attribute.
+- run-4: browser 42/43. The new language case found a real defect: `<html lang>` stayed `en` after a
+  German save because of the ReadonlySignal above, which the mocked unit spec had hidden. Service and
+  mock fixed.
+- run-5: every real gate green, but the browser negative control reported exit 0 while the chevron
+  handler was removed: it had run against the bundle built before the edit. The control now rebuilds
+  first.
+- run-6: green, but the recorded rule count said 14 because it excluded only one of the four syntax
+  rules. run-7 counts the accessibility tier alone and is the record.
+
+**Evidence:** `.git/duely-batch-20261202/kl28/run-7/` — `implementation-gates.json`,
+`implementation-template-rules.json`, the per-gate logs, all three negative logs,
+`browser-results/` (including the attachment `kl28-aria-tree.yml`), `accessibility-results/`,
+`negative-results/`, image
+`sha256:2e27f68b44e385693feea4fce37bfd489de4ca23743b5d296d4b6334a1ae8859`; runs 1–6 are retained as
+attempt history.
+
+**Boundaries**
+
+- No screen reader was driven. The claim is limited to the accessibility tree the browser computes and
+  to keyboard operation; the approved gate answer says exactly that, and zero lint findings are not
+  treated as overall accessibility ([KL36](#kl36) owns the final matrix).
+- No tooltip, help text or visible label was added. The original decision gate offered help text; a
+  tooltip alone is not an accessible name, so the names are real names and nothing else.
+- Not remeasured here: contrast ([KL27](#kl27)), focus-visible styling beyond the browser default, and
+  the live-region behaviour of the export-issues card. Nothing was found or fixed for them.
+- `<html lang>` writes the bare `en`/`de` the locale files use, not a BCP 47 region variant.
+- The three row divs are no longer click targets, which also stops a remove click from collapsing its
+  own row as a side effect. Survivor expansion and focus after removal remain [KL29](#kl29)'s scope and
+  are untouched.
+- **Commit:** committed 2026-12-02 as `5534a82` — the nineteen code and tooling files; this checkpoint
+  records the acceptance. No push before [KL32](#kl32).
+
 <a id="kl29"></a>
 #### KL29 — Prevent removal from unintentionally toggling another appointment
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06; coordinate shared edits with KL28.
+- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06; the shared-template edits it had to coordinate with [KL28](#kl28-impl) are delivered (2026-12-02).
 - **Sources:** (i.12.3); Creator template/component.
 - **Decision gate:** Confirm removal should preserve the survivor's expansion and focus context.
 - **Scope:** Stop inappropriate propagation or use the approved semantic header; update assertions to approved behavior, not remove them.
@@ -8321,7 +8442,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (b.14) | [KL21](#kl21) builder-path reproduction/conditional helper removal; [KL05](#kl05) compatible runner maintenance. |
 | (c.1–6) | [KL35](#kl35) explicit optional-modernization reconsideration; actual form/DI needs [KL12](#kl12)/[KL33](#kl33); small approved types cleanup [KL34](#kl34). |
 | (c.7) | Router tests [KL21](#kl21); animation [KL20](#kl20); FileSaver autoBom [KL31](#kl31); future API removals [KL19](#kl19). |
-| (c.8) | [KL28](#kl28) accessibility scope/lint/real behavior. |
+| (c.8) | [KL28](#kl28-impl) accessibility scope/lint/real behavior delivered 2026-12-02: all 11 preset rules at `error`, names, keyboard and expanded state, computed tree plus keyboard evidence. |
 | (d.1) | App Moment replacement retained; upstream remnant [KL13](#kl13)/[KL14](#kl14). |
 | (d.2) | [KL05](#kl05) optional deprecated tooling; [KL17](#kl17) may change Electron's chain. |
 | (d.3) | [KL20](#kl20) actual provider/animation dependency. |
@@ -8342,7 +8463,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (i.8) | [KL34](#kl34) inert markup removal or separately approved real week-number feature. |
 | (i.9) | Repaired app://duely/base contract; [KL01](#kl01) history and [KL33](#kl33)/platform guards. |
 | (i.10) | [KL30](#kl30) freshly evaluated picker/scope. |
-| (i.11) | [KL28](#kl28) names/help/keyboard/assistive-technology evidence. |
+| (i.11) | [KL28](#kl28-impl) names/keyboard/assistive-technology evidence delivered 2026-12-02 (no help text by decision; no screen reader driven). |
 | (i.12.1) | [KL26](#kl26-impl) immediate locale behavior delivered 2026-12-02 (draft reset from the model). |
 | (i.12.2) | [KL08](#kl08) temporal contract; [KL11](#kl11) VTIMEZONE/interoperability. |
 | (i.12.3) | [KL29](#kl29) propagation/survivor behavior coordinated with [KL28](#kl28). |
@@ -8370,7 +8491,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
   still needing its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
-- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it.
+- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29) takes over the shared Creator template next.
 - **Downloads/desktop:** Stable export completion + [KL31](#kl31) + accepted KL17 → [KL33](#kl33), preserving routing/base behavior.
 - **Currency:** KL17 and KL18 landed 2026-11-30 as independent package scopes ([KL17](#kl17-impl),
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges
