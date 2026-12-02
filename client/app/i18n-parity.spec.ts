@@ -18,10 +18,10 @@
  *
  * Deliberately NOT asserted here (all perfectly symmetric across locales, so
  * a parity test cannot detect them — see backlog §3): orphaned keys and runtime
- * translation rendering. The KL24 approved-copy block at the end is the one
- * place that pins wording, and it does so on purpose: those values carry an
- * explicit user approval, and one of them used to name a file that no longer
- * exists.
+ * translation rendering. The KL24 approved-copy and KL25 document-title blocks
+ * at the end are the only places that pin wording, and they do so on purpose:
+ * those values carry an explicit user approval, and one of them used to name a
+ * file that no longer exists.
  *
  * ---------------------------------------------------------------------------
  * IMPLEMENTATION NOTES
@@ -153,5 +153,43 @@ describe('KL24 approved copy', () => {
 
     it('translates the legal hint instead of copying the English text', () => {
         expect(de['LEGAL EDIT HINT']).not.toBe(en['LEGAL EDIT HINT']);
+    });
+});
+
+/**
+ * The per-route document titles approved under KL25 on 2026-12-02.
+ *
+ * The route table names a title key per route; DocumentTitleService resolves it
+ * in the active language. Because these strings are the ones a user sees in the
+ * tab and in the desktop window title, they are pinned here: the brand prefix
+ * and the en dash are part of the approval, not incidental formatting.
+ */
+describe('KL25 document titles', () => {
+    const enTitle = asLocaleData('en', enData);
+    const deTitle = asLocaleData('de', deData);
+
+    const approvedTitles: Record<string, {en: string; de: string}> = {
+        'DOCUMENT TITLE': {en: 'Duely – iCal generator', de: 'Duely – iCal-Generator'},
+        'DOCUMENT TITLE SETTINGS': {en: 'Duely – Settings', de: 'Duely – Einstellungen'},
+        'DOCUMENT TITLE ABOUT': {en: 'Duely – About', de: 'Duely – Über'},
+        'DOCUMENT TITLE LEGAL': {en: 'Duely – Imprint', de: 'Duely – Impressum'},
+        'DOCUMENT TITLE NOT FOUND': {en: 'Duely – Not found', de: 'Duely – Nicht gefunden'}
+    };
+
+    it('pins the approved title for every route key in both locales', () => {
+        for (const [key, expected] of Object.entries(approvedTitles)) {
+            expect(enTitle[key], `en.json ${key}`).toBe(expected.en);
+            expect(deTitle[key], `de.json ${key}`).toBe(expected.de);
+        }
+    });
+
+    it('keeps the brand prefix and the approved en dash instead of an ASCII hyphen', () => {
+        for (const [locale, data] of Object.entries({en: enTitle, de: deTitle})) {
+            for (const key of Object.keys(approvedTitles)) {
+                const value = data[key] as string;
+                expect(value, `${locale} ${key} leads with the brand`).toMatch(/^Duely – \S/);
+                expect(value, `${locale} ${key} uses no ASCII hyphen separators`).not.toContain('- ');
+            }
+        }
     });
 });

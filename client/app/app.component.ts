@@ -14,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { StorageService } from './storage/storage.service';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { ThemeService } from './theme/theme.service';
+import { DocumentTitleService } from './shared/document-title.service';
 
 /**
  * @version 0.4.0
@@ -40,13 +41,18 @@ export class AppComponent {
   /**
    * Creates the component and imports required dependencies
    * @param storage The environment specific storage service
+   * @param translate The runtime translation service
+   * @param theme The color/theme service
+   * @param documentTitle Keeps the tab/window title in step with route and language
    */
-  constructor(public storage: StorageService, private translate: TranslateService, private theme: ThemeService) {
+  constructor(public storage: StorageService, private translate: TranslateService, private theme: ThemeService, documentTitle: DocumentTitleService) {
     translate.addLangs(['de', 'en']);
 
     translate.setFallbackLang('en');
     translate.use(storage.settings.language);
     theme.apply();
+    // KL25: start after `use()` so the first language load triggers the title.
+    documentTitle.start();
   }
 
 }

@@ -16,6 +16,10 @@
  * catalogue chunk before their components are constructed. The about, legal and
  * 404 routes never touch it, so they never fetch it.
  *
+ * KL25: every route declares the i18n key of its document title. The key is an
+ * identifier only; the visible copy lives in the locale files and is applied by
+ * DocumentTitleService on navigation and on language change.
+ *
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
@@ -32,26 +36,31 @@ import { holidayCatalogueGuard } from './DatesAndCollisions/holiday-catalogue.gu
 export const routes: Routes = [
   {
     path: 'about',
+    data: { titleKey: 'DOCUMENT TITLE ABOUT' },
     loadComponent: () => import('./about/about.component').then(m => m.AboutComponent)
   },
   {
     path: 'legal',
+    data: { titleKey: 'DOCUMENT TITLE LEGAL' },
     loadComponent: () => import('./legal/legal.component').then(m => m.LegalComponent)
   },
   {
     path: 'settings',
+    data: { titleKey: 'DOCUMENT TITLE SETTINGS' },
     loadComponent: () => import('./settings/settings.component').then(m => m.SettingsComponent),
     canActivate: [ holidayCatalogueGuard ],
     pathMatch: 'full'
   },
   {
     path: '',
+    data: { titleKey: 'DOCUMENT TITLE' },
     component: CreatorComponent,
     canActivate: [ AutoRedirectGuard, holidayCatalogueGuard ],
     pathMatch: 'full'
   },
   {
     path: '404',
+    data: { titleKey: 'DOCUMENT TITLE NOT FOUND' },
     component: NotFoundComponent
   },
   {

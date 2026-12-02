@@ -9,11 +9,11 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL24](#kl24-verification), accepted 2026-12-02 and committed as
-`e8485b5`: 411/411 units on three hosts, 11/11 focused copy specs, 37/37 production E2E plus 2/2
-real-browser legal loads, one 1F/4P negative control, 0 errors/2 lint warnings; this does not remeasure
-earlier audit, packaging or platform claims. Pushes are deferred until KL32 finishes, so the product
-batch ships as one push.
+**Latest scoped verification:** [KL25](#kl25-verification), verified 2026-12-02 and awaiting acceptance;
+uncommitted: 418/418 units on three hosts, 24/24 focused specs, 40/40 production E2E plus 2/2 route-title
+cold loads, one 2F/5P negative control, 0 errors/2 lint warnings; this does not remeasure earlier audit,
+packaging or platform claims. Pushes are deferred until KL32 finishes, so the product batch ships as one
+push.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1432,6 +1432,53 @@ every log, both browser result trees and the screenshots. No locale key, route, 
 or export format changed; no Settings label was reworded; no operator override exists yet — that is
 the proposed [KL41](2026_KNOWN_LIMITATIONS.md#kl41). KL24 is accepted and committed as `e8485b5`; no
 push happens before KL32.
+
+<a id="kl25-verification"></a>
+### KL25 runtime route titles — verified 2026-12-02, awaiting acceptance
+
+[KL25's delivery record](2026_KNOWN_LIMITATIONS.md#kl25-impl) records the four approved answers: runtime
+translation instead of static English, an en dash in both locales, per-route titles included, and
+brand-first copy that keeps the approved page nouns. The feature touches the shell, the route table,
+both locale files and the browser suite, so the ordinary gates plus a title-specific cold-load check
+carry the result; image `duely-kl25:implementation`
+(`sha256:10fe3568fe9fc6814b06c651542cd34e50d6d5e5966c3382fca9afd962716578`) derives `FROM
+duely-kl24:implementation` with `COPY client` and `COPY e2e`.
+
+| Gate | Actual result |
+| --- | --- |
+| Focused `i18n-parity` + `document-title.service` + `app.component` specs | exit 0, **24/24** |
+| App/spec type-checks | exits 0 / 0 |
+| Lint | exit 0, **0 errors / 2 unchanged `file-saver` storage warnings** |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **28 files / 418 passed / 0 failed** |
+| Negative control, ASCII hyphen in the DE Settings title | expected exit 1, **2 failed / 5 passed** |
+| Production server build | exit 0; stylesheet **27.32 kB**, initial total **813.91 kB** (+1.02 kB for the service) |
+| Built fallback title | `dist/server/static/browser/index.html` carries `<title>Duely – iCal generator</title>` |
+| Production Chromium suite, `--project=server` | exit 0, **40/40**, retries 0 |
+| Route titles, EN and DE cold loads | exit 0, **2/2**; per-route JSON plus `settings-en.png`, `settings-de.png` |
+| Source parity / preservation | **130** `client`+`e2e` hashes match the image; **12,642** protected artifacts unchanged |
+
+The guard sits in two places. `KL25 document titles` in `client/app/i18n-parity.spec.ts` pins every
+approved string and rejects an ASCII hyphen separator; the negative control rewrites the German
+Settings title to `Duely - Einstellungen` and expects that block to fail before restoring the file. The
+browser cases in `e2e/app.e2e.spec.ts` visit all five routes in each language and switch the language in
+Settings without a reload. The unit spec covers the boundary that matters most: while a locale table is
+missing, the service keeps the static fallback instead of writing a raw key or an empty title.
+
+To reproduce the browser half without the full harness, mount this task's evidence directory at
+`/evidence`, build with `npm run build:server:prod`, and run
+`npx playwright test --config=/evidence/titles.config.cjs`; the spec seeds only
+`{"language": "en"|"de", "timeZone": "floating"}` through `addInitScript` and writes the observed
+titles per route to `titles/titles-<lang>.json`. Attempts 1–4 are retained beside the final `run-5/`:
+run-1 and run-2 are the two lint `any` repairs (`titleKey`, then `instant()`), run-3 is the
+browser-half failure from touching localStorage before an app origin existed, and run-4 is the strict-mode
+`Deutsch`/`Deutschland` ambiguity.
+
+Local evidence under `.git/duely-batch-20261202/kl25/` includes the Dockerfile, gates runner, both
+Playwright configs, the titles spec, all four attempt logs and the final `run-5/` preflight, gate JSON,
+every log, both browser result trees and the title evidence. No route path, guard, storage key,
+dependency or export byte changed; U1–U4 stay untranslated; the title is text only, with no `<html
+lang>` change and no native window-title API. KL25 is uncommitted: acceptance and commit are separate
+requests, and no push happens before KL32.
 
 ---
 

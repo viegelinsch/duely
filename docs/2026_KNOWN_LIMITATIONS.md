@@ -57,13 +57,16 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              37 production browser cases plus 2 legal-copy cold loads
               |
               v
-NOW ------ nothing in flight: KL24 is accepted and committed; no further task is approved
+NOW ------ KL25 document titles verified 2026-12-02; awaiting acceptance
+         --- every route carries its own translated title (brand and page name, approved en dash)
+             through Angular's Title service, re-applied on language change and never blanked;
+             418 units on three hosts, 40 production browser cases plus 2 title cold loads
          --- push hold: no push before KL32 finishes, so KL24-KL32 ship as one push (2026-12-02)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(16 tasks) currency    no remaining proposed currency task
-           product     KL25 | KL26 | KL28 | KL29 | KL30 | KL31 | KL32
+(15 tasks) currency    no remaining proposed currency task
+           product     KL26 | KL28 | KL29 | KL30 | KL31 | KL32
            hoster      KL41 legal-notice override without a rebuild (proposed by KL24)
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
@@ -109,8 +112,12 @@ committed as `4158ed2` (10 files, no push). [KL24](#kl24-impl) is the newest cop
 Settings labels are confirmed exactly as they stand, and the legal hint names the two shipped locale
 files and the `LEGAL DEFAULT MESSAGE` key instead of the retired `static/main.bundle.js`. A
 hoster-facing override that needs no rebuild is proposed as [KL41](#kl41) and not started. KL24 left
-the AHEAD list and KL41 joined it, so the marker still matches **16** PROPOSED IDs; no foundation or
+the AHEAD list and KL41 joined it, so the marker still matched **16** PROPOSED IDs; no foundation or
 holiday task remains proposed. KL24 is accepted and committed as `e8485b5` (5 files, no push).
+[KL25](#kl25-impl) is the newest title record: the tab and desktop-window title leave the static HTML
+string behind, every route names its own translated title, and the pre-bootstrap `<title>` in
+`client/index.html` stays only as an en-dash fallback. It left the AHEAD list, so the marker now
+matches **15** PROPOSED IDs.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -128,7 +135,8 @@ its original six-diagnostic inventory is retained as history. The separately app
 `76be4a6`; implementation and all scoped Docker gates are complete. The user explicitly authorized
 pushing their combined current state. [KL23](#kl23-impl) was then authorized separately, accepted on
 2026-12-02 and committed as `4158ed2`. [KL24](#kl24-impl) followed the same day, accepted and
-committed as `e8485b5`. Every push is deferred until [KL32](#kl32) finishes, so the
+committed as `e8485b5`. [KL25](#kl25-impl) followed the same day and is verified with nine uncommitted
+files. Every push is deferred until [KL32](#kl32) finishes, so the
 whole product batch ships in one push; each task keeps its own acceptance and commit, and no
 successor task is otherwise authorized.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
@@ -1697,7 +1705,7 @@ locale quirk is recorded in (i.12): `MAT_DATE_LOCALE` is resolved when the first
 a language change needs one reload before typed dates use the new locale. Wording questions from
 (j.1) and (j.4) remain untouched.
 
-### (j.3) Five retained untranslated strings — U5 runtime title is decision-gated
+### (j.3) Five retained untranslated strings — U5 now translated by KL25
 
 **KL01 current classification:** U1–U4 are conventional retention decisions; U5 is an unimplemented
 feature, not an architectural impossibility. Angular's `Title.setTitle()` can update the document
@@ -1711,6 +1719,13 @@ Remediation: U1–U4 conventional retention/copy decisions [KL24](#kl24); U5 run
 **KL24 resolution (2026-12-02):** U1–U4 are retained exactly as they are — `Open Source` stays an
 untranslated loan term beside the MPL 2.0 licence name, the developer names keep their spelling, and
 `Deutsch`/`English` remain endonyms. No locale key was added. U5 is still [KL25](#kl25)'s choice.
+
+**KL25 resolution (2026-12-02):** U5 is no longer a retained string. The document title is translated
+at runtime from a `titleKey` declared per route, so the tab and the Electron window show
+`Duely – Settings` / `Duely – Einstellungen` instead of one static English sentence. The static
+`client/index.html` title survives only as the pre-bootstrap fallback. The "permanent architectural
+gap" verdict in the table below was wrong: Angular's `Title` service can write the title after
+bootstrap and `TranslateService.onLangChange` says when to rewrite it. U1–U4 are untouched.
 
 - **WHAT.** Five user-visible strings are intentionally not translated:
 
@@ -2342,7 +2357,7 @@ The issue-coverage ledger continues to map every entry to its separately approve
 | (d.5–6), (m.1) | Current dependency/image risk or compatibility holds; npm audits refreshed, old container scan/registry currency retained as historical. KL03–KL05/KL17–KL19 own fresh decisions. |
 | (f), (i.9), (m.2) | Linux app://duely launch/base/deb evidence already exists; old installer/never-launched/file:// blockers are superseded. Native save remains unimplemented and decision-gated. |
 | (h.5–6), (j.2/5), (k.2) | Prior duplication/healthcheck/cold-load/guard repairs retained. Live DateAdapter locale change remains separate in (i.12.1). |
-| (j.3 U5) | Feasible runtime title feature, not permanent architectural impossibility; static English retention/change remains KL25's choice. |
+| (j.3 U5) | Feasible runtime title feature, delivered by [KL25](#kl25-impl); no longer a retention case. |
 | (k.4) | Bounded historical Material rasterization evidence, not a layout defect or new full visual pass. |
 | (f) Windows prerequisite, (l), (m.2) optional formats | Conditional/deferred platform work; configuration does not establish support. No native exception approved. |
 
@@ -7746,13 +7761,86 @@ implemented; no legal-compliance claim is made. [KL41](#kl41) is proposed, not a
 
 <a id="kl25"></a>
 #### KL25 — Reconsider the supposedly permanent untranslated document title
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL02's relevant browser intent.
+- **Status:** DONE 2026-12-02 ([record](#kl25-impl)); verified, awaiting acceptance. **Owner:** coordinator. **Needs:** KL02's relevant browser intent, satisfied.
 - **Sources:** (j.3 U5); index.html and bootstrap/translation lifecycle.
 - **Decision gate:** Choose static English versus runtime translation and approve EN/DE wording; route-specific titles are separate optional scope.
 - **Scope:** If selected, use Angular Title or a supported equivalent on initial language/change, with static fallback and lifecycle cleanup. Otherwise retain as product choice, not architectural impossibility.
 - **Exit/evidence:** Browser/Electron title correct after cold load/language switch, or explicit revised retention rationale.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or title scope/copy choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit the chosen title feature/tests or revised rationale under the commit contract.
+
+<a id="kl25-impl"></a>
+#### KL25 — Runtime route titles with approved copy (2026-12-02)
+
+- **Status:** VERIFIED 2026-12-02; awaiting acceptance and commit. **Owner:** coordinator. **Needs:**
+  KL02's relevant browser intent, satisfied. **Authorization:** 2026-12-02 — "I accept KL24 - please
+  commit and continue with KL25." The same message accepted and committed [KL24](#kl24-impl).
+
+**The gate, answered 2026-12-02**
+
+| Question | Answer |
+|---|---|
+| Static English or runtime translation? | Runtime translation through Angular's `Title` service. |
+| Dash and brand? | En dash in both locales, brand first: `Duely – …`. |
+| Route-specific titles? | Included, not deferred. |
+| Route copy? | Reuse the on-screen page names where they match the approved wording; About and Legal get their own title nouns (`Über`, `Imprint`) and Settings and 404 need new strings. |
+
+- **Approved copy.** EN: `Duely – iCal generator`, `Duely – Settings`, `Duely – About`,
+  `Duely – Imprint`, `Duely – Not found`. DE: `Duely – iCal-Generator`, `Duely – Einstellungen`,
+  `Duely – Über`, `Duely – Impressum`, `Duely – Nicht gefunden`.
+
+**What changed**
+
+| File | Change |
+|---|---|
+| `client/app/shared/document-title.service.ts` | New root service: applies the deepest declared `titleKey` on `NavigationEnd`, re-applies on `onLangChange`, and only writes when the table resolved the key (the static fallback is never blanked or replaced by a raw key). |
+| `client/app/shared/document-title.service.spec.ts` | Five tests: root title, deepest key, fallback for a route without data, language change, and the no-raw-key/no-empty-title boundary. |
+| `client/app/app.routes.ts` | One `data: {titleKey}` per route; keys are identifiers, copy stays in the locale files. |
+| `client/app/app.component.ts` | Starts the service once, after `translate.use(...)`; the shell lives as long as the window. |
+| `client/index.html` | Static `<title>` becomes `Duely – iCal generator`, documented as the pre-bootstrap fallback only. |
+| `client/assets/i18n/en.json`, `de.json` | Five new `DOCUMENT TITLE*` keys each (151 → 156 keys, key sets still identical). |
+| `client/app/i18n-parity.spec.ts` | KL25 block pins every approved title and rejects an ASCII hyphen separator returning. |
+| `e2e/app.e2e.spec.ts` | Three cases: all five routes in EN, all five in DE, and a live language change without reload. |
+
+**Behaviour.** Cold load and every navigation set the route's title in the active language; a language
+change rewrites it without a reload. Because Electron's window adopts the page title, the desktop title
+bar follows the same value. Route data is untyped, so the service narrows it before use; `instant()` is
+`any` upstream, so its result is treated as unknown and checked with `typeof`.
+
+**Gates (Docker, `--network none`, run-5)**
+
+| Gate | Result |
+|---|---|
+| Focused specs (parity, title service, shell) | exit 0, 24/24 in 3 files |
+| App/spec types | 0/0 |
+| Lint | 0 errors / 2 unchanged `file-saver` warnings ([KL31](#kl31)) |
+| Full units ×3 hosts | 28 files / 418 passed / 0 failed |
+| Negative control | ASCII hyphen in the German Settings title → expected exit 1, 2 failed / 5 passed |
+| Production build | exit 0; 27.32 kB stylesheet, 813.91 kB initial total (+1.02 kB) |
+| Built fallback | `dist/server/static/browser/index.html` carries `<title>Duely – iCal generator</title>` |
+| Production Chromium | 40/40, retries 0 |
+| Route titles EN/DE | 2/2 cold loads, per-route JSON evidence plus Settings screenshots |
+| Sources/preservation | 130 sources hashed; 12,642 protected artifacts unchanged |
+
+**Attempts.** Run-1 failed lint: `titleKey` read from untyped route data (one error). The first repair
+typed that read, but run-2 reproduced the error on the other `any` in the method — `translate.instant()`
+— which the second repair casts to `unknown`. Run-3 passed every unit/type/lint/build gate but failed
+three browser cases: the new cases called `creator()`, which touches localStorage before any app origin
+exists. Run-4 seeded only the language through `addInitScript` and hit one strict-mode ambiguity
+(`Deutsch` also matched the country option `Deutschland`); run-5 fixes that with an exact match and is
+fully green.
+
+**Evidence.** `.git/duely-batch-20261202/kl25/run-5/` holds the preflight with all 130 source hashes,
+the gate JSON, every log, browser results, and `titles/titles-en.json`/`titles-de.json` plus the two
+Settings screenshots. Runs 1–4 retain their logs as the attempt history.
+
+**Boundaries.** No route path, guard, storage key, dependency or export byte changed. U1–U4 remain
+untranslated by [KL24](#kl24)'s decision. The title is text only: no per-route icons, no `<html lang>`
+change, no native window-title API. Three older records that quote the historical
+`Duely - iCal generator` measurement keep their dates. The static fallback's hyphen-to-en-dash edit is
+the only shipped English string this task changed.
+
+- **Commit:** After acceptance, commit the nine files and these records; no push before [KL32](#kl32).
 
 <a id="kl26"></a>
 #### KL26 — Update date-picker locale when language changes
@@ -8150,7 +8238,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (j.1) | [KL24](#kl24) confirmed the six values as they stand (2026-12-02, committed `e8485b5`). |
 | (j.2) | Locale guards retained; live-locale gap [KL26](#kl26). |
 | (j.3 U1–U4) | Conventional names/endonyms retained; [KL24](#kl24) kept all four unchanged on 2026-12-02; no automatic proper-name translation. |
-| (j.3 U5) | [KL25](#kl25) title feature or conscious static-title retention, not inherent impossibility. |
+| (j.3 U5) | Delivered by [KL25](#kl25-impl) on 2026-12-02: translated route titles, no permanent impossibility. |
 | (j.4) | [KL24](#kl24) accurate legal customization copy, no nonexistent app editor; [KL41](#kl41) proposed operator override. |
 | (j.5) | Cold-load/provenance history preserved by [KL01](#kl01)/[KL24](#kl24); KL24 changed only the hint wording. |
 | (k.1) | [KL36](#kl36) truthful matrix/800×600 interaction evidence; [KL02](#kl02) support scope. |
@@ -8165,7 +8253,10 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 
 - **First approved work:** [KL01](#kl01) facts/baseline; after its acceptance, separately approve [KL03](#kl03) for the complete 18-finding ledger, alternatives and downgrade-impact assessment, and [KL06](#kl06) positive coverage. [KL02](#kl02) support decisions can develop alongside those scopes in a named approved batch. [KL04](#kl04)/[KL05](#kl05) and the bounded [KL13](#kl13)/[KL14](#kl14) production-chain security scopes take priority according to measured exposure; approval of this amendment starts none of them.
 - **Early independent scopes:** [KL22](#kl22) lifecycle and [KL23](#kl23) metadata are delivered and
-  committed; [KL24](#kl24) copy is verified and awaiting acceptance; [KL29](#kl29) removal, [KL40](#kl40) server/licences, low-risk [KL34](#kl34) subscopes and the proposed [KL41](#kl41) override remain, each still needing its own dependencies, decisions and approval.
+  committed; [KL24](#kl24) copy is accepted and committed; [KL25](#kl25) titles are verified and
+  awaiting acceptance; [KL29](#kl29) removal, [KL40](#kl40) server/licences, low-risk [KL34](#kl34)
+  subscopes and the proposed [KL41](#kl41) override remain, each still needing its own dependencies,
+  decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
 - **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it.

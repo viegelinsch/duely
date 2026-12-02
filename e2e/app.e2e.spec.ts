@@ -583,3 +583,60 @@ test.describe('Duely Application', () => {
     }
   }
 });
+
+/**
+ * KL25: the document title is the brand plus the page name, in the active
+ * language and with the approved en dash. These literals are the approved copy,
+ * not a copy of the locale file: a wording change is a new decision, and that is
+ * exactly what this guard is meant to force.
+ */
+const documentTitles = {
+  en: {
+    '/': 'Duely – iCal generator',
+    '/settings': 'Duely – Settings',
+    '/about': 'Duely – About',
+    '/legal': 'Duely – Imprint',
+    '/404': 'Duely – Not found'
+  },
+  de: {
+    '/': 'Duely – iCal-Generator',
+    '/settings': 'Duely – Einstellungen',
+    '/about': 'Duely – Über',
+    '/legal': 'Duely – Impressum',
+    '/404': 'Duely – Nicht gefunden'
+  }
+} as const;
+
+/**
+ * Seeds only the language before the first navigation. `creator()` needs an app
+ * origin to touch localStorage; the title cases start on about:blank, so they
+ * use an init script instead and leave every other setting at its default.
+ */
+async function seedLanguage(page: Page, language: string): Promise<void> {
+  await page.addInitScript(lang => {
+    localStorage.setItem('settings', JSON.stringify({language: lang}));
+  }, language);
+}
+
+test.describe('KL25 document titles', () => {
+  for (const language of ['en', 'de'] as const) {
+    test(`document title follows the route in ${language}`, async ({ page }) => {
+      await seedLanguage(page, language);
+      for (const [path, expected] of Object.entries(documentTitles[language])) {
+        await page.goto(path);
+        await expect(page).toHaveTitle(expected);
+      }
+    });
+  }
+
+  test('document title follows a language change without a reload', async ({ page }) => {
+    await seedLanguage(page, 'en');
+    await page.goto('/settings');
+    await expect(page).toHaveTitle('Duely – Settings');
+    await page.locator('mat-select[formControlName="language"]').click();
+    await page.getByRole('option', { name: 'Deutsch', exact: true }).click();
+    await page.getByRole('button', { name: 'Save and exit' }).click();
+    await page.waitForURL(url => !url.pathname.startsWith('/settings'));
+    await expect(page).toHaveTitle('Duely – iCal-Generator');
+  });
+});
