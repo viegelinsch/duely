@@ -7,9 +7,12 @@
   native <select> is restyled via matNativeControl. The .label-{accent} colour
   classes are preserved (supplied globally by the palette).
 -->
-<div class="field-row" (click)="hideSettings=!hideSettings">
-  <label class="label-{{storage.getColor()}}">{{"OTHER" | translate}}</label>
-  <button mat-icon-button type="button" class="section-toggle" [attr.aria-label]="'TOGGLE ADVANCED SETTINGS' | translate">
+<div class="field-row">
+  <span class="field-label label-{{storage.getColor()}}">{{"OTHER" | translate}}</span>
+  <button mat-icon-button type="button" class="section-toggle"
+          [attr.aria-label]="'TOGGLE ADVANCED SETTINGS' | translate"
+          [attr.aria-expanded]="!hideSettings"
+          (click)="hideSettings=!hideSettings">
     <mat-icon class="label-{{storage.getColor()}}"
               [svgIcon]="hideSettings ? 'duely:chevron_right' : 'duely:expand_more'"
               aria-hidden="true"></mat-icon>

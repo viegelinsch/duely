@@ -14,10 +14,15 @@
   id="reminderAdd", and all formControlName + (change)/(dateChange) bindings are
   preserved; the [(ngModel)] mirrors are replaced by the component's explicit
   projection (KL12).
+  KL28: the header row is no longer clickable; the chevron button owns the
+  toggle, carries a translated name and reports its expanded state.
 -->
-<div class="sepa field-row" (click)="hideSettings=!hideSettings">
-  <label class="label-{{storage.getColor()}}">{{'RECURRENCE' | translate}}</label>
-  <button mat-icon-button type="button" class="section-toggle" data-identifier="expand-recurring">
+<div class="sepa field-row">
+  <span class="field-label label-{{storage.getColor()}}">{{'RECURRENCE' | translate}}</span>
+  <button mat-icon-button type="button" class="section-toggle" data-identifier="expand-recurring"
+          [attr.aria-label]="'TOGGLE RECURRENCE' | translate"
+          [attr.aria-expanded]="!hideSettings"
+          (click)="hideSettings=!hideSettings">
     <mat-icon class="label-{{storage.getColor()}}"
               [svgIcon]="hideSettings ? 'duely:chevron_right' : 'duely:expand_more'"
               aria-hidden="true"></mat-icon>
@@ -29,7 +34,7 @@
 
     <!-- REPEATS: frequency -->
     <div class="field-row">
-      <label>{{'REPEATS' | translate}}</label>
+      <span class="field-label">{{'REPEATS' | translate}}</span>
       <mat-form-field>
         <select matNativeControl formControlName="frequency"
                 data-identifier="recurrence-selectbox">
@@ -45,7 +50,7 @@
     @switch (recurringSettings.frequency) {
       @case ('DAILY') {
         <div class="field-cluster">
-          <label>{{'REPEATS EVERY' | translate}}</label>
+          <span class="field-label">{{'REPEATS EVERY' | translate}}</span>
           <mat-form-field class="num">
             <input matInput formControlName="interval"
                    type="number" min="1" oninput="validity.valid||(value='1');">
@@ -57,7 +62,7 @@
       @case ('WEEKLY') {
         <div class="stack" data-identifier="recurring-weekly">
           <div class="field-cluster">
-            <label>{{'REPEATS EVERY' | translate}}</label>
+            <span class="field-label">{{'REPEATS EVERY' | translate}}</span>
             <mat-form-field class="num">
               <input matInput formControlName="interval"
                      type="number" min="1" oninput="validity.valid||(value='1');">
@@ -79,14 +84,14 @@
       @case ('MONTHLY') {
         <div class="stack" data-identifier="recurring-monthly">
           <div class="field-cluster">
-            <label>{{'REPEATS EVERY' | translate}}</label>
+            <span class="field-label">{{'REPEATS EVERY' | translate}}</span>
             <mat-form-field class="num">
               <input matInput formControlName="interval"
                      type="number" min="1" oninput="validity.valid||(value='1');">
             </mat-form-field>
             <span class="text-div">{{'MONTH(S)' | translate}}</span>
           </div>
-          <label>{{'PATTERN' | translate}}</label>
+          <span class="field-label">{{'PATTERN' | translate}}</span>
           <p class="text-div">{{'PATTERNTEXT' | translate}}</p>
           <mat-radio-group class="pattern-grid" formControlName="repByMonthly">
             <mat-radio-button value="MONTH">{{month}}</mat-radio-button>
@@ -102,14 +107,14 @@
       @case ('YEARLY') {
         <div class="stack" data-identifier="recurring-yearly">
           <div class="field-cluster">
-            <label>{{'REPEATS EVERY' | translate}}</label>
+            <span class="field-label">{{'REPEATS EVERY' | translate}}</span>
             <mat-form-field class="num">
               <input matInput formControlName="interval"
                      type="number" min="1" oninput="validity.valid||(value='1');">
             </mat-form-field>
             <span class="text-div">{{'YEAR(S)' | translate}}</span>
           </div>
-          <label>{{'PATTERN' | translate}}</label>
+          <span class="field-label">{{'PATTERN' | translate}}</span>
           <p class="text-div">{{'PATTERNTEXT' | translate}}</p>
           <mat-radio-group class="pattern-grid" formControlName="repByYearly">
             <mat-radio-button value="DAYMONTHYEAR">{{dayMonthYear}}</mat-radio-button>
@@ -126,7 +131,7 @@
     @if (recurringSettings.frequency !== 'NEVER') {
       <!-- ENDS -->
       <div class="field-row">
-        <label>{{'ENDS' | translate}}</label>
+        <span class="field-label">{{'ENDS' | translate}}</span>
         <mat-radio-group class="stack" formControlName="ends">
           <mat-radio-button value="NEVER">{{'NEVER' | translate}}</mat-radio-button>
           <div class="field-cluster">
@@ -159,7 +164,7 @@
       <!-- EXCLUSIONS -->
       <div class="stack">
         <div class="field-row">
-          <label>{{'EXCLUSIONS' | translate}}</label>
+          <span class="field-label">{{'EXCLUSIONS' | translate}}</span>
           <button mat-icon-button (click)="addExclusion()" type="button" class="section-toggle"
                   [attr.aria-label]="'ADD EXCLUSION' | translate" id="reminderAdd" data-identifier="add-exclusion-button">
             <mat-icon class="label-{{storage.getColor()}}" svgIcon="duely:add" aria-hidden="true"></mat-icon>

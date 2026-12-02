@@ -35,7 +35,7 @@
 
   <!-- Start info (date & time) -->
   <div formGroupName="start" class="field-row">
-    <label>{{'FROM' | translate}}</label>
+    <span class="field-label">{{'FROM' | translate}}</span>
     @if (appointmentForm.controls.allDay.value) {
       <rac-ui5-date-picker formControlName="date" [dateOnly]="true"
                            [label]="('FROM' | translate) + ': ' + ('SELECT DATE' | translate)"
@@ -49,7 +49,7 @@
 
   <!-- End info (date & time) -->
   <div formGroupName="end" class="field-row">
-    <label>{{'TO' | translate}}</label>
+    <span class="field-label">{{'TO' | translate}}</span>
     @if (appointmentForm.controls.allDay.value) {
       <rac-ui5-date-picker formControlName="date" [dateOnly]="true"
                            [label]="('TO' | translate) + ': ' + ('SELECT DATE' | translate)"

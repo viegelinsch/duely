@@ -42,13 +42,16 @@ describe('DocumentTitleService', () => {
     let language: Subject<{ lang: string; translations: Record<string, string> }>;
     let table: Record<string, string>;
     let root: RouteNode;
+    let currentLanguage: string;
 
     beforeEach(() => {
         navigation = new Subject<NavigationEnd>();
         language = new Subject<{ lang: string; translations: Record<string, string> }>();
         table = { ...EN };
         root = routeNode({ titleKey: 'DOCUMENT TITLE' });
+        currentLanguage = 'en';
         document.title = STATIC_FALLBACK;
+        document.documentElement.lang = '';
 
         const router = {
             events: navigation.asObservable(),
@@ -58,9 +61,12 @@ describe('DocumentTitleService', () => {
                 }
             }
         };
+        // The real service exposes `getCurrentLang()`; mocking the same shape is
+        // what keeps this spec honest about the library it stands in for.
         const translate = {
             onLangChange: language.asObservable(),
-            instant: (key: string): string => table[key] ?? key
+            instant: (key: string): string => table[key] ?? key,
+            getCurrentLang: (): string => currentLanguage
         };
 
         TestBed.configureTestingModule({
@@ -102,9 +108,35 @@ describe('DocumentTitleService', () => {
         service.start();
 
         table = { ...DE };
+        currentLanguage = 'de';
         language.next({ lang: 'de', translations: { ...DE } });
 
         expect(title.getTitle()).toBe('Duely – Einstellungen');
+    });
+
+    it('KL28: writes the active language onto the root element on start', () => {
+        service.start();
+
+        expect(document.documentElement.lang).toBe('en');
+    });
+
+    it('KL28: moves the document language when the language changes', () => {
+        service.start();
+        expect(document.documentElement.lang).toBe('en');
+
+        currentLanguage = 'de';
+        language.next({ lang: 'de', translations: { ...DE } });
+
+        expect(document.documentElement.lang).toBe('de');
+    });
+
+    it('KL28: leaves the document language alone while no language is active', () => {
+        currentLanguage = '';
+        document.documentElement.lang = STATIC_FALLBACK;
+
+        service.start();
+
+        expect(document.documentElement.lang).toBe(STATIC_FALLBACK);
     });
 
     it('keeps the static fallback instead of writing a raw key or an empty title', () => {

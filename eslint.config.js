@@ -152,6 +152,12 @@ const ngTsRecommended = mergePresetRules(angularEslint.configs.tsRecommended);
 const ngTemplateRecommended = mergePresetRules(
   angularEslint.configs.templateRecommended,
 );
+// KL28: the accessibility tier (11 rules) is enabled on top of the syntax tier.
+// angular-eslint 22 ships it as `templateAccessibility`; nothing here is
+// overridden or downgraded, so a finding is either repaired or still visible.
+const ngTemplateAccessibility = mergePresetRules(
+  angularEslint.configs.templateAccessibility,
+);
 
 // Node globals available to an ESM script. `__dirname`, `require`, `module` and
 // `exports` are deliberately ABSENT from this list: they do not exist in ESM, so
@@ -336,6 +342,7 @@ module.exports = tseslint.config(
     },
     rules: {
       ...ngTemplateRecommended,
+      ...ngTemplateAccessibility,
     },
   },
 );

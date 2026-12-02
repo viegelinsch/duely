@@ -1,12 +1,17 @@
 <!--navigation bar-->
+<!-- KL28: both brand images are decorative here; the link carries the name, so a
+     screen reader announces one link instead of three. The names are translated,
+     so the specs address the links by data-identifier rather than by label. -->
 <mat-toolbar>
-  <a routerLink="/" class="brand" aria-label="Duely home">
-    <img class="brand-on-light" src="./assets/duely.svg" alt="Duely">
-    <img class="brand-on-dark" src="./assets/duely_only_white.svg" alt="Duely">
+  <a routerLink="/" class="brand" data-identifier="home-link"
+     [attr.aria-label]="'DUELY HOME' | translate">
+    <img class="brand-on-light" src="./assets/duely.svg" alt="">
+    <img class="brand-on-dark" src="./assets/duely_only_white.svg" alt="">
   </a>
   <span class="toolbar-spacer"></span>
-  <a routerLink="settings" mat-icon-button aria-label="Settings">
-    <mat-icon svgIcon="duely:settings"></mat-icon>
+  <a routerLink="settings" mat-icon-button data-identifier="settings-link"
+     [attr.aria-label]="'SETTINGS' | translate">
+    <mat-icon svgIcon="duely:settings" aria-hidden="true"></mat-icon>
   </a>
 </mat-toolbar>
 <!--/navigation bar-->

@@ -9,11 +9,14 @@
   data-identifier attributes are preserved; the [(ngModel)] mirrors are replaced
   by the component's explicit row projection (KL12). The .label-{accent}
   colour classes are kept (supplied globally by the palette).
+  KL28: both icon-only buttons carry a translated name; their icons are
+  decorative.
 -->
 <div class="field-row">
-  <label class="label-{{storage.getColor()}}">{{'REMINDERS' | translate}}</label>
+  <span class="field-label label-{{storage.getColor()}}">{{'REMINDERS' | translate}}</span>
   <button mat-icon-button type="button" class="row-action"
-          data-identifier="add-alarm-button" (click)="addAlarm()">
+          data-identifier="add-alarm-button" (click)="addAlarm()"
+          [attr.aria-label]="'ADD REMINDER' | translate">
     <mat-icon class="label-{{storage.getColor()}}" svgIcon="duely:add" aria-hidden="true"></mat-icon>
   </button>
 </div>
@@ -22,7 +25,7 @@
   <div formArrayName="alarms" class="stack">
     @for (alarm of alarms; track $index) {
       <div class="card alarm" [formGroupName]="$index">
-        <label class="alarm-title">{{ $index + 1 }}. {{'REMINDER' | translate}}</label>
+        <span class="alarm-title">{{ $index + 1 }}. {{'REMINDER' | translate}}</span>
 
         <!-- trigger: delay + unit + "earlier," -->
         <div class="field-cluster">
@@ -79,7 +82,8 @@
 
         <div class="actions">
           <button mat-icon-button type="button"
-                  data-identifier="remove-alarm-button" (click)="removeAlarm(alarm)">
+                  data-identifier="remove-alarm-button" (click)="removeAlarm(alarm)"
+                  [attr.aria-label]="'REMOVE REMINDER' | translate">
             <mat-icon svgIcon="duely:remove" aria-hidden="true"></mat-icon>
           </button>
         </div>

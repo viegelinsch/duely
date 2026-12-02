@@ -658,7 +658,7 @@ test.describe('KL26 language switch round trip', () => {
   });
 
   async function saveLanguage(page: Page, option: string, saveLabel: string): Promise<void> {
-    await page.locator('a[aria-label="Settings"]').click();
+    await page.locator('[data-identifier="settings-link"]').click();
     await expect(page).toHaveURL(/\/settings$/);
     await page.locator('mat-select[formControlName="language"]').click();
     await page.getByRole('option', { name: option, exact: true }).click();
@@ -699,5 +699,82 @@ test.describe('KL26 language switch round trip', () => {
     const returned = await downloadICS(page, info, 'locale-en-again');
     expect(wallClock(returned)).toEqual(wallClock(english));
     await expect(page.locator('rac-ui5-date-picker [role="alert"]')).toHaveCount(0);
+  });
+});
+
+/**
+ * KL28: template accessibility, checked where a user meets it.
+ *
+ * The names and the expanded states are read back from the accessibility tree
+ * Playwright itself computes (the same tree a screen reader consumes), and the
+ * toggles are operated with the keyboard alone. No screen reader was driven: the
+ * approved evidence is the automated tree plus keyboard operation.
+ */
+test.describe('KL28 accessible names and keyboard operation', () => {
+  test.beforeEach(async ({ page }) => {
+    // `creator()` touches localStorage, so the app origin must exist first.
+    await page.goto('/');
+    await page.evaluate(() => window.localStorage.clear());
+  });
+
+  test('the document language and the toolbar names follow the active language', async ({ page }) => {
+    await creator(page, 'en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('[data-identifier="home-link"]')).toHaveAccessibleName('Duely home');
+    await expect(page.locator('[data-identifier="settings-link"]')).toHaveAccessibleName('Settings');
+
+    await page.locator('[data-identifier="settings-link"]').click();
+    await expect(page).toHaveURL(/\/settings$/);
+    await page.locator('mat-select[formControlName="language"]').click();
+    await page.getByRole('option', { name: 'Deutsch', exact: true }).click();
+    await page.getByRole('button', { name: 'Save and exit' }).click();
+    await page.waitForURL(url => !url.pathname.startsWith('/settings'));
+
+    // The same single-page app, now claiming German to assistive technology.
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('[data-identifier="home-link"]')).toHaveAccessibleName('Duely Startseite');
+    await expect(page.locator('[data-identifier="settings-link"]')).toHaveAccessibleName('Einstellungen');
+  });
+
+  test('icon-only controls are named and the section toggles report their state', async ({ page }, info) => {
+    await creator(page, 'en');
+    await page.locator('#add-appointment-btn').click();
+    await expect(page.locator('rac-appointment-form')).toHaveCount(2);
+
+    // The chevron owns the toggle; the row behind it is no longer clickable, so
+    // Enter is the only way in and `aria-expanded` is the only way to know it.
+    const toggles = page.getByRole('button', { name: 'Toggle appointment' });
+    await expect(toggles).toHaveCount(2);
+    const first = toggles.first();
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await first.focus();
+    await page.keyboard.press('Enter');
+    await expect(first).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('rac-appointment-form')).toHaveCount(1);
+    await page.keyboard.press('Enter');
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('rac-appointment-form')).toHaveCount(2);
+
+    await expect(page.getByRole('button', { name: 'Remove appointment' })).toHaveCount(2);
+
+    const recurrence = page.getByRole('button', { name: 'Toggle recurrence' }).first();
+    await expect(recurrence).toHaveAttribute('aria-expanded', 'false');
+    await recurrence.focus();
+    await page.keyboard.press('Enter');
+    await expect(recurrence).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('select[formControlName="frequency"]').first()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Add reminder' }).first().click();
+    await expect(page.getByRole('button', { name: 'Remove reminder' }).first()).toBeVisible();
+
+    // One snapshot of the whole rendered tree: every control below is listed by
+    // the name a screen reader would announce, not by a selector.
+    const tree = await page.locator('body').ariaSnapshot();
+    await info.attach('kl28-aria-tree.yml', { body: tree, contentType: 'text/yaml' });
+    for (const name of ['Duely home', 'Settings', 'Toggle appointment', 'Remove appointment',
+      'Toggle recurrence', 'Add reminder', 'Remove reminder']) {
+      expect(tree).toContain(`"${name}"`);
+    }
+    expect(tree).not.toContain('button ""');
   });
 });

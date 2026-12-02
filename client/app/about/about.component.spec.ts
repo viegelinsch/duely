@@ -92,7 +92,9 @@ describe('AboutComponent rendered OnPush', () => {
     const harness = await RouterTestingHarness.create('/about');
     harness.fixture.autoDetectChanges();
     const mounted = harness.routeNativeElement;
-    const label = () => mounted?.querySelector('label')?.textContent;
+    // KL28: the captions are spans, not labels, so no control association is
+    // implied; `.field-label` is their test hook here.
+    const label = () => mounted?.querySelector('.field-label')?.textContent;
     expect(label()).toBe('LICENSE');
 
     zone.run(() => loader.resolve('en', en));
@@ -117,7 +119,9 @@ describe('AboutComponent rendered OnPush', () => {
     const harness = await RouterTestingHarness.create('/about');
     harness.fixture.autoDetectChanges();
     const mounted = harness.routeNativeElement;
-    const label = () => mounted?.querySelector('label')?.textContent;
+    // KL28: the captions are spans, not labels, so no control association is
+    // implied; `.field-label` is their test hook here.
+    const label = () => mounted?.querySelector('.field-label')?.textContent;
     expect(label()).toBe(en.LICENSE);
 
     await firstValueFrom(zone.run(() => translate.use('de')));

@@ -2,18 +2,27 @@
 
   @for (appointment of appointments; track $index; let index = $index) {
     <div class="card">
-      <div class="field-row" (click)="visible[index] = !visible[index]">
+      <!-- KL28: the row is no longer clickable. The chevron button owns the
+           toggle and reports its state, so keyboard and screen-reader users get
+           the same affordance as a mouse click. -->
+      <div class="field-row">
         <h2>{{"APPOINTMENT" | translate}} {{ index + 1 }}</h2>
         <div class="actions">
           @if (appointments.length > 1) {
             <button mat-stroked-button data-identifier="remove-appointment-btn"
+                    [attr.aria-label]="'REMOVE APPOINTMENT' | translate"
                     (click)="removeAppointment(appointment, index)">
-              <mat-icon class="label-{{storage.getColor()}}" svgIcon="duely:remove"></mat-icon>
+              <mat-icon class="label-{{storage.getColor()}}" svgIcon="duely:remove"
+                        aria-hidden="true"></mat-icon>
             </button>
           }
-          <button mat-icon-button data-identifier="hide-full-appointment-form">
+          <button mat-icon-button data-identifier="hide-full-appointment-form"
+                  [attr.aria-label]="'TOGGLE APPOINTMENT' | translate"
+                  [attr.aria-expanded]="visible[index]"
+                  (click)="visible[index] = !visible[index]">
             <mat-icon class="label-{{storage.getColor()}}"
-                      [svgIcon]="visible[index] ? 'duely:expand_more' : 'duely:chevron_right'"></mat-icon>
+                      [svgIcon]="visible[index] ? 'duely:expand_more' : 'duely:chevron_right'"
+                      aria-hidden="true"></mat-icon>
           </button>
         </div>
       </div>

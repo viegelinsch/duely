@@ -1,7 +1,7 @@
 /**
  * Duely layout vocabulary.
  *
- * These seven classes are the forward-looking replacement for Bootstrap's
+ * These eight classes are the forward-looking replacement for Bootstrap's
  * grid/container utilities. They are defined here in Phase 1 and adopted screen
  * by screen in later phases; nothing binds to them yet, so they are inert until
  * then. The vocabulary deliberately avoids Bootstrap's 12-column mental model in
@@ -44,6 +44,14 @@ $bp-xs: 599.98px;
     flex-direction: column;
     align-items: stretch;
   }
+}
+
+// KL28: `.field-label` marks the caption of a row or cluster. The captions used
+// to be bare <label> elements, which point at no control and are an
+// accessibility finding; as spans they keep their place, and this rule keeps
+// the no-shrink behaviour the appointment form used to give its own labels.
+.field-row > .field-label {
+  flex: 0 0 auto;
 }
 
 // Country/state/region trio. Flex-wrap + gap removes the dynamic

@@ -193,3 +193,39 @@ describe('KL25 document titles', () => {
         }
     });
 });
+
+/**
+ * The accessible names approved under KL28 on 2026-12-02.
+ *
+ * Seven icon-only controls were announced by their glyph alone, and two more
+ * carried a hard-coded English name. The approved fix translates every name
+ * instead of leaving English in place, so the values are pinned here: a name
+ * that silently falls back to English is the regression this block catches.
+ */
+describe('KL28 accessible names', () => {
+    const enNames = asLocaleData('en', enData);
+    const deNames = asLocaleData('de', deData);
+
+    const approvedNames: Record<string, {en: string; de: string}> = {
+        'DUELY HOME': {en: 'Duely home', de: 'Duely Startseite'},
+        'SETTINGS': {en: 'Settings', de: 'Einstellungen'},
+        'TOGGLE APPOINTMENT': {en: 'Toggle appointment', de: 'Termin umschalten'},
+        'REMOVE APPOINTMENT': {en: 'Remove appointment', de: 'Termin entfernen'},
+        'TOGGLE RECURRENCE': {en: 'Toggle recurrence', de: 'Wiederholung umschalten'},
+        'ADD REMINDER': {en: 'Add reminder', de: 'Erinnerung hinzufügen'},
+        'REMOVE REMINDER': {en: 'Remove reminder', de: 'Erinnerung entfernen'}
+    };
+
+    it('pins the approved name for every icon-only control in both locales', () => {
+        for (const [key, expected] of Object.entries(approvedNames)) {
+            expect(enNames[key], `en.json ${key}`).toBe(expected.en);
+            expect(deNames[key], `de.json ${key}`).toBe(expected.de);
+        }
+    });
+
+    it('translates every name instead of repeating the English text', () => {
+        for (const key of Object.keys(approvedNames)) {
+            expect(deNames[key], `de.json ${key} is translated`).not.toBe(enNames[key]);
+        }
+    });
+});

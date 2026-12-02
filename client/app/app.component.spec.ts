@@ -145,7 +145,7 @@ describe('AppComponent rendered shell', () => {
         // on dark. CSS picks between them; both must be present in the shell.
         expect(element('mat-toolbar .brand img.brand-on-light').getAttribute('src')).toBe('./assets/duely.svg');
         expect(element('mat-toolbar .brand img.brand-on-dark').getAttribute('src')).toBe('./assets/duely_only_white.svg');
-        const settingsIcon = element('mat-toolbar [aria-label="Settings"] mat-icon');
+        const settingsIcon = element('mat-toolbar [data-identifier="settings-link"] mat-icon');
         expect(settingsIcon.getAttribute('svgIcon')).toBe('duely:settings');
         expect(settingsIcon.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 24 24');
         expect(settingsIcon.querySelector('svg path')?.getAttribute('d')).toBe(DUELY_ICONS.settings);
@@ -180,6 +180,9 @@ describe('AppComponent rendered shell', () => {
     function expectLabels(translations: Record<string, string>): void {
         expect(element('.additional-links a:first-child').textContent?.trim()).toBe(translations['LEGAL NOTICE']);
         expect(element('.additional-links a:last-child').textContent?.trim()).toBe(translations.ABOUT);
+        // KL28: the icon-only toolbar links are named in the active language.
+        expect(element('mat-toolbar [data-identifier="home-link"]').getAttribute('aria-label')).toBe(translations['DUELY HOME']);
+        expect(element('mat-toolbar [data-identifier="settings-link"]').getAttribute('aria-label')).toBe(translations.SETTINGS);
     }
 
     function expectTheme(color: string, theme: string): void {
@@ -245,15 +248,15 @@ describe('AppComponent rendered shell', () => {
         const shell = fixture.componentInstance;
         await click('.additional-links a:last-child');
         expect(TestBed.inject(Router).url).toBe('/about');
-        expect(element('main rac-about label').textContent?.trim()).toBe(en.LICENSE);
+        expect(element('main rac-about .field-label').textContent?.trim()).toBe(en.LICENSE);
         await click('.additional-links a:first-child');
         expect(TestBed.inject(Router).url).toBe('/legal');
         expect(element('main rac-impress h1').textContent).toBe(en['LEGAL NOTICE']);
-        await click('mat-toolbar [aria-label="Settings"]');
+        await click('mat-toolbar [data-identifier="settings-link"]');
         expect(TestBed.inject(Router).url).toBe('/settings');
         expectSettings();
         await navigate('/about');
-        expect(element('main rac-about label').textContent?.trim()).toBe(en.LICENSE);
+        expect(element('main rac-about .field-label').textContent?.trim()).toBe(en.LICENSE);
         await navigate('/legal');
         expect(element('main rac-impress h1').textContent).toBe(en['LEGAL NOTICE']);
         await navigate('/settings');
@@ -350,7 +353,7 @@ describe('AppComponent rendered shell', () => {
         const saved = localStorage.getItem('settings');
         expect(JSON.parse(saved ?? 'null')).toMatchObject({ language: 'de', color: 'blue', themeMode: 'dark' });
         expect(selectStorageService().settings).toEqual(TestBed.inject(StorageService).settings);
-        await click('mat-toolbar [aria-label="Settings"]');
+        await click('mat-toolbar [data-identifier="settings-link"]');
         expect(TestBed.inject(Router).url).toBe('/settings');
         const reopened = expectSettings();
         expect(reopened).not.toBe(settings);
