@@ -47,12 +47,14 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL21 + KL22 verified and accepted 2026-12-01; committed with KL20 as 76be4a6
              401 units on three hosts; 39 lifecycle regressions; 6 byte-identical build variants
              real SIGINT/SIGTERM watch + 37 production browser cases; no successor authorized
+         --- KL23 metadata accepted 2026-12-02 and committed as 4158ed2: neutral defaults kept,
+             Name/Product ID required and trimmed, blank stored values resolve to Duely's identity
+             at export, blank URL omitted; 408 units on three hosts, 37 production browser cases;
+             stored legacy values deliberately not migrated
               |
               v
-NOW ------ KL23 calendar metadata verified 2026-12-02; awaiting acceptance
-         --- neutral defaults kept; Name/Product ID required and trimmed; blank stored values
-             resolve to Duely's identity at export and a blank URL is omitted; 408 units on
-             three hosts; 37 production browser cases; stored legacy values not migrated
+NOW ------ nothing in flight: KL23 is accepted and committed; no further task is approved
+         --- push hold: no push before KL32 finishes, so KL24-KL32 ship as one push (2026-12-02)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
@@ -97,9 +99,9 @@ and acceptance record is committed as `76be4a6`; this final position-map/hash re
 [KL23](#kl23-impl) is the newest metadata record: the neutral defaults stay, Settings requires a
 visible Name and Product ID, and the export boundary resolves blank stored values to Duely's own
 identity, so `ical-generator`'s `sebbo.net` PRODID cannot reach a file. The URL is optional and a blank
-one omits the property; stored legacy values are deliberately not migrated. It is verified,
-uncommitted and awaiting acceptance. The AHEAD marker matches its 16 PROPOSED IDs; no foundation,
-holiday or export task remains proposed.
+one omits the property; stored legacy values are deliberately not migrated. It is accepted and
+committed as `4158ed2` (10 files, no push). The AHEAD marker matches its 16 PROPOSED IDs; no
+foundation, holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -115,8 +117,10 @@ its original six-diagnostic inventory is retained as history. The separately app
 [The UI5 picker migration](#ui5-picker-impl) is verified, reviewed, accepted and committed as `137d86f`.
 [KL20](#kl20-impl), [KL21](#kl21-impl) and [KL22](#kl22-impl) are ACCEPTED and committed together as
 `76be4a6`; implementation and all scoped Docker gates are complete. The user explicitly authorized
-pushing their combined current state. [KL23](#kl23-impl) was then authorized separately and is VERIFIED
-2026-12-02, awaiting acceptance; its result is uncommitted and no successor task is authorized.
+pushing their combined current state. [KL23](#kl23-impl) was then authorized separately, accepted on
+2026-12-02 and committed as `4158ed2`. Every push is deferred until [KL32](#kl32) finishes, so the
+whole product batch ships in one push; each task keeps its own acceptance and commit, and no
+successor task is otherwise authorized.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -436,7 +440,7 @@ a test spy" reason is gone. No cast and no modifier-only edit was used.
 
 ### (b.1) Hardcoded calendar defaults + the sebbo.net PRODID leak
 
-Remediation: [KL23](#kl23), decided and implemented 2026-12-02; awaiting acceptance.
+Remediation: [KL23](#kl23), decided, implemented and accepted 2026-12-02; committed as `4158ed2`.
 
 **KL23 outcome:** the neutral defaults stay (`Duely`, `//Duely//EN`, `https://duely.example.org`),
 Settings now requires a visible Name and Product ID, and the export boundary resolves a blank or
@@ -7558,10 +7562,12 @@ opened and remains 17 after their acceptance.
 <a id="kl23"></a>
 #### KL23 — Calendar metadata defaults and blank-PRODID behavior (2026-12-02)
 
-- **Status:** VERIFIED 2026-12-02; awaiting acceptance. **Owner:** coordinator. **Needs:** KL06,
+- **Status:** ACCEPTED 2026-12-02 and committed as `4158ed2`. **Owner:** coordinator. **Needs:** KL06,
   satisfied. **Authorization:** 2026-12-02 — "Please continue working on Tasks ... I approve that you
   start working on the next logical Task"; KL23 was selected as that task because its prerequisite was
-  met and KL24 depends on it.
+  met and KL24 depends on it. **Acceptance:** 2026-12-02 — "I accept the KL23 calendar metadata
+  result, please commit." The commit is authorized; the same message opens [KL24](#kl24). No push is
+  authorized before [KL32](#kl32) finishes.
 
 **The gate, answered 2026-12-02**
 
@@ -7620,8 +7626,12 @@ gate JSON, every log and the browser result tree. These are local Git-excluded a
 stored values; no deployment/hoster configuration; no claim that the default URL resolves. KL24's copy
 and legal-instruction decisions remain separate.
 
-- **Commit:** After acceptance, commit the approved metadata changes and guards under the commit
-  contract; no Git request has been made.
+- **Commit:** committed 2026-12-02 as `4158ed2` — ten files (eight code/test, this register and the
+  Testing Guide); the following docs checkpoint records the acceptance and hash. No push request was
+  made.
+- **Push hold (2026-12-02):** "I would like to push only after KL32 is finished, so all 'product'
+  tasks are in one push." No push happens before [KL32](#kl32) is accepted; commits for each product
+  task continue locally and are pushed together once that task lands.
 
 <a id="kl24"></a>
 #### KL24 — Confirm Settings copy and correct legal customization instructions
@@ -7981,7 +7991,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (a.5–8) | Repaired boundaries retained in [KL01](#kl01) and affected date/form/export acceptance; no duplicate repair tasks. |
 | (a.9) | [KL12](#kl12) explicit synchronization; optional reactivity choices [KL35](#kl35). |
 | (a.10) | [KL07](#kl07)/[KL15](#kl15) public-behavior testing and method privacy. |
-| (b.1) | [KL23](#kl23) keeps the neutral defaults and closes the blank-PRODID leak; stored legacy values stay by explicit decision (2026-12-02, awaiting acceptance). |
+| (b.1) | [KL23](#kl23) keeps the neutral defaults and closes the blank-PRODID leak; stored legacy values stay by explicit decision (2026-12-02, committed `4158ed2`). |
 | (b.2) | [KL21](#kl21) meaningful harness coverage; never a production defect. |
 | (b.3) | [KL13](#kl13)–[KL16](#kl16) holiday footprint; [KL31](#kl31) FileSaver; KL01 historical specifier clarification. |
 | (b.4) | [KL33](#kl33) desktop design before [KL34](#kl34) deletion/retention. |
@@ -8037,7 +8047,8 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 ### Dependency schedule
 
 - **First approved work:** [KL01](#kl01) facts/baseline; after its acceptance, separately approve [KL03](#kl03) for the complete 18-finding ledger, alternatives and downgrade-impact assessment, and [KL06](#kl06) positive coverage. [KL02](#kl02) support decisions can develop alongside those scopes in a named approved batch. [KL04](#kl04)/[KL05](#kl05) and the bounded [KL13](#kl13)/[KL14](#kl14) production-chain security scopes take priority according to measured exposure; approval of this amendment starts none of them.
-- **Early independent scopes:** [KL22](#kl22) lifecycle and [KL23](#kl23) metadata are delivered; [KL24](#kl24) copy, [KL29](#kl29) removal, [KL40](#kl40) server/licences and low-risk [KL34](#kl34) subscopes remain, each still needing its own dependencies, decisions and approval.
+- **Early independent scopes:** [KL22](#kl22) lifecycle and [KL23](#kl23) metadata are delivered and
+  committed; [KL24](#kl24) copy, [KL29](#kl29) removal, [KL40](#kl40) server/licences and low-risk [KL34](#kl34) subscopes remain, each still needing its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
 - **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it.

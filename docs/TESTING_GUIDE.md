@@ -9,10 +9,10 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL23](#kl23-verification), verified 2026-12-02 and awaiting acceptance;
-uncommitted (Git step not requested): 408/408 units on three hosts, 96/96 focused, 37/37 production
-E2E, one 2F/82P negative control, 0 errors/2 lint warnings; this does not remeasure earlier audit,
-packaging or platform claims.
+**Latest scoped verification:** [KL23](#kl23-verification), accepted 2026-12-02 and committed as
+`4158ed2`; 408/408 units on three hosts, 96/96 focused, 37/37 production E2E, one 2F/82P negative
+control, 0 errors/2 lint warnings; this does not remeasure earlier audit, packaging or platform claims.
+Pushes are deferred until KL32 finishes, so the product batch ships as one push.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1350,7 +1350,7 @@ remains historical. Existing preview/artifacts are preserved. KL21 and KL22 are 
 with KL20 as `76be4a6`; the user's request also authorizes the push, with no successor task.
 
 <a id="kl23-verification"></a>
-### KL23 calendar metadata — verified 2026-12-02, awaiting acceptance
+### KL23 calendar metadata — verified and accepted 2026-12-02
 
 [KL23's delivery record](2026_KNOWN_LIMITATIONS.md#kl23-impl) records the four approved decisions:
 neutral defaults, required Name/Product ID with a matching export guard, no migration of stored
@@ -1386,8 +1386,8 @@ Local evidence under `.git/duely-batch-20261201/kl23/` includes `Dockerfile.impl
 `implementation-gates.cjs`, `playwright.config.cjs`, the run-1 logs and the final `run-2/` preflight,
 gate JSON, every log and browser results. No dependency, route, storage key or export format moved;
 no stored value is migrated; no deployment/hoster configuration is introduced and no claim is made
-that the default `example.org` URL resolves. KL23 is verified and uncommitted: no staging, commit or
-push is authorized, and no successor task starts without its own approval.
+that the default `example.org` URL resolves. KL23 is accepted and committed as `4158ed2`; no push is
+made before KL32 finishes, and no successor task starts without its own approval.
 
 ---
 
