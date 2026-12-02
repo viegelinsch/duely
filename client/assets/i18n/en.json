@@ -8,7 +8,7 @@
   "SAVE AND EXIT": "Save and exit",
   "LEGAL NOTICE": "Legal notice",
   "LEGAL DEFAULT MESSAGE": "This is the default legal notice message.",
-  "LEGAL EDIT HINT": "To add your own, please edit the 'content' variable in static/main.bundle.js!",
+  "LEGAL EDIT HINT": "To publish your own legal notice, change the LEGAL DEFAULT MESSAGE text in client/assets/i18n/en.json and client/assets/i18n/de.json, then rebuild the app.",
   "ABOUT": "About",
   "LOCATION": "Location",
   "TITLE": "Title",

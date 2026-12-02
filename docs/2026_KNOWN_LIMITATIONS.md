@@ -53,13 +53,17 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              stored legacy values deliberately not migrated
               |
               v
-NOW ------ nothing in flight: KL23 is accepted and committed; no further task is approved
+NOW ------ KL24 approved copy verified 2026-12-02; awaiting acceptance
+         --- six Settings labels confirmed as they stand; the legal hint names the shipped locale
+             files and the key to edit instead of the retired static/main.bundle.js; 411 units on
+             three hosts; 37 production browser cases plus 2 legal-copy cold loads
          --- push hold: no push before KL32 finishes, so KL24-KL32 ship as one push (2026-12-02)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
 (16 tasks) currency    no remaining proposed currency task
-           product     KL24 | KL25 | KL26 | KL28 | KL29 | KL30 | KL31 | KL32
+           product     KL25 | KL26 | KL28 | KL29 | KL30 | KL31 | KL32
+           hoster      KL41 legal-notice override without a rebuild (proposed by KL24)
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
@@ -100,8 +104,12 @@ and acceptance record is committed as `76be4a6`; this final position-map/hash re
 visible Name and Product ID, and the export boundary resolves blank stored values to Duely's own
 identity, so `ical-generator`'s `sebbo.net` PRODID cannot reach a file. The URL is optional and a blank
 one omits the property; stored legacy values are deliberately not migrated. It is accepted and
-committed as `4158ed2` (10 files, no push). The AHEAD marker matches its 16 PROPOSED IDs; no
-foundation, holiday or export task remains proposed.
+committed as `4158ed2` (10 files, no push). [KL24](#kl24-impl) is the newest copy record: the six
+Settings labels are confirmed exactly as they stand, and the legal hint names the two shipped locale
+files and the `LEGAL DEFAULT MESSAGE` key instead of the retired `static/main.bundle.js`. A
+hoster-facing override that needs no rebuild is proposed as [KL41](#kl41) and not started. KL24 left
+the AHEAD list and KL41 joined it, so the marker still matches **16** PROPOSED IDs; no foundation or
+holiday task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -118,7 +126,8 @@ its original six-diagnostic inventory is retained as history. The separately app
 [KL20](#kl20-impl), [KL21](#kl21-impl) and [KL22](#kl22-impl) are ACCEPTED and committed together as
 `76be4a6`; implementation and all scoped Docker gates are complete. The user explicitly authorized
 pushing their combined current state. [KL23](#kl23-impl) was then authorized separately, accepted on
-2026-12-02 and committed as `4158ed2`. Every push is deferred until [KL32](#kl32) finishes, so the
+2026-12-02 and committed as `4158ed2`. [KL24](#kl24-impl) followed the same day, verified and awaiting
+acceptance with three uncommitted files. Every push is deferred until [KL32](#kl32) finishes, so the
 whole product batch ships in one push; each task keeps its own acceptance and commit, and no
 successor task is otherwise authorized.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
@@ -1644,7 +1653,7 @@ Carried forward from `docs/2026_MIGRATION_BACKLOG.md` §3, which was itself the 
 of the deleted `docs/TODO-untranslated-strings.md`. Losing an OPEN item here would be the worst
 outcome of the consolidation, so all are preserved.
 
-### (j.1) Three Settings labels with conflicting confirmation records (§3(b), OPEN)
+### (j.1) Three Settings labels with conflicting confirmation records — RESOLVED 2026-12-02 (§3(b))
 
 Remediation: [KL24](#kl24) obtains explicit six-value/capitalization approval and preserves provenance.
 
@@ -1657,6 +1666,12 @@ Remediation: [KL24](#kl24) obtains explicit six-value/capitalization approval an
   | `CALENDAR PRODUCT ID` | Product ID | Produkt-ID |
   | `CALENDAR URL` | Calendar URL | Kalender-URL |
 
+  **KL24 resolution (2026-12-02):** the user approved these six values exactly as they stand —
+  sentence case in both locales, no rename. The conflict between the two historical claims is settled
+  in favour of the shipped values rather than either claim, and `client/app/i18n-parity.spec.ts` now
+  pins all six, so a future reword is a deliberate two-locale change that fails a test instead of
+  silent drift.
+
   The retired execution plan's step 1.11 and assumption 9 explicitly called this wording
   **confirmed**, contradicting the carried-forward backlog's "never confirmed" claim. Step 1.11
   also prescribed lowercase EN initials (`calendar name`, `product ID`, `calendar URL`), unlike
@@ -1664,10 +1679,10 @@ Remediation: [KL24](#kl24) obtains explicit six-value/capitalization approval an
   confirmation or permission to change capitalization.
 - **WHY ACCEPTED.** The documentation conflicts; matching source values or agent-authored plan prose
   alone cannot establish the user's intended wording. No locale values were changed by this review.
-- **RISK.** Labels or capitalization may not match the intended terminology; either blanket
-  "confirmed" or "never confirmed" wording would hide the conflicting provenance.
-- **WHAT WOULD CHANGE THE DECISION.** The user confirms the six current values as-is or supplies
-  replacements, including capitalization (edit both locales together to preserve key parity).
+- **RISK.** A later rename now breaks the approved-copy guard, so it costs a deliberate edit in both
+  locales; the provenance conflict below is preserved rather than erased.
+- **WHAT WOULD CHANGE THE DECISION.** Satisfied 2026-12-02: the user confirmed the six current values
+  as-is. A future replacement still means editing both locales together to preserve key parity.
 
 ### (j.2) Upgrade-sensitive locale verification — VERIFIED by P1W/D2 (2026-11-10)
 
@@ -1692,6 +1707,10 @@ table and "permanent" rationale below are preserved as superseded historical con
 Remediation: U1–U4 conventional retention/copy decisions [KL24](#kl24); U5 runtime-title choice
 [KL25](#kl25). The "permanent" wording below is preserved history, not a new feasibility conclusion.
 
+**KL24 resolution (2026-12-02):** U1–U4 are retained exactly as they are — `Open Source` stays an
+untranslated loan term beside the MPL 2.0 licence name, the developer names keep their spelling, and
+`Deutsch`/`English` remain endonyms. No locale key was added. U5 is still [KL25](#kl25)'s choice.
+
 - **WHAT.** Five user-visible strings are intentionally not translated:
 
   | # | String | Location | Reason |
@@ -1708,7 +1727,7 @@ Remediation: U1–U4 conventional retention/copy decisions [KL24](#kl24); U5 run
 - **WHAT WOULD CHANGE THE DECISION.** For U5, a runtime `title` service driven by `translate.onLangChange`
   (a feature, not a migration item). U1–U4 need no change.
 
-### (j.4) The stale `LEGAL EDIT HINT` path (§3(e) observation)
+### (j.4) The stale `LEGAL EDIT HINT` path — CORRECTED 2026-12-02 (§3(e))
 
 Remediation: [KL24](#kl24) accurate bilingual instructions; no current in-app legal editor exists.
 
@@ -1716,12 +1735,18 @@ Remediation: [KL24](#kl24) accurate bilingual instructions; no current in-app le
   **`static/main.bundle.js`**" in **both** locales (`en.json:11`, `de.json:11`). That path is a
   Webpack-era artefact: `find dist -name "*main.bundle*"` returns nothing, and Phase 6 retired the
   Webpack pipeline for `scripts/build.mjs` + esbuild with hashed asset names.
+- **KL24 resolution (2026-12-02).** Both locales now name the shipped files and the key —
+  `client/assets/i18n/en.json`, `client/assets/i18n/de.json`, `LEGAL DEFAULT MESSAGE` — and end with the
+  rebuild step. The `KL24 approved copy` block in `client/app/i18n-parity.spec.ts` rejects
+  `main.bundle`/`static/` returning, and a production-browser check loads `/legal` in EN and DE. An
+  override that needs no rebuild is [KL41](#kl41), proposed and not started.
 - **WHY ACCEPTED.** Correcting it is a content change to two locale values; the migration was
   documentation- and code-scoped, not copy-editing. Phase 10.3's `/legal` rebuild was the natural
   moment but did not touch the wording.
-- **RISK.** The hint sends users to a file that no longer exists.
-- **WHAT WOULD CHANGE THE DECISION.** A copy edit of the two `LEGAL EDIT HINT` values to reference
-  the current build output (or, better, to describe editing the legal notice through the app).
+- **RISK (historical).** The old hint sent users to a file that no longer exists. The replacement is
+  accurate but still developer-facing: a reader who cannot rebuild the app cannot change the notice.
+- **WHAT WOULD CHANGE THE DECISION.** Satisfied 2026-12-02 by the approved source-key copy; the
+  remaining gap — an operator route without a rebuild — is [KL41](#kl41).
 
 ### (j.5) Legal-key provenance — preserved answer (§3(e), former plan Correction 11)
 
@@ -1733,6 +1758,9 @@ strings, so the raw-key rendering was **not** a new translation gap. It resulted
 `.instant()`-in-the-constructor decision and was **fixed by Phase 10.3** (rebuilt on
 `translate.onLangChange`). The stale hint wording remains separately open in (j.4); this provenance
 answer survives retirement of both the inventory and execution plan.
+
+**KL24 (2026-12-02)** changed only the `LEGAL EDIT HINT` wording. The two keys, the `.instant()`
+assembly and the `onLangChange` rebuild are untouched, so the cold-load provenance above still holds.
 
 ---
 
@@ -7635,13 +7663,83 @@ and legal-instruction decisions remain separate.
 
 <a id="kl24"></a>
 #### KL24 — Confirm Settings copy and correct legal customization instructions
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL23 decided on 2026-12-02 without a new configuration route, so no dependency remains; KL23 did not change Settings copy.
+- **Status:** DONE 2026-12-02 ([record](#kl24-impl)). **Owner:** coordinator. **Needs:** KL23 decided on 2026-12-02 without a new configuration route, so no dependency remained; KL23 did not change Settings copy.
 - **Sources:** (j.1/j.4/j.5), (j.3 U1–U4); both locale JSON files and legal source.
 - **Decision gate:** Approve six Settings values/capitalization and EN/DE legal-hint replacements. Ask whether source customization suffices or a separately scoped hoster feature is wanted; no in-app legal editor exists today.
 - **Scope:** Replace nonexistent generated-bundle/editor instructions with approved actionable copy. Preserve names/endonyms/licence names; reconsider Open Source terminology if requested. Keep conflicting historical approval provenance rather than inventing past consent.
 - **Exit/evidence:** Approved parity-preserving copy works on cold load/language switch and points to a real customization workflow.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or exact bilingual wording choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit locale copy, content guards and related documentation under the commit contract.
+
+<a id="kl24-impl"></a>
+#### KL24 — Approved Settings copy and a legal hint that names a real file (2026-12-02)
+
+- **Status:** VERIFIED 2026-12-02; awaiting acceptance. **Owner:** coordinator. **Needs:** KL23 and
+  this task's own copy gate, both satisfied. **Authorization:** 2026-12-02 — "I accept the KL23
+  calendar metadata result, please commit. Continue with KL24."
+
+**The gate, answered 2026-12-02**
+
+| Question | Answer |
+| --- | --- |
+| Six Settings labels | **Keep them as they stand** — EN `Calendar name`, `Product ID`, `Calendar URL`; DE `Kalendername`, `Produkt-ID`, `Kalender-URL` |
+| Legal hint | **Source key plus rebuild step** — name the shipped locale files and the `LEGAL DEFAULT MESSAGE` key |
+| Hoster route | **Also propose an override** — the copy ships now; [KL41](#kl41) carries the feature as PROPOSED and unstarted |
+| About terms | **Keep U1–U4** — `Open Source` stays an untranslated loan term; licence name, developer names and endonyms unchanged |
+
+**What changed (3 files)**
+
+| File | Change |
+| --- | --- |
+| `client/assets/i18n/en.json` | `LEGAL EDIT HINT` now names `client/assets/i18n/en.json`, `client/assets/i18n/de.json` and the `LEGAL DEFAULT MESSAGE` key, then the rebuild step |
+| `client/assets/i18n/de.json` | the same instruction in German; no key added or removed, so key parity is unchanged |
+| `client/app/i18n-parity.spec.ts` | new `KL24 approved copy` block: pins the six approved label values, requires both locale paths and the key in each hint, rejects `main.bundle`/`static/`, and requires the German hint not to equal the English one |
+
+**Behaviour now**
+
+- `/legal` renders the notice heading, the placeholder notice and, in English, "To publish your own
+  legal notice, change the LEGAL DEFAULT MESSAGE text in client/assets/i18n/en.json and
+  client/assets/i18n/de.json, then rebuild the app." The German page renders `Impressum`, the German
+  placeholder and the German sentence; both screenshots are in the evidence.
+- The old instruction (`static/main.bundle.js`) is gone from both locales; nothing points at a Webpack
+  artefact the esbuild pipeline never emits.
+- The six Settings labels are unchanged on screen. Pinning them settles the conflicting provenance by
+  explicit approval instead of another documentation claim.
+- No runtime editor exists. That gap is now [KL41](#kl41), proposed and not started. The legal body is
+  still injected with `innerHTML`, so any future runtime source has to answer injection safety first.
+
+**Gates (`run-3/`, image `duely-kl24:implementation`, network `none`)**
+
+| Gate | Actual result |
+| --- | --- |
+| Focused copy specs (parity + legal) | exit **0**, **11/11** |
+| App / spec type-checks | exits **0 / 0** |
+| Lint | exit **0**; **0 errors / 2 unchanged `file-saver` warnings** |
+| Full units UTC / Europe/Berlin / America/New_York | **27 files / 411 passed / 0 failed** in each |
+| Negative control: retired path restored in the EN hint | expected exit **1**, **1 failed / 4 passed** — the approved-copy guard |
+| Production server build | exit **0**; stylesheet **27.32 kB**, initial total **812.89 kB** (unchanged: copy only) |
+| Production Chromium suite | exit **0**, **37/37**, retries **0** |
+| Real-browser legal copy, EN and DE cold loads | exit **0**, **2/2**; `legal-en.png`, `legal-de.png` |
+| Source parity / preservation | **128** `client`+`e2e` files match the image; **12,406** protected artifacts unchanged |
+
+Two iterations are retained rather than hidden. Run 1 failed the focused gate because the English
+hint said "…en.json and de.json", which resolves to only one full path for a reader and left the guard
+with nothing to match; the copy now spells both paths out. Run 2 passed every unit, type, lint and
+build gate but its browser check assumed a seeded `settings` blob, which the app only writes when
+Settings is saved; run 3 seeds a language-only blob through `addInitScript`, which `loadSettings()`
+completes from the shipped defaults.
+
+**Evidence:** `.git/duely-batch-20261202/kl24/` retains `Dockerfile.implementation`,
+`implementation-gates.cjs`, both Playwright configs and the browser spec, the run-1/run-2 logs that led
+to the corrections, and the final `run-3/` preflight, gates JSON, every log, both browser result trees
+and the EN/DE screenshots. These are local Git-excluded artifacts, not portable.
+
+**Scope boundaries:** copy and guards only. No locale key was added, removed or renamed; no route,
+storage key, dependency or export format changed; no Settings label was reworded; no hoster feature is
+implemented; no legal-compliance claim is made. [KL41](#kl41) is proposed, not approved.
+
+- **Commit:** After acceptance, commit the two locale values, the parity guard and the records; pushes
+  stay held until [KL32](#kl32) finishes.
 
 <a id="kl25"></a>
 #### KL25 — Reconsider the supposedly permanent untranslated document title
@@ -7975,6 +8073,16 @@ screenshots, the palette/ramp probes and `map-accents.py`.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or HTTP-status/fallback/licence-exposure choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved server/packaging changes, probes and notice-distribution evidence under the commit contract.
 
+<a id="kl41"></a>
+#### KL41 — Publish a legal notice without rebuilding (PROPOSED 2026-12-02)
+- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** [KL24](#kl24-impl) delivered the honest copy this feature would point past; otherwise independent of web and desktop closure. Proposed by the KL24 gate, which chose source customization for the copy and a separate task for the operator route.
+- **Sources:** [KL24](#kl24-impl)'s hoster-route answer; `client/app/legal/legal.component.ts` (`innerHTML` assembly), `storage.service.ts`, `server/app.ts` and the desktop storage boundary.
+- **Decision gate:** Choose where an operator's notice lives — a persisted setting, a server-served document, or a build-time value — whether HTML or plain text is allowed, and who may set it. The page inserts the body with `innerHTML`, so the injection boundary has to be accepted explicitly, not discovered during implementation.
+- **Scope:** Add only the selected mechanism, with a rendering path that escapes or sanitises (or forbids markup), EN/DE behaviour, desktop and server variants where reachable, and a fallback to the shipped placeholder. No legal-compliance claim and no silent replacement of an operator's notice.
+- **Exit/evidence:** An operator publishes a notice without rebuilding; it renders in both locales on cold load and language switch; malicious markup is neutralised by test; a missing or unreadable source falls back to the placeholder; documents updated.
+- **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for the storage, rendering and authorization choices; explain the needed response.
+- **Commit:** After approval and acceptance, commit the chosen mechanism, its tests and documentation under the commit contract; no push before [KL32](#kl32).
+
 <a id="issue-coverage"></a>
 ### Complete original-issue coverage ledger
 
@@ -8030,12 +8138,12 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (i.12.1) | [KL26](#kl26) immediate DateAdapter locale behavior. |
 | (i.12.2) | [KL08](#kl08) temporal contract; [KL11](#kl11) VTIMEZONE/interoperability. |
 | (i.12.3) | [KL29](#kl29) propagation/survivor behavior coordinated with [KL28](#kl28). |
-| (j.1) | [KL24](#kl24) explicit six-value wording confirmation. |
+| (j.1) | [KL24](#kl24) confirmed the six values as they stand (2026-12-02, awaiting acceptance). |
 | (j.2) | Locale guards retained; live-locale gap [KL26](#kl26). |
-| (j.3 U1–U4) | Conventional names/endonyms retained or specifically reconsidered in [KL24](#kl24); no automatic proper-name translation. |
+| (j.3 U1–U4) | Conventional names/endonyms retained; [KL24](#kl24) kept all four unchanged on 2026-12-02; no automatic proper-name translation. |
 | (j.3 U5) | [KL25](#kl25) title feature or conscious static-title retention, not inherent impossibility. |
-| (j.4) | [KL24](#kl24) accurate legal customization copy, no nonexistent app editor. |
-| (j.5) | Cold-load/provenance history preserved by [KL01](#kl01)/[KL24](#kl24). |
+| (j.4) | [KL24](#kl24) accurate legal customization copy, no nonexistent app editor; [KL41](#kl41) proposed operator override. |
+| (j.5) | Cold-load/provenance history preserved by [KL01](#kl01)/[KL24](#kl24); KL24 changed only the hint wording. |
 | (k.1) | [KL36](#kl36) truthful matrix/800×600 interaction evidence; [KL02](#kl02) support scope. |
 | (k.2) | Non-vacuous guards preserved/extended by affected tasks and [KL39](#kl39). |
 | (k.3) | [KL06](#kl06)/[KL07](#kl07) coverage/dead-code audit and individually approved follow-ups. |
@@ -8048,7 +8156,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 
 - **First approved work:** [KL01](#kl01) facts/baseline; after its acceptance, separately approve [KL03](#kl03) for the complete 18-finding ledger, alternatives and downgrade-impact assessment, and [KL06](#kl06) positive coverage. [KL02](#kl02) support decisions can develop alongside those scopes in a named approved batch. [KL04](#kl04)/[KL05](#kl05) and the bounded [KL13](#kl13)/[KL14](#kl14) production-chain security scopes take priority according to measured exposure; approval of this amendment starts none of them.
 - **Early independent scopes:** [KL22](#kl22) lifecycle and [KL23](#kl23) metadata are delivered and
-  committed; [KL24](#kl24) copy, [KL29](#kl29) removal, [KL40](#kl40) server/licences and low-risk [KL34](#kl34) subscopes remain, each still needing its own dependencies, decisions and approval.
+  committed; [KL24](#kl24) copy is verified and awaiting acceptance; [KL29](#kl29) removal, [KL40](#kl40) server/licences, low-risk [KL34](#kl34) subscopes and the proposed [KL41](#kl41) override remain, each still needing its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
 - **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it.

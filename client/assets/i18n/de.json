@@ -8,7 +8,7 @@
   "SAVE AND EXIT": "Speichern und zurück",
   "LEGAL NOTICE": "Impressum",
   "LEGAL DEFAULT MESSAGE": "Dies ist der Standardtext für die rechtlichen Hinweise.",
-  "LEGAL EDIT HINT": "Um ihren eigenen Text hinzuzufügen, ändern Sie bitte die Variable 'content' in static/main.bundle.js!",
+  "LEGAL EDIT HINT": "Um einen eigenen rechtlichen Hinweis zu veröffentlichen, ändern Sie den Text von LEGAL DEFAULT MESSAGE in client/assets/i18n/en.json und client/assets/i18n/de.json und erstellen Sie die Anwendung anschließend neu.",
   "ABOUT": "Über uns",
   "LOCATION": "Ort",
   "TITLE": "Titel",

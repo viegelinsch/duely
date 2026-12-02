@@ -17,8 +17,11 @@
  * directly in the test output.
  *
  * Deliberately NOT asserted here (all perfectly symmetric across locales, so
- * a parity test cannot detect them — see backlog §3): orphaned keys, wording
- * correctness, and runtime translation rendering.
+ * a parity test cannot detect them — see backlog §3): orphaned keys and runtime
+ * translation rendering. The KL24 approved-copy block at the end is the one
+ * place that pins wording, and it does so on purpose: those values carry an
+ * explicit user approval, and one of them used to name a file that no longer
+ * exists.
  *
  * ---------------------------------------------------------------------------
  * IMPLEMENTATION NOTES
@@ -101,5 +104,54 @@ describe('I18nKeyParity', () => {
         // with 0/0 keys; pin the sets to be genuinely populated instead.
         expect(enKeys.size, 'en.json key count').toBeGreaterThan(0);
         expect(deKeys.size, 'de.json key count').toBeGreaterThan(0);
+    });
+});
+
+/**
+ * The copy approved under KL24 on 2026-12-02.
+ *
+ * The six Settings labels were added with agent-proposed wording, and the two
+ * records that describe them disagreed about whether the user had ever
+ * confirmed them. The user approved the values as they stand, so they are
+ * pinned here as the approved wording rather than as an accident of history.
+ *
+ * The legal hint is pinned for a different reason: it used to send readers to
+ * `static/main.bundle.js`, a Webpack-era file the current esbuild pipeline
+ * never produces. The approved replacement names the shipped locale files and
+ * the key to edit, so the guard checks the two facts that made the old text
+ * wrong - a real path and a real key - and rejects the retired path returning.
+ */
+describe('KL24 approved copy', () => {
+    const en = asLocaleData('en', enData);
+    const de = asLocaleData('de', deData);
+
+    const approvedSettingsLabels: Record<string, {en: string; de: string}> = {
+        'CALENDAR NAME': {en: 'Calendar name', de: 'Kalendername'},
+        'CALENDAR PRODUCT ID': {en: 'Product ID', de: 'Produkt-ID'},
+        'CALENDAR URL': {en: 'Calendar URL', de: 'Kalender-URL'}
+    };
+
+    it('keeps the six approved Settings label values', () => {
+        for (const [key, expected] of Object.entries(approvedSettingsLabels)) {
+            expect(en[key], `en.json ${key}`).toBe(expected.en);
+            expect(de[key], `de.json ${key}`).toBe(expected.de);
+        }
+    });
+
+    it('points the legal hint at the shipped locale files and the key to edit', () => {
+        for (const [locale, data] of Object.entries({en, de})) {
+            const hint = data['LEGAL EDIT HINT'];
+            expect(typeof hint, `${locale} LEGAL EDIT HINT is a string`).toBe('string');
+
+            const text = hint as string;
+            expect(text, `${locale} names the English locale file`).toContain('client/assets/i18n/en.json');
+            expect(text, `${locale} names the German locale file`).toContain('client/assets/i18n/de.json');
+            expect(text, `${locale} names the key to replace`).toContain('LEGAL DEFAULT MESSAGE');
+            expect(text, `${locale} must not point at the retired bundle`).not.toMatch(/main\.bundle|static\//);
+        }
+    });
+
+    it('translates the legal hint instead of copying the English text', () => {
+        expect(de['LEGAL EDIT HINT']).not.toBe(en['LEGAL EDIT HINT']);
     });
 });

@@ -9,10 +9,11 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL23](#kl23-verification), accepted 2026-12-02 and committed as
-`4158ed2`; 408/408 units on three hosts, 96/96 focused, 37/37 production E2E, one 2F/82P negative
-control, 0 errors/2 lint warnings; this does not remeasure earlier audit, packaging or platform claims.
-Pushes are deferred until KL32 finishes, so the product batch ships as one push.
+**Latest scoped verification:** [KL24](#kl24-verification), verified 2026-12-02 and awaiting acceptance;
+uncommitted: 411/411 units on three hosts, 11/11 focused copy specs, 37/37 production E2E plus 2/2
+real-browser legal loads, one 1F/4P negative control, 0 errors/2 lint warnings; this does not remeasure
+earlier audit, packaging or platform claims. Pushes are deferred until KL32 finishes, so the product
+batch ships as one push.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1388,6 +1389,49 @@ gate JSON, every log and browser results. No dependency, route, storage key or e
 no stored value is migrated; no deployment/hoster configuration is introduced and no claim is made
 that the default `example.org` URL resolves. KL23 is accepted and committed as `4158ed2`; no push is
 made before KL32 finishes, and no successor task starts without its own approval.
+
+<a id="kl24-verification"></a>
+### KL24 approved copy — verified 2026-12-02, awaiting acceptance
+
+[KL24's delivery record](2026_KNOWN_LIMITATIONS.md#kl24-impl) records the four approved answers: keep
+the six Settings labels, name the shipped locale files and the key in the legal hint, propose a
+separate operator override, and keep the About strings. Only two locale values and one spec change, so
+the ordinary gates carry the result; image `duely-kl24:implementation`
+(`sha256:9e9131f6ce7d269c7f9d7ee597c4e20ceae4b4ca8c589904f68f48dd7938821c`) derives `FROM
+duely-kl23:implementation` with `COPY client`.
+
+| Gate | Actual result |
+| --- | --- |
+| Focused `i18n-parity` + `legal.component` specs | exit 0, **11/11** |
+| App/spec type-checks | exits 0 / 0 |
+| Lint | exit 0, **0 errors / 2 unchanged `file-saver` storage warnings** |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **27 files / 411 passed / 0 failed** |
+| Negative control, retired path restored in the EN hint | expected exit 1, **1 failed / 4 passed** |
+| Production server build | exit 0; stylesheet **27.32 kB**, initial total **812.89 kB** — unchanged, copy only |
+| Production Chromium suite, `--project=server` | exit 0, **37/37**, retries 0 |
+| Real-browser `/legal`, EN and DE cold loads | exit 0, **2/2**; `legal-en.png`, `legal-de.png` |
+| Source parity / preservation | **128** `client`+`e2e` hashes match the image; **12,406** protected artifacts unchanged |
+
+The guard is `KL24 approved copy` in `client/app/i18n-parity.spec.ts`. It pins the six label values,
+requires each hint to name `client/assets/i18n/en.json`, `client/assets/i18n/de.json` and the
+`LEGAL DEFAULT MESSAGE` key, rejects `main.bundle`/`static/` returning, and requires the German hint to
+differ from the English one. The negative control fails exactly that block by writing the retired path
+back into the English locale, then restores the file.
+
+To reproduce the browser half without the full harness, mount this task's evidence directory at
+`/evidence` in a container built from the image and run `npm run build:server:prod` followed by
+`npx playwright test --config=/evidence/legal-copy.config.cjs`; the spec seeds
+`localStorage['settings'] = {"language": "en"|"de"}` through `addInitScript`, so `loadSettings()` keeps
+the shipped defaults for every key the blob omits. Run 1 (a hint that named one full path and one
+relative one) and run 2 (a browser check that assumed a seeded settings blob) are retained beside the
+final `run-3/`.
+
+Local evidence under `.git/duely-batch-20261202/kl24/` includes the Dockerfile, gates runner, both
+Playwright configs, the browser spec, run-1/run-2 logs and the final `run-3/` preflight, gate JSON,
+every log, both browser result trees and the screenshots. No locale key, route, storage key, dependency
+or export format changed; no Settings label was reworded; no operator override exists yet — that is
+the proposed [KL41](2026_KNOWN_LIMITATIONS.md#kl41). KL24 is uncommitted: acceptance and commit are
+still separate requests, and no push happens before KL32.
 
 ---
 
