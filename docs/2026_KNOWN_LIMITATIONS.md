@@ -58,21 +58,19 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL25 titles accepted 2026-12-02 and committed as 4275813: every route carries its own
              translated title with the approved en dash, re-applied on language change and never
              blanked; 418 units on three hosts, 40 production browser cases plus 2 title cold loads
-         --- KL26 draft discard verified 2026-12-02, awaiting acceptance: a language change
-             re-renders the picker from the model in the new format and clears the stale parse
-             error, so nothing is reinterpreted; 421 units on three hosts, 41 production browser
-             cases plus one focused locale round trip
+         --- KL26 draft discard accepted 2026-12-02 and committed as e874497: a language change
+             re-renders the picker from the model, clears the stale parse error and never
+             reinterprets a typed value; 421 units on three hosts, 41 production browser cases
+             plus one focused locale round trip
               |
               v
-NOW ------ KL26 draft discard verified 2026-12-02; awaiting acceptance
-         --- a switch drops the uncommitted draft and its alert instead of leaving a valid field
-             looking broken, and EN-DE-EN keeps the same wall clock and export digits
+NOW ------ KL28 approved 2026-12-02; decision gate open on accessible names, help text and keyboard
          --- push hold: no push before KL32 finishes, so KL24-KL32 ship as one push (2026-12-02)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(14 tasks) currency    no remaining proposed currency task
-           product     KL28 | KL29 | KL30 | KL31 | KL32
+(13 tasks) currency    no remaining proposed currency task
+           product     KL29 | KL30 | KL31 | KL32
            hoster      KL41 legal-notice override without a rebuild (proposed by KL24)
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
@@ -125,8 +123,9 @@ string behind, every route names its own translated title, and the pre-bootstrap
 `client/index.html` stays only as an en-dash fallback. KL25 is accepted and committed as `4275813`
 (11 files, no push). [KL26](#kl26-impl) is the newest locale record: a language change re-renders the
 picker from the model in the new format and clears the stale parse error, so an invalid draft never
-outlives the text it described and no value is reinterpreted. It is verified and awaiting acceptance
-(3 files, no push), so the marker still matches **14** PROPOSED IDs.
+outlives the text it described and no value is reinterpreted. It is accepted and committed as `e874497`
+(5 files, no push), so the marker now matches **13** PROPOSED IDs; [KL28](#kl28) is approved and its
+decision gate is open.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -145,8 +144,9 @@ its original six-diagnostic inventory is retained as history. The separately app
 pushing their combined current state. [KL23](#kl23-impl) was then authorized separately, accepted on
 2026-12-02 and committed as `4158ed2`. [KL24](#kl24-impl) followed the same day, accepted and
 committed as `e8485b5`. [KL25](#kl25-impl) followed the same day, accepted and committed as `4275813`.
-[KL26](#kl26-impl) is verified on 2026-12-02 and awaiting acceptance (3 files, no push). Every push
-is deferred until [KL32](#kl32) finishes, so the
+[KL26](#kl26-impl) is accepted on 2026-12-02 and committed as `e874497` (5 files, no push).
+[KL28](#kl28) is then approved with its decision gate open. Every push is deferred until
+[KL32](#kl32) finishes, so the
 whole product batch ships in one push; each task keeps its own acceptance and commit, and no
 successor task is otherwise authorized.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
@@ -7870,7 +7870,7 @@ the only shipped English string this task changed.
 
 <a id="kl26"></a>
 #### KL26 — Update date-picker locale when language changes
-- **Status:** DONE 2026-12-02 ([record](#kl26-impl)); verified, awaiting acceptance. **Owner:** coordinator. **Needs:** KL06 and KL08 where typed-date interpretation matters.
+- **Status:** DONE 2026-12-02 ([record](#kl26-impl)); ACCEPTED and committed as `e874497`. **Owner:** coordinator. **Needs:** KL06 and KL08 where typed-date interpretation matters.
 - **Sources:** (i.12.1), (j.2); app.config.ts, DateAdapter and Settings language changes.
 - **Decision gate:** Confirm immediate switching and handling of existing ambiguous typed values; never silently reinterpret an appointment.
 - **Scope:** Update the active adapter via supported runtime API rather than assume a factory re-resolves. Preserve picked/model dates and drafts.
@@ -7887,9 +7887,10 @@ the only shipped English string this task changed.
 <a id="kl26-impl"></a>
 #### KL26 — A language change drops the draft instead of reinterpreting it (2026-12-02)
 
-- **Status:** VERIFIED 2026-12-02; awaiting acceptance and commit. Three client files and one E2E file
+- **Status:** ACCEPTED 2026-12-02 and committed as `e874497`. Three client files and two records
   changed; no route, storage key, locale key, dependency or export format moved.
-- **Authorization:** 2026-12-02 — "I approve KL26." The decision gate was answered before the first
+- **Authorization:** 2026-12-02 — "I approve KL26." for the work, then "I accept KL26. please commit."
+  for the commit. The decision gate was answered before the first
   edit. The previous round's answers were lost with the session, so the gate was re-asked once, against
   freshly re-read code, and answered again rather than assumed.
 
@@ -7965,7 +7966,7 @@ history.
   component-scoped. Recorded here as observed behaviour; repairing it is not in any approved task.
 - Cold EN/DE loads, calendar labels, all-day handling and time zones are unchanged and still covered by
   the existing matrix; this task does not remeasure them.
-- **Commit:** After acceptance, commit the four files and these records; no push before [KL32](#kl32).
+- **Commit:** Committed as `e874497` after acceptance (5 files); no push before [KL32](#kl32).
 
 <a id="kl27"></a>
 #### KL27 — Repair theme, contrast, native color scheme and brand visibility together
@@ -8132,7 +8133,7 @@ screenshots, the palette/ramp probes and `map-accents.py`.
 
 <a id="kl28"></a>
 #### KL28 — Enable meaningful accessibility checks and complete action semantics
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL02 and approved accessibility target; coordinate KL29's shared template.
+- **Status:** APPROVED 2026-12-02 ("Please continue with KL28."); decision gate open, implementation not started. **Owner:** coordinator. **Needs:** KL02 and approved accessibility target; coordinate KL29's shared template.
 - **Sources:** (c.8), (i.11), relevant (g) tooltip/expansion choices; lint/templates.
 - **Decision gate:** Ask about the supported accessibility preset, useful help/tooltips and translated names. Tooltips alone are not accessible names.
 - **Scope:** Inventory icon actions; implement names, keyboard/focus/expanded-state semantics and appropriate headers/decorative icons. Enable selected rules without blanket suppression or hiding findings as ignored warnings.
@@ -8364,7 +8365,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 - **First approved work:** [KL01](#kl01) facts/baseline; after its acceptance, separately approve [KL03](#kl03) for the complete 18-finding ledger, alternatives and downgrade-impact assessment, and [KL06](#kl06) positive coverage. [KL02](#kl02) support decisions can develop alongside those scopes in a named approved batch. [KL04](#kl04)/[KL05](#kl05) and the bounded [KL13](#kl13)/[KL14](#kl14) production-chain security scopes take priority according to measured exposure; approval of this amendment starts none of them.
 - **Early independent scopes:** [KL22](#kl22) lifecycle and [KL23](#kl23) metadata are delivered and
   committed; [KL24](#kl24) copy is accepted and committed; [KL25](#kl25) titles are accepted and
-  committed; [KL26](#kl26-impl) is verified and awaits acceptance; [KL29](#kl29) removal, [KL40](#kl40)
+  committed; [KL26](#kl26-impl) is accepted and committed 2026-12-02; [KL29](#kl29) removal, [KL40](#kl40)
   server/licences, low-risk [KL34](#kl34) subscopes and the proposed [KL41](#kl41) override remain, each
   still needing its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
