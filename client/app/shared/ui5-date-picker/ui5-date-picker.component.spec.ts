@@ -106,6 +106,41 @@ describe('UI5 date-picker Angular boundary', () => {
     expect(fixture.componentInstance.date.value).toEqual(new Date(2032, 2, 27));
   });
 
+  it('drops an invalid draft and its alert when the language changes', async () => {
+    change('2032-02-31', false);
+    expect(fixture.componentInstance.date.hasError('ui5DateParse')).toBe(true);
+    expect(picker.valueState).toBe('Negative');
+    await firstValueFrom(TestBed.inject(TranslateService).use('de'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    // KL26: the discarded text must not leave a valid field looking broken.
+    expect(fixture.componentInstance.date.valid).toBe(true);
+    expect(fixture.componentInstance.date.value).toEqual(new Date(2032, 2, 27));
+    expect(picker.valueState).toBe('None');
+    expect(picker.value).toBe('27.03.2032');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('keeps the same model day across EN to DE to EN', async () => {
+    const translate = TestBed.inject(TranslateService);
+    await firstValueFrom(translate.use('de'));
+    await fixture.whenStable();
+    await firstValueFrom(translate.use('en'));
+    await fixture.whenStable();
+    expect(picker.displayFormat).toBe('MM/dd/yyyy');
+    expect(picker.value).toBe('03/27/2032');
+    expect(fixture.componentInstance.date.value).toEqual(new Date(2032, 2, 27));
+  });
+
+  it('does not treat a theme change as a language change', async () => {
+    change('2032-02-31', false);
+    document.documentElement.setAttribute('data-theme', 'dark');
+    await new Promise<void>(resolve => queueMicrotask(resolve));
+    await fixture.whenStable();
+    // Only the language switch may drop a draft; a theme toggle must not.
+    expect(fixture.componentInstance.date.hasError('ui5DateParse')).toBe(true);
+  });
+
   it('synchronizes document-theme changes with UI5 configuration', async () => {
     const configure = vi.spyOn(TestBed.inject(Ui5DatePickerRuntime), 'configure');
     document.documentElement.setAttribute('data-theme', 'dark');

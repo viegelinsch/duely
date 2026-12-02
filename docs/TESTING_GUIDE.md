@@ -9,11 +9,11 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL25](#kl25-verification), accepted 2026-12-02 and committed as
-`4275813`: 418/418 units on three hosts, 24/24 focused specs, 40/40 production E2E plus 2/2 route-title
-cold loads, one 2F/5P negative control, 0 errors/2 lint warnings; this does not remeasure earlier audit,
-packaging or platform claims. KL26 is approved with its decision gate open. Pushes are deferred until
-KL32 finishes, so the product batch ships as one push.
+**Latest scoped verification:** [KL26](#kl26-verification), verified 2026-12-02 and awaiting acceptance;
+uncommitted: 421/421 units on three hosts, 41/41 focused specs, 41/41 production E2E plus 1/1 focused
+locale round trip, one 1F/31P negative control, 0 errors/2 lint warnings; this does not remeasure earlier
+audit, packaging or platform claims. Pushes are deferred until KL32 finishes, so the product batch
+ships as one push.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1479,6 +1479,52 @@ every log, both browser result trees and the title evidence. No route path, guar
 dependency or export byte changed; U1–U4 stay untranslated; the title is text only, with no `<html
 lang>` change and no native window-title API. KL25 is accepted and committed as `4275813`; no push
 happens before KL32.
+
+<a id="kl26-verification"></a>
+### KL26 language-switch draft reset — verified 2026-12-02
+
+[KL26's delivery record](2026_KNOWN_LIMITATIONS.md#kl26-impl) records the three approved answers: reset
+from the model, reach proven at component level plus a Settings round trip, and no discard notice. The
+change lives in one component, so the ordinary gates plus a draft-specific negative control carry the
+result; image `duely-kl26:implementation`
+(`sha256:b047324486ef1569eb362bb61798ed95f0dedf68719f884ff04cc7591d80a203`) derives `FROM
+duely-kl25:implementation` with `COPY client` and `COPY e2e`.
+
+| Gate | Actual result |
+| --- | --- |
+| Focused picker-boundary + runtime + parity specs | exit 0, **41/41** in 3 files |
+| App/spec type-checks | exits 0 / 0 |
+| Lint | exit 0, **0 errors / 2 unchanged `file-saver` storage warnings** |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **28 files / 421 passed / 0 failed** |
+| Negative control, draft reset removed | expected exit 1, **1 failed / 31 passed** — exactly the new draft spec |
+| Production server build | exit 0; stylesheet **27.32 kB**, initial total **814.06 kB** (+0.15 kB) |
+| Production Chromium suite, `--project=server` | exit 0, **41/41**, retries 0 |
+| Focused locale round trip (`--grep`) | exit 0, **1/1** |
+| Source parity / preservation | **130** `client`+`e2e` hashes match the image; **13,008** protected artifacts unchanged |
+
+The guard sits in two places. The picker spec drives the real component with a stubbed UI5 element:
+typing `02/31/2032` invalidates the control, a switch to German must leave the form valid, the model
+unchanged, `valueState` at `None`, the German text in place and no alert in the DOM; a second spec walks
+EN→DE→EN and a third proves a theme toggle does *not* clear the error. The negative control deletes
+`if (languageChanged) this.clearDraftError();` and expects that single spec to fail before restoring the
+file. The browser case in `e2e/app.e2e.spec.ts` goes through Settings, proves no reload with a `window`
+marker, checks the German `valueFormat`, and compares the exported `DTSTART`/`DTEND`/`SUMMARY` lines
+across EN, DE and EN.
+
+To reproduce the browser half without the full harness, mount this task's evidence directory at
+`/evidence`, build with `npm run build:server:prod`, and run
+`npx playwright test --grep "KL26 language switch" --config=/evidence/playwright.config.cjs`. Attempts
+1–3 are retained beside the final `run-4/`: run-1 is the missing change-detection call in the new spec,
+run-2 is the localStorage-on-`about:blank` failure from a describe without an app origin, and run-3 is
+the finding that a component-scoped `AppointmentsService` cannot carry an unsaved appointment through
+the Settings navigation.
+
+Local evidence under `.git/duely-batch-20261202/kl26/` includes the Dockerfile, gates runner, the
+Playwright config, all four attempt logs and the final `run-4/` preflight, gate JSON, every log and both
+browser result trees. No route, storage key, locale key, dependency or export format changed. The
+mounted-switch guarantee is unit-level because no product route offers a language control beside a
+picker; that boundary is recorded rather than papered over. KL26 is verified and awaiting acceptance;
+no push happens before KL32.
 
 ---
 

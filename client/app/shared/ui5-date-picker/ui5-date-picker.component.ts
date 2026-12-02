@@ -121,7 +121,10 @@ export class Ui5DatePickerComponent implements ControlValueAccessor, Validator, 
   ) {}
 
   ngAfterViewInit(): void {
-    this.subscriptions.add(this.translate.onLangChange.subscribe(() => { void this.configure(); }));
+    // KL26: a language change is the only event that may drop a draft. The same
+    // picker is re-rendered from the model in the new format, so text typed in
+    // the old format is never reinterpreted and its parse error cannot outlive it.
+    this.subscriptions.add(this.translate.onLangChange.subscribe(() => { void this.configure(true); }));
     this.observer = new MutationObserver(() => { void this.configure(); });
     this.observer.observe(this.document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     void this.initialize();
@@ -154,11 +157,25 @@ export class Ui5DatePickerComponent implements ControlValueAccessor, Validator, 
     } catch (error) { this.fail(error); }
   }
 
-  private async configure(): Promise<void> {
+  private async configure(languageChanged = false): Promise<void> {
     try {
       await this.runtime.configure(this.language(), this.dark());
-      if (!this.destroyed) this.syncPicker();
+      if (this.destroyed) return;
+      if (languageChanged) this.clearDraftError();
+      this.syncPicker();
     } catch (error) { this.fail(error); }
+  }
+
+  /**
+   * KL26: the model owns the value, so a language switch discards the draft and
+   * clears the state that described it. `syncPicker` then re-renders the model
+   * text in the new format and leaves `valueState` at `None`.
+   */
+  private clearDraftError(): void {
+    if (!this.invalid) return;
+    this.invalid = false;
+    this.validatorChanged();
+    this.changeDetector.markForCheck();
   }
 
   private syncPicker(): void {

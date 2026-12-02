@@ -21,14 +21,14 @@ async function fillAppointment(page: Page, summary: string): Promise<void> {
   await end.press('Tab');
 }
 
-async function downloadICS(page: Page, info: TestInfo): Promise<string[]> {
+async function downloadICS(page: Page, info: TestInfo, name = 'calendar'): Promise<string[]> {
   const pending = page.waitForEvent('download', {timeout: 10000});
   await page.locator('#generate-ical-btn').click();
   const download = await pending;
   expect(download.suggestedFilename()).toMatch(/\.ics$/);
-  const file = info.outputPath('calendar.ics');
+  const file = info.outputPath(`${name}.ics`);
   await download.saveAs(file);
-  await info.attach('calendar.ics', {path: file, contentType: 'text/calendar'});
+  await info.attach(`${name}.ics`, {path: file, contentType: 'text/calendar'});
   const lines = (await readFile(file, 'utf8')).replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
   expect(lines).toContain('BEGIN:VCALENDAR');
   // KL23: the bundled export path carries Duely's own identity, never the
@@ -638,5 +638,66 @@ test.describe('KL25 document titles', () => {
     await page.getByRole('button', { name: 'Save and exit' }).click();
     await page.waitForURL(url => !url.pathname.startsWith('/settings'));
     await expect(page).toHaveTitle('Duely – iCal-Generator');
+  });
+});
+
+/**
+ * KL26: Settings is the only language control, and saving returns to the creator
+ * without a reload. The creator's `AppointmentsService` is component-scoped, so
+ * an unsaved appointment does not survive that navigation (pre-existing, outside
+ * this task); the test therefore types the same wall clock in each language and
+ * proves the export digits never move. The mounted-picker draft case is guarded
+ * by the ui5-date-picker unit specs, because no product route switches a
+ * language with pickers mounted.
+ */
+test.describe('KL26 language switch round trip', () => {
+  test.beforeEach(async ({ page }) => {
+    // `creator()` touches localStorage, so the app origin must exist first.
+    await page.goto('/');
+    await page.evaluate(() => window.localStorage.clear());
+  });
+
+  async function saveLanguage(page: Page, option: string, saveLabel: string): Promise<void> {
+    await page.locator('a[aria-label="Settings"]').click();
+    await expect(page).toHaveURL(/\/settings$/);
+    await page.locator('mat-select[formControlName="language"]').click();
+    await page.getByRole('option', { name: option, exact: true }).click();
+    await page.getByRole('button', { name: saveLabel }).click();
+    await page.waitForURL(url => !url.pathname.startsWith('/settings'));
+    await expect(page.locator('rac-creator')).toBeVisible();
+  }
+
+  /** The wall-clock lines a language change must never move. */
+  function wallClock(lines: string[]): string[] {
+    return lines.filter(line => /^(DTSTART|DTEND|SUMMARY)[:;]/.test(line));
+  }
+
+  test('keeps the same wall clock and export across EN to DE to EN', async ({ page }, info) => {
+    await creator(page, 'en');
+    await fillAppointment(page, 'Locale round trip');
+    const start = page.locator('[formGroupName="start"] ui5-datetime-picker');
+    await expect(start.locator('input')).toHaveValue('04/05/2032, 09:00:00 AM');
+    const english = await downloadICS(page, info, 'locale-en');
+    expect(english).toContain('DTSTART;TZID=Europe/Berlin:20320405T090000');
+
+    // A window marker proves the switches below stay inside the single-page app.
+    await page.evaluate(() => { (window as unknown as {kl26: string}).kl26 = 'alive'; });
+    await saveLanguage(page, 'Deutsch', 'Save and exit');
+    expect(await page.evaluate(() => (window as unknown as {kl26?: string}).kl26)).toBe('alive');
+    expect(await start.evaluate(element => (element as HTMLElement & {valueFormat: string}).valueFormat))
+      .toBe('dd.MM.yyyy, HH:mm:ss');
+    await expect(start.locator('input')).toHaveValue(/^\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}:\d{2}$/);
+    await fillAppointment(page, 'Locale round trip');
+    await expect(start.locator('input')).toHaveValue('05.04.2032, 09:00:00');
+    const german = await downloadICS(page, info, 'locale-de');
+    expect(wallClock(german)).toEqual(wallClock(english));
+
+    await saveLanguage(page, 'English', 'Speichern und zurück');
+    expect(await page.evaluate(() => (window as unknown as {kl26?: string}).kl26)).toBe('alive');
+    await fillAppointment(page, 'Locale round trip');
+    await expect(start.locator('input')).toHaveValue('04/05/2032, 09:00:00 AM');
+    const returned = await downloadICS(page, info, 'locale-en-again');
+    expect(wallClock(returned)).toEqual(wallClock(english));
+    await expect(page.locator('rac-ui5-date-picker [role="alert"]')).toHaveCount(0);
   });
 });

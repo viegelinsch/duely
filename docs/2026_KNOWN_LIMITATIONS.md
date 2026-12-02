@@ -58,9 +58,15 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL25 titles accepted 2026-12-02 and committed as 4275813: every route carries its own
              translated title with the approved en dash, re-applied on language change and never
              blanked; 418 units on three hosts, 40 production browser cases plus 2 title cold loads
+         --- KL26 draft discard verified 2026-12-02, awaiting acceptance: a language change
+             re-renders the picker from the model in the new format and clears the stale parse
+             error, so nothing is reinterpreted; 421 units on three hosts, 41 production browser
+             cases plus one focused locale round trip
               |
               v
-NOW ------ KL26 approved 2026-12-02; decision gate open on the live date-picker locale switch
+NOW ------ KL26 draft discard verified 2026-12-02; awaiting acceptance
+         --- a switch drops the uncommitted draft and its alert instead of leaving a valid field
+             looking broken, and EN-DE-EN keeps the same wall clock and export digits
          --- push hold: no push before KL32 finishes, so KL24-KL32 ship as one push (2026-12-02)
               |
               v
@@ -117,8 +123,10 @@ holiday task remains proposed. KL24 is accepted and committed as `e8485b5` (5 fi
 [KL25](#kl25-impl) is the newest title record: the tab and desktop-window title leave the static HTML
 string behind, every route names its own translated title, and the pre-bootstrap `<title>` in
 `client/index.html` stays only as an en-dash fallback. KL25 is accepted and committed as `4275813`
-(11 files, no push), so the marker now matches **14** PROPOSED IDs; [KL26](#kl26) is approved and its
-decision gate is open.
+(11 files, no push). [KL26](#kl26-impl) is the newest locale record: a language change re-renders the
+picker from the model in the new format and clears the stale parse error, so an invalid draft never
+outlives the text it described and no value is reinterpreted. It is verified and awaiting acceptance
+(3 files, no push), so the marker still matches **14** PROPOSED IDs.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -137,8 +145,8 @@ its original six-diagnostic inventory is retained as history. The separately app
 pushing their combined current state. [KL23](#kl23-impl) was then authorized separately, accepted on
 2026-12-02 and committed as `4158ed2`. [KL24](#kl24-impl) followed the same day, accepted and
 committed as `e8485b5`. [KL25](#kl25-impl) followed the same day, accepted and committed as `4275813`.
-[KL26](#kl26) is then approved with its decision gate open. Every push is deferred until [KL32](#kl32)
-finishes, so the
+[KL26](#kl26-impl) is verified on 2026-12-02 and awaiting acceptance (3 files, no push). Every push
+is deferred until [KL32](#kl32) finishes, so the
 whole product batch ships in one push; each task keeps its own acceptance and commit, and no
 successor task is otherwise authorized.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
@@ -1552,8 +1560,20 @@ Remediation: [KL28](#kl28) names, help, keyboard/focus and assistive-technology 
 
 ### (i.12) Three interactions the desktop run documented instead of changing
 
-Remediation: (i.12.1) [KL26](#kl26) live date locale; (i.12.2) [KL08](#kl08)/[KL11](#kl11)
+Remediation: (i.12.1) [KL26](#kl26-impl) live date locale, delivered 2026-12-02; (i.12.2)
+[KL08](#kl08)/[KL11](#kl11)
 named-zone contract/VTIMEZONE; (i.12.3) [KL29](#kl29) removal propagation, coordinated with [KL28](#kl28).
+
+**(i.12.1) resolution (2026-12-02).** The `MAT_DATE_LOCALE` half of this finding is historical: the
+separately approved [UI5 migration](#ui5-picker-impl) replaced the Material adapter with a runtime
+configuration boundary that `onLangChange` already re-applies. [KL26](#kl26-impl) closed the remaining
+gap with the approved gate answer *reset from model*: a language change drops the uncommitted draft and
+its stale parse error and re-renders the committed value in the new format, so the field can no longer
+show a valid date beside an "invalid date" alert, and no typed value is reinterpreted under the old
+format. Because Settings is still the only language control and the pickers live under `/`, the
+mounted-switch guarantee is proven by unit specs and the app-level flow by a browser round trip through
+Settings; an unsaved appointment does not survive that navigation (component-scoped
+`AppointmentsService`, pre-existing). (i.12.2) and (i.12.3) stay as they are.
 
 - **WHAT.** E1's 800×600 desktop interaction run recorded three pre-existing behaviours and left them
   alone. (1) `MAT_DATE_LOCALE` is resolved when the first date picker is created, so after a language
@@ -1639,8 +1659,8 @@ Recorded after commit `0dff9ef` (2026-12-01); no remediation is outstanding.
   evidence. Electron production compilation/build is verified, not a new native desktop interaction
   run. Only local EN/DE CLDR/messages and Horizon light/dark assets are configured; no SAP font download
   or external request was observed in the full-mode cases. The pre-existing global body-margin overflow
-  is unchanged. [KL26](#kl26)'s broader live-language/draft-ambiguity acceptance remains proposed; this
-  migration does not silently close it or launch any successor.
+  is unchanged. [KL26](#kl26-impl)'s broader live-language/draft-ambiguity acceptance is delivered and
+  awaiting acceptance; this migration does not silently close it or launch any successor.
 - **WHAT WOULD CHANGE THE DECISION.** Another browser engine, language/theme, or date-model contract is
   approved, or a reproducible UI5 regression appears; then update the adapter and its real-browser
   guards. At implementation handoff, the verified result remained uncommitted pending acceptance
@@ -1697,7 +1717,8 @@ Remediation: [KL24](#kl24) obtains explicit six-value/capitalization approval an
 
 ### (j.2) Upgrade-sensitive locale verification — VERIFIED by P1W/D2 (2026-11-10)
 
-Remediation: [KL26](#kl26) live-locale gap; [KL01](#kl01)/[KL39](#kl39) preserve existing guards.
+Remediation: [KL26](#kl26-impl) live-locale gap, delivered 2026-12-02; [KL01](#kl01)/[KL39](#kl39)
+preserve existing guards.
 
 The remaining runtime checks were implemented rather than relocated: Settings metadata and Material
 date labels run in EN and DE, and the exclusion reason with its `EXDATE` was verified through real
@@ -2358,7 +2379,7 @@ The issue-coverage ledger continues to map every entry to its separately approve
 | (b.12–14) | Supported current configuration plus conditional upstream constraints; ESLint 10 already installed, Node-side resolution is node16, mock-hoisting workaround remains. No new upstream-fix probe was run. |
 | (d.5–6), (m.1) | Current dependency/image risk or compatibility holds; npm audits refreshed, old container scan/registry currency retained as historical. KL03–KL05/KL17–KL19 own fresh decisions. |
 | (f), (i.9), (m.2) | Linux app://duely launch/base/deb evidence already exists; old installer/never-launched/file:// blockers are superseded. Native save remains unimplemented and decision-gated. |
-| (h.5–6), (j.2/5), (k.2) | Prior duplication/healthcheck/cold-load/guard repairs retained. Live DateAdapter locale change remains separate in (i.12.1). |
+| (h.5–6), (j.2/5), (k.2) | Prior duplication/healthcheck/cold-load/guard repairs retained. The live locale change in (i.12.1) is delivered by [KL26](#kl26-impl). |
 | (j.3 U5) | Feasible runtime title feature, delivered by [KL25](#kl25-impl); no longer a retention case. |
 | (k.4) | Bounded historical Material rasterization evidence, not a layout defect or new full visual pass. |
 | (f) Windows prerequisite, (l), (m.2) optional formats | Conditional/deferred platform work; configuration does not establish support. No native exception approved. |
@@ -7849,7 +7870,7 @@ the only shipped English string this task changed.
 
 <a id="kl26"></a>
 #### KL26 — Update date-picker locale when language changes
-- **Status:** APPROVED 2026-12-02 ("I approve KL26."); decision gate open, implementation not started. **Owner:** coordinator. **Needs:** KL06 and KL08 where typed-date interpretation matters.
+- **Status:** DONE 2026-12-02 ([record](#kl26-impl)); verified, awaiting acceptance. **Owner:** coordinator. **Needs:** KL06 and KL08 where typed-date interpretation matters.
 - **Sources:** (i.12.1), (j.2); app.config.ts, DateAdapter and Settings language changes.
 - **Decision gate:** Confirm immediate switching and handling of existing ambiguous typed values; never silently reinterpret an appointment.
 - **Scope:** Update the active adapter via supported runtime API rather than assume a factory re-resolves. Preserve picked/model dates and drafts.
@@ -7862,6 +7883,89 @@ the only shipped English string this task changed.
   constitute KL26's broader EN→DE→EN/draft-ambiguity acceptance; its status remained PROPOSED until
   the 2026-12-02 approval above, and its original DateAdapter sources above are retained as historical
   context.
+
+<a id="kl26-impl"></a>
+#### KL26 — A language change drops the draft instead of reinterpreting it (2026-12-02)
+
+- **Status:** VERIFIED 2026-12-02; awaiting acceptance and commit. Three client files and one E2E file
+  changed; no route, storage key, locale key, dependency or export format moved.
+- **Authorization:** 2026-12-02 — "I approve KL26." The decision gate was answered before the first
+  edit. The previous round's answers were lost with the session, so the gate was re-asked once, against
+  freshly re-read code, and answered again rather than assumed.
+
+**The gate, answered 2026-12-02**
+
+| Question | Answer |
+| --- | --- |
+| Draft on a language switch | **Reset from model** — discard the uncommitted text, re-render from the model in the new format, and clear `invalid` plus its alert. Nothing is reinterpreted and the model stays the only owner of the value |
+| Reach of the live switch | **Component plus settings round trip** — the mounted switch is guarded by unit specs, the app-level flow goes through Settings, and no new product control is added |
+| Discard notice | **Silent reset** — no toast, no new locale string, no extra ARIA surface |
+
+**What changed**
+
+| File | Change |
+| --- | --- |
+| `client/app/shared/ui5-date-picker/ui5-date-picker.component.ts` | `onLangChange` calls `configure(true)`; `clearDraftError()` drops `invalid` and republishes the validator before `syncPicker()` rewrites the text; the theme observer stays on `configure()` |
+| `client/app/shared/ui5-date-picker/ui5-date-picker.component.spec.ts` | Three new specs: invalid draft and alert cleared on a switch, EN→DE→EN keeps the same day, a theme change does *not* count as a language change |
+| `e2e/app.e2e.spec.ts` | `downloadICS` takes a file name; new `KL26 language switch round trip` case types the same wall clock in EN, DE and EN again and compares the exported lines |
+| `docs/2026_KNOWN_LIMITATIONS.md`, `docs/TESTING_GUIDE.md` | This record and the scoped verification section |
+
+**Behaviour**
+
+- A language change is the only event that may drop a draft. `syncPicker()` already re-rendered the
+  text from the model, so the defect was that `invalid` survived it: the field showed a valid date next
+  to the "invalid date" alert, and the form stayed invalid for a value it no longer held.
+- A theme toggle, a `writeValue` and a programme-driven `ngOnChanges` keep their previous behaviour;
+  only the language path clears the error.
+- Committed values were already safe: the existing spec proves EN→DE reformats `03/27/2032` to
+  `27.03.2032` with the model untouched, and the new EN→DE→EN spec pins the round trip.
+- The browser case proves the app never reloads (`window.kl26` survives both saves) and that the same
+  wall clock exports as the same `DTSTART`/`DTEND` digits in both languages, plus the German
+  `valueFormat` and the absence of any alert.
+
+**Gates (Docker, `--network none`, run-4)**
+
+| Gate | Result |
+| --- | --- |
+| Focused specs (picker boundary, runtime, parity) | exit 0, 41/41 in 3 files |
+| `tsc` app + spec | 0 errors / 0 diagnostics |
+| Lint | 0 errors / 2 unchanged `file-saver` warnings ([KL31](#kl31)) |
+| Full units ×3 hosts | 28 files / 421 passed / 0 failed (UTC, Europe/Berlin, America/New_York) |
+| Negative control | draft reset removed → 1 failed / 31 passed, exactly the new draft spec |
+| Production build | exit 0; 27.32 kB stylesheet, 814.06 kB initial total (+0.15 kB) |
+| Production Chromium | 41/41, retries 0 |
+| Focused locale round trip | 1/1 |
+| Sources/preservation | 130 sources hashed; 13,008 protected artifacts unchanged |
+
+**Attempts kept honestly**
+
+- run-1: focused 40/41 — the alert assertion ran before change detection
+  (`expected <span> to be null`), while the component state was already correct. Fix: an explicit
+  `fixture.detectChanges()` in the spec.
+- run-2: units, types, lint and the negative control green; browser 40/41 — `SecurityError` reading
+  `localStorage` on `about:blank`, because the new describe had no app origin yet. Fix: a `beforeEach`
+  that navigates and clears storage.
+- run-3: browser 40/41 — the returning creator showed the default appointment (`02.12.2026, 12:00:00`).
+  `AppointmentsService` is provided by `CreatorComponent`, so an unsaved appointment cannot survive the
+  navigation to Settings. That is pre-existing product behaviour outside KL26; the case now compares
+  equivalent appointments and proves the export digits, not unsaved state (see Boundaries).
+- run-4: every gate green.
+
+**Evidence:** `.git/duely-batch-20261202/kl26/run-4/` — `implementation-gates.json`, per-gate logs,
+`implementation-draft-negative.log`, `browser-results/`, `locale-results/`, image
+`sha256:b047324486ef1569eb362bb61798ed95f0dedf68719f884ff04cc7591d80a203`; runs 1–3 retained as attempt
+history.
+
+**Boundaries**
+
+- No mounted language switch is reachable in the product: Settings is the only control and saving
+  navigates home, so the mounted-switch guarantee lives in the unit specs. Adding a creator-side
+  switch was offered at the gate and declined.
+- An unsaved appointment is discarded by the navigation to Settings, because `AppointmentsService` is
+  component-scoped. Recorded here as observed behaviour; repairing it is not in any approved task.
+- Cold EN/DE loads, calendar labels, all-day handling and time zones are unchanged and still covered by
+  the existing matrix; this task does not remeasure them.
+- **Commit:** After acceptance, commit the four files and these records; no push before [KL32](#kl32).
 
 <a id="kl27"></a>
 #### KL27 — Repair theme, contrast, native color scheme and brand visibility together
@@ -8238,11 +8342,11 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (i.9) | Repaired app://duely/base contract; [KL01](#kl01) history and [KL33](#kl33)/platform guards. |
 | (i.10) | [KL30](#kl30) freshly evaluated picker/scope. |
 | (i.11) | [KL28](#kl28) names/help/keyboard/assistive-technology evidence. |
-| (i.12.1) | [KL26](#kl26) immediate DateAdapter locale behavior. |
+| (i.12.1) | [KL26](#kl26-impl) immediate locale behavior delivered 2026-12-02 (draft reset from the model). |
 | (i.12.2) | [KL08](#kl08) temporal contract; [KL11](#kl11) VTIMEZONE/interoperability. |
 | (i.12.3) | [KL29](#kl29) propagation/survivor behavior coordinated with [KL28](#kl28). |
 | (j.1) | [KL24](#kl24) confirmed the six values as they stand (2026-12-02, committed `e8485b5`). |
-| (j.2) | Locale guards retained; live-locale gap [KL26](#kl26). |
+| (j.2) | Locale guards retained; live-locale gap closed by [KL26](#kl26-impl). |
 | (j.3 U1–U4) | Conventional names/endonyms retained; [KL24](#kl24) kept all four unchanged on 2026-12-02; no automatic proper-name translation. |
 | (j.3 U5) | Delivered by [KL25](#kl25-impl) on 2026-12-02: translated route titles, no permanent impossibility; committed `4275813`. |
 | (j.4) | [KL24](#kl24) accurate legal customization copy, no nonexistent app editor; [KL41](#kl41) proposed operator override. |
@@ -8260,7 +8364,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 - **First approved work:** [KL01](#kl01) facts/baseline; after its acceptance, separately approve [KL03](#kl03) for the complete 18-finding ledger, alternatives and downgrade-impact assessment, and [KL06](#kl06) positive coverage. [KL02](#kl02) support decisions can develop alongside those scopes in a named approved batch. [KL04](#kl04)/[KL05](#kl05) and the bounded [KL13](#kl13)/[KL14](#kl14) production-chain security scopes take priority according to measured exposure; approval of this amendment starts none of them.
 - **Early independent scopes:** [KL22](#kl22) lifecycle and [KL23](#kl23) metadata are delivered and
   committed; [KL24](#kl24) copy is accepted and committed; [KL25](#kl25) titles are accepted and
-  committed; [KL26](#kl26) is approved and gate-open; [KL29](#kl29) removal, [KL40](#kl40)
+  committed; [KL26](#kl26-impl) is verified and awaits acceptance; [KL29](#kl29) removal, [KL40](#kl40)
   server/licences, low-risk [KL34](#kl34) subscopes and the proposed [KL41](#kl41) override remain, each
   still needing its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
