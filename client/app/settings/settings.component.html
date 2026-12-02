@@ -96,14 +96,18 @@
         <mat-slide-toggle formControlName="themeMode">{{ 'THEME MODE' | translate }}</mat-slide-toggle>
       </div>
 
-      <!-- iCal metadata: text inputs → matInput -->
+      <!-- iCal metadata: text inputs → matInput. Name and Product ID are
+           required (KL23); the URL is optional and a blank value omits the
+           property on export. -->
       <mat-form-field>
         <mat-label>{{ 'CALENDAR NAME' | translate }}</mat-label>
         <input matInput formControlName="calendarName" type="text">
+        <mat-error>{{ 'REQUIRED' | translate }}</mat-error>
       </mat-form-field>
       <mat-form-field>
         <mat-label>{{ 'CALENDAR PRODUCT ID' | translate }}</mat-label>
         <input matInput formControlName="calendarProdId" type="text">
+        <mat-error>{{ 'REQUIRED' | translate }}</mat-error>
       </mat-form-field>
       <mat-form-field>
         <mat-label>{{ 'CALENDAR URL' | translate }}</mat-label>

@@ -516,6 +516,70 @@ describe('KL11 published VTIMEZONE per exported TZID', () => {
     });
 });
 
+/**
+ * KL23: the export boundary never falls through to ical-generator's own
+ * third-party PRODID. Settings blocks a blank Name/Product ID for new edits,
+ * but a stored blob written by an older build (or edited by hand) can still
+ * carry one, and the library would then emit `//sebbo.net//ical-generator//EN`.
+ */
+describe('KL23 exported calendar metadata', () => {
+    let service: AppointmentsService;
+    let storage: StorageService;
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [provideTranslateService(), AppointmentsService, StorageService]
+        });
+        service = TestBed.inject(AppointmentsService);
+        storage = TestBed.inject(StorageService);
+        storage.settings.timeZone = 'floating';
+        storage.settings.language = 'en';
+        TestBed.inject(TranslateService).setTranslation('en', {'EXCLUDED BY USER': 'excluded by user'});
+        TestBed.inject(TranslateService).use('en');
+    });
+
+    function lines(): string[] {
+        const seed = service.defaultAppointment();
+        service.addAppointment({...seed, start: new Date('2032-02-07T09:00:00Z'),
+            end: new Date('2032-02-07T11:00:00Z'), summary: 'KL23 metadata',
+            timezone: 'floating', floating: true, alarms: [],
+            recurringSettings: {...seed.recurringSettings!, untilDate: '2032-03-08'}});
+        return service.getICalString().split(/\r?\n/);
+    }
+
+    it('replaces a blank product id with Duely\'s own identifier', () => {
+        storage.settings.calendarProdId = '';
+        const result = lines();
+        expect(result).toContain('PRODID:-//Duely//EN');
+        expect(result.join('\n')).not.toContain('sebbo.net');
+    });
+
+    it('treats a whitespace-only product id or name as blank', () => {
+        storage.settings.calendarProdId = '   ';
+        storage.settings.calendarName = '  ';
+        const result = lines();
+        expect(result).toContain('PRODID:-//Duely//EN');
+        expect(result).toContain('NAME:Duely');
+        expect(result).toContain('X-WR-CALNAME:Duely');
+        expect(result.join('\n')).not.toContain('sebbo.net');
+    });
+
+    it('omits the URL property when the optional URL is blank', () => {
+        storage.settings.calendarUrl = '   ';
+        const result = lines();
+        expect(result.some(line => line.startsWith('URL:'))).toBe(false);
+    });
+
+    it('trims visible metadata instead of changing it', () => {
+        storage.settings.calendarName = '  Trimmed calendar  ';
+        storage.settings.calendarProdId = '  //Trimmed//Calendar//EN  ';
+        storage.settings.calendarUrl = '  https://example.test/trimmed  ';
+        const result = lines();
+        expect(result).toContain('NAME:Trimmed calendar');
+        expect(result).toContain('PRODID:-//Trimmed//Calendar//EN');
+        expect(result).toContain('URL:https://example.test/trimmed');
+    });
+});
+
 describe('AppointmentsService', () => {
     beforeEach(() => {
         TestBed.configureTestingModule({

@@ -7,7 +7,7 @@
  */
 import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { StorageService } from '../storage/storage.service';
+import { DEFAULT_CALENDAR_NAME, DEFAULT_CALENDAR_PROD_ID, StorageService } from '../storage/storage.service';
 import { CollisionDetector, Collision } from '../DatesAndCollisions/CollisionDetector';
 import { EventCollisionData } from '../DatesAndCollisions/EventCollisionData';
 
@@ -206,6 +206,27 @@ function asDate(value: unknown): Date {
 }
 
 /**
+ * The exported product metadata with blank values resolved (KL23).
+ *
+ * Settings refuses to save a blank Name or Product ID, but a stored blob can
+ * still carry one: it may have been written before that validation existed, or
+ * by hand. ical-generator would then substitute its own
+ * `//sebbo.net//ical-generator//EN` PRODID, so this boundary falls back to
+ * Duely's own defaults. The URL is optional; a blank one omits the property
+ * instead of emitting an empty line. Visible values are trimmed, nothing else
+ * is rewritten.
+ */
+function calendarMetadata(settings: StorageService['settings']):
+    {name: string; prodId: string; url?: string} {
+  const url = settings.calendarUrl.trim();
+  return {
+    name: settings.calendarName.trim() || DEFAULT_CALENDAR_NAME,
+    prodId: settings.calendarProdId.trim() || DEFAULT_CALENDAR_PROD_ID,
+    ...(url === '' ? {} : {url})
+  };
+}
+
+/**
  * This Service holds and grants access onto multiple appointments.
  */
 @Injectable()
@@ -262,10 +283,11 @@ export class AppointmentsService {
  * the same header through storage configuration and `getICalString()`.
  */
   private initializeCalendar(tables?: ReadonlyMap<string, ZoneTable>): ICalCalendar {
+    const metadata = calendarMetadata(this.StorageService.settings);
     const calendar = ical({
-      name: this.StorageService.settings.calendarName,
-      prodId: this.StorageService.settings.calendarProdId,
-      url: this.StorageService.settings.calendarUrl,
+      name: metadata.name,
+      prodId: metadata.prodId,
+      url: metadata.url,
       timezone: tables === undefined || tables.size === 0 ? undefined : {
         name: null,
         generator: (zone: string): string | null => tables.get(zone)?.vtimezone ?? null

@@ -31,6 +31,11 @@ async function downloadICS(page: Page, info: TestInfo): Promise<string[]> {
   await info.attach('calendar.ics', {path: file, contentType: 'text/calendar'});
   const lines = (await readFile(file, 'utf8')).replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
   expect(lines).toContain('BEGIN:VCALENDAR');
+  // KL23: the bundled export path carries Duely's own identity, never the
+  // library default that a blank Product ID would produce.
+  expect(lines).toContain('PRODID:-//Duely//EN');
+  expect(lines).toContain('NAME:Duely');
+  expect(lines).toContain('URL:https://duely.example.org');
   expect(lines.filter(line => line === 'BEGIN:VEVENT')).toHaveLength(1);
   expect(lines).toContain('END:VCALENDAR');
   return lines;

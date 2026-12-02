@@ -14,6 +14,21 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
  */
 export class CustomValidators {
   /**
+   * Rejects null, empty and whitespace-only text.
+   *
+   * `Validators.required` accepts `"   "` because a non-empty string is truthy;
+   * values that become an iCal metadata line need at least one visible
+   * character (KL23).
+   * @return Validator function
+   */
+  public static trimmedRequired(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value as unknown;
+      return typeof value === 'string' && value.trim() !== '' ? null : {'required': true};
+    };
+  }
+
+  /**
    * Generates a function that checks whether the supplied
    * value is smaller than the provided maximum
    * @return Validator function

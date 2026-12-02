@@ -10,6 +10,20 @@
 import { Injectable } from '@angular/core';
 
 /**
+ * Default iCal product metadata (KL23).
+ *
+ * Both identifiers name this application and nothing else: the PRODID once
+ * credited the originating institution, and the URL named one host.
+ * `example.org` is reserved for documentation (RFC 2606, RFC 6761 §6.5) so it
+ * never resolves to a real service. These values seed a first run and are the
+ * fallback when a stored value is blank or whitespace-only; a stored value is
+ * never rewritten.
+ */
+export const DEFAULT_CALENDAR_NAME = 'Duely';
+export const DEFAULT_CALENDAR_PROD_ID = '//Duely//EN';
+export const DEFAULT_CALENDAR_URL = 'https://duely.example.org';
+
+/**
  * This service offers methods to store data
  * @since 0.4.0
  */
@@ -28,15 +42,11 @@ export abstract class StorageService {
     timeZone: 'floating',
     language: 'en',
     debug: 'DEACTIVATED',
-    // iCal product metadata. Both identifiers name this application and nothing
-    // else: `//TU Braunschweig//Duely//EN` credited the originating institution
-    // (a PRODID is what every calendar client shows as the emitter), and the URL
-    // named one host. `example.org` is reserved for documentation (RFC 2606,
-    // RFC 6761 §6.5) so it never resolves to a real service. Settings saved
-    // before this change keep their stored values; only the defaults moved.
-    calendarName: 'Duely',
-    calendarProdId: '//Duely//EN',
-    calendarUrl: 'https://duely.example.org'
+    // iCal product metadata; the defaults are shared with the export boundary
+    // so a blank stored value resolves to the same application identity.
+    calendarName: DEFAULT_CALENDAR_NAME,
+    calendarProdId: DEFAULT_CALENDAR_PROD_ID,
+    calendarUrl: DEFAULT_CALENDAR_URL
   };
 
   public settingsLoaded = false;

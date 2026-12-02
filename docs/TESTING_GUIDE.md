@@ -9,9 +9,10 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL20](#kl20-verification), accepted 2026-12-01; uncommitted (Git step not requested):
-393/393 units on three hosts, 37/37 dev + 37/37 server E2E, 16/16 production repeats, 0 errors/6 lint
-warnings; this does not remeasure earlier audit, packaging or platform claims.
+**Latest scoped verification:** [KL23](#kl23-verification), verified 2026-12-02 and awaiting acceptance;
+uncommitted (Git step not requested): 408/408 units on three hosts, 96/96 focused, 37/37 production
+E2E, one 2F/82P negative control, 0 errors/2 lint warnings; this does not remeasure earlier audit,
+packaging or platform claims.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1347,6 +1348,46 @@ install/audit, desktop GUI/packaging, non-Chromium/real-device, accessibility or
 made. The unchanged E2E compiler file-list/development browser gates are not rerun; KL20 evidence
 remains historical. Existing preview/artifacts are preserved. KL21 and KL22 are accepted and committed
 with KL20 as `76be4a6`; the user's request also authorizes the push, with no successor task.
+
+<a id="kl23-verification"></a>
+### KL23 calendar metadata — verified 2026-12-02, awaiting acceptance
+
+[KL23's delivery record](2026_KNOWN_LIMITATIONS.md#kl23-impl) records the four approved decisions:
+neutral defaults, required Name/Product ID with a matching export guard, no migration of stored
+values, and an optional blank URL. The guards are ordinary product code, so they are exercised by the
+normal gate set; only the negative control is KL23-specific. Image `duely-kl23:implementation`
+(`sha256:fd9aa9e5859e424c265ede1b2489683b76b54633ea2d3f59fb1ad4b9fa5360d2`) derives `FROM
+duely-kl2122:final` with `COPY client` and `COPY e2e`; no install, lockfile or runner change occurs.
+Builds use legacy `DOCKER_BUILDKIT=0` in this sandbox, where buildx cannot write its activity file.
+
+| Gate | Actual result |
+| --- | --- |
+| Focused Settings + `AppointmentsService` units | exit 0, **96/96** |
+| App/spec type-checks | exits 0 / 0 |
+| Lint | exit 0, **0 errors / 2 unchanged `file-saver` storage warnings** |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **27 files / 408 passed / 0 failed** |
+| Negative control, export fallback removed | expected exit 1, **2 failed / 82 passed** — blank and whitespace Product ID only |
+| Production server build | exit 0; stylesheet **27.32 kB**, initial total **812.89 kB** |
+| Production Chromium suite, `--project=server` | exit 0, **37/37**, retries 0 |
+| Source parity / preservation | **128** `client`+`e2e` hashes match the image; **12,191** protected earlier artifacts unchanged |
+
+The negative control replaces `calendarProdId.trim() || DEFAULT_CALENDAR_PROD_ID` with the bare trim
+and fails on the missing `PRODID:-//Duely//EN` assertion, not on a compile error, so the guard is
+what the test observes. Run 1 produced identical exit codes before the runner's ANSI-tolerant count
+parsing was fixed; both runs are retained.
+
+To reproduce the metadata behaviour without the full harness, run `npm test` in Docker and read the
+`KL23 exported calendar metadata` block in `client/app/creator/appointments.service.spec.ts` (blank,
+whitespace and trimmed `PRODID`/`NAME`/`URL`, plus the absence of `sebbo.net`) and the three Settings
+cases in `client/app/settings/settings.component.spec.ts`. The downloaded-file assertions live in
+`e2e/app.e2e.spec.ts` and run with `npx playwright test --project=server`.
+
+Local evidence under `.git/duely-batch-20261201/kl23/` includes `Dockerfile.implementation`,
+`implementation-gates.cjs`, `playwright.config.cjs`, the run-1 logs and the final `run-2/` preflight,
+gate JSON, every log and browser results. No dependency, route, storage key or export format moved;
+no stored value is migrated; no deployment/hoster configuration is introduced and no claim is made
+that the default `example.org` URL resolves. KL23 is verified and uncommitted: no staging, commit or
+push is authorized, and no successor task starts without its own approval.
 
 ---
 

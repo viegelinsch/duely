@@ -49,12 +49,15 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              real SIGINT/SIGTERM watch + 37 production browser cases; no successor authorized
               |
               v
-NOW ------ no accepted task awaiting implementation; next task requires its own approval
+NOW ------ KL23 calendar metadata verified 2026-12-02; awaiting acceptance
+         --- neutral defaults kept; Name/Product ID required and trimmed; blank stored values
+             resolve to Duely's identity at export and a blank URL is omitted; 408 units on
+             three hosts; 37 production browser cases; stored legacy values not migrated
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(17 tasks) currency    no remaining proposed currency task
-           product     KL23 | KL24 | KL25 | KL26 | KL28 | KL29 | KL30 | KL31 | KL32
+(16 tasks) currency    no remaining proposed currency task
+           product     KL24 | KL25 | KL26 | KL28 | KL29 | KL30 | KL31 | KL32
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
@@ -91,7 +94,12 @@ retries. The separate KL22 agent supplied regression design; implementation and 
 gates remained coordinator-owned. The subsequent request authorized one combined current-state Git
 checkpoint and push for all three accepted tasks, with no successor work. Their 18-file implementation
 and acceptance record is committed as `76be4a6`; this final position-map/hash record follows it.
-The AHEAD marker matches its 17 PROPOSED IDs; no foundation, holiday or export task remains proposed.
+[KL23](#kl23-impl) is the newest metadata record: the neutral defaults stay, Settings requires a
+visible Name and Product ID, and the export boundary resolves blank stored values to Duely's own
+identity, so `ical-generator`'s `sebbo.net` PRODID cannot reach a file. The URL is optional and a blank
+one omits the property; stored legacy values are deliberately not migrated. It is verified,
+uncommitted and awaiting acceptance. The AHEAD marker matches its 16 PROPOSED IDs; no foundation,
+holiday or export task remains proposed.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -107,7 +115,8 @@ its original six-diagnostic inventory is retained as history. The separately app
 [The UI5 picker migration](#ui5-picker-impl) is verified, reviewed, accepted and committed as `137d86f`.
 [KL20](#kl20-impl), [KL21](#kl21-impl) and [KL22](#kl22-impl) are ACCEPTED and committed together as
 `76be4a6`; implementation and all scoped Docker gates are complete. The user explicitly authorized
-pushing their combined current state. No other task is authorized.
+pushing their combined current state. [KL23](#kl23-impl) was then authorized separately and is VERIFIED
+2026-12-02, awaiting acceptance; its result is uncommitted and no successor task is authorized.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -427,27 +436,35 @@ a test spy" reason is gone. No cast and no modifier-only edit was used.
 
 ### (b.1) Hardcoded calendar defaults + the sebbo.net PRODID leak
 
-Remediation: [KL23](#kl23), with defaults and blank-field behavior decided separately.
+Remediation: [KL23](#kl23), decided and implemented 2026-12-02; awaiting acceptance.
 
-- **WHAT.** `storage.service.ts:37-39` hardcodes `calendarName: 'Duely'`,
+**KL23 outcome:** the neutral defaults stay (`Duely`, `//Duely//EN`, `https://duely.example.org`),
+Settings now requires a visible Name and Product ID, and the export boundary resolves a blank or
+whitespace-only stored value to Duely's own identifiers. The optional URL is omitted when blank.
+Already-stored values are deliberately not migrated, so a blob that still names the institution keeps
+emitting it; the `sebbo.net` substitution is closed regardless. What remains here is the non-resolving
+documentation URL and those un-migrated legacy values.
+
+- **WHAT.** The defaults in `storage.service.ts` are `calendarName: 'Duely'`,
   `calendarProdId: '//Duely//EN'` and `calendarUrl: 'https://duely.example.org'`, consumed by
-  `appointments.service.ts` (~`:64-66`, `name` / `prodId` / `url`). Both identifiers were
+  `appointments.service.ts` (`name` / `prodId` / `url`). Both identifiers were
   de-institutionalised on 2026-12-01 — the PRODID from `//TU Braunschweig//Duely//EN`, the URL from
   `https://duely.tu-braunschweig.de` — **without migrating values already persisted**, so a settings
   object saved earlier keeps emitting the institution and host it stored. `example.org` is reserved
-  for documentation (RFC 2606, RFC 6761 §6.5) and never resolves to a real service. Separately,
-  **clearing the Product ID field** in Settings makes `ical-generator` substitute its own default
-  `PRODID:-//sebbo.net//ical-generator//EN` into the exported `.ics`.
-- **WHY ACCEPTED.** User decision: multi-hoster configurability is deferred. The three defaults are
-  already user-overridable through the Settings form, and they now name only this application and a
-  non-resolving documentation address; existing installs keep their stored values rather than being
-  rewritten in place.
-- **RISK.** An empty Product ID leaks a third-party (`sebbo.net`) identifier into a user's calendar
-  export; the calendar URL default does not resolve, so it is illustrative rather than a working link
-  to the deployment.
+  for documentation (RFC 2606, RFC 6761 §6.5) and never resolves to a real service. Historically,
+  **clearing the Product ID field** made `ical-generator` substitute its own default
+  `PRODID:-//sebbo.net//ical-generator//EN` into the exported `.ics`; KL23 now guards that seam.
+- **WHY ACCEPTED (historical).** User decision at the time: multi-hoster configurability is deferred.
+  The three defaults were already user-overridable through the Settings form and named only this
+  application and a non-resolving documentation address; existing installs kept their stored values
+  rather than being rewritten in place. KL23 kept the defaults and the no-migration decision, and
+  replaced the blank-value behaviour with validation plus an export guard.
+- **RISK.** The calendar URL default does not resolve, so it is illustrative rather than a working
+  link to the deployment, and an existing blob that still stores the institution keeps emitting it by
+  explicit decision. A blank Product ID no longer leaks `sebbo.net`.
 - **WHAT WOULD CHANGE THE DECISION.** A decision to derive the defaults from the deployment (its own
-  origin, or a hoster-neutral value set at build time), and a guard (or a non-empty default) that
-  prevents `ical-generator` from substituting its own PRODID when the field is cleared.
+  origin, or a hoster-neutral value set at build time). The guard part of the former change condition
+  is satisfied by KL23.
 
 ### (b.2) Icon-registration stderr warnings — historical TEST-HARNESS issue (decision D19)
 
@@ -7539,18 +7556,76 @@ opened and remains 17 after their acceptance.
 ### Product metadata, localization, theme and accessibility
 
 <a id="kl23"></a>
-#### KL23 — Decide and repair calendar metadata defaults and blank PRODID behavior
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06; independent of most architecture work.
-- **Sources:** (b.1); storage, Settings and calendar export.
-- **Decision gate:** Separately choose institutional/neutral/hoster-configurable defaults and non-empty validation versus documented application fallback for blank/whitespace PRODID. Stopping a library default does not approve new branding.
-- **Scope:** Implement selected defaults/validation/persistence policy without invented URL/PRODID branding or unintended changes to existing settings/overrides.
-- **Exit/evidence:** Settings save/reload/cancel and emitted metadata verified; blank/corrupt values cannot unexpectedly substitute the library identifier under the approved policy.
-- **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or defaults/fallback/migration choices; explain the needed response.
-- **Commit:** After approval and acceptance, commit approved metadata changes and persistence/export guards under the commit contract.
+#### KL23 — Calendar metadata defaults and blank-PRODID behavior (2026-12-02)
+
+- **Status:** VERIFIED 2026-12-02; awaiting acceptance. **Owner:** coordinator. **Needs:** KL06,
+  satisfied. **Authorization:** 2026-12-02 — "Please continue working on Tasks ... I approve that you
+  start working on the next logical Task"; KL23 was selected as that task because its prerequisite was
+  met and KL24 depends on it.
+
+**The gate, answered 2026-12-02**
+
+| Question | Answer |
+| --- | --- |
+| Defaults | **Keep the neutral values** — `Duely` / `//Duely//EN` / `https://duely.example.org`; no institutional, origin-derived or build-time hoster configuration |
+| Blank values | **Validate and guard** — Settings requires a visible Name and Product ID, and the export boundary resolves blank/whitespace stored values to the app defaults |
+| Legacy stored values | **Leave them untouched** — no migration; a blob that still stores the institution keeps emitting it |
+| Calendar URL | **Optional** — a blank value omits the URL property |
+
+**What changed (8 files)**
+
+| File | Change |
+| --- | --- |
+| `client/app/storage/storage.service.ts` | the three defaults are exported constants; the settings seed uses them and the comment records that stored values are never rewritten |
+| `client/app/validation/custom-validators.ts` | `trimmedRequired()` rejects null, empty and whitespace-only text; `Validators.required` would accept `"   "` |
+| `client/app/settings/settings.component.ts` | Name and Product ID carry the validator; an invalid submit marks the fields touched and persists nothing; visible values are trimmed on save |
+| `client/app/settings/settings.component.html` | `mat-error` with the existing `REQUIRED` copy on the two required fields; the URL is documented as optional |
+| `client/app/creator/appointments.service.ts` | one module-level `calendarMetadata()` resolves blank/whitespace Name and Product ID to the exported defaults and drops a blank URL before `ical()` |
+| `client/app/settings/settings.component.spec.ts` | blank/whitespace save refusal, corrupt stored blank state, blank optional URL and trimmed reload |
+| `client/app/creator/appointments.service.spec.ts` | exact `PRODID`/`NAME`/`X-WR-CALNAME`/`URL` lines for blank, whitespace and trimmed values, including the absence of `sebbo.net` |
+| `e2e/app.e2e.spec.ts` | every downloaded production calendar asserts `PRODID:-//Duely//EN`, `NAME:Duely` and the default URL |
+
+**Behaviour now**
+
+- A blank or whitespace-only Product ID exports `PRODID:-//Duely//EN`; a whitespace-only Name exports
+  `NAME:Duely` / `X-WR-CALNAME:Duely`. The library's `//sebbo.net//ical-generator//EN` cannot appear.
+- A blank URL omits `URL:` only; it is not replaced with a non-resolving default at export.
+- The URL default remains `https://duely.example.org`. It still does not resolve; KL23 does not invent
+  a deployment URL.
+- Saved values are not rewritten. An existing blob that stores `//TU Braunschweig//Duely//EN` or the
+  old host keeps exporting it, which is the approved no-migration decision rather than an oversight.
+
+**Gates (`run-2/`, image `duely-kl23:implementation`, network `none`)**
+
+| Gate | Actual result |
+| --- | --- |
+| Focused unit (Settings + `AppointmentsService`) | exit **0**, **96/96** |
+| App / spec type-checks | exits **0 / 0** |
+| Lint | exit **0**; **0 errors / 2 unchanged `file-saver` storage warnings** |
+| Full units UTC / Europe/Berlin / America/New_York | **27 files / 408 passed / 0 failed** in each |
+| Negative control: export fallback removed | expected exit **1**, **2 failed / 82 passed** — the blank and whitespace Product ID guards |
+| Production server build | exit **0**; stylesheet **27.32 kB**, initial total **812.89 kB** |
+| Production Chromium suite | exit **0**, **37/37**, retries **0** |
+| Source parity / preservation | **128** `client`+`e2e` files match the image; **12,191** protected artifacts unchanged |
+
+Run 1 (same image, before the count-parsing fix in the runner) produced the same exit codes; both runs
+are retained. The negative control failed on the missing `PRODID:-//Duely//EN` assertion, not on a
+compile error.
+
+**Evidence:** `.git/duely-batch-20261201/kl23/` retains `Dockerfile.implementation`,
+`implementation-gates.cjs`, `playwright.config.cjs`, the run-1 logs and the final `run-2/` preflight,
+gate JSON, every log and the browser result tree. These are local Git-excluded artifacts, not portable.
+
+**Scope boundaries:** no dependency, route, storage key or export-format change; no migration of
+stored values; no deployment/hoster configuration; no claim that the default URL resolves. KL24's copy
+and legal-instruction decisions remain separate.
+
+- **Commit:** After acceptance, commit the approved metadata changes and guards under the commit
+  contract; no Git request has been made.
 
 <a id="kl24"></a>
 #### KL24 — Confirm Settings copy and correct legal customization instructions
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL23 if copy describes a new configuration route.
+- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL23 decided on 2026-12-02 without a new configuration route, so no dependency remains; KL23 did not change Settings copy.
 - **Sources:** (j.1/j.4/j.5), (j.3 U1–U4); both locale JSON files and legal source.
 - **Decision gate:** Approve six Settings values/capitalization and EN/DE legal-hint replacements. Ask whether source customization suffices or a separately scoped hoster feature is wanted; no in-app legal editor exists today.
 - **Scope:** Replace nonexistent generated-bundle/editor instructions with approved actionable copy. Preserve names/endonyms/licence names; reconsider Open Source terminology if requested. Keep conflicting historical approval provenance rather than inventing past consent.
@@ -7882,7 +7957,7 @@ screenshots, the palette/ramp probes and `map-accents.py`.
 
 <a id="kl40"></a>
 #### KL40 — Correct server fallback policy and retain/distribute licence notices
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL01 and applicable KL02/KL23 deployment decisions; may run early independently of client architecture. Its late ID is not execution priority.
+- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL01 and applicable KL02 decisions; KL23 chose deployment-neutral metadata on 2026-12-02, so no hoster configuration is pending. May run early independently of client architecture. Its late ID is not execution priority.
 - **Sources:** (b.5/b.11); server/app.ts, Angular/build output and Docker/Electron packaging manifests.
 - **Decision gate:** Ask which methods, Accept values, extensions/reserved asset paths and ambiguous extensionless requests qualify as SPA navigation. Decide unknown-route HTTP status separately from missing-asset 404s; a rendered not-found view does not establish server 404. Separately choose licence distribution and optional HTTP exposure; no compliance violation is presumed.
 - **Scope:** Replace unconditional fallback only with approved policy. Retain/distribute required notices in server containers and Electron packages. If /3rdpartylicenses.txt exposure is selected, serve only that known artifact without broader filesystem access; preserve Express-5 alignment and deep/base routing.
@@ -7906,7 +7981,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (a.5–8) | Repaired boundaries retained in [KL01](#kl01) and affected date/form/export acceptance; no duplicate repair tasks. |
 | (a.9) | [KL12](#kl12) explicit synchronization; optional reactivity choices [KL35](#kl35). |
 | (a.10) | [KL07](#kl07)/[KL15](#kl15) public-behavior testing and method privacy. |
-| (b.1) | [KL23](#kl23) separates institutional defaults from blank-PRODID behavior. |
+| (b.1) | [KL23](#kl23) keeps the neutral defaults and closes the blank-PRODID leak; stored legacy values stay by explicit decision (2026-12-02, awaiting acceptance). |
 | (b.2) | [KL21](#kl21) meaningful harness coverage; never a production defect. |
 | (b.3) | [KL13](#kl13)–[KL16](#kl16) holiday footprint; [KL31](#kl31) FileSaver; KL01 historical specifier clarification. |
 | (b.4) | [KL33](#kl33) desktop design before [KL34](#kl34) deletion/retention. |
@@ -7962,7 +8037,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 ### Dependency schedule
 
 - **First approved work:** [KL01](#kl01) facts/baseline; after its acceptance, separately approve [KL03](#kl03) for the complete 18-finding ledger, alternatives and downgrade-impact assessment, and [KL06](#kl06) positive coverage. [KL02](#kl02) support decisions can develop alongside those scopes in a named approved batch. [KL04](#kl04)/[KL05](#kl05) and the bounded [KL13](#kl13)/[KL14](#kl14) production-chain security scopes take priority according to measured exposure; approval of this amendment starts none of them.
-- **Early independent scopes:** [KL22](#kl22) lifecycle, [KL23](#kl23) metadata, [KL24](#kl24) copy, [KL29](#kl29) removal, [KL40](#kl40) server/licences and low-risk [KL34](#kl34) subscopes; each still needs its own dependencies, decisions and approval.
+- **Early independent scopes:** [KL22](#kl22) lifecycle and [KL23](#kl23) metadata are delivered; [KL24](#kl24) copy, [KL29](#kl29) removal, [KL40](#kl40) server/licences and low-risk [KL34](#kl34) subscopes remain, each still needing its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
 - **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it.

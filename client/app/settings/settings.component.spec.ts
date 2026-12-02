@@ -165,6 +165,14 @@ describe('SettingsComponent rendered safety', () => {
     return element as HTMLInputElement;
   }
 
+  async function setText(name: 'calendarName' | 'calendarProdId' | 'calendarUrl', value: string): Promise<void> {
+    const element = input(name);
+    element.value = value;
+    TestBed.inject(NgZone).run(() => element.dispatchEvent(new Event('input', { bubbles: true })));
+    await harness.fixture.whenStable();
+    expect(component.settingsForm.get(name)?.value).toBe(value);
+  }
+
   async function editNonLocation(): Promise<void> {
     await changeNative('timezone', editedSettings.timeZone);
     await chooseMaterial('language', 'Deutsch');
@@ -230,6 +238,49 @@ describe('SettingsComponent rendered safety', () => {
     expect(input('calendarProdId').value).toBe(settings.calendarProdId);
     expect(input('calendarUrl').value).toBe(settings.calendarUrl);
     expect(harness.routeNativeElement?.querySelector('[role="switch"]')?.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('blocks a blank calendar name or product id and keeps the stored blob', async () => {
+    await mount(persistedSettings);
+    const blob = localStorage.getItem('settings');
+    await setText('calendarName', '   ');
+    await setText('calendarProdId', '');
+    expect(component.settingsForm.get('calendarName')?.hasError('required')).toBe(true);
+    expect(component.settingsForm.get('calendarProdId')?.hasError('required')).toBe(true);
+    await clickAction('submit');
+    expect(localStorage.getItem('settings')).toBe(blob);
+    expect(TestBed.inject(Router).url).toBe('/settings');
+    const errors = [...(harness.routeNativeElement?.querySelectorAll('mat-error') ?? [])]
+      .map(error => error.textContent?.trim());
+    expect(errors).toEqual([en.REQUIRED, en.REQUIRED]);
+  });
+
+  it('refuses to save a corrupt stored blank state unchanged', async () => {
+    const blank = {...persistedSettings, calendarName: '', calendarProdId: '   '};
+    await mount(blank);
+    const blob = localStorage.getItem('settings');
+    expect(component.settingsForm.valid).toBe(false);
+    await clickAction('submit');
+    expect(localStorage.getItem('settings')).toBe(blob);
+    expect(TestBed.inject(Router).url).toBe('/settings');
+  });
+
+  it('accepts a blank optional URL and persists trimmed metadata', async () => {
+    await mount(persistedSettings);
+    await setText('calendarName', '  Trimmed calendar  ');
+    await setText('calendarProdId', '  //Trimmed//Calendar//EN  ');
+    await setText('calendarUrl', '   ');
+    expect(component.settingsForm.valid).toBe(true);
+    await clickAction('submit');
+    const stored = JSON.parse(localStorage.getItem('settings') as string) as SettingsValues;
+    expect(stored.calendarName).toBe('Trimmed calendar');
+    expect(stored.calendarProdId).toBe('//Trimmed//Calendar//EN');
+    expect(stored.calendarUrl).toBe('');
+    await expectCreator();
+    component = await harness.navigateByUrl('/settings', SettingsComponent);
+    expect(input('calendarName').value).toBe('Trimmed calendar');
+    expect(input('calendarProdId').value).toBe('//Trimmed//Calendar//EN');
+    expect(input('calendarUrl').value).toBe('');
   });
 
   it('preserves native cascade visibility and hidden-control values', async () => {

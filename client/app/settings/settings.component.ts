@@ -19,6 +19,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { StorageService } from '../storage/storage.service';
 import { ThemeService } from '../theme/theme.service';
+import { CustomValidators } from '../validation/custom-validators';
 
 /**
  * Handles the loading and saving of the settings.
@@ -88,8 +89,9 @@ export class SettingsComponent implements OnInit {
         language: this.storage.settings.language,
         color: this.storage.settings.color,
         debug: this.storage.settings.debug,
-        calendarName: this.storage.settings.calendarName,
-        calendarProdId: this.storage.settings.calendarProdId,
+        calendarName: [this.storage.settings.calendarName, CustomValidators.trimmedRequired()],
+        calendarProdId: [this.storage.settings.calendarProdId, CustomValidators.trimmedRequired()],
+        // KL23: the URL is optional; a blank value omits the property on export.
         calendarUrl: this.storage.settings.calendarUrl,
         // mat-slide-toggle is boolean; the persisted setting is 'light' | 'dark'.
         // Convert at the storage boundary so the reactive control stays boolean.
@@ -201,6 +203,13 @@ export class SettingsComponent implements OnInit {
    * this method is used for saving and returning back to the basepage
    */
   public save(): void {
+    // KL23: a blank Name/Product ID would reach ical-generator, which then
+    // substitutes its own `//sebbo.net//ical-generator//EN` PRODID into the
+    // user's export. The form blocks that before anything is persisted.
+    if (this.settingsForm.invalid) {
+      this.settingsForm.markAllAsTouched();
+      return;
+    }
     const location = this.settingsForm.controls['location'] as FormGroup;
     const settings = {
       color: this.settingsForm.controls['color'].value as string,
@@ -210,9 +219,9 @@ export class SettingsComponent implements OnInit {
       state: location.controls['location_states'].value as string,
       region: location.controls['location_regions'].value as string,
       debug: this.settingsForm.controls['debug'].value as string,
-      calendarName: this.settingsForm.controls['calendarName'].value as string,
-      calendarProdId: this.settingsForm.controls['calendarProdId'].value as string,
-      calendarUrl: this.settingsForm.controls['calendarUrl'].value as string,
+      calendarName: (this.settingsForm.controls['calendarName'].value as string).trim(),
+      calendarProdId: (this.settingsForm.controls['calendarProdId'].value as string).trim(),
+      calendarUrl: (this.settingsForm.controls['calendarUrl'].value as string).trim(),
       themeMode: this.settingsForm.controls['themeMode'].value ? 'dark' : 'light',
     };
     this.storage.saveSettings(settings);
