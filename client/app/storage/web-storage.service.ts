@@ -7,8 +7,8 @@
  */
 
 import { Injectable } from '@angular/core';
-import * as FileSaver from 'file-saver';
 
+import { downloadFile } from './browser-download';
 import { StorageService } from './storage.service';
 
 /**
@@ -23,7 +23,7 @@ export class WebStorageService extends StorageService {
   }
 
 /**
- * Download the file using the bowser's download dialogue
+ * Download the file using the browser's download dialogue
  * @param text The text data to be stored
  * @param filename The downloadable file's name. Defaults to duely.ics
  * @override
@@ -31,7 +31,7 @@ export class WebStorageService extends StorageService {
   public saveText(text: string, filename?: string): void {
     filename = filename || 'duely.ics';
     const textFile = new File([text], filename, {type: 'text/calendar'});
-    FileSaver.saveAs(textFile, undefined, true);
+    downloadFile(textFile);
   }
 
 

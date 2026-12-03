@@ -7,8 +7,8 @@
  */
 
 import { Injectable } from '@angular/core';
-import * as FileSaver from 'file-saver';
 
+import { downloadFile } from './browser-download';
 import { StorageService } from './storage.service';
 
 /**
@@ -23,16 +23,17 @@ export class ElectronStorageService extends StorageService {
   }
 
 /**
- * Download the file using the Node.js file system API
+ * Download the file using the browser download dialogue of the renderer
  * @param text The text data to be stored
  * @param filename The default file name
  * @override
  */
   public saveText(text: string, filename?: string): void {
-     // remote.dialog.showSaveDialog({});
+     // KL31: the renderer saves through the same boundary as the web build.
+     // A native Electron save dialog is still a separate contract (KL33).
      filename = filename || 'duely.ics';
      const textFile = new File([text], filename, {type: 'text/calendar'});
-     FileSaver.saveAs(textFile, undefined, true);
+     downloadFile(textFile);
   }
 
 }

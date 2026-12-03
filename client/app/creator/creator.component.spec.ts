@@ -18,7 +18,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 import { AutoRedirectGuard } from '../auto-redirect.guard';
 import type { Appointment } from './appointment';
-import * as FileSaver from 'file-saver';
+import { stubBrowserDownload, type DownloadProbe } from '../storage/browser-download.testing';
 import { WebStorageService } from '../storage/web-storage.service';
 import { provideDuelyIcons } from '../shared/icons/icon.provider';
 import { provideTestUi5Runtime } from '../shared/ui5-date-picker/ui5-date-picker.testing';
@@ -27,12 +27,9 @@ import { HolidayCatalogueUnavailable, loadHolidayCatalogue } from '../DatesAndCo
 import en from '../../assets/i18n/en.json';
 import de from '../../assets/i18n/de.json';
 
-// Replace only the external download boundary; generation and saveText stay real.
-// Async helpers use function declarations to preserve the established Vitest hoisting seam.
-const { saveAs } = vi.hoisted(() => ({
-    saveAs: vi.fn<(file: File, filename?: string, autoBom?: boolean) => void>()
-}));
-vi.mock('file-saver', () => ({ default: { saveAs }, saveAs }));
+// Observe the download boundary through the browser primitives it uses; generation
+// and saveText stay real (KL31). Async helpers use function declarations to preserve
+// the established Vitest hoisting seam.
 
 function readText(file: Blob): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -49,6 +46,7 @@ function readText(file: Blob): Promise<string> {
 describe('CreatorComponent', () => {
     let component: CreatorComponent;
     let fixture: ComponentFixture<CreatorComponent>;
+    let downloads: DownloadProbe;
 
     let previousSettings: string | null;
 
@@ -64,7 +62,7 @@ describe('CreatorComponent', () => {
         await loadHolidayCatalogue();
         previousSettings = localStorage.getItem('settings');
         localStorage.removeItem('settings');
-        saveAs.mockClear();
+        downloads = stubBrowserDownload();
         await TestBed.configureTestingModule({
             imports: [ReactiveFormsModule, CreatorComponent,
                 AppointmentFormComponent, AdvancedSettingsComponent, AlarmSettingsComponent,
@@ -83,6 +81,7 @@ describe('CreatorComponent', () => {
     }
 
     afterEach(() => {
+        downloads.restore();
         vi.restoreAllMocks();
         if (previousSettings === null) localStorage.removeItem('settings');
         else localStorage.setItem('settings', previousSettings);
@@ -171,7 +170,7 @@ describe('CreatorComponent', () => {
         expect(service.events[0].location).toBe('Braunschweig');
         expect(service.events[0].start.toISOString()).toBe('2032-04-05T09:00:00.000Z');
         expect(service.events[0].end?.toISOString()).toBe('2032-04-05T10:00:00.000Z');
-        expect(saveAs).not.toHaveBeenCalled();
+        expect(downloads.files).toHaveLength(0);
     }
 
     function validationCard(): HTMLElement | null {
@@ -193,7 +192,6 @@ describe('CreatorComponent', () => {
         const storage = fixture.debugElement.injector.get(StorageService);
         expect(storage).toBe(component.storage);
         expect(storage).toBeInstanceOf(WebStorageService);
-        expect(FileSaver.saveAs).toBe(saveAs);
         const saveTextSpy = vi.spyOn(storage, 'saveText');
         const getICalSpy = vi.spyOn(service, 'getICalString');
         const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
@@ -201,15 +199,13 @@ describe('CreatorComponent', () => {
         expect(alertSpy).not.toHaveBeenCalled();
         expect(getICalSpy).toHaveBeenCalledTimes(1);
         expect(saveTextSpy).toHaveBeenCalledTimes(1);
-        expect(saveAs).toHaveBeenCalledTimes(1);
+        expect(downloads.files).toHaveLength(1);
         const [text, filename] = saveTextSpy.mock.calls[0];
         expect(filename).toBeUndefined();
-        const [file, downloadName, autoBom] = saveAs.mock.calls[0];
+        const [file] = downloads.files;
         expect(file).toBeInstanceOf(File);
         expect(file.name).toBe('duely.ics');
         expect(file.type).toBe('text/calendar');
-        expect(downloadName).toBeUndefined();
-        expect(autoBom).toBe(true);
         expect(await readText(file)).toBe(text);
         const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
         expect(lines).toContain('BEGIN:VCALENDAR');
@@ -253,18 +249,18 @@ describe('CreatorComponent', () => {
         expect(document.activeElement).toBe(summaryInput);
         expect(saveTextSpy).not.toHaveBeenCalled();
         expect(getICalSpy).not.toHaveBeenCalled();
-        expect(saveAs).not.toHaveBeenCalled();
+        expect(downloads.files).toHaveLength(0);
         // A second refused attempt keeps one card, refocuses the field and still saves nothing.
         await clickGenerate();
         expect((fixture.nativeElement as HTMLElement).querySelectorAll('[data-identifier="validation-blocked"]')).toHaveLength(1);
         expect(document.activeElement).toBe(summaryInput);
-        expect(saveAs).not.toHaveBeenCalled();
+        expect(downloads.files).toHaveLength(0);
         // Fixing the only invalid field clears the card and lets the export run.
         await edit('input[formControlName="summary"]', 'Recovered title');
         await clickGenerate();
         expect(component.validationBlocked).toBe(false);
         expect(validationCard()).toBeNull();
-        expect(saveAs).toHaveBeenCalledTimes(1);
+        expect(downloads.files).toHaveLength(1);
     }
 
     async function verifyCatalogueUnavailable(): Promise<void> {
@@ -284,7 +280,7 @@ describe('CreatorComponent', () => {
         expect(component.validationBlocked).toBe(false);
         expect(validationCard()).toBeNull();
         expect(saveTextSpy).not.toHaveBeenCalled();
-        expect(saveAs).not.toHaveBeenCalled();
+        expect(downloads.files).toHaveLength(0);
         expect(component.exportIssues).toEqual([{code: 'CATALOGUE_UNAVAILABLE', appointment: 0}]);
         const issues = (fixture.nativeElement as HTMLElement).querySelector('[data-identifier="export-issues"]');
         expect(issues?.textContent).toContain(en['EXPORT ISSUE CATALOGUE_UNAVAILABLE']);
@@ -323,12 +319,12 @@ describe('CreatorComponent', () => {
     }
 
     async function downloadedLines(): Promise<string[]> {
-        saveAs.mockClear();
+        downloads.reset();
         const alert = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
         await clickGenerate();
         expect(alert).not.toHaveBeenCalled();
-        expect(saveAs).toHaveBeenCalledTimes(1);
-        const [file] = saveAs.mock.calls[0];
+        expect(downloads.files).toHaveLength(1);
+        const [file] = downloads.files;
         expect(file.name).toBe('duely.ics');
         expect(file.type).toBe('text/calendar');
         return (await readText(file)).replace(/\r?\n[ \t]/g, '').split(/\r?\n/);

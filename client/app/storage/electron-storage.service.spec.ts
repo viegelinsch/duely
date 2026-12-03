@@ -1,19 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 
+import { stubBrowserDownload, type DownloadProbe } from './browser-download.testing';
 import { ElectronStorageService } from './electron-storage.service';
 
 /**
- * Same FileSaver seam as the web spec: FileSaver 2.0.5 is CJS-only, so the
- * esbuild namespace is non-configurable and namespace spying is impossible on
- * Vitest 4. `vi.mock` with a factory replaces the module record and was proven
- * to intercept the production import in the A3 probe; the recorded negative
- * control (invocation removed) fails these assertions.
+ * Same seam as the web spec: KL31 replaced `file-saver` with
+ * `./browser-download`, so the save is observed through the browser primitives
+ * that boundary uses. The renderer and the web build save through the same
+ * function; what differs is only which service the factory selects.
  */
-const { saveAs } = vi.hoisted(() => ({
-    saveAs: vi.fn<(file: File, filename?: string, autoBom?: boolean) => void>()
-}));
-
-vi.mock('file-saver', () => ({ default: { saveAs }, saveAs }));
 
 /** jsdom's File has no `Blob.text()`, so content is read through FileReader. */
 function readText(file: Blob): Promise<string> {
@@ -34,43 +29,43 @@ function readText(file: Blob): Promise<string> {
 
 describe('ElectronStorageService', () => {
     let service: ElectronStorageService;
+    let downloads: DownloadProbe;
 
     beforeEach(() => {
-        saveAs.mockClear();
+        downloads = stubBrowserDownload();
         TestBed.configureTestingModule({
             providers: [ElectronStorageService]
         });
         service = TestBed.inject(ElectronStorageService);
     });
 
+    afterEach(() => downloads.restore());
+
     it('should ...', () => {
         expect(service).toBeTruthy();
     });
 
-    it('should save a file correctly', () => verifySavedFile(service));
+    it('should save a file correctly', () => verifySavedFile(service, downloads));
 
     it('should fall back to the default duely.ics name', () => {
         service.saveText('no name given');
-        expect(saveAs).toHaveBeenCalledTimes(1);
+        expect(downloads.files).toHaveLength(1);
 
-        const [file] = saveAs.mock.calls[0];
+        const [file] = downloads.files;
         expect(file.name).toBe('duely.ics');
         expect(file.type).toBe('text/calendar');
     });
 });
 
 /**
- * Same Vitest 5.1.0 constraint as the web spec: an async arrow in a module that
- * registers `vi.mock`/`vi.hoisted` is reported as nested by the mock-hoisting
- * plugin, while a function declaration is accepted. The assertions are unchanged.
+ * Same shape as the web spec (KL31): a module-level function declaration that
+ * takes the probe explicitly, so each case reads as one line.
  */
-async function verifySavedFile(target: ElectronStorageService): Promise<void> {
+async function verifySavedFile(target: ElectronStorageService, downloads: DownloadProbe): Promise<void> {
     target.saveText('electron test', 'test.txt');
-    expect(saveAs).toHaveBeenCalledTimes(1);
+    expect(downloads.files).toHaveLength(1);
 
-    const [file, filename, autoBom] = saveAs.mock.calls[0];
-    expect(filename).toBeUndefined();
-    expect(autoBom).toBe(true);
+    const [file] = downloads.files;
     expect(file).toBeInstanceOf(File);
     expect(file.name).toBe('test.txt');
     expect(file.type).toBe('text/calendar');

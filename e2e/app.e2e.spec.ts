@@ -29,7 +29,11 @@ async function downloadICS(page: Page, info: TestInfo, name = 'calendar'): Promi
   const file = info.outputPath(`${name}.ics`);
   await download.saveAs(file);
   await info.attach(`${name}.ics`, {path: file, contentType: 'text/calendar'});
-  const lines = (await readFile(file, 'utf8')).replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+  // KL31: the download boundary hands the exported text over unchanged, and a
+  // BOM would put three bytes in front of BEGIN:VCALENDAR for every parser.
+  const bytes = await readFile(file);
+  expect(bytes.subarray(0, 3).toString('hex')).not.toBe('efbbbf');
+  const lines = bytes.toString('utf8').replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
   expect(lines).toContain('BEGIN:VCALENDAR');
   // KL23: the bundled export path carries Duely's own identity, never the
   // library default that a blank Product ID would produce.
@@ -849,7 +853,10 @@ test.describe('KL29 removal of one appointment', () => {
     const file = info.outputPath('kl29-survivors.ics');
     await download.saveAs(file);
     await info.attach('kl29-survivors.ics', {path: file, contentType: 'text/calendar'});
-    const lines = (await readFile(file, 'utf8')).replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+    // KL31: this second save path is held to the same byte-level promise.
+    const bytes = await readFile(file);
+    expect(bytes.subarray(0, 3).toString('hex')).not.toBe('efbbbf');
+    const lines = bytes.toString('utf8').replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
     expect(lines.filter(line => line === 'BEGIN:VEVENT')).toHaveLength(2);
     expect(lines).toContain('SUMMARY:First survivor');
     expect(lines).toContain('SUMMARY:Second survivor');
@@ -919,5 +926,37 @@ test.describe('KL32 inline validation feedback', () => {
     await page.locator('#generate-ical-btn').click();
     await expect(page.locator('[data-identifier="validation-blocked"]'))
       .toContainText('fehlerhaft');
+  });
+});
+
+test.describe('KL31 download boundary', () => {
+  // KL31 replaced file-saver with one function in client/app/storage. This case
+  // holds that boundary to the promise the library never made explicit: the
+  // calendar arrives as duely.ics, byte for byte, with no byte-order mark.
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.localStorage.clear());
+    await creator(page, 'en');
+  });
+
+  test('saves the calendar unchanged, under the default name, without a BOM', async ({ page }, info) => {
+    await fillAppointment(page, 'KL31 download');
+
+    const pending = page.waitForEvent('download', {timeout: 10000});
+    await page.locator('#generate-ical-btn').click();
+    const download = await pending;
+    expect(download.suggestedFilename()).toBe('duely.ics');
+
+    const file = info.outputPath('kl31-download.ics');
+    await download.saveAs(file);
+    await info.attach('kl31-download.ics', {path: file, contentType: 'text/calendar'});
+    const bytes = await readFile(file);
+    expect(bytes.subarray(0, 3).toString('hex')).not.toBe('efbbbf');
+    expect(bytes.subarray(0, 15).toString('utf8')).toBe('BEGIN:VCALENDAR');
+    expect(bytes.toString('utf8').startsWith('\uFEFF')).toBe(false);
+
+    const lines = bytes.toString('utf8').replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+    expect(lines).toContain('SUMMARY:KL31 download');
+    expect(lines).toContain('END:VCALENDAR');
   });
 });
