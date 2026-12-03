@@ -74,15 +74,19 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              datetime/date pickers stay, the stale native-input citation is corrected and a spec pins
              the control; 430 units on three hosts, 45 production browser cases plus 14
              retained-picker cases and one negative control
+         --- KL32 inline feedback accepted 2026-12-03 and committed as 38a8d3e: a refused Save reports
+             in the export blockers' alert-role card shape instead of a native dialog and focus moves
+             to the field to fix; 430 units on three hosts, 48 production browser cases plus 3 focused
+             KL32 cases and two negative controls
               |
               v
 NOW ------ nothing in flight
-         --- push hold: no push before KL32 finishes, so KL24-KL32 ship as one push (2026-12-02)
+         --- push hold: no push until you authorize it; KL24-KL32 ship as one push (2026-12-02)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(11 tasks) currency    no remaining proposed currency task
-           product     KL31 | KL32
+(10 tasks) currency    no remaining proposed currency task
+           product     KL31
            hoster      KL41 legal-notice override without a rebuild (proposed by KL24)
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
@@ -147,9 +151,11 @@ from, and focus moves to the card that took the freed position. It is accepted o
 committed as `c5c7a0d` (4 files, no push). [KL30](#kl30-impl) is the newest picker record: the
 approved UI5 control stays, on the gate answer that a first-party replacement would be a behaviour
 change rather than a repair; the stale (i.10) citation is corrected and a spec pins the retained
-control. It is accepted and committed as `be080e3` (1 file, no push), so AHEAD lists **11** proposed
-IDs — re-derived from the map, because the KL29 checkpoint's label of 11 was written while KL30 was
-still inside that list.
+control. It is accepted and committed as `be080e3` (1 file, no push). [KL32](#kl32-impl) is the newest
+feedback record: a refused Save reports inline in the export blockers' card shape instead of a native
+blocking alert, and focus moves to the field that has to be fixed. It is accepted on 2026-12-03 and
+committed as `38a8d3e` (4 files, no push), so AHEAD still lists **10** proposed IDs, with KL31 the
+only remaining product task.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -172,10 +178,10 @@ committed as `e8485b5`. [KL25](#kl25-impl) followed the same day, accepted and c
 [KL28](#kl28-impl) is then accepted on 2026-12-02 and committed as `5534a82` (19 files, no push).
 [KL29](#kl29-impl) is authorized on 2026-12-03, accepted and committed as `c5c7a0d` (4 files, no push);
 [KL30](#kl30-impl) is authorized the same day, its gate was answered *retain UI5*, and it is accepted
-and committed as `be080e3` (1 file, no push). Every push is deferred until
-[KL32](#kl32) finishes, so the
-whole product batch ships in one push; each task keeps its own acceptance and commit, and no
-successor task is otherwise authorized.
+and committed as `be080e3` (1 file, no push); [KL32](#kl32-impl) is authorized, its gate was answered
+*inline card, focus field*, and it is accepted and committed as `38a8d3e` (4 files, no push). Every
+push is still deferred, so the whole product batch ships in one push; each task keeps its own
+acceptance and commit, and no successor task is otherwise authorized.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -654,18 +660,23 @@ Remediation: [KL02](#kl02) targets/support policy and [KL36](#kl36) actual cover
   Linux x64 is committed but unverified; [KL02](#kl02-impl) holds the matrix and the triggers.
   `.browserslistrc` stays gitignored on purpose, so the manifest remains the single source.
 
-### (b.7) Invalid-input feedback remains a native blocking alert
+### (b.7) Invalid-input feedback was a native blocking alert
 
-Remediation: [KL32](#kl32), including the option to retain native feedback explicitly.
+Remediation: resolved by [KL32](#kl32-impl) on 2026-12-03 — inline blocker with a focus hand-off.
 
-- **WHAT.** `client/app/creator/creator.component.ts:70` still calls
-  `alert(this.translate.instant('INVALID INPUTS'))` rather than a Material snackbar.
-- **WHY ACCEPTED.** The creator conversion (`0d53dfb`) deliberately retained native feedback;
+- **WHAT (historical).** A refused Save called `alert(this.translate.instant('INVALID INPUTS'))` rather
+  than rendering feedback in the page. The citation recorded here (line 70) drifted as the Creator
+  grew; the call sat at line 82 before KL32 removed it, and `client/` now contains no `window.alert`.
+- **WHY ACCEPTED (then).** The creator conversion (`0d53dfb`) deliberately retained native feedback;
   replacing it was not required for the structural migration.
-- **RISK.** The alert blocks interaction and uses browser/OS presentation rather than the app theme;
-  no new validation defect is demonstrated.
-- **WHAT WOULD CHANGE THE DECISION.** A user-authorized feedback/UI change with invalid-form and
-  accessibility verification; do not introduce `MatSnackBar` merely to close this record.
+- **RISK.** The alert blocked interaction and used browser/OS presentation rather than the app theme;
+  no new validation defect was demonstrated. KL32 replaced it with the card shape the export blockers
+  already use and moved focus to the first invalid control. What remains unmeasured is screen-reader
+  behaviour, which stays [KL36](#kl36)'s, and the block is per Save attempt rather than live while
+  typing.
+- **WHAT WOULD CHANGE THE DECISION.** A user decision to switch to a transient snackbar; then add
+  `MatSnackBar` with its politeness and dismissal contract, and rewrite the three browser cases. The
+  recorded decision is still not to add one merely to close this finding.
 
 ### (b.8) Build-process robustness — KL22 verified, accepted
 
@@ -8523,13 +8534,113 @@ acceptance. No push before [KL32](#kl32).
 
 <a id="kl32"></a>
 #### KL32 — Reconsider native blocking invalid-input feedback
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06, KL12 where relevant and KL28 expectations.
+- **Status:** DONE 2026-12-03 ([record](#kl32-impl)); accepted and committed as `38a8d3e`. **Owner:** coordinator. **Needs:** KL06, KL12 where relevant and KL28 expectations.
 - **Sources:** (b.7); Creator validation/save feedback.
 - **Decision gate:** Choose focused inline feedback, accessible snackbar or native alert retention; agree dismissal/focus/translations.
 - **Scope:** Implement selected feedback without losing drafts or adding a snackbar solely for appearance.
 - **Exit/evidence:** Invalid forms never generate/save; feedback, repeated validation, focus, keyboard and EN/DE behavior guarded.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or feedback/copy choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit chosen feedback/negative-export guards or retention rationale under the commit contract.
+
+<a id="kl32-impl"></a>
+#### KL32 — Invalid input is reported in the page, and focus lands where the fix is (2026-12-03)
+
+- **Status:** ACCEPTED 2026-12-03 and committed as `38a8d3e`. Four files changed: the Creator template,
+  its component and both test suites. No dependency, route, storage key, locale key or export format
+  moved. **Owner:** coordinator. **Needs:** KL06, KL28's accessible-name and keyboard expectations, and
+  the KL10 export-blocker card this reuses. **Authorization:** 2026-12-03 — "I accept KL29, please commit
+  and proceed with KL32." The decision gate was answered before the first edit. **Acceptance:**
+  2026-12-03 — "I accept KL32. Please commit but do not push. Please work on KL31." The same
+  instruction names the successor, so KL32 ends here and KL31 opens separately.
+
+**The gate, answered 2026-12-03**
+
+| Question | Answer | Effect |
+| --- | --- | --- |
+| How should a refused Save report invalid input? | *Inline card, focus field* | The native alert is removed. The refusal renders the same `role="alert"` card shape the export blockers already use, with the existing translated sentence, and focus moves to the first invalid control — or to the card itself when no native control is invalid. |
+
+Four facts drove the shape of the answer, all verified before the edit:
+
+- The alert was the only `window.alert` in `client/`, on the invalid branch of `generateAndSaveICAL()`.
+  The finding's citation (line 70) was already stale; the call sat at line 82.
+- The app already owned a themed inline blocker: `exportIssues` renders a `role="alert"` card headed
+  "EXPORT NOT POSSIBLE". The invalid path returned before `prepareExport()`, so it never reached it.
+- The sentence the alert showed ("You made some invalid inputs. Those are highlighted in the form.")
+  is already translated in EN and DE, so the inline card needed no new locale key.
+- Both UI5 pickers already announce their own parse errors through `role="alert"` spans, so the new
+  card carries the form-wide statement only, not a second copy of a field error.
+
+**What changed**
+
+- `creator.component.html`: a `validationBlocked` card above the export blockers — `role="alert"`,
+  `tabindex="-1"`, `data-identifier="validation-blocked"` — carrying the existing `INVALID INPUTS`
+  sentence in an `h2`, matching the export card's shape.
+- `creator.component.ts`: the invalid branch no longer calls `alert()`. It sets the flag, clears
+  `exportIssues`/`exportNotices` so two blockers never compete, marks the view and calls
+  `focusFirstInvalid()`. A valid attempt clears the flag before the export plan runs.
+  `focusFirstInvalid()` runs in `afterNextRender` and picks the first `input`/`textarea`/`select` inside
+  an `.ng-invalid` container, falling back to the card. The component host is injected for that query.
+- `creator.component.spec.ts`: the shared invalid-form spec now asserts the card, its `role`, the
+  translated sentence, the focus target, that `window.alert` is never called, that a second refused
+  attempt keeps one card, and that fixing the field clears the card and lets the export run. The
+  catalogue-unavailable spec asserts that an export-plan blocker is not a validation blocker. The spec
+  name changed from "shouldn't call saveText..." to what it now proves; every assertion it already had
+  was kept.
+- `e2e/app.e2e.spec.ts`: the two cases that dismissed a dialog now read the card in both locales, and a
+  `KL32 inline validation feedback` block adds three cases — refusal with focus and no download across
+  a repeated attempt, recovery to a real download, and the German sentence.
+
+**Behaviour, stated plainly**
+
+- Pressing Save on an invalid form no longer interrupts with an OS dialog. The page shows a themed card
+  saying the input is invalid and that the fields are marked, and focus lands in the first field that
+  needs attention.
+- Nothing is saved while the form is invalid. The block is per attempt: the card disappears on the next
+  Save that succeeds.
+- A blocked export plan keeps its own separate card. The two never appear together, because a refused
+  Save drops the stale plan findings before it reports.
+- Drafts are untouched: appointment models are not rebuilt and every field keeps its value.
+
+**Gates (Docker, `--network none`, image `sha256:8c7ec07d...`)**
+
+| Gate | Result |
+| --- | --- |
+| Focused specs (Creator, appointment form, both storage services, i18n parity; 5 files) | 50/50 passed |
+| Lint | 0 errors, the 2 unchanged `file-saver` warnings [KL31](#kl31) owns |
+| Application and spec type-check | 0 errors / 0 errors |
+| Units on UTC, Europe/Berlin and America/New_York | 430/430 passed on each host |
+| Production build | 0 errors; the shipped document still carries `<html lang="en"` |
+| Full Chromium run | 48/48 passed, retries 0 (45 accepted + 3 KL32) |
+| KL32 focused browser run | 3/3 passed |
+| Source assertion | no `alert(` remains in the Creator component |
+| Protected artifacts | 14,160 files unchanged |
+| Source inputs | 130 files hashed against the image and re-hashed afterwards |
+
+**Negative controls, each attributable**
+
+1. *Focus hand-off removed (unit).* Exactly 2 of the 19 Creator specs fail — the two that drive the
+   shared invalid-form helper — and the other 17 pass. The refusal is still reported; only the focus
+   assertion fails.
+2. *Native alert restored (unit).* Replacing the flag assignment with the old `alert(...)` call fails
+   the same two specs, because the guard asserts that no dialog is opened. The source is restored and
+   re-hashed after each control.
+
+**Evidence:** `.git/duely-batch-20261202/kl32/run-2/` — preflight hashes, the gate JSON, every gate log
+and both browser result trees. `attempt-1/` is kept because the first harness run carried my wrong
+expectation for control 1 (one failure instead of two); its product gates were green and its logs name
+the two failing specs, so the correction is auditable rather than asserted.
+
+**Boundaries.** The card is not a live region beyond `role="alert"`: it is announced on insertion and
+the focus move is the second signal, which is also what makes it work for a keyboard user. The block is
+reported per Save attempt and does not clear while the user types, because the Creator holds no form
+reference and this task does not add one. Focus prefers a native control, so when only a UI5 picker is
+invalid the card takes focus and the picker's own `role="alert"` names that field. Screen-reader
+behaviour was not driven; the assertions use `document.activeElement` and Playwright's `toBeFocused`,
+and [KL36](#kl36) owns the accessibility matrix. The browser evidence is Chromium-only, like the rest
+of the suite.
+
+**Commit:** `38a8d3e` (4 files, no push); this acceptance checkpoint follows it. KL31 is the remaining
+product task of the batch, and no push happens before it is authorized separately.
 
 ### Desktop saving and scoped cleanup
 
@@ -8657,7 +8768,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (b.4) | [KL33](#kl33) desktop design before [KL34](#kl34) deletion/retention. |
 | (b.5) | [KL40](#kl40) dedicated server/licence scope, not hidden in final acceptance. |
 | (b.6) | [KL02](#kl02) targets and [KL36](#kl36) actual coverage. |
-| (b.7) | [KL32](#kl32) feedback decision/implementation. |
+| (b.7) | [KL32](#kl32-impl) inline blocker with focus hand-off delivered 2026-12-03; native alert removed. |
 | (b.8) | [KL22](#kl22) lifecycle robustness. |
 | (b.9–10) | [KL34](#kl34) comments/dead helpers; live palette/token behavior [KL27](#kl27). |
 | (b.11) | Express alignment repaired; [KL01](#kl01)/[KL40](#kl40) preserve regression evidence. |
@@ -8715,7 +8826,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
   still needing its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
-- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03, accepted and committed as `c5c7a0d`; [KL30](#kl30-impl) closed the picker question the same day by retaining the approved control and is accepted and committed as `be080e3`. [KL32](#kl32) is the next product step and the last before the batch push.
+- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03, accepted and committed as `c5c7a0d`; [KL30](#kl30-impl) closed the picker question the same day by retaining the approved control and is accepted and committed as `be080e3`; [KL32](#kl32-impl) closed the invalid-input feedback question on the same day, accepted and committed as `38a8d3e`, so [KL31](#kl31) is the last product task before the push.
 - **Downloads/desktop:** Stable export completion + [KL31](#kl31) + accepted KL17 → [KL33](#kl33), preserving routing/base behavior.
 - **Currency:** KL17 and KL18 landed 2026-11-30 as independent package scopes ([KL17](#kl17-impl),
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges

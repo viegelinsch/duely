@@ -9,11 +9,13 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL30](#kl30-verification), accepted 2026-12-03 and committed as
-`be080e3`: 430/430 units on three hosts, 82/82 focused specs, 45/45 production E2E plus 14/14
-retained-picker browser cases, one negative control and 0 errors/2 lint warnings; this does not
-remeasure earlier audit, packaging or platform claims. KL30 changed no product file and added no
-dependency, and pushes are deferred until KL32 finishes, so the product batch ships as one push.
+**Latest scoped verification:** [KL32](#kl32-verification), accepted 2026-12-03 and committed as
+`38a8d3e`: 430/430 units on three hosts, 50/50 focused specs, 48/48 production E2E plus 3/3
+KL32 browser cases, two negative controls and 0 errors/2 lint warnings; this does not remeasure
+earlier audit, packaging or platform claims. KL32 changed one component, its template and their
+specs and added no dependency, and the push stays deferred until it is authorized, so the product
+batch ships as one push. The previously scoped and accepted task is [KL30](#kl30-verification),
+committed as `be080e3`.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1683,6 +1685,65 @@ key, dependency, locale key or export format changed, and nothing was packaged: 
 unchanged, the desktop artifact keeps the state the UI5 migration and KL17 left it in. The browser
 evidence is Chromium-only, like the rest of the suite, and screen-reader judgement stays KL36's.
 KL30 is accepted and committed as `be080e3`; no push happens before KL32.
+
+<a id="kl32-verification"></a>
+### KL32 invalid-input feedback — verified and accepted 2026-12-03
+
+[KL32's delivery record](2026_KNOWN_LIMITATIONS.md#kl32-impl) records the single approved answer:
+report a refused Save inline in the same card shape as a blocked export, move focus to the control
+that has to be fixed, and keep no native alert. Image `duely-kl32:implementation`
+(`sha256:8c7ec07df6bb0ce1d332ad4a6a50fb43e14fb45a994f54d6f9f6e52aabe01225`) derives `FROM
+duely-kl30:implementation` with `COPY client` and `COPY e2e`.
+
+| Gate | Actual result |
+| --- | --- |
+| Focused specs (Creator, picker and runtime, storage x2, locale parity) | exit 0, **50/50** in 5 files |
+| App/spec type-checks | exits 0 / 0 |
+| Lint | exit 0, **0 errors / 2 unchanged `file-saver` warnings** |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **430/430 passed / 0 failed** |
+| Negative control, focus hand-off removed | expected exit 1, **2 failed / 17 passed** in the Creator spec |
+| Negative control, native alert restored | expected exit 1, **2 failed / 17 passed** in the Creator spec |
+| Production server build | exit 0; built document still carries `<html lang="en"` |
+| Production Chromium suite, `--project=server` | exit 0, **48/48**, retries 0 |
+| KL32 subset (`--grep "KL32"`) | exit 0, **3/3** |
+| Source scan | `client/app/creator/creator.component.ts` contains no `alert(` call |
+| Dependency surface | `package.json`, both lockfiles, `angular.json` and the configs byte-identical to KL30 |
+| Source parity / preservation | **130** `client`+`e2e` hashes match the image; **14,160** protected artifacts unchanged |
+
+The unit layer owns the refusal, not just the wording. `verifyInvalidExport()` is shared by the
+empty-title and over-long-title specs, and it now asserts five things in order: `window.alert` is not
+called, the card exists with `role="alert"` and the translated `INVALID INPUTS` sentence, focus sits
+on the summary input, nothing is serialized or saved, and a second refused attempt leaves exactly one
+card while focus stays put. It then edits the title and proves recovery: the flag clears, the card is
+removed and exactly one download happens. `verifyCatalogueUnavailable()` carries the same flag
+assertions, so the two blockers cannot be confused for one another.
+
+The browser layer repeats the round trip against the built server: the button click leaves the page
+in place with an alert-role card naming the problem, the summary field focused, no download after a
+repeated attempt, and a real download once the title is fixed; the German run asserts `fehlerhaft`
+from `de.json` rather than an English string. Two earlier dialog assertions were rewritten rather
+than deleted, so the same scenarios still cover the behaviour.
+
+To reproduce the KL32 half without the full harness, mount this task's evidence directory at
+`/evidence`, build with `npm run build:server:prod`, and run
+`npx playwright test --grep "KL32" --config=/evidence/playwright.config.cjs`.
+
+The two negative controls are attributable to the decision, not to the harness. Removing
+`this.focusFirstInvalid();` fails exactly the two specs that share the invalid-form helper (2 failed
+/ 17 passed); replacing the flag with `alert(...)` fails the same two and no others. Both restore the
+source and re-hash it afterwards, and a preflight assertion rejects the build if any `alert(` call
+remains in the component, so the alert cannot return unnoticed.
+
+The first harness run is preserved as `attempt-1/`. Every gate passed there except my own expectation:
+I asserted one failing spec for the focus control, the log showed two. The two failures are correct -
+both invalid-form specs depend on the hand-off - so the harness now expects 2 failed / 17 passed and
+the re-run in `run-2/` is the accepted evidence. `run-2/` holds the preflight hashes, the gate JSON,
+every log, both browser result trees and both negative-control results. No route, storage key,
+dependency, locale key or export format changed, and nothing was packaged: with the build inputs
+unchanged, the desktop artifact keeps the state the UI5 migration, KL17 and KL30 left it in. Focus is
+asserted through `document.activeElement` and `toBeFocused`, not through a screen reader; the
+announcement itself stays KL36's. KL32 is accepted and committed as `38a8d3e`; KL31 is the remaining
+product task of the batch, and no push happens before it is authorized.
 
 ---
 
