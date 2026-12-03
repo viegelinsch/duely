@@ -46,6 +46,15 @@
     </button>
   </div>
 
+  <!-- KL32: a refused Save reports the invalid form inline, in the same card
+       shape as a blocked export, instead of a native blocking alert. tabindex
+       makes the card the focus fallback when no native control is invalid. -->
+  @if (validationBlocked) {
+    <div class="card" role="alert" tabindex="-1" data-identifier="validation-blocked">
+      <h2>{{ "INVALID INPUTS" | translate }}</h2>
+    </div>
+  }
+
   <!-- Export blockers and notes (KL10) -->
   @if (exportIssues.length > 0) {
     <div class="card" role="alert" data-identifier="export-issues">

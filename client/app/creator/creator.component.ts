@@ -50,13 +50,16 @@ export class CreatorComponent implements OnInit {
   public exportIssues: ExportIssue[] = [];
   /** Inclusive-day and normalization notes of the last export attempt. */
   public exportNotices: ExportNotice[] = [];
+  /** True while the last Save attempt was refused for invalid input (KL32). */
+  public validationBlocked = false;
   /** Chevron triggers of the rendered cards, in card order (KL29). */
   @ViewChildren('appointmentToggle', {read: ElementRef})
   private appointmentToggles!: QueryList<ElementRef<HTMLButtonElement>>;
 
   /** constructs a CreatorComponent */
   constructor(private fb: FormBuilder, private appointmentsService: AppointmentsService, private translate: TranslateService,
-    public storage: StorageService, private cdr: ChangeDetectorRef, private injector: Injector) {
+    public storage: StorageService, private cdr: ChangeDetectorRef, private injector: Injector,
+    private host: ElementRef<HTMLElement>) {
   }
   /** gets all saved appointments */
   getAppointments(): Promise<void> {
@@ -79,11 +82,21 @@ export class CreatorComponent implements OnInit {
     for (const appointment of this.appointmentsService.events) {
       for (const valid of appointment.valid!) {
         if (!valid) {
-          alert(this.translate.instant('INVALID INPUTS'));
+          // KL32: invalid input is reported inline in the same card shape as a
+          // blocked export, instead of a native blocking alert. The stale
+          // export findings are dropped so two blockers never compete, and
+          // focus moves to the control that needs fixing (afterNextRender,
+          // because the card has to exist before it can be the fallback).
+          this.validationBlocked = true;
+          this.exportIssues = [];
+          this.exportNotices = [];
+          this.cdr.markForCheck();
+          this.focusFirstInvalid();
           return;
         }
       }
     }
+    this.validationBlocked = false;
     // KL10: the export plan is decided before anything is serialized or saved.
     // A blocked plan leaves the download untouched; it never writes a prefix.
     const plan = this.appointmentsService.prepareExport();
@@ -110,6 +123,19 @@ export class CreatorComponent implements OnInit {
     this.storage.saveText(text);
     this.collisions = this.appointmentsService.getCollisions();
     this.cdr.markForCheck();
+  }
+  /**
+   * KL32: focuses the first invalid control once the blocked card is rendered.
+   * Native controls are preferred; a UI5 picker keeps its input in its own
+   * shadow root, so when only a picker is invalid the card itself takes focus.
+   */
+  private focusFirstInvalid(): void {
+    afterNextRender(() => {
+      const host = this.host.nativeElement;
+      const control = Array.from(host.querySelectorAll<HTMLElement>('input, textarea, select'))
+        .find(element => element.closest('.ng-invalid') !== null);
+      (control ?? host.querySelector<HTMLElement>('[data-identifier="validation-blocked"]'))?.focus();
+    }, {injector: this.injector});
   }
   /** Localized text for one blocking export finding. */
   exportIssue(issue: ExportIssue): string {

@@ -109,10 +109,11 @@ for (const language of ['en', 'de'] as const) for (const theme of ['light', 'dar
         await end.locator('input').fill('invalid');
         await end.locator('input').press('Tab');
         await expect(page.locator('[formGroupName="end"] [role="alert"]')).toBeVisible();
-        const blocked = page.waitForEvent('dialog');
-        page.once('dialog', dialog => { void dialog.dismiss(); });
+        // KL32: a refused Save reports inline and stays in the page, instead of a dialog.
         await page.locator('#generate-ical-btn').click();
-        expect((await blocked).message()).toContain(language === 'de' ? 'fehlerhaft' : 'invalid');
+        const blockedCard = page.locator('[data-identifier="validation-blocked"]');
+        await expect(blockedCard).toBeVisible();
+        await expect(blockedCard).toContainText(language === 'de' ? 'fehlerhaft' : 'invalid');
         await end.locator('input').fill(language === 'de' ? '05.04.2032, 10:00:00' : '04/05/2032, 10:00:00 AM');
         await end.locator('input').press('Tab');
         await daily(page);
@@ -563,11 +564,11 @@ test.describe('Duely Application', () => {
         await input.press('Tab');
         await expect(page.locator('rac-ui5-date-picker [role="alert"]')).toHaveText(
           language === 'de' ? 'Bitte ein gültiges Datum und eine gültige Uhrzeit eingeben.' : 'Enter a valid date and time.');
-        // Invalid form input must stop the download at the existing alert boundary.
-        const dialog = page.waitForEvent('dialog');
-        page.once('dialog', message => { void message.dismiss(); });
+        // Invalid form input must stop the download at the inline blocker (KL32).
         await page.locator('#generate-ical-btn').click();
-        expect((await dialog).message()).toContain(language === 'de' ? 'fehlerhaft' : 'invalid');
+        const blockedCard = page.locator('[data-identifier="validation-blocked"]');
+        await expect(blockedCard).toBeVisible();
+        await expect(blockedCard).toContainText(language === 'de' ? 'fehlerhaft' : 'invalid');
         await input.fill(language === 'de' ? '07.04.2032, 09:00:00' : '04/07/2032, 09:00:00 AM');
         await input.press('Tab');
         await expect(page.locator('rac-ui5-date-picker [role="alert"]')).toHaveCount(0);
@@ -872,5 +873,51 @@ test.describe('KL29 removal of one appointment', () => {
     await expect(toggles.first()).toHaveAttribute('aria-expanded', 'true');
     // The one-card rule is unchanged: nothing left to remove.
     await expect(page.getByRole('button', {name: 'Remove appointment'})).toHaveCount(0);
+  });
+});
+
+test.describe('KL32 inline validation feedback', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.localStorage.clear());
+    await creator(page, 'en');
+  });
+
+  test('a refused save names the problem inline and focuses the field to fix', async ({ page }) => {
+    const downloads: string[] = [];
+    page.on('download', download => downloads.push(download.suggestedFilename()));
+
+    await page.locator('#generate-ical-btn').click();
+    const card = page.locator('[data-identifier="validation-blocked"]');
+    await expect(card).toHaveAttribute('role', 'alert');
+    await expect(card).toContainText('invalid');
+    // Focus lands where the fix is, so a keyboard user does not have to search.
+    await expect(page.locator('input[formControlName="summary"]')).toBeFocused();
+
+    // Repeating the refused attempt keeps one card and still writes no file.
+    await page.locator('#generate-ical-btn').click();
+    await expect(card).toHaveCount(1);
+    await expect(page.locator('input[formControlName="summary"]')).toBeFocused();
+    await page.waitForTimeout(500);
+    expect(downloads).toEqual([]);
+  });
+
+  test('fixing the form clears the block and the download proceeds', async ({ page }, info) => {
+    await page.locator('#generate-ical-btn').click();
+    const card = page.locator('[data-identifier="validation-blocked"]');
+    await expect(card).toBeVisible();
+
+    await fillAppointment(page, 'KL32 recovered');
+    const lines = await downloadICS(page, info, 'kl32-recovered');
+    // The block is a statement about the last attempt, not a permanent banner.
+    await expect(card).toHaveCount(0);
+    expect(lines).toContain('SUMMARY:KL32 recovered');
+  });
+
+  test('the German blocker carries the translated sentence', async ({ page }) => {
+    await creator(page, 'de');
+    await page.locator('#generate-ical-btn').click();
+    await expect(page.locator('[data-identifier="validation-blocked"]'))
+      .toContainText('fehlerhaft');
   });
 });

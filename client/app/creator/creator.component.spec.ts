@@ -102,7 +102,7 @@ describe('CreatorComponent', () => {
     }
 
     it('should call saveText and getICalString if input is valid', () => verifyValidExport());
-    it('shouldn\'t call saveText and getICalString if input is invalid', () => verifyInvalidExport(''));
+    it('refuses an invalid form inline, focuses the field to fix and saves nothing', () => verifyInvalidExport(''));
     it('rejects a rendered title longer than 25 characters after valid input', () => verifyInvalidExport('x'.repeat(26)));
 
     function appointmentForm(): AppointmentFormComponent {
@@ -174,6 +174,11 @@ describe('CreatorComponent', () => {
         expect(saveAs).not.toHaveBeenCalled();
     }
 
+    function validationCard(): HTMLElement | null {
+        return (fixture.nativeElement as HTMLElement)
+            .querySelector<HTMLElement>('[data-identifier="validation-blocked"]');
+    }
+
     async function clickGenerate(): Promise<void> {
         const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#generate-ical-btn');
         expect(button).toBeInstanceOf(HTMLButtonElement);
@@ -236,12 +241,30 @@ describe('CreatorComponent', () => {
         const saveTextSpy = vi.spyOn(component.storage, 'saveText');
         const getICalSpy = vi.spyOn(service, 'getICalString');
         const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+        const summaryInput = (fixture.nativeElement as HTMLElement)
+            .querySelector<HTMLInputElement>('input[formControlName="summary"]');
         await clickGenerate();
-        expect(alertSpy).toHaveBeenCalledWith(en['INVALID INPUTS']);
-        expect(alertSpy).toHaveBeenCalledTimes(1);
+        // KL32: the refusal is an inline alert card, not a blocking dialog, and
+        // focus lands on the control that has to be fixed.
+        expect(alertSpy).not.toHaveBeenCalled();
+        expect(component.validationBlocked).toBe(true);
+        expect(validationCard()?.getAttribute('role')).toBe('alert');
+        expect(validationCard()?.textContent).toContain(en['INVALID INPUTS']);
+        expect(document.activeElement).toBe(summaryInput);
         expect(saveTextSpy).not.toHaveBeenCalled();
         expect(getICalSpy).not.toHaveBeenCalled();
         expect(saveAs).not.toHaveBeenCalled();
+        // A second refused attempt keeps one card, refocuses the field and still saves nothing.
+        await clickGenerate();
+        expect((fixture.nativeElement as HTMLElement).querySelectorAll('[data-identifier="validation-blocked"]')).toHaveLength(1);
+        expect(document.activeElement).toBe(summaryInput);
+        expect(saveAs).not.toHaveBeenCalled();
+        // Fixing the only invalid field clears the card and lets the export run.
+        await edit('input[formControlName="summary"]', 'Recovered title');
+        await clickGenerate();
+        expect(component.validationBlocked).toBe(false);
+        expect(validationCard()).toBeNull();
+        expect(saveAs).toHaveBeenCalledTimes(1);
     }
 
     async function verifyCatalogueUnavailable(): Promise<void> {
@@ -257,6 +280,9 @@ describe('CreatorComponent', () => {
         const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
         await clickGenerate();
         expect(alertSpy).not.toHaveBeenCalled();
+        // KL32: an export-plan blocker is not a validation blocker.
+        expect(component.validationBlocked).toBe(false);
+        expect(validationCard()).toBeNull();
         expect(saveTextSpy).not.toHaveBeenCalled();
         expect(saveAs).not.toHaveBeenCalled();
         expect(component.exportIssues).toEqual([{code: 'CATALOGUE_UNAVAILABLE', appointment: 0}]);
