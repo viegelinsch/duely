@@ -9,11 +9,11 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL28](#kl28-verification), accepted 2026-12-02 and committed as
-`5534a82`: 426/426 units on three hosts, 84/84 focused specs, 43/43 production E2E plus 2/2 focused
-accessibility cases, three negative controls (unit, lint and browser) and 0 errors/2 lint warnings; this
-does not remeasure earlier audit, packaging or platform claims. [KL29](#kl29) is not started, and pushes
-are deferred until KL32 finishes, so the product batch ships as one push.
+**Latest scoped verification:** [KL29](#kl29-verification), accepted 2026-12-03 and committed as
+`c5c7a0d`: 429/429 units on three hosts, 53/53 focused specs, 45/45 production E2E plus 2/2 focused
+removal cases, three negative controls (two unit, one browser) and 0 errors/2 lint warnings; this does
+not remeasure earlier audit, packaging or platform claims. [KL30](#kl30) is approved with its decision
+gate open, and pushes are deferred until KL32 finishes, so the product batch ships as one push.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1581,6 +1581,56 @@ dependency or export format changed; seven locale keys were added and one scoped
 to the shared layout file. Zero lint findings are not offered as a measure of overall accessibility, and
 no screen-reader result is claimed. KL28 is accepted and committed as `5534a82`; no push happens before
 KL32.
+
+---
+
+<a id="kl29-verification"></a>
+### KL29 removal of one appointment — verified and accepted 2026-12-03
+
+[KL29's delivery record](2026_KNOWN_LIMITATIONS.md#kl29-impl) records the single approved answer: every
+survivor keeps its own expansion and its own model, and focus moves to the chevron of the card that took
+the freed position, or to the previous card when the last one was removed. Image
+`duely-kl29:implementation`
+(`sha256:10d9b3d26dc041b44673d66f5dfe546dab5b78bc5c7b8756c7c85219577b59eb`) derives `FROM
+duely-kl28:implementation` with `COPY client` and `COPY e2e`.
+
+| Gate | Actual result |
+| --- | --- |
+| Focused specs (Creator, advanced/recurring/alarm) | exit 0, **53/53** in 4 files |
+| App/spec type-checks | exits 0 / 0 |
+| Lint | exit 0, **0 errors / 2 unchanged `file-saver` warnings** |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **429/429 passed / 0 failed** |
+| Negative control 1, focus hand-off removed | expected exit 1, **2 failed / 16 passed** in the Creator spec |
+| Negative control 2, positional cut removed | expected exit 1, **2 failed / 16 passed** in the Creator spec |
+| Negative control 3, clickable row restored and rebuilt | expected exit 1, **1 failed / 1 passed** in the KL29 cases |
+| Production server build | exit 0; built document still carries `<html lang="en"` |
+| Production Chromium suite, `--project=server` | exit 0, **45/45**, retries 0 (43 accepted + 2 KL29) |
+| Focused KL29 cases (`--grep`) | exit 0, **2/2** |
+| Source parity / preservation | **130** `client`+`e2e` hashes match the image; **13,877** protected artifacts unchanged |
+
+Three layers carry the result. The unit layer owns the list mechanics: the Creator spec renders three
+cards, removes the middle one through its own button, and asserts that both survivors stay open, keep
+their rendered text and keep the appointment object they were handed; it then collapses one card and
+removes the other to prove the visibility array is cut at the removed position rather than shifted; and
+it exports to show only the survivor leaves the app. The browser layer owns what a user sees: three
+filled cards, a real click on the middle remove button, `aria-expanded` on both survivors, the rendered
+summaries, `toBeFocused()` on the chevron that took the freed position, and the downloaded
+`kl29-survivors.ics` carrying exactly two `VEVENT`s and the two surviving summaries. The keyboard case
+removes the last card with `Enter` and checks that focus walks back one card.
+
+To reproduce the browser half without the full harness, mount this task's evidence directory at
+`/evidence`, build with `npm run build:server:prod`, and run
+`npx playwright test --grep "KL29 removal" --config=/evidence/playwright.config.cjs`.
+
+The third negative control is the recorded finding itself: `(click)="visible[index] = !visible[index]"`
+is put back on `.field-row`, the bundle is rebuilt, and the survivor case fails because the remove click
+bubbles into the row and collapses the card behind it — `rac-appointment-form` count 1 instead of 2.
+
+The first attempt passed every gate, so there is a single `run-1/`; it holds the preflight hashes, the
+gate JSON, every log, the three browser result trees, the negative-control results and the attached
+calendar. No route, storage key, dependency, locale key or export format changed. Focus is asserted
+through `document.activeElement` and `toBeFocused`, not through a screen reader. KL29 is accepted and
+committed as `c5c7a0d`; no push happens before KL32.
 
 ---
 

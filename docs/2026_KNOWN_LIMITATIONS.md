@@ -62,15 +62,19 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              re-renders the picker from the model, clears the stale parse error and never
              reinterprets a typed value; 421 units on three hosts, 41 production browser cases
              plus one focused locale round trip
+         --- KL28 accessibility accepted 2026-12-02 and committed as 5534a82: the eleven template
+             accessibility rules are enforced, every icon action is named, the chevron owns each
+             section toggle and <html lang> follows the UI; 426 units on three hosts, 43 production
+             browser cases plus 2 accessibility cases and three negative controls
               |
               v
-NOW ------ nothing in flight 2026-12-02; KL28 accepted, no successor authorized
+NOW ------ KL30 approved 2026-12-03; decision gate open
          --- push hold: no push before KL32 finishes, so KL24-KL32 ship as one push (2026-12-02)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(13 tasks) currency    no remaining proposed currency task
-           product     KL29 | KL30 | KL31 | KL32
+(11 tasks) currency    no remaining proposed currency task
+           product     KL31 | KL32
            hoster      KL41 legal-notice override without a rebuild (proposed by KL24)
            desktop     KL33 | KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
@@ -129,7 +133,11 @@ accessibility record: the eleven template accessibility rules are enforced inste
 available, every icon-only control carries a translated name, the three section rows hand their
 toggle to the chevron with `aria-expanded`, decorative marks are hidden from the accessibility tree,
 and `<html lang>` follows the active language. It is accepted and committed as `5534a82` (19 files, no
-push), so the marker still matches **13** PROPOSED IDs and no task is authorized in flight.
+push). [KL29](#kl29-impl) is the newest interaction record: removing an appointment takes its own card
+out of the list and nothing else, every survivor keeps its expansion and the model it was rendered
+from, and focus moves to the card that took the freed position. It is accepted on 2026-12-03 and
+committed as `c5c7a0d` (4 files, no push). [KL30](#kl30) is approved on the same day and its decision
+gate is open, so the marker now matches **11** PROPOSED IDs.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -150,7 +158,8 @@ pushing their combined current state. [KL23](#kl23-impl) was then authorized sep
 committed as `e8485b5`. [KL25](#kl25-impl) followed the same day, accepted and committed as `4275813`.
 [KL26](#kl26-impl) is accepted on 2026-12-02 and committed as `e874497` (5 files, no push).
 [KL28](#kl28-impl) is then accepted on 2026-12-02 and committed as `5534a82` (19 files, no push).
-Every push is deferred until
+[KL29](#kl29-impl) is authorized on 2026-12-03, accepted and committed as `c5c7a0d` (4 files, no push);
+[KL30](#kl30) is approved the same day and its gate is open. Every push is deferred until
 [KL32](#kl32) finishes, so the
 whole product batch ships in one push; each task keeps its own acceptance and commit, and no
 successor task is otherwise authorized.
@@ -1567,7 +1576,7 @@ Remediation: [KL28](#kl28) names, help, keyboard/focus and assistive-technology 
 
 Remediation: (i.12.1) [KL26](#kl26-impl) live date locale, delivered 2026-12-02; (i.12.2)
 [KL08](#kl08)/[KL11](#kl11)
-named-zone contract/VTIMEZONE; (i.12.3) [KL29](#kl29) removal propagation, coordinated with [KL28](#kl28).
+named-zone contract/VTIMEZONE; (i.12.3) [KL29](#kl29-impl) removal propagation, delivered 2026-12-03.
 
 **(i.12.1) resolution (2026-12-02).** The `MAT_DATE_LOCALE` half of this finding is historical: the
 separately approved [UI5 migration](#ui5-picker-impl) replaced the Material adapter with a runtime
@@ -1578,7 +1587,15 @@ show a valid date beside an "invalid date" alert, and no typed value is reinterp
 format. Because Settings is still the only language control and the pickers live under `/`, the
 mounted-switch guarantee is proven by unit specs and the app-level flow by a browser round trip through
 Settings; an unsaved appointment does not survive that navigation (component-scoped
-`AppointmentsService`, pre-existing). (i.12.2) and (i.12.3) stay as they are.
+`AppointmentsService`, pre-existing). (i.12.2) stays as it is.
+
+**(i.12.3) resolution (2026-12-03).** The finding described one click that did two things. The row is no
+longer a click target ([KL28](#kl28-impl)), so the remove click cannot reach a toggle at all, and
+[KL29](#kl29-impl) fixed what a removal leaves behind: a survivor keeps its own expansion and its own
+model, and focus moves to the chevron of the card that took the freed position, or to the previous card
+when the last one was removed. A browser case removes the middle of three filled cards and reads back
+expansion, rendered text, focus and the downloaded calendar; the clickable row was re-introduced as a
+negative control and the case failed, so the guard is proven to bite.
 
 - **WHAT.** E1's 800×600 desktop interaction run recorded three pre-existing behaviours and left them
   alone. (1) `MAT_DATE_LOCALE` is resolved when the first date picker is created, so after a language
@@ -1592,7 +1609,7 @@ Settings; an unsaved appointment does not survive that navigation (component-sco
   ship zone definitions, (3) needs event propagation stopped in the template.
 - **RISK.** A user who switches language and immediately types a date can get a differently parsed day
   until reload; an ICS consumer without its own zone database cannot resolve a named `TZID` from the
-  export alone; a removal also hides the remaining card, which reads as data loss until it is reopened.
+  export alone. The removal half of (3) is closed: a removal now removes only its own card.
 - **WHAT WOULD CHANGE THE DECISION.** A user-authorized UI/export pass that reproduces each behaviour in
   a browser or parser, fixes it with the semantics above, and updates the affected E2E assertions
   rather than deleting them.
@@ -8257,14 +8274,14 @@ attempt history.
   the live-region behaviour of the export-issues card. Nothing was found or fixed for them.
 - `<html lang>` writes the bare `en`/`de` the locale files use, not a BCP 47 region variant.
 - The three row divs are no longer click targets, which also stops a remove click from collapsing its
-  own row as a side effect. Survivor expansion and focus after removal remain [KL29](#kl29)'s scope and
-  are untouched.
+  own row as a side effect. Survivor expansion and focus after removal were left to [KL29](#kl29-impl),
+  which delivered them on 2026-12-03.
 - **Commit:** committed 2026-12-02 as `5534a82` — the nineteen code and tooling files; this checkpoint
   records the acceptance. No push before [KL32](#kl32).
 
 <a id="kl29"></a>
 #### KL29 — Prevent removal from unintentionally toggling another appointment
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06; the shared-template edits it had to coordinate with [KL28](#kl28-impl) are delivered (2026-12-02).
+- **Status:** DONE 2026-12-03 ([record](#kl29-impl)); ACCEPTED and committed as `c5c7a0d`. **Owner:** coordinator. **Needs:** KL06; the shared-template edits it had to coordinate with [KL28](#kl28-impl) are delivered (2026-12-02).
 - **Sources:** (i.12.3); Creator template/component.
 - **Decision gate:** Confirm removal should preserve the survivor's expansion and focus context.
 - **Scope:** Stop inappropriate propagation or use the approved semantic header; update assertions to approved behavior, not remove them.
@@ -8272,9 +8289,101 @@ attempt history.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or unexpected survivor/focus effects requiring direction; explain the needed response.
 - **Commit:** After approval and acceptance, commit the interaction fix and regression guards under the commit contract.
 
+<a id="kl29-impl"></a>
+#### KL29 — Removal that removes only its own card, and hands focus to the survivor (2026-12-03)
+
+- **Status:** ACCEPTED 2026-12-03 and committed as `c5c7a0d`. Four files changed: the Creator template
+  and component, its spec and the browser case. No route, storage key, dependency, locale key or export
+  format moved. **Owner:** coordinator. **Needs:** KL06 and the
+  [KL28](#kl28-impl) template, which is delivered: the header row is no longer a click target, so the
+  bubbling half of (i.12.3) is already gone. **Authorization:** 2026-12-03 — "Please proceed with
+  KL29." The decision gate was answered before the first edit. **Acceptance:** 2026-12-03 — "I accept
+  KL29. Please commit the current state." No push is allowed before [KL32](#kl32).
+
+**The gate, answered 2026-12-03**
+
+| Question | Answer | Effect |
+| --- | --- | --- |
+| What happens to the surviving cards? | *Keep state, focus toggle* | Every survivor keeps its own expansion and its own model; focus moves to the toggle of the card that took the freed position, or to the previous card's toggle when the last card was removed. The existing one-card rule (no remove control) stays. |
+
+The recorded finding had two halves, and they are fixed at different layers. The *bubbling* half —
+"the remove button's click bubbles to the card-header toggle, so removing an appointment also collapses
+the survivor" — was removed by [KL28](#kl28-impl) when the row stopped being a click target. The
+*survivor* half — what a removal leaves behind for the cards that stay — needed a rule, and that rule is
+the answer above.
+
+**What changed**
+
+- `creator.component.html`: the header comment records that the chevron is also the focus target, and
+  the button gains the `#appointmentToggle` template reference. No binding, label or state moved.
+- `creator.component.ts`: `removeAppointment()` now hands focus to
+  `Math.min(pos, visible.length - 1)` — the card that took the freed position, or the previous card
+  when the last one was removed. `focusCard()` performs the focus in `afterNextRender`, because the
+  button that was clicked has already left the DOM by the time the handler returns; the injector is
+  injected for that hook. The `visible` array is top-filled by `alignVisibility()` at load and on add,
+  so a card that was loaded rather than added cannot render collapsed while its neighbours are open.
+  The splice is unchanged and still cuts the state array at the removed position.
+- `creator.component.spec.ts`: three new specs and an extension of the existing add/remove/collapse/
+  reopen spec — survivors keep expansion, model identity and rendered text after a middle removal; a
+  collapsed card stays collapsed when its neighbour is removed, and only the survivor is exported; focus
+  walks back when the last card goes; a card that was loaded rather than added still gets its state. The
+  pre-existing assertions are kept, not weakened.
+- `e2e/app.e2e.spec.ts`: a `KL29 removal of one appointment` block with two cases — three filled cards,
+  remove the middle one, read back the expansion, the rendered text, the focus and the downloaded
+  calendar; and a keyboard-only removal of the last card.
+
+**Behaviour, stated plainly**
+
+- Removing a card removes that card. Surviving cards keep their own expanded/collapsed state and the
+  appointment they were showing; no survivor adopts the removed card's text or controls.
+- The removed card's remove button no longer exists, so focus cannot stay on it: it moves to the
+  chevron of the card that now occupies that position, or to the previous chevron when the last card
+  was removed. The next Tab continues from there.
+- The one-card rule is unchanged: with a single appointment there is no remove control at all.
+- The exported calendar contains the surviving appointments and nothing else.
+
+**Gates (Docker, `--network none`, image `sha256:10d9b3d2...`)**
+
+| Gate | Result |
+| --- | --- |
+| Focused specs (Creator plus the three form components, 4 files) | 53/53 passed |
+| Lint | 0 errors, 2 unchanged `file-saver` warnings |
+| Application and spec type-check | 0 errors / 0 errors |
+| Units on UTC, Europe/Berlin and America/New_York | 429/429 passed on each host |
+| Production build | 0 errors; the shipped document still carries `<html lang="en"` |
+| Full Chromium run | 45/45 passed, retries 0 (43 accepted + 2 KL29) |
+| KL29 focused browser run | 2/2 passed |
+| Protected artifacts | 13,877 files unchanged |
+| Source inputs | 130 files hashed against the image and re-hashed afterwards |
+
+**Negative controls, each attributable**
+
+1. *Focus hand-off removed (unit).* Exactly 2 of the 18 Creator specs fail — the middle-removal focus
+   assertion and the last-card focus assertion — and the other 16 pass.
+2. *Positional cut removed (unit).* Exactly 2 of the 18 Creator specs fail, because the visibility array
+   no longer follows the appointments it describes.
+3. *Clickable row restored (browser).* Re-adding `(click)` to `.field-row` in the template and
+   rebuilding reproduces the recorded finding: the KL29 case fails on
+   `rac-appointment-form` count 2 versus 1 because the survivor collapsed when the remove click
+   bubbled into its row. The clean production build afterwards restores the bundle.
+
+**Evidence:** `.git/duely-batch-20261202/kl29/run-1/` — preflight hashes, the gate JSON, every gate log,
+three browser result trees, the negative-control results and the attached `kl29-survivors.ics`.
+
+**Boundaries.** No route, storage key, dependency, locale key or export format changed; the change is
+one template reference, one component method pair and the guards. Focus is asserted through
+`document.activeElement` and Playwright's `toBeFocused`, not through a screen reader. The card list is
+still tracked by `$index`, which is why the two arrays must stay index-aligned — the new
+`alignVisibility()` keeps that invariant at the two places cards appear, and neither array is replaced
+by a copy. `afterNextRender` was chosen over a timer so the focus call is ordered after the DOM write;
+KL30's picker work does not touch this path.
+
+**Commit:** committed 2026-12-03 as `c5c7a0d` — the four code and test files; this checkpoint records
+the acceptance. No push before [KL32](#kl32).
+
 <a id="kl30"></a>
 #### KL30 — Reassess the chosen time picker before adding a dependency
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL02/KL08, KL12 if needed and KL20's Material contract.
+- **Status:** APPROVED 2026-12-03; decision gate open. **Owner:** coordinator. **Needs:** KL02/KL08, KL12 if needed and KL20's Material contract.
 - **Sources:** (i.10/i.4); appointment/alarm time inputs.
 - **Decision gate:** Compare repaired native inputs, a supported first-party Material picker if available and prior ngx-mat-timepicker choice. Check peers/maintenance/security/locales/accessibility/payload; ask whether to replace and include alarms.
 - **Scope:** Implement only the selected controls/dependency scope; the old choice is not an automatic installation command. Retaining native inputs is valid if safer benefit is not demonstrated.
@@ -8466,7 +8575,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (i.11) | [KL28](#kl28-impl) names/keyboard/assistive-technology evidence delivered 2026-12-02 (no help text by decision; no screen reader driven). |
 | (i.12.1) | [KL26](#kl26-impl) immediate locale behavior delivered 2026-12-02 (draft reset from the model). |
 | (i.12.2) | [KL08](#kl08) temporal contract; [KL11](#kl11) VTIMEZONE/interoperability. |
-| (i.12.3) | [KL29](#kl29) propagation/survivor behavior coordinated with [KL28](#kl28). |
+| (i.12.3) | [KL29](#kl29-impl) propagation/survivor behavior delivered 2026-12-03, on the [KL28](#kl28-impl) template. |
 | (j.1) | [KL24](#kl24) confirmed the six values as they stand (2026-12-02, committed `e8485b5`). |
 | (j.2) | Locale guards retained; live-locale gap closed by [KL26](#kl26-impl). |
 | (j.3 U1–U4) | Conventional names/endonyms retained; [KL24](#kl24) kept all four unchanged on 2026-12-02; no automatic proper-name translation. |
@@ -8486,12 +8595,12 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 - **First approved work:** [KL01](#kl01) facts/baseline; after its acceptance, separately approve [KL03](#kl03) for the complete 18-finding ledger, alternatives and downgrade-impact assessment, and [KL06](#kl06) positive coverage. [KL02](#kl02) support decisions can develop alongside those scopes in a named approved batch. [KL04](#kl04)/[KL05](#kl05) and the bounded [KL13](#kl13)/[KL14](#kl14) production-chain security scopes take priority according to measured exposure; approval of this amendment starts none of them.
 - **Early independent scopes:** [KL22](#kl22) lifecycle and [KL23](#kl23) metadata are delivered and
   committed; [KL24](#kl24) copy is accepted and committed; [KL25](#kl25) titles are accepted and
-  committed; [KL26](#kl26-impl) is accepted and committed 2026-12-02; [KL29](#kl29) removal, [KL40](#kl40)
+  committed; [KL26](#kl26-impl) is accepted and committed 2026-12-02; [KL29](#kl29-impl) removal, [KL40](#kl40)
   server/licences, low-risk [KL34](#kl34) subscopes and the proposed [KL41](#kl41) override remain, each
   still needing its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
-- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29) takes over the shared Creator template next.
+- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03 and is delivered for acceptance. [KL30](#kl30) takes the next shared-template step.
 - **Downloads/desktop:** Stable export completion + [KL31](#kl31) + accepted KL17 → [KL33](#kl33), preserving routing/base behavior.
 - **Currency:** KL17 and KL18 landed 2026-11-30 as independent package scopes ([KL17](#kl17-impl),
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges
