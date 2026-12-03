@@ -4,7 +4,9 @@
     <div class="card">
       <!-- KL28: the row is no longer clickable. The chevron button owns the
            toggle and reports its state, so keyboard and screen-reader users get
-           the same affordance as a mouse click. -->
+           the same affordance as a mouse click.
+           KL29: the same button is the focus target after a removal, because
+           the card that is removed takes its own trigger out of the DOM. -->
       <div class="field-row">
         <h2>{{"APPOINTMENT" | translate}} {{ index + 1 }}</h2>
         <div class="actions">
@@ -17,6 +19,7 @@
             </button>
           }
           <button mat-icon-button data-identifier="hide-full-appointment-form"
+                  #appointmentToggle
                   [attr.aria-label]="'TOGGLE APPOINTMENT' | translate"
                   [attr.aria-expanded]="visible[index]"
                   (click)="visible[index] = !visible[index]">

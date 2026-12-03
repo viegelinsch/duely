@@ -778,3 +778,99 @@ test.describe('KL28 accessible names and keyboard operation', () => {
     expect(tree).not.toContain('button ""');
   });
 });
+
+/**
+ * KL29: removal only removes.
+ *
+ * The recorded finding (i.12.3) was that the remove button's click bubbled to
+ * the card-header toggle and collapsed the survivor. KL28 removed the row
+ * click; this case pins the approved successor rule on top of that: every
+ * survivor keeps its own expansion and its own data, the export carries the
+ * survivors only, and focus moves to the card that took the freed position.
+ */
+test.describe('KL29 removal of one appointment', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => window.localStorage.clear());
+  });
+
+  /** Fills the summary and both clocks of one rendered card, not of the first one. */
+  async function fillCard(page: Page, index: number, summary: string): Promise<void> {
+    const card = page.locator('rac-appointment-form').nth(index);
+    await card.locator('input[formControlName="summary"]').fill(summary);
+    const picker = card.locator('[formGroupName="start"] ui5-datetime-picker');
+    const german = await picker.evaluate(element =>
+      (element as HTMLElement & {displayFormat: string}).displayFormat.startsWith('dd.MM.yyyy'));
+    const start = picker.locator('input');
+    await start.fill(german ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
+    await start.press('Tab');
+    await expect(start).toHaveValue(german ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
+    const end = card.locator('[formGroupName="end"] ui5-datetime-picker input');
+    await end.fill(german ? '05.04.2032, 10:00:00' : '04/05/2032, 10:00:00 AM');
+    await end.press('Tab');
+  }
+
+  test('the survivors keep their expansion, their data and the export', async ({ page }, info) => {
+    await creator(page, 'en');
+    await page.locator('#add-appointment-btn').click();
+    await page.locator('#add-appointment-btn').click();
+    await expect(page.locator('rac-appointment-form')).toHaveCount(3);
+    await fillCard(page, 0, 'First survivor');
+    await fillCard(page, 1, 'Removed appointment');
+    await fillCard(page, 2, 'Second survivor');
+
+    const toggles = page.getByRole('button', {name: 'Toggle appointment'});
+    await expect(toggles).toHaveCount(3);
+    for (let index = 0; index < 3; index++) {
+      await expect(toggles.nth(index)).toHaveAttribute('aria-expanded', 'true');
+    }
+
+    await page.getByRole('button', {name: 'Remove appointment'}).nth(1).click();
+
+    // Two cards, both still open, each carrying its own text and its own form.
+    await expect(page.locator('rac-appointment-form')).toHaveCount(2);
+    await expect(toggles).toHaveCount(2);
+    for (let index = 0; index < 2; index++) {
+      await expect(toggles.nth(index)).toHaveAttribute('aria-expanded', 'true');
+    }
+    await expect(page.locator('input[formControlName="summary"]').nth(0)).toHaveValue('First survivor');
+    await expect(page.locator('input[formControlName="summary"]').nth(1)).toHaveValue('Second survivor');
+    await expect(page.locator('input[formControlName="summary"]')).toHaveCount(2);
+
+    // The removed card took its own trigger with it; focus is handed to the card
+    // that now occupies the freed position.
+    await expect(toggles.nth(1)).toBeFocused();
+    await expect(toggles.nth(1)).toHaveAccessibleName('Toggle appointment');
+
+    const pending = page.waitForEvent('download', {timeout: 10000});
+    await page.locator('#generate-ical-btn').click();
+    const download = await pending;
+    const file = info.outputPath('kl29-survivors.ics');
+    await download.saveAs(file);
+    await info.attach('kl29-survivors.ics', {path: file, contentType: 'text/calendar'});
+    const lines = (await readFile(file, 'utf8')).replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+    expect(lines.filter(line => line === 'BEGIN:VEVENT')).toHaveLength(2);
+    expect(lines).toContain('SUMMARY:First survivor');
+    expect(lines).toContain('SUMMARY:Second survivor');
+    expect(lines).not.toContain('SUMMARY:Removed appointment');
+  });
+
+  test('a keyboard user keeps their place when the last appointment is removed', async ({ page }) => {
+    await creator(page, 'en');
+    await page.locator('#add-appointment-btn').click();
+    const toggles = page.getByRole('button', {name: 'Toggle appointment'});
+    await expect(toggles).toHaveCount(2);
+
+    const remove = page.getByRole('button', {name: 'Remove appointment'});
+    await remove.nth(1).focus();
+    await page.keyboard.press('Enter');
+
+    // The last card has no successor, so focus walks back to the previous card.
+    await expect(page.locator('rac-appointment-form')).toHaveCount(1);
+    await expect(toggles).toHaveCount(1);
+    await expect(toggles.first()).toBeFocused();
+    await expect(toggles.first()).toHaveAttribute('aria-expanded', 'true');
+    // The one-card rule is unchanged: nothing left to remove.
+    await expect(page.getByRole('button', {name: 'Remove appointment'})).toHaveCount(0);
+  });
+});

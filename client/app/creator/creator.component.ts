@@ -6,7 +6,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import {
+  Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef, Injector, QueryList,
+  ViewChildren, afterNextRender
+} from '@angular/core';
 import { AppointmentsService } from './appointments.service';
 import { Appointment } from './appointment';
 import { FormBuilder } from '@angular/forms';
@@ -47,10 +50,13 @@ export class CreatorComponent implements OnInit {
   public exportIssues: ExportIssue[] = [];
   /** Inclusive-day and normalization notes of the last export attempt. */
   public exportNotices: ExportNotice[] = [];
+  /** Chevron triggers of the rendered cards, in card order (KL29). */
+  @ViewChildren('appointmentToggle', {read: ElementRef})
+  private appointmentToggles!: QueryList<ElementRef<HTMLButtonElement>>;
 
   /** constructs a CreatorComponent */
   constructor(private fb: FormBuilder, private appointmentsService: AppointmentsService, private translate: TranslateService,
-    public storage: StorageService, private cdr: ChangeDetectorRef) {
+    public storage: StorageService, private cdr: ChangeDetectorRef, private injector: Injector) {
   }
   /** gets all saved appointments */
   getAppointments(): Promise<void> {
@@ -59,6 +65,7 @@ export class CreatorComponent implements OnInit {
       if (this.appointments.length < 1) {
         this.addAppointment();
       }
+      this.alignVisibility();
       this.cdr.markForCheck();
     });
   }
@@ -123,7 +130,7 @@ export class CreatorComponent implements OnInit {
   /** adds an appointment form */
   addAppointment(): void {
     this.appointmentsService.addAppointment(null);
-    this.visible[this.visible.length] = true;
+    this.alignVisibility();
   }
 
 
@@ -133,6 +140,35 @@ export class CreatorComponent implements OnInit {
    */
   removeAppointment(appointment: Appointment, pos: number) {
     this.appointmentsService.removeAppointment(appointment);
-    this.visible.splice(pos , 1);
+    this.visible.splice(pos, 1);
+    // KL29: the clicked button leaves the DOM with its card, so the browser
+    // would move focus to the body and a keyboard user would lose the list.
+    // Focus the card that took the freed position, or the one before it when
+    // the last card was removed. Survivors keep their own expansion and their
+    // own model; nothing else is touched.
+    this.focusCard(Math.min(pos, this.visible.length - 1));
+  }
+
+  /** Focuses the chevron of one rendered card after the next render (KL29). */
+  private focusCard(index: number): void {
+    if (index < 0) {
+      return;
+    }
+    afterNextRender(() => {
+      this.appointmentToggles.toArray()[index]?.nativeElement.focus();
+    }, {injector: this.injector});
+  }
+
+  /**
+   * Keeps one visibility entry per rendered card.
+   *
+   * KL29: the two arrays are index-aligned, and an entry that never existed
+   * would render a card collapsed while its neighbours are open, so the list
+   * shows fewer forms than appointments.
+   */
+  private alignVisibility(): void {
+    while (this.visible.length < this.appointments.length) {
+      this.visible.push(true);
+    }
   }
 }

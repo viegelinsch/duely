@@ -269,6 +269,9 @@ describe('CreatorComponent', () => {
         () => verifyCatalogueUnavailable());
 
     it('preserves shared appointments through add remove collapse and reopen', () => verifyListEvents());
+    it('keeps the survivors open and their own data when a middle appointment is removed', () => verifySurvivorRemoval());
+    it('returns focus to the previous card when the last appointment is removed', () => verifyLastRemovalFocus());
+    it('opens every card it did not add itself', () => verifyLoadedCardsAreOpen());
     it('refreshes recurrence labels and keeps the saved UNTIL independent of the end date', () => verifyRecurrenceUpdates());
     it('preserves rendered alarm edits export and removal across reopen', () => verifyAlarms());
     it('renders real exclusion collisions and edited debug JSON after generation', () => verifyCollisions());
@@ -332,6 +335,118 @@ describe('CreatorComponent', () => {
         expect((fixture.nativeElement as HTMLElement).querySelector('[data-identifier="remove-appointment-btn"]')).toBeNull();
         expect(appointmentForm().appointment).toBe(first);
         expect(await downloadedLines()).toContain('SUMMARY:KL06 export guard');
+    }
+
+    function toggleButtons(): HTMLButtonElement[] {
+        return [...(fixture.nativeElement as HTMLElement)
+            .querySelectorAll<HTMLButtonElement>('[data-identifier="hide-full-appointment-form"]')];
+    }
+
+    function renderedSummaries(): string[] {
+        return [...(fixture.nativeElement as HTMLElement)
+            .querySelectorAll<HTMLInputElement>('input[formControlName="summary"]')]
+            .map(input => input.value);
+    }
+
+    /** Types into the summary of one rendered card, not into the first one. */
+    async function setSummaryAt(index: number, value: string): Promise<void> {
+        const input = (fixture.nativeElement as HTMLElement)
+            .querySelectorAll<HTMLInputElement>('input[formControlName="summary"]')[index];
+        expect(input).toBeInstanceOf(HTMLInputElement);
+        input.value = value;
+        TestBed.inject(NgZone).run(() => input.dispatchEvent(new Event('input', {bubbles: true})));
+        await fixture.whenStable();
+        expect(input.value).toBe(value);
+    }
+
+    /** Clicks the remove button of one rendered card, as the user does. */
+    async function removeAt(index: number): Promise<void> {
+        const button = (fixture.nativeElement as HTMLElement)
+            .querySelectorAll<HTMLButtonElement>('[data-identifier="remove-appointment-btn"]')[index];
+        expect(button).toBeInstanceOf(HTMLButtonElement);
+        TestBed.inject(NgZone).run(() => button.click());
+        await fixture.whenStable();
+    }
+
+    /**
+     * KL29: removal is a slice of two index-aligned arrays, so the survivors
+     * must keep both their expansion and the model they were rendered from.
+     */
+    async function verifySurvivorRemoval(): Promise<void> {
+        await fillValidForm();
+        const service = serviceAtCreator();
+        const shared = service.events;
+        const first = shared[0];
+        await clickRendered('#add-appointment-btn');
+        await clickRendered('#add-appointment-btn');
+        expect(shared).toHaveLength(3);
+        await setSummaryAt(1, 'Second appointment');
+        await setSummaryAt(2, 'Third appointment');
+        const third = shared[2];
+        // Every card starts open, so an accidental collapse would be visible.
+        expect(component.visible).toEqual([true, true, true]);
+        expect((fixture.nativeElement as HTMLElement).querySelectorAll('rac-appointment-form')).toHaveLength(3);
+
+        // 1) Remove the middle card: both survivors stay open with their own data.
+        await removeAt(1);
+
+        // The service splices the shared array in place; no card works on a copy.
+        expect(component.appointments).toBe(shared);
+        expect(shared).toEqual([first, third]);
+        expect(component.visible).toEqual([true, true]);
+        expect((fixture.nativeElement as HTMLElement).querySelectorAll('rac-appointment-form')).toHaveLength(2);
+        expect(toggleButtons().map(button => button.getAttribute('aria-expanded'))).toEqual(['true', 'true']);
+        // Reused views re-hydrate from the model they were handed, so a survivor
+        // never shows the removed card's text or keeps its controls.
+        expect(renderedSummaries()).toEqual(['KL06 export guard', 'Third appointment']);
+        const forms = fixture.debugElement.queryAll(By.directive(AppointmentFormComponent));
+        expect((forms[0].componentInstance as AppointmentFormComponent).appointment).toBe(first);
+        expect((forms[1].componentInstance as AppointmentFormComponent).appointment).toBe(third);
+        // The removed card took its own trigger out of the DOM, so focus lands
+        // on the card that took the freed position.
+        expect(document.activeElement).toBe(toggleButtons()[1]);
+
+        // 2) A collapsed card stays collapsed when its neighbour is removed: the
+        //    state array is cut at the removed position, not shifted as a whole.
+        await clickRendered('[data-identifier="hide-full-appointment-form"]');
+        expect(component.visible).toEqual([false, true]);
+        expect((fixture.nativeElement as HTMLElement).querySelectorAll('rac-appointment-form')).toHaveLength(1);
+        await removeAt(0);
+        expect(service.events).toEqual([third]);
+        expect(component.visible).toEqual([true]);
+        expect((fixture.nativeElement as HTMLElement).querySelectorAll('rac-appointment-form')).toHaveLength(1);
+        expect(renderedSummaries()).toEqual(['Third appointment']);
+
+        // Only the survivor is exported.
+        const lines = await downloadedLines();
+        expect(lines).toContain('SUMMARY:Third appointment');
+        expect(lines).not.toContain('SUMMARY:KL06 export guard');
+    }
+
+    /** KL29: the last card has no successor, so focus walks back one card. */
+    async function verifyLastRemovalFocus(): Promise<void> {
+        await fillValidForm();
+        const service = serviceAtCreator();
+        const first = service.events[0];
+        await clickRendered('#add-appointment-btn');
+        expect(component.visible).toEqual([true, true]);
+        await removeAt(1);
+        expect(service.events).toEqual([first]);
+        expect(component.visible).toEqual([true]);
+        expect(toggleButtons()).toHaveLength(1);
+        expect(document.activeElement).toBe(toggleButtons()[0]);
+        expect((fixture.nativeElement as HTMLElement).querySelector('[data-identifier="remove-appointment-btn"]')).toBeNull();
+    }
+
+    /** KL29: a card that was loaded rather than added still gets its state. */
+    async function verifyLoadedCardsAreOpen(): Promise<void> {
+        const service = serviceAtCreator();
+        service.events.push(service.defaultAppointment());
+        expect(component.visible).toEqual([true]);
+        await component.getAppointments();
+        await fixture.whenStable();
+        expect(component.visible).toEqual([true, true]);
+        expect((fixture.nativeElement as HTMLElement).querySelectorAll('rac-appointment-form')).toHaveLength(2);
     }
 
     async function verifyRecurrenceUpdates(): Promise<void> {
