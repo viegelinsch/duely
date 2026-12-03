@@ -9,13 +9,13 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL32](#kl32-verification), accepted 2026-12-03 and committed as
-`38a8d3e`: 430/430 units on three hosts, 50/50 focused specs, 48/48 production E2E plus 3/3
-KL32 browser cases, two negative controls and 0 errors/2 lint warnings; this does not remeasure
-earlier audit, packaging or platform claims. KL32 changed one component, its template and their
-specs and added no dependency, and the push stays deferred until it is authorized, so the product
-batch ships as one push. The previously scoped and accepted task is [KL30](#kl30-verification),
-committed as `be080e3`.
+**Latest scoped verification:** [KL31](#kl31-verification), accepted 2026-12-03 and committed as
+`efbc5b4`: 433/433 units on three hosts, 53/53 focused specs, 49/49 production E2E plus 1/1 KL31
+browser case, three negative controls and 0 errors/0 warnings lint; this does not remeasure earlier
+audit, packaging or platform claims. KL31 removed the `file-saver` dependency and its typings behind one
+first-party download function, and no push happens before KL35 is accepted, so the product batch still
+ships as one push. The previously scoped and accepted task is [KL32](#kl32-verification), committed as
+`38a8d3e`.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1742,8 +1742,71 @@ every log, both browser result trees and both negative-control results. No route
 dependency, locale key or export format changed, and nothing was packaged: with the build inputs
 unchanged, the desktop artifact keeps the state the UI5 migration, KL17 and KL30 left it in. Focus is
 asserted through `document.activeElement` and `toBeFocused`, not through a screen reader; the
-announcement itself stays KL36's. KL32 is accepted and committed as `38a8d3e`; KL31 is the remaining
-product task of the batch, and no push happens before it is authorized.
+announcement itself stays KL36's. KL32 is accepted and committed as `38a8d3e`; KL31 was the remaining
+product task of the batch at that point, and no push happens before the batch ships.
+
+<a id="kl31-verification"></a>
+### KL31 download boundary — verified and accepted 2026-12-03
+
+[KL31's delivery record](2026_KNOWN_LIMITATIONS.md#kl31-impl) records the single approved answer: replace
+`file-saver` rather than repair its deprecated argument. Image `duely-kl31:implementation`
+(`sha256:8535d73e6e039c7f6485945c1725b0cd61fa865e22caf1648bb0712b766bf2a9`) derives `FROM
+duely-kl32:implementation`, copies the manifests, `client` and `e2e`, and deletes the two `file-saver`
+trees from the installed modules so a stale copy cannot satisfy an import.
+
+| Gate | Actual result |
+| --- | --- |
+| Focused specs (boundary, storage x2, Creator, appointment form, locale parity) | exit 0, **53/53** in 6 files |
+| App/spec type-checks | exits 0 / 0 |
+| Lint | exit 0 with no summary line, i.e. **0 errors / 0 warnings** |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **433/433 passed / 0 failed** |
+| Negative control, download hand-off removed | expected exit 1, **2 failed / 0 passed** |
+| Negative control, object-URL lifetime set to 0 | expected exit 1, **1 failed / 2 passed** |
+| Production server build | exit 0; built document still carries `<html lang="en"` |
+| Production Chromium suite, `--project=server` | exit 0, **49/49**, retries 0 |
+| KL31 subset (`--grep "KL31 download boundary"`) | exit 0, **1/1** |
+| Negative control, BOM injected before `BEGIN:VCALENDAR` | expected exit 1, **1 failed**, on the byte assertion |
+| Dependency surface | no `file-saver` in `package.json`, the lock (947 entries, was 949) or `node_modules`; `npm ls --depth=0` clean |
+| Source parity / preservation | **133** `client`+`e2e` hashes match the image; **14,296** protected artifacts unchanged |
+
+The unit layer now tests the boundary itself. `browser-download.spec.ts` asserts that one detached anchor
+receives the file's URL, its `download` name and `rel="noopener"`, that the object URL is still alive one
+millisecond before the lifetime and revoked at it, and that two overlapping saves each get their own
+revoke. The service and Creator specs observe the real `File` the app hands over instead of a mocked
+`saveAs` argument, which is a stronger assertion than the one it replaced: name, MIME and text are read
+from the blob the browser would have downloaded.
+
+The browser layer holds the bytes. Every calendar the end-to-end suite saves — through the shared
+`downloadICS()` helper and through the KL29 inline save — is now checked for a leading `efbbbf`; the KL31
+case adds the default filename `duely.ics`, `BEGIN:VCALENDAR` as the first fifteen bytes and the exported
+summary. The BOM check is the one byte-level property a download boundary can plausibly change, so it is
+now a failing assertion rather than a hope.
+
+A detail worth keeping: the new probe captures, rather than schedules, any timer whose delay equals
+`DOWNLOAD_URL_LIFETIME_MS`. Scheduling it for real keeps Angular's zone unstable, and `whenStable()` then
+waits the full forty seconds; eight Creator specs timed out before that was understood. The delay itself
+is still pinned by the boundary spec's fake timers.
+
+To reproduce the KL31 half without the full harness, mount this task's evidence directory at `/evidence`,
+mount `playwright.config.cjs` at `/evidence/playwright.config.cjs`, build with `npm run build:server:prod`,
+and run `npx playwright test --grep "KL31 download boundary" --config=/evidence/playwright.config.cjs`.
+
+The three negative controls are attributable to the decision. Removing the hand-off fails exactly the two
+web-service specs; setting the lifetime to 0 fails the lifetime spec alone; injecting a BOM fails the KL31
+case at `not.toBe('efbbbf')`. Each restores the source and re-hashes it, and a preflight assertion rejects
+the image if any `.ts` or `.html` file still imports `file-saver`.
+
+`run-4/` is the accepted evidence. `run-1/` through `run-3/` are kept because each stopped on a defect in
+my harness, not in the product: ESLint prints no `N problems` line at zero problems; Vitest omits a zero
+segment, so an all-failed run reads `Tests  2 failed (2)`; and the Playwright config was mounted beside
+the evidence instead of at the path the argument named. The browser gate also caught a real mistake in the
+new case — `localStorage` was seeded before any navigation, so it ran on `about:blank` — which is why the
+image was rebuilt before the accepted run.
+
+No route, storage key, dependency version, locale key or export format moved. Electron is not launched
+here, so the native dialog, its cancel path and its write errors remain KL33's; the lifetime is asserted
+with fake timers rather than by waiting; and Chromium remains the only verified engine. KL31 is accepted
+and committed as `efbc5b4`, KL33 opens next, and no push happens before KL35 is accepted.
 
 ---
 

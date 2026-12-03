@@ -78,17 +78,21 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              in the export blockers' alert-role card shape instead of a native dialog and focus moves
              to the field to fix; 430 units on three hosts, 48 production browser cases plus 3 focused
              KL32 cases and two negative controls
+         --- KL31 download boundary accepted 2026-12-03 and committed as efbc5b4: file-saver and its
+             typings are gone behind one first-party function, and the ICS bytes are asserted rather
+             than inferred; 433 units on three hosts, 49 production browser cases plus 1 focused
+             KL31 case and three negative controls
               |
               v
-NOW ------ nothing in flight
-         --- push hold: no push until you authorize it; KL24-KL32 ship as one push (2026-12-02)
+NOW ------ KL33 native saving; its decision gate is open (2026-12-03)
+         --- push hold: no push until KL35 is accepted (2026-12-03); KL24-KL35 ship as one push
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(10 tasks) currency    no remaining proposed currency task
-           product     KL31
+(8 tasks)  currency    no remaining proposed currency task
+           product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      KL41 legal-notice override without a rebuild (proposed by KL24)
-           desktop     KL33 | KL34 | KL35
+           desktop     KL34 | KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
 ```
@@ -154,8 +158,12 @@ change rather than a repair; the stale (i.10) citation is corrected and a spec p
 control. It is accepted and committed as `be080e3` (1 file, no push). [KL32](#kl32-impl) is the newest
 feedback record: a refused Save reports inline in the export blockers' card shape instead of a native
 blocking alert, and focus moves to the field that has to be fixed. It is accepted on 2026-12-03 and
-committed as `38a8d3e` (4 files, no push), so AHEAD still lists **10** proposed IDs, with KL31 the
-only remaining product task.
+committed as `38a8d3e` (4 files, no push). [KL31](#kl31-impl) is the newest download record: `file-saver`
+and its typings are gone, one first-party function performs the object-URL download the Chromium path was
+already performing, and the calendar's bytes are asserted rather than inferred. It is accepted on
+2026-12-03 and committed as `efbc5b4` (11 files, no push), and the same instruction extends the push hold
+to [KL35](#kl35) and opens the desktop group, so AHEAD lists **8** proposed IDs and
+[KL33](#kl33) is where work resumes.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -900,10 +908,11 @@ Remediation: [KL35](#kl35); no framework-wide DI rewrite is automatically author
   errors (baseline 607 → 573) without a rule-downgrade campaign on real violations.
 - **RISK.** None. **WHAT WOULD CHANGE IT.** A user reversal of the decision.
 
-### (c.7) `no-deprecated` advisories — historical seven, current two storage warnings
+### (c.7) `no-deprecated` advisories — historical seven, none remaining
 
-Remediation: [KL21](#kl21) router tests, [KL20](#kl20) animations, [KL31](#kl31) autoBom,
-[KL19](#kl19) future compatibility; warnings are tracked by identity, not historical totals.
+Remediation: the two storage advisories are resolved by [KL31](#kl31-impl) on 2026-12-03; router tests
+[KL21](#kl21), animations [KL20](#kl20), future API removals [KL19](#kl19). Warnings are tracked by
+identity, not historical totals.
 
 **KL20 current qualification (accepted 2026-12-01):** the unused
 `provideAnimationsAsync()` path is removed. Lint now reports **0 errors / 6 warnings**: the four
@@ -913,8 +922,13 @@ The seven-warning A4 inventory below is historical; see [KL20's delivery record]
 **KL21 current qualification (2026-12-01; accepted):** four legacy router fixtures now use
 supported providers, so fresh lint reports **0 errors / 2 warnings**: unchanged `saveAs` advisories
 in Electron/web storage. KL21 explicitly authorizes those scoped legacy-fixture edits while retaining
-all accepted rendered assertions. No rule, severity or storage behavior changes; autoBom remains KL31.
+all accepted rendered assertions. No rule, severity or storage behavior changes; autoBom remained KL31.
 The preceding KL20 six-warning and following A4 seven-warning counts are historical checkpoints.
+
+**KL31 current qualification (2026-12-03; accepted):** the two `saveAs` advisories
+left with the dependency, so a fresh lint reports **0 errors / 0 warnings** — the first run with no
+advisory at all. The zero is asserted by the task harness rather than reported as an absence, and the
+replacement boundary is pinned by its own spec. See [KL31's delivery record](#kl31-impl).
 
 - **WHAT.** `@typescript-eslint/no-deprecated` is severity `warn` and reports, measured on the A4 tree
   (Angular 22.2.5 / TypeScript 6.0.3), **7** advisories: `RouterTestingModule` ×4,
@@ -8518,7 +8532,7 @@ acceptance. No push before [KL32](#kl32).
 
 <a id="kl31"></a>
 #### KL31 — Decide whether FileSaver remains necessary
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL06/KL02; coordinate KL33's native-save contract, without requiring its implementation first.
+- **Status:** DONE 2026-12-03 ([record](#kl31-impl)); accepted and committed as `efbc5b4`. **Owner:** coordinator. **Needs:** KL06/KL02, satisfied; KL33's native-save contract is left open and untouched.
 - **Sources:** (b.3), (c.7) autoBom, (a.1); web/Electron storage and save flow.
 - **Current state (2026-12-02):** the only lint warnings in the application are the two
   `FileSaver.saveAs(textFile, undefined, true)` calls in `client/app/storage/web-storage.service.ts:34`
@@ -8531,6 +8545,133 @@ acceptance. No push before [KL32](#kl32).
 - **Exit/evidence:** Supported-browser downloads and actual ICS bytes verified; deprecated API repaired or replacement justified.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or download/BOM/API choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit chosen downloads/guards or supported API repair under the commit contract.
+
+<a id="kl31-impl"></a>
+#### KL31 — The download is one first-party function, and FileSaver is gone (2026-12-03)
+
+- **Status:** ACCEPTED 2026-12-03 and committed as `efbc5b4`. Eleven files: three new
+  modules under `client/app/storage/`, both storage services and their specs, the Creator spec, the
+  end-to-end spec and the two manifests. No route, storage key, locale key, export format or generated
+  byte moved. **Owner:** coordinator. **Needs:** KL06, satisfied; KL02's browser target; KL33's
+  native-save contract is left open and untouched. **Authorization:** 2026-12-03 — "Please work on
+  KL31", after KL32 was accepted and committed. The decision gate was answered before the first edit.
+  **Acceptance:** 2026-12-03 — "Please commit KL31. As we touched already the realm of KL33 and so on,
+  please continue there with product. The push is posteposed until KL35 is assepted." The same
+  instruction commits this task, opens KL33 and moves the push hold from KL32 to KL35.
+
+**The gate, answered 2026-12-03**
+
+| Question | Answer | Effect |
+| --- | --- | --- |
+| Repair the two `saveAs` calls, replace FileSaver, or record a measured hold? | *Replace file-saver now* | The dependency and its typings leave the manifests, and one first-party function performs the download the Chromium path was already performing. |
+
+**Why the warning was hygiene, not a defect**
+
+Four facts were verified in the built image before the gate was put. Together they made "repair the
+call" a non-answer:
+
+- `file-saver@2.0.5` ships `dist/FileSaver.min.js` as CommonJS — `main` only, with no `module` or
+  `exports` field — beside `@types/file-saver@2.0.7`. That pairing is why the old suites had to mock a
+  package name instead of a module.
+- The third `saveAs` argument is the deprecated `disableAutoBOM` boolean, superseded by a required
+  `FileSaverOptions.autoBom`. The library reads it only in its `msSaveOrOpenBlob` branch.
+- In the branch Duely actually uses — browsers where `'download' in HTMLAnchorElement.prototype`, which
+  is every Chromium build — that argument is never read at all: `saveAs` creates an object URL, sets
+  `download` and `rel`, clicks after 0 ms and revokes after 40,000 ms.
+- Both call sites passed a `text/calendar` blob with no charset parameter, so even the BOM branch's
+  regex could not have matched.
+
+So `saveAs(file, undefined, true)` and every repaired alternative produced the same bytes. The warnings
+were API hygiene, and the answer was to remove the API rather than the argument.
+
+**What changed**
+
+- `client/app/storage/browser-download.ts` (new): `DOWNLOAD_URL_LIFETIME_MS = 40000` and
+  `downloadFile(file)`, which creates the object URL, builds a detached anchor with `download` and
+  `rel="noopener"`, clicks it and revokes the URL after that lifetime. The anchor is never inserted into
+  the document.
+- `client/app/storage/browser-download.spec.ts` (new): three specs pin the boundary — one anchor carrying
+  the file's name, a revoke only after the lifetime (checked one millisecond before it and at it), and one
+  revoke per overlapping save.
+- `client/app/storage/browser-download.testing.ts` (new): a probe that replaces `URL.createObjectURL`,
+  `URL.revokeObjectURL` and `HTMLAnchorElement.prototype.click` for a test and records the real `File`s
+  it is handed. It captures — rather than schedules — the lifetime timer, so an Angular zone stays stable.
+- Both storage services call `downloadFile(textFile)`. The Electron comment no longer claims a Node.js
+  filesystem API: it shares this boundary and leaves the native dialog to [KL33](#kl33).
+- `creator.component.spec.ts` and the two service specs: the `vi.mock('file-saver')` seam is replaced by
+  the probe. That was forced as well as chosen — Angular's unit-test builder rejects `vi.mock` for
+  relative imports, which is exactly why the old seam had to name a package. Thirteen assertion sites now
+  read `downloads.files` instead of a mocked `saveAs` argument.
+- `e2e/app.e2e.spec.ts`: every calendar saved through the shared `downloadICS()` helper and the KL29
+  inline save now assert the first three bytes are not `efbbbf`. A new `KL31 download boundary` case
+  asserts the default name `duely.ics`, `BEGIN:VCALENDAR` as the first 15 bytes and the exported summary.
+- `package.json` / `package-lock.json`: `file-saver` and `@types/file-saver` removed — 13 lines, lock
+  entries 949 → 947, regenerated offline with `npm install --package-lock-only --offline` on a copy of the
+  manifests so the delta could be read before it was applied.
+
+**Behaviour, stated plainly**
+
+- A saved calendar is named `duely.ics` unless the caller names it, keeps `text/calendar`, and reaches
+  the disk byte for byte as UTF-8 with no byte-order mark. That was already true; the suite now asserts
+  it instead of inferring it.
+- The object URL stays alive for 40 seconds, as the library had it, so a slow save cannot lose its blob
+  and a second save inside that window does not revoke the first one's URL early.
+- Nothing about the Electron build changes: it still uses the renderer's download. A native save dialog
+  remains [KL33](#kl33)'s contract, and this task does not pre-empt it.
+- Lint stands at **0 errors / 0 warnings**, the first run with no advisory since KL20 opened the count.
+
+**Gates (Docker, `--network none`, image `sha256:8535d73e...`)**
+
+| Gate | Result |
+| --- | --- |
+| Focused specs (download boundary, both storage services, Creator, appointment form, locale parity; 6 files) | 53/53 passed |
+| Lint | exit 0 and no summary line at all — **0 errors / 0 warnings**, the KL31 exit criterion |
+| Application and spec type-check | 0 errors / 0 errors |
+| Units on UTC, Europe/Berlin and America/New_York | 433/433 passed on each host |
+| Negative control, hand-off removed | expected exit 1, 2 failed / 0 passed |
+| Negative control, lifetime set to 0 | expected exit 1, 1 failed / 2 passed |
+| Production build | 0 errors; the shipped document still carries `<html lang="en"` |
+| Full Chromium run | 49/49 passed, retries 0 (45 accepted + 3 KL32 + 1 KL31) |
+| KL31 focused browser run | 1/1 passed |
+| Negative control, BOM injected | expected failure, on the byte assertion (`efbbbf`) |
+| Manifest and install | no `file-saver` in `package.json`, the lock or `node_modules`; `npm ls --depth=0` clean |
+| Protected artifacts | 14,296 files unchanged |
+| Source inputs | 133 `client`+`e2e` files hashed against the image and re-hashed afterwards |
+
+**Negative controls, each attributable**
+
+1. *Hand-off removed (unit).* Replacing `downloadFile(textFile)` with `void textFile` in the web service
+   fails exactly the two specs in that file and nothing else, because both read the probe's `File`.
+2. *Lifetime set to 0 (unit).* Releasing the object URL immediately fails the lifetime spec and leaves
+   the other two boundary specs passing.
+3. *BOM injected (browser).* Wrapping the blob so it starts with `0xFEFF` fails the KL31 case at
+   `expect(bytes.subarray(0, 3).toString('hex')).not.toBe('efbbbf')` and at nothing else.
+
+Each control restores the source and re-hashes it, and the harness compares all 133 source hashes with
+the image after the last gate, so a control cannot leak into the accepted tree.
+
+**Evidence:** `.git/duely-batch-20261202/kl31/run-4/` — the preflight hashes, the gate JSON, every gate
+log and both browser result trees. Three earlier attempts are kept because each stopped on a harness
+defect, not a product gate: `run-1/` because ESLint prints no `N problems` line at all when there is
+nothing to report, so my parser recorded `null` and asserted against it; `run-2/` because Vitest omits a
+zero segment (`Tests  2 failed (2)`), which the same parser misread as no failures; `run-3/` because the
+Playwright config was mounted beside the evidence instead of at the `/evidence` path the argument named.
+
+Those attempts also caught a real defect in my own test before the accepted run. The new browser case
+seeded `localStorage` before any navigation, so it ran on `about:blank` and failed with a `SecurityError`.
+It now navigates in a `beforeEach` like its siblings, and the image was rebuilt for that edit, so
+`run-4/`'s preflight hashes the corrected tree.
+
+**Boundaries.** Chromium stays the only verified engine, like the rest of the suite: Electron is not
+launched here, so the shared boundary is proven for the web build and by unit specs for the Electron
+service, while the native dialog, its cancel path and its write errors remain [KL33](#kl33). The 40-second
+lifetime is asserted with fake timers rather than by waiting. The BOM assertions cover every calendar the
+end-to-end suite saves, not every conceivable code path. Chromium's download has no caller-visible
+cancel, so cancel semantics are not modelled. No BOM policy is introduced — the policy is UTF-8 without a
+BOM, now enforced rather than assumed.
+
+**Commit:** `efbc5b4` (11 files, no push); this acceptance checkpoint follows it. The push hold now runs
+to [KL35](#kl35), which is where the batch stops before it ships.
 
 <a id="kl32"></a>
 #### KL32 — Reconsider native blocking invalid-input feedback
@@ -8639,8 +8780,8 @@ behaviour was not driven; the assertions use `document.activeElement` and Playwr
 and [KL36](#kl36) owns the accessibility matrix. The browser evidence is Chromium-only, like the rest
 of the suite.
 
-**Commit:** `38a8d3e` (4 files, no push); this acceptance checkpoint follows it. KL31 is the remaining
-product task of the batch, and no push happens before it is authorized separately.
+**Commit:** `38a8d3e` (4 files, no push); this acceptance checkpoint follows it. KL31 was the remaining
+product task of the batch at that point, and no push happened before it was authorized separately.
 
 ### Desktop saving and scoped cleanup
 
@@ -8775,7 +8916,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (b.12–13) | [KL05](#kl05)/[KL19](#kl19) coherent upstream/configuration compatibility, not rollbacks. |
 | (b.14) | [KL21](#kl21) builder-path reproduction/conditional helper removal; [KL05](#kl05) compatible runner maintenance. |
 | (c.1–6) | [KL35](#kl35) explicit optional-modernization reconsideration; actual form/DI needs [KL12](#kl12)/[KL33](#kl33); small approved types cleanup [KL34](#kl34). |
-| (c.7) | Router tests [KL21](#kl21); animation [KL20](#kl20); FileSaver autoBom [KL31](#kl31); future API removals [KL19](#kl19). |
+| (c.7) | Router tests [KL21](#kl21); animation [KL20](#kl20); [KL31](#kl31-impl) replaced FileSaver with a first-party download boundary on 2026-12-03, so no advisory remains; future API removals [KL19](#kl19). |
 | (c.8) | [KL28](#kl28-impl) accessibility scope/lint/real behavior delivered 2026-12-02: all 11 preset rules at `error`, names, keyboard and expanded state, computed tree plus keyboard evidence. |
 | (d.1) | App Moment replacement retained; upstream remnant [KL13](#kl13)/[KL14](#kl14). |
 | (d.2) | [KL05](#kl05) optional deprecated tooling; [KL17](#kl17) may change Electron's chain. |
