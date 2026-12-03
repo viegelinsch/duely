@@ -272,6 +272,7 @@ describe('CreatorComponent', () => {
     it('keeps the survivors open and their own data when a middle appointment is removed', () => verifySurvivorRemoval());
     it('returns focus to the previous card when the last appointment is removed', () => verifyLastRemovalFocus());
     it('opens every card it did not add itself', () => verifyLoadedCardsAreOpen());
+    it('keeps time entry on the approved UI5 control instead of a native time input', () => verifyRetainedTimeControl());
     it('refreshes recurrence labels and keeps the saved UNTIL independent of the end date', () => verifyRecurrenceUpdates());
     it('preserves rendered alarm edits export and removal across reopen', () => verifyAlarms());
     it('renders real exclusion collisions and edited debug JSON after generation', () => verifyCollisions());
@@ -447,6 +448,32 @@ describe('CreatorComponent', () => {
         await fixture.whenStable();
         expect(component.visible).toEqual([true, true]);
         expect((fixture.nativeElement as HTMLElement).querySelectorAll('rac-appointment-form')).toHaveLength(2);
+    }
+
+    /**
+     * KL30: the time picker is retained, not replaced.
+     *
+     * The parked ngx-mat-timepicker decision is superseded by that retention
+     * decision, so the control the app actually mounts is pinned here: a change
+     * back to a native time input has to delete this spec instead of quietly
+     * swapping the control, and the all-day switch must keep using the
+     * date-only control rather than a time input that ignores the mode.
+     */
+    async function verifyRetainedTimeControl(): Promise<void> {
+        const host = fixture.nativeElement as HTMLElement;
+        const start = host.querySelector('[formGroupName="start"]');
+        const end = host.querySelector('[formGroupName="end"]');
+        expect(start?.querySelector('ui5-datetime-picker')).toBeInstanceOf(HTMLElement);
+        expect(end?.querySelector('ui5-datetime-picker')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('input[type="time"], input[type="datetime-local"]')).toBeNull();
+
+        await clickRendered('input[formControlName="allDay"]');
+        expect(start?.querySelector('ui5-date-picker')).toBeInstanceOf(HTMLElement);
+        expect(start?.querySelector('ui5-datetime-picker')).toBeNull();
+
+        await clickRendered('input[formControlName="allDay"]');
+        expect(start?.querySelector('ui5-datetime-picker')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('input[type="time"], input[type="datetime-local"]')).toBeNull();
     }
 
     async function verifyRecurrenceUpdates(): Promise<void> {
