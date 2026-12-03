@@ -9,11 +9,11 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL29](#kl29-verification), accepted 2026-12-03 and committed as
-`c5c7a0d`: 429/429 units on three hosts, 53/53 focused specs, 45/45 production E2E plus 2/2 focused
-removal cases, three negative controls (two unit, one browser) and 0 errors/2 lint warnings; this does
-not remeasure earlier audit, packaging or platform claims. [KL30](#kl30) is approved with its decision
-gate open, and pushes are deferred until KL32 finishes, so the product batch ships as one push.
+**Latest scoped verification:** [KL30](#kl30-verification), accepted 2026-12-03 and committed as
+`be080e3`: 430/430 units on three hosts, 82/82 focused specs, 45/45 production E2E plus 14/14
+retained-picker browser cases, one negative control and 0 errors/2 lint warnings; this does not
+remeasure earlier audit, packaging or platform claims. KL30 changed no product file and added no
+dependency, and pushes are deferred until KL32 finishes, so the product batch ships as one push.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1631,6 +1631,58 @@ gate JSON, every log, the three browser result trees, the negative-control resul
 calendar. No route, storage key, dependency, locale key or export format changed. Focus is asserted
 through `document.activeElement` and `toBeFocused`, not through a screen reader. KL29 is accepted and
 committed as `c5c7a0d`; no push happens before KL32.
+
+<a id="kl30-verification"></a>
+### KL30 retained time picker — verified and accepted 2026-12-03
+
+[KL30's delivery record](2026_KNOWN_LIMITATIONS.md#kl30-impl) records the single approved answer:
+retain the approved UI5 control, correct the stale (i.10) citation and prove the retained control. No
+product file and no dependency moved; the change is one spec plus documentation corrections. Image
+`duely-kl30:implementation`
+(`sha256:6267a34418d8f35db8621be8f818d925c4b0ce65ce602b5a110b85efb3525009`) derives `FROM
+duely-kl29:implementation` with `COPY client` and `COPY e2e`.
+
+| Gate | Actual result |
+| --- | --- |
+| Focused specs (Creator, picker and runtime, recurrence, alarms) | exit 0, **82/82** in 5 files |
+| App/spec type-checks | exits 0 / 0 |
+| Lint | exit 0, **0 errors / 2 unchanged `file-saver` warnings** |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **430/430 passed / 0 failed** |
+| Negative control, native time input added | expected exit 1, **1 failed / 18 passed** in the Creator spec |
+| Production server build | exit 0; built document still carries `<html lang="en"` |
+| Production Chromium suite, `--project=server` | exit 0, **45/45**, retries 0 |
+| Retained-control subset (`--grep "complete UI5\|UI5 wall clocks"`) | exit 0, **14/14** |
+| Dependency surface | `package.json`, both lockfiles, `angular.json` and the configs byte-identical to KL29 |
+| Source parity / preservation | **130** `client`+`e2e` hashes match the image; **14,004** protected artifacts unchanged |
+
+The unit layer owns the decision rather than the presentation: the new Creator spec renders the form
+and asserts which element each timed boundary mounts, that no native `type="time"` or
+`type="datetime-local"` input exists anywhere in the rendered creator, and that the all-day switch
+swaps the date-time element for the date-only element and back. A native input cannot be reintroduced
+without failing that spec.
+
+The browser layer owns what the exit criteria point at, and it was re-run for this record rather than
+inherited on trust: the 8-case `complete UI5` matrix (EN/DE x light/dark x 1440/375 phone) exercises
+the real picker - F4/`Open Picker`, spinbutton entry, `OK` - and checks the typed wall clock survives
+into the form value, the rendered field and the downloaded `DTSTART`; the 6-case `UI5 wall clocks`
+group runs the same assertions on UTC, Europe/Berlin and America/New_York in both locales, including
+DST gaps and date-only values.
+
+To reproduce the retained-control half without the full harness, mount this task's evidence directory
+at `/evidence`, build with `npm run build:server:prod`, and run
+`npx playwright test --grep "complete UI5|UI5 wall clocks" --config=/evidence/playwright.config.cjs`.
+
+The negative control is the retention guard itself: inserting `<input type="time">` into the
+appointment form fails exactly one Creator spec and leaves the other eighteen green, so the recorded
+decision cannot quietly turn back into the control it replaced. The source is restored and re-hashed
+afterwards.
+
+The first attempt passed every gate, so there is a single `run-1/`; it holds the preflight hashes, the
+gate JSON, every log, both browser result trees and the negative-control result. No route, storage
+key, dependency, locale key or export format changed, and nothing was packaged: with the build inputs
+unchanged, the desktop artifact keeps the state the UI5 migration and KL17 left it in. The browser
+evidence is Chromium-only, like the rest of the suite, and screen-reader judgement stays KL36's.
+KL30 is accepted and committed as `be080e3`; no push happens before KL32.
 
 ---
 

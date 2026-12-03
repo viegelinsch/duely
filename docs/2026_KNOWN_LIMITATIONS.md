@@ -66,9 +66,17 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              accessibility rules are enforced, every icon action is named, the chevron owns each
              section toggle and <html lang> follows the UI; 426 units on three hosts, 43 production
              browser cases plus 2 accessibility cases and three negative controls
+         --- KL29 removal accepted 2026-12-03 and committed as c5c7a0d: removing one appointment takes
+             only its own card out of the list, every survivor keeps its expansion and its model, and
+             focus moves to the card that took the freed position; 429 units on three hosts, 45
+             production browser cases plus 2 focused removal cases and three negative controls
+         --- KL30 picker retention accepted 2026-12-03 and committed as be080e3: the approved UI5
+             datetime/date pickers stay, the stale native-input citation is corrected and a spec pins
+             the control; 430 units on three hosts, 45 production browser cases plus 14
+             retained-picker cases and one negative control
               |
               v
-NOW ------ KL30 approved 2026-12-03; decision gate open
+NOW ------ nothing in flight
          --- push hold: no push before KL32 finishes, so KL24-KL32 ship as one push (2026-12-02)
               |
               v
@@ -136,8 +144,12 @@ and `<html lang>` follows the active language. It is accepted and committed as `
 push). [KL29](#kl29-impl) is the newest interaction record: removing an appointment takes its own card
 out of the list and nothing else, every survivor keeps its expansion and the model it was rendered
 from, and focus moves to the card that took the freed position. It is accepted on 2026-12-03 and
-committed as `c5c7a0d` (4 files, no push). [KL30](#kl30) is approved on the same day and its decision
-gate is open, so the marker now matches **11** PROPOSED IDs.
+committed as `c5c7a0d` (4 files, no push). [KL30](#kl30-impl) is the newest picker record: the
+approved UI5 control stays, on the gate answer that a first-party replacement would be a behaviour
+change rather than a repair; the stale (i.10) citation is corrected and a spec pins the retained
+control. It is accepted and committed as `be080e3` (1 file, no push), so AHEAD lists **11** proposed
+IDs — re-derived from the map, because the KL29 checkpoint's label of 11 was written while KL30 was
+still inside that list.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -159,7 +171,8 @@ committed as `e8485b5`. [KL25](#kl25-impl) followed the same day, accepted and c
 [KL26](#kl26-impl) is accepted on 2026-12-02 and committed as `e874497` (5 files, no push).
 [KL28](#kl28-impl) is then accepted on 2026-12-02 and committed as `5534a82` (19 files, no push).
 [KL29](#kl29-impl) is authorized on 2026-12-03, accepted and committed as `c5c7a0d` (4 files, no push);
-[KL30](#kl30) is approved the same day and its gate is open. Every push is deferred until
+[KL30](#kl30-impl) is authorized the same day, its gate was answered *retain UI5*, and it is accepted
+and committed as `be080e3` (1 file, no push). Every push is deferred until
 [KL32](#kl32) finishes, so the
 whole product batch ships in one push; each task keeps its own acceptance and commit, and no
 successor task is otherwise authorized.
@@ -1536,22 +1549,34 @@ Remediation: [KL01](#kl01) preserves repaired app://duely/base history;
   contains no `file://` load path any more. Evidence:
   `.git/duely-batch-20261110/b12/web.json`, `desktop.json` and `quality.json`.
 
-### (i.10) Native time controls remain; `ngx-mat-timepicker` follow-up is parked
+### (i.10) Time-of-day entry is a UI5 picker; the native-input citation and the parked dependency are retired
 
-Remediation: [KL30](#kl30) reevaluates current native/first-party/previous picker options and scope.
+Remediation: resolved by [KL30](#kl30-impl) on 2026-12-03 — retained, corrected and proved.
 
-- **WHAT.** Appointment start/end controls remain `<input matInput type="time">`
-  (`client/app/creator/appointment-form/appointment-form.component.html:51,72`). The user selected
-  `ngx-mat-timepicker` for a future replacement, but the dependency is not installed and the parked
-  task was not implemented. That choice is preserved here from the retired local handoff. Alarm
-  controls may be considered in that user-initiated follow-up; its scope is not decided by this
-  consolidation.
-- **WHY ACCEPTED.** Native controls completed the Material form conversion. The timepicker task was
-  deliberately parked pending a user request, not silently folded into migration closure.
-- **RISK.** Time-entry presentation/interaction varies by browser; native dark-mode mismatch is
-  separately recorded in (i.4). This is an unimplemented UI choice, not proof of broken time values.
-- **WHAT WOULD CHANGE THE DECISION.** The user opens the follow-up; then add the dependency and
-  standalone imports, rebuild the Docker image, and verify keyboard/time-entry and exported values.
+- **WHAT (historical).** This finding recorded appointment start/end as `<input matInput type="time">`
+  at `appointment-form.component.html:51,72` and a user-selected, never-installed
+  `ngx-mat-timepicker` as a future replacement. **Both halves are stale.** The separately approved
+  [UI5 picker migration](#ui5-picker-impl) replaced those rows: each boundary is one
+  `rac-ui5-date-picker`, binding `ui5-datetime-picker` when timed and `ui5-date-picker` with
+  `dateOnly` when all-day, and no `type="time"` exists in `client/`. Alarms never had a time-of-day
+  input — they carry a relative delay — so the "include alarms" half of the gate had nothing to
+  attach to.
+- **WHY ACCEPTED (then and now).** Native controls completed the Material form conversion at the time,
+  and the timepicker task was parked pending a user request rather than folded into migration closure.
+  KL30 compared the three options: repaired native inputs, the installed first-party
+  `@angular/material/timepicker` export (present in 22.2.6, no new dependency) and the parked
+  `ngx-mat-timepicker` (still not installed). The user chose to retain the approved UI5 control:
+  replacing it would be a behaviour change, not a repair, and the retained control already meets the
+  exit criteria.
+- **RISK.** Time entry inherits UI5's popup behaviour and rendering rather than the app's; it is
+  exercised in Chromium through the real element, and the cross-engine/locale matrix stays
+  [KL36](#kl36)'s. The native dark-mode mismatch belongs to the separate theme finding (i.4) and is not
+  a time-value defect. What is *not* measured here is a screen-reader walkthrough and a non-Chromium
+  engine.
+- **WHAT WOULD CHANGE THE DECISION.** A user decision to replace the control anyway; then adopt the
+  first-party Material picker (no dependency) or `ngx-mat-timepicker`, rewrite the wall-clock listeners,
+  the all-day switch, the picker specs and the browser cases, and re-run the same gates. The retention
+  spec KL30 added would have to be replaced, not quietly deleted.
 
 ### (i.11) Icon-action help is deferred and accessible names are incomplete
 
@@ -8376,20 +8401,109 @@ one template reference, one component method pair and the guards. Focus is asser
 still tracked by `$index`, which is why the two arrays must stay index-aligned — the new
 `alignVisibility()` keeps that invariant at the two places cards appear, and neither array is replaced
 by a copy. `afterNextRender` was chosen over a timer so the focus call is ordered after the DOM write;
-KL30's picker work does not touch this path.
+KL30's picker retention did not touch this path.
 
 **Commit:** committed 2026-12-03 as `c5c7a0d` — the four code and test files; this checkpoint records
 the acceptance. No push before [KL32](#kl32).
 
 <a id="kl30"></a>
 #### KL30 — Reassess the chosen time picker before adding a dependency
-- **Status:** APPROVED 2026-12-03; decision gate open. **Owner:** coordinator. **Needs:** KL02/KL08, KL12 if needed and KL20's Material contract.
+- **Status:** DONE 2026-12-03 ([record](#kl30-impl)); ACCEPTED and committed as `be080e3`. **Owner:** coordinator. **Needs:** KL02/KL08, KL12 if needed and KL20's Material contract.
 - **Sources:** (i.10/i.4); appointment/alarm time inputs.
 - **Decision gate:** Compare repaired native inputs, a supported first-party Material picker if available and prior ngx-mat-timepicker choice. Check peers/maintenance/security/locales/accessibility/payload; ask whether to replace and include alarms.
 - **Scope:** Implement only the selected controls/dependency scope; the old choice is not an automatic installation command. Retaining native inputs is valid if safer benefit is not demonstrated.
 - **Exit/evidence:** HH:mm/wall clocks, keyboard/touch/locales, validation, model/export equality and offline Electron verified.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or picker/package/scope choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit selected controls/dependencies/guards or revised native retention under the commit contract.
+
+<a id="kl30-impl"></a>
+#### KL30 — The approved UI5 picker is retained, and the stale citation is corrected (2026-12-03)
+
+- **Status:** ACCEPTED 2026-12-03 and committed as `be080e3`. One new spec and record corrections only:
+  no product file, dependency, lockfile or config moved. **Owner:** coordinator. **Needs:** KL02/KL08,
+  KL20's Material contract and the [UI5 picker migration](#ui5-picker-impl), all delivered.
+  **Authorization:** 2026-12-03 — "Work on KL30 next." The decision gate was answered before the first
+  edit. **Acceptance:** 2026-12-03 — "I accept KL29, please commit and proceed with KL32." KL29 was
+  already committed as `c5c7a0d`, so the only uncommitted work the instruction could reach was this
+  task; the acceptance is recorded against KL30 and the commit is labelled KL30. No push before
+  [KL32](#kl32).
+
+**The gate, answered 2026-12-03**
+
+| Question | Answer | Effect |
+| --- | --- | --- |
+| Replace the time control, or retain it and prove it? | *Retain UI5, record why* | No control change and no dependency. The stale (i.10) citation is corrected, the retention is recorded with its reason, and the retained control's time behaviour is proved where the exit criteria point. |
+
+Three facts drove the answer. All were checked in the installed tree with the network off:
+
+- The (i.10) text — start/end remain `<input matInput type="time">` at
+  `appointment-form.component.html:51,72` — describes a file that no longer exists in that shape. The
+  separately approved [UI5 picker migration](#ui5-picker-impl) replaced those rows: each boundary is
+  one `rac-ui5-date-picker`, binding `ui5-datetime-picker` when timed and `ui5-date-picker` with
+  `dateOnly` in all-day mode. `client/` contains no `type="time"` at all.
+- A first-party picker *is* available: `@angular/material` 22.2.6 declares a `./timepicker` export
+  (`MatTimepicker`, `MatTimepickerInput`, `MatTimepickerToggle`, `MatTimepickerModule` and a test
+  harness) with no experimental or deprecated marker in its typings, and it needs no new dependency.
+  Adopting it would still be a behaviour change rather than a repair, and the shipped control already
+  meets the exit criteria.
+- Alarms have no time-of-day input to extend: they carry a relative delay in minutes, hours, days or
+  weeks. The "include alarms" half of the gate had nothing to attach to without inventing a feature.
+
+**What changed**
+
+- `creator.component.spec.ts`: one new spec, `verifyRetainedTimeControl()` — both timed boundaries mount
+  the UI5 datetime element, no native `type="time"` or `type="datetime-local"` input exists anywhere in
+  the rendered creator, and switching all-day on swaps in the date-only element and back. The control
+  the decision retains is now pinned by a test rather than by a comment.
+- `docs/2026_KNOWN_LIMITATIONS.md`: (i.10) is corrected and resolved rather than deleted, so the stale
+  claim and its replacement are both readable; its RISK line says what remains unmeasured; the
+  remediation row and the UI schedule point at this record.
+- `docs/TESTING_GUIDE.md`: the scoped-verification section records the gates below.
+
+**Behaviour, stated plainly**
+
+- Nothing a user sees changes. Start and end stay one UI5 picker each, date and time in the same
+  control, and all-day stays a date-only control.
+- The parked `ngx-mat-timepicker` choice is superseded rather than forgotten: it was never installed,
+  and the control that replaced the native inputs was approved separately and already covers the
+  locale, keyboard, touch and export requirements this task asked for.
+
+**Gates (Docker, `--network none`, image `sha256:6267a344...`)**
+
+| Gate | Result |
+| --- | --- |
+| Focused specs (Creator, picker and runtime, recurrence, alarms; 5 files) | 82/82 passed |
+| Lint | 0 errors, the 2 unchanged `file-saver` warnings [KL31](#kl31) owns |
+| Application and spec type-check | 0 errors / 0 errors |
+| Units on UTC, Europe/Berlin and America/New_York | 430/430 passed on each host |
+| Production build | 0 errors; the shipped document still carries `<html lang="en"` |
+| Full Chromium run | 45/45 passed, retries 0 |
+| Retained-control browser subset — `complete UI5` and `UI5 wall clocks` | 14/14 passed (8 locale/theme/viewport matrix, 6 three-host DST and date-only) |
+| Dependency surface | `package.json`, both lockfiles, `angular.json` and the configs byte-identical to KL29 |
+| Protected artifacts | 14,004 files unchanged |
+| Source inputs | 130 files hashed against the image and re-hashed afterwards |
+
+**Negative control, attributable**
+
+1. *Native time input added (unit).* Inserting `<input type="time">` into the appointment form fails
+   exactly 1 of the 19 Creator specs — the retention spec — and the other 18 pass. The guard cannot rot
+   silently back into the control the decision replaced.
+
+**Evidence:** `.git/duely-batch-20261202/kl30/run-1/` — preflight hashes, the gate JSON, every gate log,
+including the 14-case retained-control browser run, and both browser result trees.
+
+**Boundaries.** No product file changed: no template, component, style, locale, route or export. No
+package was added, removed or upgraded, so the payload is unchanged by construction. Nothing was
+packaged or launched either: with the build inputs unchanged, the desktop artifact keeps the state the
+[UI5 picker migration](#ui5-picker-impl) and [KL17](#kl17-impl) left it in, and this record does not
+re-open them. The browser behaviour was re-measured rather than assumed; the evidence remains
+Chromium-only, like the rest of the suite, and "keyboard and touch" is asserted at the matrix and
+locator level rather than with an on-device touch stack. Screen-reader judgement stays
+[KL36](#kl36)'s. The picker popup is UI5's own component, so it is exercised through the real element
+in Chromium instead of being simulated in jsdom.
+
+**Commit:** committed 2026-12-03 as `be080e3` — the retention spec; this checkpoint records the
+acceptance. No push before [KL32](#kl32).
 
 <a id="kl31"></a>
 #### KL31 — Decide whether FileSaver remains necessary
@@ -8571,7 +8685,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (i.7) | [KL27](#kl27) user-selected destructive/accent semantics, not an assumed bug. |
 | (i.8) | [KL34](#kl34) inert markup removal or separately approved real week-number feature. |
 | (i.9) | Repaired app://duely/base contract; [KL01](#kl01) history and [KL33](#kl33)/platform guards. |
-| (i.10) | [KL30](#kl30) freshly evaluated picker/scope. |
+| (i.10) | [KL30](#kl30-impl) freshly evaluated the picker and retained the approved UI5 control on 2026-12-03; stale citation corrected. |
 | (i.11) | [KL28](#kl28-impl) names/keyboard/assistive-technology evidence delivered 2026-12-02 (no help text by decision; no screen reader driven). |
 | (i.12.1) | [KL26](#kl26-impl) immediate locale behavior delivered 2026-12-02 (draft reset from the model). |
 | (i.12.2) | [KL08](#kl08) temporal contract; [KL11](#kl11) VTIMEZONE/interoperability. |
@@ -8595,12 +8709,13 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 - **First approved work:** [KL01](#kl01) facts/baseline; after its acceptance, separately approve [KL03](#kl03) for the complete 18-finding ledger, alternatives and downgrade-impact assessment, and [KL06](#kl06) positive coverage. [KL02](#kl02) support decisions can develop alongside those scopes in a named approved batch. [KL04](#kl04)/[KL05](#kl05) and the bounded [KL13](#kl13)/[KL14](#kl14) production-chain security scopes take priority according to measured exposure; approval of this amendment starts none of them.
 - **Early independent scopes:** [KL22](#kl22) lifecycle and [KL23](#kl23) metadata are delivered and
   committed; [KL24](#kl24) copy is accepted and committed; [KL25](#kl25) titles are accepted and
-  committed; [KL26](#kl26-impl) is accepted and committed 2026-12-02; [KL29](#kl29-impl) removal, [KL40](#kl40)
+  committed; [KL26](#kl26-impl) is accepted and committed 2026-12-02; [KL29](#kl29-impl) removal and
+  [KL30](#kl30-impl) picker retention are accepted and committed; [KL40](#kl40)
   server/licences, low-risk [KL34](#kl34) subscopes and the proposed [KL41](#kl41) override remain, each
   still needing its own dependencies, decisions and approval.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
-- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → approved KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03 and is delivered for acceptance. [KL30](#kl30) takes the next shared-template step.
+- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03, accepted and committed as `c5c7a0d`; [KL30](#kl30-impl) closed the picker question the same day by retaining the approved control and is accepted and committed as `be080e3`. [KL32](#kl32) is the next product step and the last before the batch push.
 - **Downloads/desktop:** Stable export completion + [KL31](#kl31) + accepted KL17 → [KL33](#kl33), preserving routing/base behavior.
 - **Currency:** KL17 and KL18 landed 2026-11-30 as independent package scopes ([KL17](#kl17-impl),
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges
