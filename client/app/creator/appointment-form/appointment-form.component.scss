@@ -6,6 +6,15 @@ mat-form-field {
   flex: 1 1 auto;
 }
 
+// KL43: the date rows carry one caption each, the picker's own "From/To: Select
+// …" line above the field; the duplicate inline captions are gone. With the
+// caption as the only name, it is set 1.3x the picker's default size
+// (0.875rem -> 1.1375rem). The variable is deliberately set on these two rows
+// only, so the recurrence UNTIL and exclusion pickers keep their own size.
+.date-row {
+  --duely-picker-label-size: 1.1375rem;
+}
+
 .time-field {
   flex: 0 1 8rem;
 }

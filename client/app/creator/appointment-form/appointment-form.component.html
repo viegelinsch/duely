@@ -33,9 +33,10 @@
 
   <hr>
 
-  <!-- Start info (date & time) -->
-  <div formGroupName="start" class="field-row">
-    <span class="field-label">{{'FROM' | translate}}</span>
+  <!-- Start info (date & time). One caption per row: the picker's own label
+       above the field. The inline From/To spans were removed (KL43), so the
+       caption is the only thing that names the field. -->
+  <div formGroupName="start" class="field-row date-row">
     @if (appointmentForm.controls.allDay.value) {
       <rac-ui5-date-picker formControlName="date" [dateOnly]="true"
                            [label]="('FROM' | translate) + ': ' + ('SELECT DATE' | translate)"
@@ -47,9 +48,8 @@
     }
   </div>
 
-  <!-- End info (date & time) -->
-  <div formGroupName="end" class="field-row">
-    <span class="field-label">{{'TO' | translate}}</span>
+  <!-- End info (date & time). Same single caption as the start row (KL43). -->
+  <div formGroupName="end" class="field-row date-row">
     @if (appointmentForm.controls.allDay.value) {
       <rac-ui5-date-picker formControlName="date" [dateOnly]="true"
                            [label]="('TO' | translate) + ': ' + ('SELECT DATE' | translate)"

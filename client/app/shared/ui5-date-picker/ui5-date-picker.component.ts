@@ -79,7 +79,7 @@ export function ui5DateTimeText(value: Date | null, language: string, dateOnly =
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => Ui5DatePickerComponent), multi: true }
   ],
   template: `
-    <label [attr.for]="pickerId">{{ label }}</label>
+    <label [attr.for]="pickerId" data-identifier="picker-caption">{{ label }}</label>
     <div #mount></div>
     @if (invalid || loadFailed) {
       <span class="error" role="alert">{{ (dateOnly ? 'INVALID DATE' : 'INVALID DATE AND TIME') | translate }}</span>
@@ -87,7 +87,10 @@ export function ui5DateTimeText(value: Date | null, language: string, dateOnly =
   `,
   styles: `
     :host { display: block; flex: 1 1 auto; min-width: 0; }
-    label { display: block; font-size: 0.875rem; margin-bottom: 0.25rem; }
+    /* The size is a variable so a caller whose row has no second caption can
+       raise it without forking the control: the appointment form sets it 1.3x
+       (KL43) on its From/To rows. */
+    label { display: block; font-size: var(--duely-picker-label-size, 0.875rem); margin-bottom: 0.25rem; }
     .error { display: block; color: var(--mat-sys-error); font-size: 0.875rem; }
   `
 })

@@ -994,3 +994,45 @@ test.describe('KL34 no horizontal overflow', () => {
     await context.close();
   });
 });
+
+test.describe('KL43 one caption per date row', () => {
+  // The date rows named their field twice: a bare "From" caption beside the
+  // control and the picker's own "From: Select date and time" above it. KL43
+  // removes the inline caption, which leaves the picker's own line as the only
+  // name, so that line is set 1.3x (0.875rem -> 1.1375rem). Both facts - one
+  // caption, above the control, at 1.3x - are measured on the shipped bundle.
+  test.beforeEach(async ({page}) => {
+    await page.goto('/');
+    await page.evaluate(() => window.localStorage.clear());
+    await creator(page, 'en');
+  });
+
+  test('names each date field once, above it, at 1.3x the picker default', async ({page}) => {
+    const rows: [string, string][] = [['start', 'From: Select date and time'],
+      ['end', 'To: Select date and time']];
+    for (const [group, caption] of rows) {
+      const row = page.locator(`[formGroupName="${group}"]`);
+      // The layout vocabulary's caption span is what produced the duplicate.
+      await expect(row.locator('.field-label')).toHaveCount(0);
+      const label = row.locator('[data-identifier="picker-caption"]');
+      await expect(label).toHaveCount(1);
+      await expect(label).toHaveText(caption);
+      const labelBox = await label.boundingBox();
+      const controlBox = await row.locator('ui5-datetime-picker').boundingBox();
+      // Above the control and starting from its left edge; the removed caption
+      // sat in front of it on the same line.
+      expect(labelBox!.x).toBeLessThan(controlBox!.x + 1);
+      expect(labelBox!.y + labelBox!.height).toBeLessThanOrEqual(controlBox!.y + 1);
+      // 0.875rem is 14 px, so 1.3 times it is 18.2 px.
+      const size = await label.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+      expect(size).toBeCloseTo(18.2, 1);
+    }
+    // The override is scoped to those rows: another picker keeps the default.
+    await daily(page);
+    await page.locator('mat-radio-button[value="UNTIL"] input').check();
+    const until = page.locator('rac-ui5-date-picker[formControlName="untilDate"] [data-identifier="picker-caption"]');
+    await expect(until).toBeVisible();
+    const untilSize = await until.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+    expect(untilSize).toBeCloseTo(14, 1);
+  });
+});
