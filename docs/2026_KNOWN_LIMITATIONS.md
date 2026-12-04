@@ -93,6 +93,13 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
          --- KL43 single caption accepted 2026-12-04 and committed as 84602ff: the inline From/To
              captions are gone, the picker's own caption above each date field is 1.3x its old size,
              and only those two rows changed; 443 units on three hosts, 51 production browser cases
+         --- KL35's follow-up accepted 2026-12-04 and committed as 045cb8f: the dead FormsModule
+             declaration is gone from Settings, two lines from one file; 443 units on three hosts,
+             51 production browser cases, and the shipped JS 239 B raw / 10 B gzip smaller
+         --- KL41 operator notice accepted 2026-12-04 and committed as 23cb868: one deployed JSON
+             file read once per session, the shipped placeholder until it arrives and after it is
+             withdrawn, the fragment inside the sanitizer and never bypassed; 460 units on three
+             hosts, 52 production browser cases
               |
               v
 NOW ------ empty: no task is decided but unaccepted (2026-12-04)
@@ -106,9 +113,9 @@ NOW ------ empty: no task is decided but unaccepted (2026-12-04)
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(6 tasks)  currency    no remaining proposed currency task
+(5 tasks)  currency    no remaining proposed currency task
            product     closed: KL31 was the last product task (accepted 2026-12-03)
-           hoster      KL41 legal-notice override without a rebuild (proposed by KL24)
+           hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
            closing     KL36 | KL37 | KL38 | KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
 ```
@@ -200,7 +207,17 @@ gzip** initial JS) instead of the planning-era estimates, all 18 rows were retai
 signals/zoneless and `MatTooltip` stay deferred with written triggers, three stale counts were
 corrected and no source file changed. It is accepted on 2026-12-04 and committed as `995f6a5`
 (2 files, no push), which discharges the push hold; the push itself is still a separate instruction.
-Nothing starts without its own approval.
+It is followed the same day by [its one approved follow-up](#kl35-forms): the dead `FormsModule`
+declaration is gone from Settings, with 443/443 units on three hosts and 51/51 browser cases
+unchanged. [KL41](#kl41-impl) then answered the operating question KL24 had left open: `/legal` reads
+one JSON file from the deployed assets at runtime, so an operator who can write that directory
+publishes a notice in one language or both without a rebuild, the shipped placeholder stays until the
+file arrives and returns when it is withdrawn, and the fragment stays inside Angular's sanitizer,
+never bypassed. Both were accepted together on 2026-12-04 — *"I accept KL41 and all outstanding
+result. Please commit."* — and committed as `23cb868` (10 files) and `045cb8f` (1 file), with both
+records, the map change and the definition's status line in the documentation commit that follows, so
+the NOW slot is empty again and AHEAD lists **5** proposed IDs. Nothing starts without its own
+approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -232,6 +249,9 @@ acceptance and commit, and no successor task is otherwise authorized. [KL34](#kl
 and committed on 2026-12-04 as `39c9f5d`; [KL43](#kl43-impl) the same day as `84602ff`; [KL42](#kl42)
 was declined rather than accepted, so it contributes no commit; and [KL35](#kl35-impl) is the task the
 hold names — accepting it discharges the hold, while the push itself still needs its own instruction.
+[KL41](#kl41-impl) and [its one follow-up](#kl35-forms) were accepted together after it, on
+2026-12-04, as `23cb868` (10 files) and `045cb8f` (1 file); pushing remains a separate instruction
+and has not happened.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -7078,10 +7098,9 @@ reported rather than one being substituted for the other.
 
 - **Structural:** 35 mirrors removed, no `ngModel` left in the four templates (only comments mention
   it), no bare `FormsModule` in the four components. `settings.component.ts` still lists
-  `FormsModule`; that file was outside this entry's scope and was left for KL34/KL35. Neither took
-  it: KL34 was accepted on 2026-12-04 with its dead-artifact scope already fixed, and KL35 decided
-  no code change the same day, so the unused entry is recorded in [KL35's record](#kl35-impl) as
-  observed but not scheduled.
+  `FormsModule`; that file was outside this entry's scope and was left for KL34/KL35. KL34 did not
+  take it, and KL35 recorded it as observed but not scheduled; the user then approved the one-line
+  removal, which [KL35's follow-up record](#kl35-forms) delivers on 2026-12-04.
 - **Behavioural:** focused **200/200** on 10 files → **218/218** on 11 files, suite **345/345** →
   **355/355** on 24 files, each on UTC, Europe/Berlin and America/Los_Angeles. The new coverage is a
   projection test, a hydration-on-rebuild test and an exclusion-row alignment test for the recurrence
@@ -7923,7 +7942,7 @@ and legal-instruction decisions remain separate.
 | --- | --- |
 | Six Settings labels | **Keep them as they stand** — EN `Calendar name`, `Product ID`, `Calendar URL`; DE `Kalendername`, `Produkt-ID`, `Kalender-URL` |
 | Legal hint | **Source key plus rebuild step** — name the shipped locale files and the `LEGAL DEFAULT MESSAGE` key |
-| Hoster route | **Also propose an override** — the copy ships now; [KL41](#kl41) carries the feature as PROPOSED and unstarted |
+| Hoster route | **Also propose an override** — the copy ships now; [KL41](#kl41) carries the feature as PROPOSED and unstarted (it was implemented and gated on 2026-12-04 — [record](#kl41-impl)) |
 | About terms | **Keep U1–U4** — `Open Source` stays an untranslated loan term; licence name, developer names and endonyms unchanged |
 
 **What changed (3 files)**
@@ -7938,14 +7957,17 @@ and legal-instruction decisions remain separate.
 
 - `/legal` renders the notice heading, the placeholder notice and, in English, "To publish your own
   legal notice, change the LEGAL DEFAULT MESSAGE text in client/assets/i18n/en.json and
-  client/assets/i18n/de.json, then rebuild the app." The German page renders `Impressum`, the German
-  placeholder and the German sentence; both screenshots are in the evidence.
+  client/assets/i18n/de.json, then rebuild the app." (KL41 later replaced that sentence with the
+  one-file instruction; this paragraph describes the KL24 tree.) The German page renders `Impressum`,
+  the German placeholder and the German sentence; both screenshots are in the evidence.
 - The old instruction (`static/main.bundle.js`) is gone from both locales; nothing points at a Webpack
   artefact the esbuild pipeline never emits.
 - The six Settings labels are unchanged on screen. Pinning them settles the conflicting provenance by
   explicit approval instead of another documentation claim.
 - No runtime editor exists. That gap is now [KL41](#kl41), proposed and not started. The legal body is
   still injected with `innerHTML`, so any future runtime source has to answer injection safety first.
+  KL41 answered it on 2026-12-04 by reading one deployed file and leaving the sanitizer in place; still
+  no editor.
 
 **Gates (`run-3/`, image `duely-kl24:implementation`, network `none`)**
 
@@ -7975,7 +7997,9 @@ and the EN/DE screenshots. These are local Git-excluded artifacts, not portable.
 
 **Scope boundaries:** copy and guards only. No locale key was added, removed or renamed; no route,
 storage key, dependency or export format changed; no Settings label was reworded; no hoster feature is
-implemented; no legal-compliance claim is made. [KL41](#kl41) is proposed, not approved.
+implemented; no legal-compliance claim is made. [KL41](#kl41) is proposed, not approved — as of
+2026-12-04 it is implemented and gated instead, and nothing in KL24's copy changed with it save the
+hint KL41 had to reword (see [its record](#kl41-impl)).
 
 - **Commit:** committed 2026-12-02 as `e8485b5` — the two locale values, the parity guard and both
   maintained documents (5 files); this checkpoint records the acceptance. No push before [KL32](#kl32).
@@ -9312,6 +9336,7 @@ runs to [KL35](#kl35).
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or reversals/retain/defer confirmations; explain the needed response.
 - **Commit:** After approval and acceptance, commit decisions and explicitly approved small changes only, with no speculative imports/wholesale rewrite, under the commit contract.
 - **Delivery:** [KL35's decision record](#kl35-impl) — the matrix, the measured bundle and the triggers.
+- **Follow-up:** [the dead-import removal](#kl35-forms) — the one observation the user approved afterwards, and the only source change this task authorised.
 
 <a id="kl35-impl"></a>
 #### KL35 — Every alternative re-scored against a measured build (ACCEPTED 2026-12-04)
@@ -9411,9 +9436,9 @@ optional rewrite the task says must arrive as its own approved follow-up.
 decision: `ical-generator` contributes 44,375 metafile units (6.8%) to the *initial* main chunk
 even though only the export path calls it; the lazy holiday engine is one 1,442,144 B /
 238,691 B gzip chunk (`moment-timezone` 862,159, `date-holidays` 535,722, `astronomia` 188,879);
-and `settings.component.ts:9,33` still imports and lists `FormsModule` although its template is
-entirely reactive, a one-line removal that the gate answer did not authorise. None is a defect and
-none is proposed here.
+and `settings.component.ts:9,33` still imported and listed `FormsModule` although its template is
+entirely reactive — the one item the user approved afterwards, now removed in
+[the follow-up record](#kl35-forms). None of the three is a defect.
 
 **Evidence:** `.git/duely-batch-20261202/kl35/run-1/` — `bundle.json` (files, totals, per-package
 split, entry points), `source-hashes.json`, `lint-scan.json`, `lint-baseline.txt` (empty output),
@@ -9435,6 +9460,69 @@ corrections are `995f6a5` (2 files, no push), and this acceptance record is the 
 that follows it. The push hold opened with KL31's instruction and ran to KL35's acceptance, so it is
 discharged; pushing remains a separate instruction and was not performed. [KL41](#kl41) is the task
 the acceptance instruction names next, and it starts only on its own approval.
+
+<a id="kl35-forms"></a>
+#### KL35 follow-up — the dead `FormsModule` declaration is removed (ACCEPTED 2026-12-04)
+
+- **Status:** ACCEPTED 2026-12-04 and committed as `045cb8f` (1 file, no push), accepted by the same
+  instruction that closed [KL41](#kl41-impl). **Owner:** coordinator.
+  **Needs:** none; it is the one item [KL35](#kl35-impl) recorded as observed but not scheduled.
+- **Authorization:** 2026-12-04, verbatim: *"Please do as you suggested: an then continue with
+  KL35."* — given with the follow-up sentence selected, so it approves that one-line removal and
+  nothing else. KL35's commit clause is what allows it: *"commit decisions and explicitly approved
+  small changes only"*. **Acceptance:** 2026-12-04, verbatim: *"I accept KL41 and all outstanding
+  result. Please commit."* — the words *all outstanding results* are what cover this gated record.
+- **Change:** `client/app/settings/settings.component.ts` loses `FormsModule` from the
+  `@angular/forms` import (line 9) and from the component's `imports` array (line 33). Two lines, one
+  file, no other edit.
+
+**Why it was dead.** The Settings template binds `[formGroup]="settingsForm"` and 11
+`formControlName` attributes and carries no `ngModel`, `ngForm` or `[(ngModel)]`;
+`ReactiveFormsModule` supplies every directive the screen uses, and `NgForm`'s selector excludes
+`[formGroup]`, so the template-driven module never attached to this form.
+
+**What it was worth.** Not nothing, which is why it was measured rather than assumed. Two production
+builds from the same source, identical except for those two lines:
+
+| Measured | Value |
+| --- | --- |
+| Shipped JS, all chunks | 3,649,583 → **3,649,344 B raw**; 741,176 → **741,166 B gzip** |
+| Initial main chunk | 552,987 → **552,730 B raw**; 130,847 → **130,843 B gzip** |
+| Output files whose content changed | **3** — the main chunk and two lazy chunks |
+| Where the module lived | the main chunk, so the dead declaration was reachable from the initial bundle |
+
+The saving is real but small: 239 B raw and 10 B gzip across the whole bundle, 4 B of it in the
+initial gzip. The argument for the change is readability and a smaller import surface, not size.
+
+**Verification** (`.git/duely-batch-20261202/kl35-forms/run-2/`, `--network none`, image
+`duely-kl43:implementation` with the workspace source copied over the accepted tree and verified file
+by file):
+
+| Check | Result |
+| --- | --- |
+| Changed files against the accepted tree | **1**: `settings.component.ts`, both lines |
+| Units on UTC, Europe/Berlin, America/New_York | **443/443** on each host, 30 files |
+| `npm run lint` | exit 0, **no problems reported** |
+| Three type-checks (app, spec, electron) and `scripts/build.spec.mjs` | exit 0 each |
+| Production builds (electron, then server incl. the client) | exit 0 each |
+| Production browser suite | **51/51** |
+| Control 1 — the import and its declaration restored | only the source assertion fails; build and **51/51** stay green, which is what "dead" means |
+| Control 2 — `ReactiveFormsModule` removed instead | client build exits **1** with `NG8002: Can't bind to 'formGroup'` |
+| Control 3 — both controls restored | **51/51** again; protected `dist/`, reports, screenshots and the KL34/KL42/KL35 evidence hash-identical; the workspace unchanged during the run |
+
+**Two mistakes of my own, kept rather than tidied.** `run-1/` failed before any gate ran because the
+assertion tested `/FormsModule/` and `ReactiveFormsModule` contains that substring; the committed
+harness uses the word-boundary form. The first two measurement attempts are **not** kept: they
+measured empty directories because the script never invoked the build, so they hold no evidence at
+all, and `measure-3/` is the run that produced the table above.
+
+**Boundaries:** no locale key, storage key, export path or settings contract changed; no dependency
+changed; `ReactiveFormsModule` stays; the desktop window was not opened; nothing was pushed. The
+register's KL29 pointer, which had left this file "for KL34/KL35", now names this record instead of
+an unassigned leftover.
+
+**Commit:** `045cb8f` (1 file, no push): the two removed lines, and nothing else. This record, its
+map entry and its testing-guide section are the documentation commit that follows it.
 
 ### Visual, platform and final acceptance
 
@@ -9499,14 +9587,132 @@ the acceptance instruction names next, and it starts only on its own approval.
 - **Commit:** After approval and acceptance, commit approved server/packaging changes, probes and notice-distribution evidence under the commit contract.
 
 <a id="kl41"></a>
-#### KL41 — Publish a legal notice without rebuilding (PROPOSED 2026-12-02)
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** [KL24](#kl24-impl) delivered the honest copy this feature would point past; otherwise independent of web and desktop closure. Proposed by the KL24 gate, which chose source customization for the copy and a separate task for the operator route.
+#### KL41 — Publish a legal notice without rebuilding (ACCEPTED 2026-12-04)
+- **Status:** ACCEPTED 2026-12-04 and committed as `23cb868` (10 files, no push); see the
+  [delivery record](#kl41-impl). **Owner:** coordinator. **Needs:** [KL24](#kl24-impl) delivered the
+  honest copy this feature would point past; otherwise independent of web and desktop closure.
+  Proposed by the KL24 gate, which chose source customization for the copy and a separate task for the
+  operator route.
 - **Sources:** [KL24](#kl24-impl)'s hoster-route answer; `client/app/legal/legal.component.ts` (`innerHTML` assembly), `storage.service.ts`, `server/app.ts` and the desktop storage boundary.
 - **Decision gate:** Choose where an operator's notice lives — a persisted setting, a server-served document, or a build-time value — whether HTML or plain text is allowed, and who may set it. The page inserts the body with `innerHTML`, so the injection boundary has to be accepted explicitly, not discovered during implementation.
 - **Scope:** Add only the selected mechanism, with a rendering path that escapes or sanitises (or forbids markup), EN/DE behaviour, desktop and server variants where reachable, and a fallback to the shipped placeholder. No legal-compliance claim and no silent replacement of an operator's notice.
 - **Exit/evidence:** An operator publishes a notice without rebuilding; it renders in both locales on cold load and language switch; malicious markup is neutralised by test; a missing or unreadable source falls back to the placeholder; documents updated.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for the storage, rendering and authorization choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit the chosen mechanism, its tests and documentation under the commit contract; no push before [KL32](#kl32).
+
+<a id="kl41-impl"></a>
+#### KL41 — One deployed file, read at runtime, inside the sanitizer (ACCEPTED 2026-12-04)
+
+- **Status:** ACCEPTED 2026-12-04 and committed as `23cb868` (10 files, no push); the record itself
+  lands in the documentation commit that follows. **Owner:** coordinator.
+  **Needs:** [KL24](#kl24-impl)'s copy, satisfied; the build's verbatim `assets/` copy and the existing
+  `[innerHTML]` binding were already in the tree, so this adds no dependency and no server code.
+- **Authorization:** 2026-12-04, verbatim: *"I follow your suggestion, please implement"*, with the
+  three gate answers *"1A, 2A, 3A"* selected. **Acceptance:** 2026-12-04, verbatim: *"I accept KL41
+  and all outstanding result. Please commit."* — given before the commit, so the hash, the map change
+  and the definition's status line are in the documentation commit that follows.
+
+**The gate, answered 2026-12-04**
+
+| Question | Answer |
+| --- | --- |
+| 1 — where the notice lives | **A runtime file.** `assets/legal-notice.json` in the deployed tree, fetched at runtime and cached for the session; the language is chosen from the file; it is published by replacing that one file, with no rebuild, no server code and no new dependency; a later rebuild overwrites it |
+| 2 — HTML or text, and through what | **One HTML fragment per locale** through the existing `[innerHTML]` binding and Angular's sanitizer, never bypassed; tests pin that `script`, `onerror=` and `javascript:` are removed while harmless markup survives |
+| 3 — who may set it | **Whoever can write the deployed assets directory** — the server administrator on the web, the installing user on the desktop; no authentication, no in-app editor, no remote endpoint; absent means the shipped placeholder |
+
+The shape follows from the answers: `{"en": "<fragment>", "de": "<fragment>"}`, one fragment per
+language, a missing or blank language falling back to the other one and then to the placeholder,
+`LEGAL NOTICE` staying the translated heading, and `LEGAL EDIT HINT` reworded to name the new file and
+shown only in the placeholder state.
+
+**What changed (10 files)**
+
+| File | Change |
+| --- | --- |
+| `client/app/legal/legal-notice.service.ts` | new: `LEGAL_NOTICE_SOURCE = './assets/legal-notice.json'`, one `load()` memoised for the session, and `parseLegalNotice`, which rejects non-JSON, non-objects, arrays and blank values |
+| `client/app/legal/legal.component.ts` | the placeholder is assembled synchronously as before; the fragment replaces the body when it arrives, the heading stays translated, `onLangChange` rebuilds without a second request, and an answer arriving after `ngOnDestroy` is ignored |
+| `client/app/legal/legal-notice.service.spec.ts` | new, 7 cases: five parses and two service reads |
+| `client/app/legal/legal.component.spec.ts` | 10 new cases: placeholder then notice, one request per session, the single-language fallback, five unreadable shapes, the sanitizer, and a late answer |
+| `client/app/i18n-parity.spec.ts` | KL24's hint pin rewritten (see below) |
+| `client/assets/i18n/en.json`, `de.json` | `LEGAL EDIT HINT` names `assets/legal-notice.json`, the JSON shape and the no-rebuild rule; 164 keys and CRLF preserved |
+| `client/assets/legal-notice.example.json` | new: the documented shape with one fragment per locale; shipped as documentation, and nothing reads it |
+| `e2e/app.e2e.spec.ts` | one case, 51 → 52, in the server project only |
+| `INSTALL.md` | new "Publishing a legal notice" section: both deployment paths, the shape, the rules |
+
+**Behaviour now**
+
+- `/legal` still renders immediately. The placeholder, its default message and the edit hint are
+  assembled in the constructor exactly as before, and the shipped placeholder returns whenever the
+  file is absent, unreadable or unusable — so a missing or slow file cannot blank the page.
+- With a file present the heading stays `Legal notice` / `Impressum`, the operator's fragment replaces
+  the body and the hint disappears, because it no longer describes the page. A language switch
+  re-selects the fragment from memory: the case counts requests and sees one.
+- The two hosts answer absence differently and both are covered: the Express static root plus the SPA
+  catch-all returns `200 text/html` for a missing asset, which `responseType: 'text'` lets
+  `parseLegalNotice` reject, while a file protocol answers `404`. Declaring `responseType: 'json'`
+  would have turned the first case into a parse error instead of an honest absence.
+- One file, not two: an operator publishes one language or both, and a reader in the other language
+  gets the published one rather than the placeholder. That is deliberate — a notice in the wrong
+  language beats no notice.
+
+**What the sanitizer actually does, measured**
+
+The second gate answer described the tests, not the allowlist. A throwaway probe rendered one hostile
+fragment in the container because my first fixtures used `id` attributes and failed: Angular 22 strips
+`id`, `data-*` and `style` **attributes** while keeping `class`, drops `script` and `style` elements
+together with their text, and removes `javascript:` URLs while keeping `p`, `b`, `em`, `img`, `a`,
+tables and lists. The specs and the browser case therefore hook on classes, and one assertion states
+that a `style` attribute does not survive — an assumption of mine that the measurement corrected.
+
+**Gates (Docker, `--network none`, image `sha256:19dda1d0…`)**
+
+| Gate | Result |
+| --- | --- |
+| Units on UTC, Europe/Berlin and America/New_York | **460/460** on each host (443 accepted + 17 new) |
+| Lint | exit 0, **no problems reported** |
+| Application, spec and Electron type-checks | 0 / 0 / 0 errors |
+| Build-script suite | exit 0 |
+| Electron production build | exit 0; the preload still carries `duely:save-ics` |
+| Production server build | exit 0; `assets/legal-notice.example.json` is deployed and no `legal-notice.json` is shipped by the build |
+| Production Chromium suite | **52/52** passed, retries 0 (51 accepted + the KL41 case) |
+| Source parity / preservation | **149** source files matched the image after every gate; **12,480** protected artifacts unchanged |
+
+**Negative controls, each rendered**
+
+| Control | Expected | Actual |
+| --- | --- | --- |
+| The mechanism disabled (`publishedNotice()` ignored) | the notice cases fail | exit 1, **4 failed / 456 passed**, and the log names the four: placeholder-then-notice, one request per session, the single-language fallback and the sanitizer |
+| The sanitizer bypassed (`bypassSecurityTrustHtml` plus a template swap) | only the sanitizer case fails | exit 1, **1 failed / 459 passed**, naming `neutralises script` |
+| The mechanism disabled, in the browser | the KL41 case fails | exit 1, **1 failed**, `element(s) not found` for the published text |
+| Everything restored | the case passes again | **1/1 passed** |
+
+The five placeholder cases stay green under the first control on purpose: disabling the mechanism
+changes what is rendered, not whether absence falls back, so they are not evidence of the feature and
+their passing is not overclaimed.
+
+**Evidence:** `.git/duely-batch-20261202/kl41/run-2/` holds `gates.json`, one log per gate, the 52-case
+result tree, the three control runs and the recovery run. `run-1/` is kept: it stopped on my own
+harness — the production build and the suite were given one name, so the second write to the same
+evidence file would have failed — before any control ran. `smoke-1…3/` and `probe-1/` are retained
+too: they found the null-language type error, the service-request ordering and the sanitizer allowlist
+before a gate claimed anything.
+
+**Boundaries:** the notice is read once per session, so replacing the file while `/legal` is open is
+seen on the next visit or reload, not live. Nothing authenticates the publisher: whoever can write the
+assets directory sets the notice, which is the third answer, not an accident. The web path assumes the
+server's static root — the container serves `dist/server/static/browser`, so the file goes to
+`…/assets/legal-notice.json`; a deployment served from a different root must place it in that root's
+`assets/`. The desktop app resolves the same relative URL beside its `index.html`, but no Electron
+window was opened for this task: that path is constructed and built, not driven, and the record says so
+rather than implying a measurement. Rebuilding the application overwrites `assets/` and with it an
+operator's notice. The example file ships in the deployed assets as documentation and is never read.
+No screenshot is attached; the browser case asserts text and selectors, not appearance, and the visual
+matrix stays [KL36](#kl36)'s. Nothing here is a legal-compliance claim.
+
+**Commit:** `23cb868` (10 files, no push): the service, the component, both specs, the parity guard,
+both locales, the example notice, the browser case and `INSTALL.md`. This record, the map change and
+the definition's status line are the documentation commit that follows it, which also records the
+[KL35 follow-up](#kl35-forms)'s acceptance and hash from `045cb8f`.
 
 <a id="kl42"></a>
 #### KL42 — Show the week number of the selected date (DECLINED 2026-12-04)
@@ -9628,7 +9834,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (j.2) | Locale guards retained; live-locale gap closed by [KL26](#kl26-impl). |
 | (j.3 U1–U4) | Conventional names/endonyms retained; [KL24](#kl24) kept all four unchanged on 2026-12-02; no automatic proper-name translation. |
 | (j.3 U5) | Delivered by [KL25](#kl25-impl) on 2026-12-02: translated route titles, no permanent impossibility; committed `4275813`. |
-| (j.4) | [KL24](#kl24) accurate legal customization copy, no nonexistent app editor; [KL41](#kl41) proposed operator override. |
+| (j.4) | [KL24](#kl24) accurate legal customization copy, no nonexistent app editor; [KL41](#kl41-impl) delivered the operator override without a rebuild on 2026-12-04, committed as `23cb868`. |
 | (j.5) | Cold-load/provenance history preserved by [KL01](#kl01)/[KL24](#kl24); KL24 changed only the hint wording. |
 | (k.1) | [KL36](#kl36) truthful matrix/800×600 interaction evidence; [KL02](#kl02) support scope. |
 | (k.2) | Non-vacuous guards preserved/extended by affected tasks and [KL39](#kl39). |
@@ -9645,8 +9851,8 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
   committed; [KL24](#kl24) copy is accepted and committed; [KL25](#kl25) titles are accepted and
   committed; [KL26](#kl26-impl) is accepted and committed 2026-12-02; [KL29](#kl29-impl) removal and
   [KL30](#kl30-impl) picker retention are accepted and committed; [KL40](#kl40)
-  server/licences and the proposed [KL41](#kl41) override remain, each
-  still needing its own dependencies, decisions and approval. [KL34](#kl34-impl) delivered the
+  server/licences remains and still needs its own dependencies, decisions and approval, while
+  [KL41](#kl41-impl) is accepted and committed as `23cb868`. [KL34](#kl34-impl) delivered the
   low-risk cleanup scope, was accepted on 2026-12-04 and is committed as `39c9f5d`; [KL42](#kl42), the
   week-number feature its gate produced, was declined the same day.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.

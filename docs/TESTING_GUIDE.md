@@ -9,19 +9,20 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL35](#kl35-verification), accepted 2026-12-04 and committed as
-`995f6a5`: **no source file changed**, so the runtime gates remain [KL43](#kl43-verification)'s
-(443/443 units on three hosts, 0 errors and 0 warnings from lint, three type-checks, both production
-builds, 51/51 production E2E and three rendered negative controls). KL35 added a measured production
-build (**208,228 B gzip** initial
-JS), a 92-file lint overlay scan and one build-stopping control, and decided all 18
-modernization/rejected-alternative rows. KL43 leaves one caption per date row — the picker's own
-"From/To: Select date and time" line above the field — and sets it 1.3x its old size, measured as
-18.2 px instead of 14 px, while a picker outside those rows keeps 14 px. The task before it was
-[KL34](#kl34-verification), committed as `39c9f5d`: 443/443 units on three hosts, 50/50 production E2E,
-a 16-capture layout measurement and four negative controls. The push hold that opened with KL31's
-instruction ran to KL35, so it discharged with KL35's acceptance on 2026-12-04; no push was
-performed.
+**Latest scoped verification:** [KL41](#kl41-verification), 2026-12-04, committed as `23cb868`, and
+[its predecessor's follow-up](#kl35-forms-verification), committed as `045cb8f`. `/legal` reads one
+file from the deployed assets, so an operator publishes a notice without a rebuild: **460/460** units
+on three hosts, **52/52** production browser cases (up from 443 and 51), lint at 0 errors and 0
+warnings, three type-checks, both production builds and three rendered negative controls, with the
+fragment kept inside Angular's sanitizer. The follow-up removed a dead `FormsModule` declaration from
+Settings and 239 B raw / 10 B gzip of shipped JS with it. Before it, [KL35](#kl35-verification)
+re-scored all 18 modernization/rejected-alternative rows against a measured production build
+(**208,228 B gzip** initial JS) and changed no source, committed as `995f6a5`. [KL43](#kl43-verification)
+leaves one caption per date row, the picker's own "From/To: Select date and time" line above the
+field, at 1.3x its old size — 18.2 px instead of 14 px — while a picker outside those rows keeps
+14 px. The task before it was [KL34](#kl34-verification), committed as `39c9f5d`: a 16-capture layout
+measurement and four negative controls. The push hold that opened with KL31's instruction ran to KL35,
+so it discharged with KL35's acceptance on 2026-12-04; no push was performed.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1438,7 +1439,8 @@ Local evidence under `.git/duely-batch-20261202/kl24/` includes the Dockerfile, 
 Playwright configs, the browser spec, run-1/run-2 logs and the final `run-3/` preflight, gate JSON,
 every log, both browser result trees and the screenshots. No locale key, route, storage key, dependency
 or export format changed; no Settings label was reworded; no operator override exists yet — that is
-the proposed [KL41](2026_KNOWN_LIMITATIONS.md#kl41). KL24 is accepted and committed as `e8485b5`; no
+the proposed [KL41](2026_KNOWN_LIMITATIONS.md#kl41), implemented on 2026-12-04
+([record](2026_KNOWN_LIMITATIONS.md#kl41-impl)). KL24 is accepted and committed as `e8485b5`; no
 push happens before KL32.
 
 <a id="kl25-verification"></a>
@@ -2113,6 +2115,95 @@ behavioural claim. Entry-point sizes are ceilings, not deltas — per-module tre
 made. Gzip is zlib level 9 over the built artefacts and comparable only within these records. Nothing
 was measured in the desktop window. KL35's acceptance on 2026-12-04 discharged the push hold opened
 by KL31; the delivery commit is `995f6a5` and no push was performed.
+
+<a id="kl35-forms-verification"></a>
+### KL35 follow-up — the dead `FormsModule` declaration, accepted 2026-12-04
+
+The only source change KL35 authorised, accepted together with KL41 and committed as `045cb8f` (1
+file, no push): `client/app/settings/settings.component.ts` no longer imports or declares
+`FormsModule`. The Settings template is reactive throughout — `[formGroup]` plus 11
+`formControlName` bindings, no `ngModel` — and `NgForm`'s selector excludes `[formGroup]`, so the
+module never attached.
+
+| Check | Actual result |
+| --- | --- |
+| Changed files against the accepted tree | **1**, both lines |
+| Units on UTC, Europe/Berlin, America/New_York | **443/443** on each host |
+| Lint | exit 0, no problems reported |
+| Three type-checks, `scripts/build.spec.mjs`, both production builds | exit 0 each |
+| Production browser suite | **51/51** |
+| Shipped JS, two builds differing only in those lines | 3,649,583 → **3,649,344 B raw**; 741,176 → **741,166 B gzip** |
+| Initial main chunk | 552,987 → **552,730 B raw**; 130,847 → **130,843 B gzip** |
+
+The controls are the point. Restoring the declaration makes only the source assertion fail while the
+build and all 51 cases stay green — that is what makes the import "dead" rather than merely unused.
+Removing `ReactiveFormsModule` instead stops the client build with `NG8002: Can't bind to
+'formGroup'`, so the harness can tell a dead import from a live one.
+
+**To reproduce:**
+
+```sh
+sh .git/duely-batch-20261202/kl35-forms/run.sh run-3     # units, lint, type-checks, builds, 51 cases, controls
+docker run --rm --network none \
+  -v "$PWD":/workspace:ro -v "$PWD/.git/duely-batch-20261202/kl35-forms":/gate:ro \
+  -v "$PWD/.git/duely-batch-20261202/kl35-forms/measure-4":/evidence \
+  duely-kl43:implementation node /gate/measure.cjs        # the two-build bundle comparison
+```
+
+**Evidence:** `.git/duely-batch-20261202/kl35-forms/run-2/` (gate logs and `gates.json`) and
+`measure-3/` (`measure.json`, both builds' per-file sizes). `run-1/` is kept: it failed before any
+gate ran because the assertion matched `FormsModule` inside `ReactiveFormsModule`.
+
+**Boundaries:** no locale, storage, export or settings-contract change; no dependency; the desktop
+window was not opened; nothing was pushed.
+
+<a id="kl41-verification"></a>
+### KL41 published legal notice — accepted 2026-12-04
+
+Committed as `23cb868` (10 files, no push). `/legal` reads one file from the deployed assets —
+`assets/legal-notice.json`, shaped `{"en": "<fragment>", "de": "<fragment>"}` — once per session,
+and renders the shipped placeholder until a usable fragment arrives. The fragment goes through the
+existing `[innerHTML]` binding, so Angular's sanitizer stays the injection boundary.
+
+| Check | Actual result |
+| --- | --- |
+| Changed source files against the accepted tree | **9**, of which **3** are new (service, its spec, the example notice) |
+| Units on UTC, Europe/Berlin, America/New_York | **460/460** on each host (443 + 17 new) |
+| Lint | exit 0, no problems reported |
+| Three type-checks, `scripts/build.spec.mjs`, both production builds | exit 0 each |
+| Production browser suite | **52/52** (51 + the KL41 case) |
+| Deployed assets | `legal-notice.example.json` ships; no `legal-notice.json` does |
+| Protected artifacts | **12,480** unchanged |
+
+The controls are what the case is worth. Ignoring the loaded notice fails exactly the four cases that
+render it (4 failed / 456 passed); bypassing the sanitizer fails exactly the one case that states what
+it strips (1 failed / 459 passed); disabling the mechanism in the browser makes the KL41 case fail with
+the published text absent. The five placeholder cases stay green under the first control, which is
+correct and is recorded rather than glossed: they test absence, not the feature.
+
+The sanitizer was measured, not assumed. Angular 22 strips `id`, `data-*` and `style` attributes while
+keeping `class`, removes `script`/`style` elements with their text, and drops `javascript:` URLs — so
+the specs hook on classes, and one assertion pins that a `style` attribute does not survive.
+
+**To reproduce:**
+
+```sh
+sh .git/duely-batch-20261202/kl41/run.sh run-3   # assertions, types, lint, units ×3, builds, 52 cases, 3 controls
+```
+
+The harness restores `client/app/settings/settings.component.ts` to the accepted bytes before anything
+runs and proves both hashes, because the workspace still carries the unaccepted KL35 follow-up. The
+result therefore describes KL41 alone and cannot be read as accepting that other change.
+
+**Evidence:** `.git/duely-batch-20261202/kl41/run-2/` (`gates.json`, one log per gate, the 52-case
+result tree, three control runs, the recovery run) plus `smoke-1…3/` and `probe-1/`, the throwaway runs
+that found the null-language type error, the service-request ordering and the sanitizer allowlist.
+`run-1/` is kept: it stopped on the harness naming the production build and the suite identically,
+before any control ran.
+
+**Boundaries:** the file is read once per session; nothing authenticates the publisher; rebuilding
+overwrites `assets/`; the web path assumes the server's static root; the desktop path is built but no
+Electron window was opened; no screenshot; no compliance claim.
 
 ## 5. The baseline contract (must not move without authorization)
 
