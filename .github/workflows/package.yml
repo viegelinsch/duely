@@ -1,0 +1,277 @@
+# Desktop packaging for the three platforms, on standard GitHub-hosted runners.
+#
+# Task T1 in docs/AI_TASKBOARD.md owns this file's scope and evidence rules.
+# What it proves: the packages BUILD on the runner's own architecture. What it
+# does not prove: that any artifact launches, installs into a supported desktop,
+# serves the routes, or exports through a native dialogue. macOS launch
+# acceptance stays deferred in Known Limitations (l) / M1, Windows in (f) / KL37,
+# and "an unlaunched installer is not platform evidence" still holds.
+#
+# Decisions recorded for T1: fork only (no upstream PR); Linux x64, Linux arm64,
+# Windows x64, macOS arm64, macOS x64 and macOS universal (no Windows arm64);
+# unsigned artifacts, no secrets, --publish never; triggered by workflow_dispatch
+# and v* tags only, never by every push.
+
+name: package
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '26.13.0'
+  NPM_VERSION: '11.20.0'
+  # Unsigned on purpose. No certificate or notarisation secret is read here, and
+  # auto-discovery would otherwise fail the macOS jobs on a missing identity.
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+jobs:
+  linux:
+    name: linux-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-latest
+            deb_arch: amd64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            deb_arch: arm64
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the Electron distribution
+        run: npm run build:electron:prod
+
+      - name: Package the deb
+        run: |
+          mkdir -p evidence
+          npx electron-builder --projectDir dist/electron \
+            --linux deb --${{ matrix.arch }} --publish never
+          find dist -maxdepth 1 -name '*.deb' -printf '%s bytes %p\n' | tee evidence/artifacts.txt
+
+      - name: Inspect and install the deb
+        env:
+          DEB_ARCH: ${{ matrix.deb_arch }}
+        run: |
+          set +e
+          mkdir -p evidence
+          DEB=$(find dist -maxdepth 1 -name "duely_*_${DEB_ARCH}.deb" -print -quit)
+          if [ -z "${DEB}" ] || [ ! -f "${DEB}" ]; then
+            echo "no ${DEB_ARCH} deb in dist/" >&2
+            exit 1
+          fi
+          set -e
+          {
+            echo "artifact=${DEB}"
+            stat -c '%s bytes %n' "${DEB}"
+            sha256sum "${DEB}"
+            echo "--- dpkg-deb -I"
+            dpkg-deb -I "${DEB}"
+            echo "--- dpkg-deb -c (file count)"
+            dpkg-deb -c "${DEB}" | wc -l
+          } | tee evidence/deb.txt
+          # Ubuntu 24.04 renamed several GTK/NSS packages (t64). The install is
+          # evidence when it works and a recorded finding when it does not; it
+          # must not turn a successful package build into a red job.
+          set +e
+          sudo apt-get install -y "${PWD}/${DEB}" 2>&1 | tee evidence/install.txt
+          echo "APT_INSTALL_EXIT=${PIPESTATUS[0]}" | tee -a evidence/install.txt
+          {
+            dpkg -l duely | tail -n1
+            dpkg -L duely | wc -l
+            ls -l /opt/Duely
+          } >> evidence/install.txt 2>&1
+          cat evidence/install.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            dist/*.deb
+            evidence/
+
+  windows:
+    name: windows-x64
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      # Measured, not assumed (Known Limitations (f) / KL37): the lockfile was
+      # resolved on Linux and once pruned Windows-only optional nodes. If this
+      # install needs one of them back, the failure is recorded and the lockfile
+      # is not hand-edited.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the Electron distribution
+        run: npm run build:electron:prod
+
+      - name: Package the NSIS installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          npx electron-builder --projectDir dist/electron --win nsis --x64 --publish never
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist/*.exe | ForEach-Object { "{0} {1} bytes" -f $_.FullName, $_.Length } |
+            Tee-Object evidence/artifacts.txt
+
+      - name: Inspect the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $exe = Get-ChildItem dist/*.exe | Select-Object -First 1
+          if ($null -eq $exe) { Write-Error 'no installer in dist/'; exit 1 }
+          $signature = Get-AuthenticodeSignature $exe.FullName
+          @(
+            "artifact=$($exe.FullName)"
+            "bytes=$($exe.Length)"
+            "sha256=$((Get-FileHash $exe.FullName -Algorithm SHA256).Hash)"
+            "signature_status=$($signature.Status)"
+            "signature_message=$($signature.StatusMessage)"
+          ) | Tee-Object evidence/installer.txt
+          $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
+          if (Test-Path $sevenZip) {
+            & $sevenZip l $exe.FullName | Select-Object -First 60 | Tee-Object -Append evidence/installer.txt
+          } else {
+            '7z.exe not present on the image' | Tee-Object -Append evidence/installer.txt
+          }
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            evidence/
+
+  macos:
+    name: macos-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-26
+          - arch: x64
+            runner: macos-26-intel
+          - arch: universal
+            runner: macos-26
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the Electron distribution
+        run: npm run build:electron:prod
+
+      # The standard macOS image reports 14 GB of free space. Xcode is kept:
+      # electron-builder needs the toolchain, so only caches and emulator state
+      # that no packaging step reads are removed, and both figures are recorded.
+      - name: Reclaim disk and record free space
+        run: |
+          mkdir -p evidence
+          df -h / | tee evidence/disk-before.txt
+          sudo rm -rf /Library/Developer/CoreSimulator/Devices/* \
+                      /Library/Developer/CoreSimulator/Caches/* \
+                      /usr/local/share/dotnet || true
+          rm -rf "$HOME/Library/Caches/Homebrew" || true
+          df -h / | tee evidence/disk-after.txt
+
+      - name: Package the dmg
+        run: |
+          npx electron-builder --projectDir dist/electron \
+            --mac dmg --${{ matrix.arch }} --publish never
+          # BSD find on macOS has no -printf; BSD stat does.
+          stat -f '%z bytes %N' dist/*.dmg | tee evidence/artifacts.txt
+
+      - name: Inspect the dmg
+        run: |
+          set +e
+          mkdir -p evidence
+          DMG=$(find dist -maxdepth 1 -name '*.dmg' -print -quit)
+          if [ -z "${DMG}" ] || [ ! -f "${DMG}" ]; then
+            echo "no dmg in dist/" >&2
+            exit 1
+          fi
+          {
+            echo "artifact=${DMG}"
+            stat -f '%z bytes %N' "${DMG}"
+            shasum -a 256 "${DMG}"
+          } | tee evidence/dmg.txt
+          MOUNT=$(mktemp -d /tmp/duely-dmg.XXXXXX)
+          hdiutil attach -nobrowse -readonly -mountpoint "${MOUNT}" "${DMG}" | tee -a evidence/dmg.txt
+          find "${MOUNT}" -maxdepth 2 -print | tee -a evidence/dmg.txt
+          APP=$(find "${MOUNT}" -maxdepth 1 -name '*.app' -print -quit)
+          if [ -n "${APP}" ]; then
+            du -sh "${APP}" | tee -a evidence/dmg.txt
+            { codesign -dv --verbose=4 "${APP}" 2>&1; echo "CODESIGN_EXIT=$?"; } | tee evidence/codesign.txt
+            { spctl -a -vv "${APP}" 2>&1; echo "SPCTL_EXIT=$?"; } | tee evidence/spctl.txt
+          else
+            echo "no .app inside the dmg" | tee evidence/codesign.txt
+          fi
+          hdiutil detach "${MOUNT}" | tee -a evidence/dmg.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            dist/*.dmg
+            evidence/
