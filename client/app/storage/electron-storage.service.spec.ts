@@ -47,8 +47,8 @@ describe('ElectronStorageService', () => {
 
     it('should save a file correctly', () => verifySavedFile(service, downloads));
 
-    it('should fall back to the default duely.ics name', () => {
-        service.saveText('no name given');
+    it('should fall back to the default duely.ics name', async () => {
+        await service.saveText('no name given');
         expect(downloads.files).toHaveLength(1);
 
         const [file] = downloads.files;
@@ -62,7 +62,7 @@ describe('ElectronStorageService', () => {
  * takes the probe explicitly, so each case reads as one line.
  */
 async function verifySavedFile(target: ElectronStorageService, downloads: DownloadProbe): Promise<void> {
-    target.saveText('electron test', 'test.txt');
+    await target.saveText('electron test', 'test.txt');
     expect(downloads.files).toHaveLength(1);
 
     const [file] = downloads.files;

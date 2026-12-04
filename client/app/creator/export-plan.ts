@@ -72,8 +72,13 @@ export type ExportNoticeCode =
  * resolves it before the creator exists, but a failed load must not turn into a
  * calendar written without the user's holiday exclusions, so the export reports
  * this instead of completing.
+ *
+ * KL33: the desktop build asks the main process to write the file, so a refused
+ * or failed write is reported the same way. Cancelling the save dialogue is a
+ * decision, not a failure, and reports nothing; the browser build cannot fail
+ * here, because its download manager owns the write once it is handed over.
  */
-export type ExportAvailabilityCode = 'CATALOGUE_UNAVAILABLE';
+export type ExportAvailabilityCode = 'CATALOGUE_UNAVAILABLE' | 'SAVE_FAILED';
 
 /** A blocking condition reported with the appointment index it belongs to. */
 export interface ExportIssue {

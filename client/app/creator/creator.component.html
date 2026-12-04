@@ -62,7 +62,7 @@
       <ul class="stack">
         @for (issue of exportIssues; track $index) {
           <li>
-            @if (issue.code === 'CATALOGUE_UNAVAILABLE') {
+            @if (issue.code === 'CATALOGUE_UNAVAILABLE' || issue.code === 'SAVE_FAILED') {
               {{ exportIssue(issue) }}
             } @else {
               {{ "APPOINTMENT" | translate }} {{ issue.appointment + 1 }}: {{ exportIssue(issue) }}

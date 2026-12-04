@@ -46,9 +46,11 @@ describe('WebStorageService', () => {
 
     afterEach(() => downloads.restore());
 
-    it('should download files', () => {
-        expect(() => service.saveText('Test')).not.toThrow();
-        expect(() => service.saveText('Another test', 'myfile.txt')).not.toThrow();
+    it('should download files', async () => {
+        // KL33: the save is awaited, because a desktop write is a promise that
+        // can refuse; the browser path resolves as soon as the file is handed over.
+        await service.saveText('Test');
+        await service.saveText('Another test', 'myfile.txt');
         expect(downloads.files).toHaveLength(2);
 
         // KL31: the name travels on the File, so there is no second argument.
@@ -71,7 +73,7 @@ describe('WebStorageService', () => {
  */
 async function verifySavedFile(target: WebStorageService, downloads: DownloadProbe): Promise<void> {
     const ics = 'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n';
-    target.saveText(ics, 'calendar.ics');
+    await target.saveText(ics, 'calendar.ics');
     expect(downloads.files).toHaveLength(1);
 
     const [file] = downloads.files;

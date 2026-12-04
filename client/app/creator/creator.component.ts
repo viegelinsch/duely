@@ -77,7 +77,7 @@ export class CreatorComponent implements OnInit {
     void this.getAppointments();
   }
   /** generates and saves a iCal file */
-  generateAndSaveICAL() {
+  async generateAndSaveICAL(): Promise<void> {
     // check for validity of inputs
     for (const appointment of this.appointmentsService.events) {
       for (const valid of appointment.valid!) {
@@ -120,7 +120,17 @@ export class CreatorComponent implements OnInit {
       }
       throw error;
     }
-    this.storage.saveText(text);
+    // KL33: the desktop build writes through the main process, so a refused
+    // write comes back as a rejection instead of being lost. Cancelling the
+    // save dialogue resolves - that is a decision - so only a real failure is
+    // reported, in the same card as a blocked export.
+    try {
+      await this.storage.saveText(text, undefined, this.translate.instant('SAVE CALENDAR DATA') as string);
+    } catch {
+      this.exportIssues = [{code: 'SAVE_FAILED', appointment: 0}];
+      this.cdr.markForCheck();
+      return;
+    }
     this.collisions = this.appointmentsService.getCollisions();
     this.cdr.markForCheck();
   }

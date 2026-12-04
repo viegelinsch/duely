@@ -306,6 +306,14 @@ const bundleSpecs = {
     // externals; electron/main.ts imports neither, so they were dead entries.
     external: ['electron'],
   },
+  preload: {
+    // KL33: `webPreferences.preload` names this file next to `index.js`, so it
+    // has to be a bundle of its own; main.ts keeps `electron` external there
+    // too, which is what a sandboxed preload may require.
+    entryPoint: 'electron/preload.ts',
+    outfile: 'dist/electron/preload.js',
+    external: ['electron'],
+  },
   server: {
     entryPoint: 'server/app.ts',
     outfile: 'dist/server/app.js',
@@ -499,6 +507,8 @@ async function main() {
   if (buildElectron) {
     step('bundle electron/main.ts');
     await buildNodeBundle('electron', mode, watch);
+    step('bundle electron/preload.ts');
+    await buildNodeBundle('preload', mode, watch);
   }
 
   if (buildServer) {
@@ -526,6 +536,12 @@ async function main() {
     const electronBundle = 'dist/electron/index.js';
     if (!existsSync(path.join(repoRoot, electronBundle))) {
       fail(`${electronBundle} is missing; electron/package.json declares it as "main".`);
+    }
+    // KL33: the window points `webPreferences.preload` at this path, so a build
+    // without it would start a renderer that silently has no save bridge.
+    const electronPreload = 'dist/electron/preload.js';
+    if (!existsSync(path.join(repoRoot, electronPreload))) {
+      fail(`${electronPreload} is missing; electron/main.ts sets it as the preload script.`);
     }
   }
 

@@ -191,7 +191,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
     const run = launch(t);
     await run.ready();
     run.child.kill(signal);
-    await run.finish(0, {success: true, disposed: [1, 2]});
+    await run.finish(0, {success: true, disposed: [1, 2, 3]});
   });
   test('late context creation is owned after startup ' + signal, {timeout: 15000}, async t => {
     const run = launch(t, {fault: {deferStage: 'context2'}});
@@ -208,7 +208,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
       const run = launch(t, {watch, fault: {child: 'hold'}});
       await run.event('child-ready');
       run.child.kill(signal);
-      await run.finish(signal === 'SIGINT' ? 130 : 143, {disposed: watch ? [1, 2] : []});
+      await run.finish(signal === 'SIGINT' ? 130 : 143, {disposed: watch ? [1, 2, 3] : []});
       assert.ok(run.events().some(entry => entry.type === 'forward' && entry.signal === signal));
     });
   }
@@ -236,11 +236,14 @@ test('one-shot bundling cancellation does not enter later startup stages', {time
 });
 
 test('every independent cleanup failure is named', {timeout: 15000}, async t => {
-  const run = launch(t, {fault: {disposal: {1: 'reject', 2: 'throw'}}});
+  // KL33 added the preload bundle, so the three Node-side contexts are
+  // electron/main.ts, electron/preload.ts and server/app.ts.
+  const run = launch(t, {fault: {disposal: {1: 'reject', 2: 'throw', 3: 'reject'}}});
   await run.ready();
   run.child.kill('SIGTERM');
-  await run.finish(1, {success: true, disposed: [1, 2]});
+  await run.finish(1, {success: true, disposed: [1, 2, 3]});
   assert.match(run.errors(), /dispose electron\/main.ts/);
+  assert.match(run.errors(), /dispose electron\/preload.ts/);
   assert.match(run.errors(), /dispose server\/app.ts/);
 });
 
@@ -253,27 +256,35 @@ for (const behavior of ['reject', 'throw']) {
     await run.wait(() => run.errors().includes('dispose electron/main.ts'), 'disposal failure');
     assert.equal(run.result(), undefined);
     run.release('dispose2');
-    await run.finish(1, {success: true, disposed: [1, 2]});
+    await run.finish(1, {success: true, disposed: [1, 2, 3]});
     assert.ok(run.events().some(entry => entry.type === 'disposed' && entry.id === 2));
   });
 }
 
-for (const failStage of ['context2', 'watch1', 'rebuild1', 'watch2', 'rebuild2']) {
+// KL33: the bundle order is electron/main.ts (1), electron/preload.ts (2) and
+// server/app.ts (3), so a failure at stage N leaves exactly N-1 contexts owned.
+const partialFailures = new Map([
+  ['context2', [1]], ['context3', [1, 2]],
+  ['watch1', [1]], ['rebuild1', [1]],
+  ['watch2', [1, 2]], ['rebuild2', [1, 2]],
+  ['watch3', [1, 2, 3]], ['rebuild3', [1, 2, 3]]
+]);
+for (const [failStage, kept] of partialFailures) {
   test('partial startup failure at ' + failStage + ' cleans created contexts', {timeout: 15000}, async t => {
     const run = launch(t, {fault: {failStage}});
-    await run.finish(1, {disposed: failStage === 'context2' || failStage.endsWith('1') ? [1] : [1, 2]});
+    await run.finish(1, {disposed: kept});
     assert.match(run.errors(), new RegExp('deliberate ' + failStage));
   });
 }
 
-for (const deferStage of ['watch1', 'rebuild1']) {
+for (const deferStage of ['watch1', 'rebuild1', 'watch2', 'rebuild2']) {
   test('startup cancellation during ' + deferStage + ' never reports success', {timeout: 15000}, async t => {
     const run = launch(t, {fault: {deferStage}});
-    await run.event(deferStage.startsWith('watch') ? 'watch' : 'rebuild', 1);
+    await run.event(deferStage.startsWith('watch') ? 'watch' : 'rebuild', Number(deferStage.slice(-1)));
     run.child.kill('SIGINT');
     await run.wait(() => run.errors().includes('cancelling initial build'), 'cancellation');
     run.release(deferStage);
-    await run.finish(130, {disposed: [1]});
+    await run.finish(130, {disposed: deferStage.endsWith('1') ? [1] : [1, 2]});
   });
 }
 
@@ -282,7 +293,7 @@ for (const child of ['trap-zero', 'trap-fail']) {
     const run = launch(t, {fault: {child}});
     await run.event('child-ready');
     run.child.kill('SIGTERM');
-    await run.finish(child === 'trap-zero' ? 143 : 1, {disposed: [1, 2]});
+    await run.finish(child === 'trap-zero' ? 143 : 1, {disposed: [1, 2, 3]});
     if (child === 'trap-fail') assert.match(run.errors(), /exited with code 9/);
   });
 }
@@ -290,7 +301,7 @@ for (const child of ['trap-zero', 'trap-fail']) {
 for (const signal of ['SIGINT', 'SIGTERM']) {
   test('independent Angular ' + signal + ' is a named failure', {timeout: 15000}, async t => {
     const run = launch(t, {fault: {child: 'signal', childSignal: signal}});
-    await run.finish(1, {disposed: [1, 2]});
+    await run.finish(1, {disposed: [1, 2, 3]});
     assert.match(run.errors(), new RegExp('terminated by ' + signal));
     assert.doesNotMatch(run.errors(), /code null/);
   });
@@ -298,7 +309,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 for (const child of ['fail', 'spawn-error', 'spawn-throw', 'flat']) {
   test('Angular ' + child + ' failure cleans watchers', {timeout: 15000}, async t => {
     const run = launch(t, {fault: {child}});
-    await run.finish(1, {disposed: [1, 2]});
+    await run.finish(1, {disposed: [1, 2, 3]});
     assert.match(run.errors(), child === 'fail' ? /exited with code 7/ : child === 'flat' ? /did not produce.*browser\/index.html/ : child === 'spawn-error' ? /ENOENT/ : /deliberate spawn throw/);
   });
 }
@@ -310,7 +321,7 @@ for (const second of ['SIGINT', 'SIGTERM']) {
     run.child.kill(second === 'SIGINT' ? 'SIGTERM' : 'SIGINT');
     await run.event('dispose', 2);
     run.child.kill(second);
-    await run.finish(second === 'SIGINT' ? 130 : 143, {success: true, disposed: [1, 2]});
+    await run.finish(second === 'SIGINT' ? 130 : 143, {success: true, disposed: [1, 2, 3]});
     assert.match(run.errors(), new RegExp('second signal ' + second + '; forcing shutdown'));
   });
   test('second ' + second + ' terminates an ignoring real child without an orphan', {timeout: 15000}, async t => {
@@ -319,7 +330,7 @@ for (const second of ['SIGINT', 'SIGTERM']) {
     run.child.kill('SIGTERM');
     await run.event('child-signal');
     run.child.kill(second);
-    await run.finish(second === 'SIGINT' ? 130 : 143, {disposed: [1, 2]});
+    await run.finish(second === 'SIGINT' ? 130 : 143, {disposed: [1, 2, 3]});
     assert.ok(run.events().some(entry => entry.type === 'forward' && entry.signal === 'SIGKILL'));
   });
 }
@@ -333,6 +344,7 @@ for (const mode of ['development', 'production']) {
       assert.equal(emitted('server/app.js'), target !== 'electron');
       assert.equal(emitted('server/static/browser/index.html'), target !== 'electron');
       assert.equal(emitted('electron/index.js'), target !== 'server');
+      assert.equal(emitted('electron/preload.js'), target !== 'server');
       const electronStatic = target === 'electron' || (target === 'all' && mode === 'production');
       assert.equal(emitted('electron/static/browser/index.html'), electronStatic);
       if (target !== 'electron') assert.equal(readFileSync(path.join(run.root, 'dist/server/package.json'), 'utf8'), readFileSync(path.join(sourceRoot, 'server/package.json'), 'utf8'));

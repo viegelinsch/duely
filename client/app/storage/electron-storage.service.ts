@@ -8,7 +8,7 @@
 
 import { Injectable } from '@angular/core';
 
-import { downloadFile } from './browser-download';
+import { saveCalendar } from './save-file';
 import { StorageService } from './storage.service';
 
 /**
@@ -23,17 +23,17 @@ export class ElectronStorageService extends StorageService {
   }
 
 /**
- * Download the file using the browser download dialogue of the renderer
+ * Save the file, preferring the desktop save dialogue when the preload bridge
+ * installed one and falling back to the browser download otherwise (KL33)
  * @param text The text data to be stored
  * @param filename The default file name
+ * @param title The dialogue title, translated by the caller
  * @override
  */
-  public saveText(text: string, filename?: string): void {
-     // KL31: the renderer saves through the same boundary as the web build.
-     // A native Electron save dialog is still a separate contract (KL33).
-     filename = filename || 'duely.ics';
-     const textFile = new File([text], filename, {type: 'text/calendar'});
-     downloadFile(textFile);
+  public saveText(text: string, filename?: string, title?: string): Promise<void> {
+     // KL33: the renderer asks the main process for a dialog and writes nothing
+     // itself; `save-file.ts` owns the choice between that and the download.
+     return saveCalendar({text, suggestedName: filename || 'duely.ics', title});
   }
 
 }

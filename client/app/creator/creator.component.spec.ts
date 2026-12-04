@@ -200,8 +200,10 @@ describe('CreatorComponent', () => {
         expect(getICalSpy).toHaveBeenCalledTimes(1);
         expect(saveTextSpy).toHaveBeenCalledTimes(1);
         expect(downloads.files).toHaveLength(1);
-        const [text, filename] = saveTextSpy.mock.calls[0];
+        const [text, filename, title] = saveTextSpy.mock.calls[0];
         expect(filename).toBeUndefined();
+        // KL33: the desktop save dialogue carries the localized action as its title.
+        expect(title).toBe(en['SAVE CALENDAR DATA']);
         const [file] = downloads.files;
         expect(file).toBeInstanceOf(File);
         expect(file.name).toBe('duely.ics');
@@ -289,6 +291,33 @@ describe('CreatorComponent', () => {
 
     it('refuses the whole download and names the cause when the holiday catalogue chunk is missing',
         () => verifyCatalogueUnavailable());
+
+    it('reports a refused desktop save in the export card instead of an appointment',
+        () => verifySaveFailed());
+
+    /**
+     * KL33: the desktop build writes through the main process, so a refused
+     * write rejects. It is reported in the same card as a blocked export, is
+     * not attributed to an appointment, and leaves the collisions alone.
+     */
+    async function verifySaveFailed(): Promise<void> {
+        await fillValidForm();
+        const service = serviceAtCreator();
+        const getICalSpy = vi.spyOn(service, 'getICalString');
+        // The build under test selects the web service, but both services share
+        // the one save boundary, so a rejection at that seam is the desktop answer.
+        vi.spyOn(component.storage, 'saveText').mockRejectedValue(new Error('duely: the file could not be written'));
+        await clickGenerate();
+        expect(getICalSpy).toHaveBeenCalledTimes(1);
+        expect(component.validationBlocked).toBe(false);
+        expect(component.exportIssues).toEqual([{code: 'SAVE_FAILED', appointment: 0}]);
+        const issues = (fixture.nativeElement as HTMLElement).querySelector('[data-identifier="export-issues"]');
+        expect(issues?.getAttribute('role')).toBe('alert');
+        expect(issues?.textContent).toContain(en['EXPORT ISSUE SAVE_FAILED']);
+        expect(issues?.textContent).not.toContain(en['APPOINTMENT'] + ' 1:');
+        expect(downloads.files).toHaveLength(0);
+        expect(component.collisions).toEqual([]);
+    }
 
     it('preserves shared appointments through add remove collapse and reopen', () => verifyListEvents());
     it('keeps the survivors open and their own data when a middle appointment is removed', () => verifySurvivorRemoval());

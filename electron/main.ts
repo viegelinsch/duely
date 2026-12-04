@@ -16,11 +16,16 @@
  * For reference see https://github.com/electron/electron-quick-start/blob/master/main.js
  */
 
-import { app, BrowserWindow, ipcMain, net, protocol, session } from 'electron';
-import type { IpcMainEvent } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, net, protocol, session } from 'electron';
+import type { IpcMainInvokeEvent } from 'electron';
 import { realpathSync, statSync } from 'fs';
+import { writeFile } from 'fs/promises';
 import * as path from 'path';
 import { pathToFileURL } from 'url';
+
+import { SAVE_ICS_CHANNEL } from './save-channel';
+import { saveIcs } from './save-ics';
+import type { SaveIcsDialogOptions } from './save-ics';
 
 /**
  * The scheme and host form one fixed local origin. `standard` makes relative
@@ -227,7 +232,11 @@ function createWindow(): void {
       nodeIntegrationInWorker: false,
       nodeIntegrationInSubFrames: false,
       webSecurity: true,
-      allowRunningInsecureContent: false
+      allowRunningInsecureContent: false,
+      // KL33: the renderer's only privileged surface. The bundle is emitted next
+      // to `index.js`, and `sandbox` above means it runs without Node access of
+      // its own bar the bridge it installs.
+      preload: path.join(__dirname, 'preload.js')
     }
   });
   mainWindow = browserWindow;
@@ -256,6 +265,8 @@ app.on('window-all-closed', () => {
 // so the window navigates to an origin that can serve it.
 void app.whenReady().then(() => {
   registerProtocolHandler();
+  // Registered before the window exists so the renderer cannot race it.
+  ipcMain.handle(SAVE_ICS_CHANNEL, handleSaveRequest);
   createWindow();
   app.on('activate', () => {
     /*
@@ -268,6 +279,38 @@ void app.whenReady().then(() => {
   });
 });
 
-ipcMain.on('openSaveDialog', (event: IpcMainEvent) => {
-  event.sender.send('asynchronous-reply', 'pong');
-});
+/**
+ * Only the window this process created may ask for a save, and only from the
+ * origin that window loaded. The frame check is not redundant with the
+ * webContents check: it names where the request came from, so an embedded
+ * frame could not inherit the window's privilege.
+ */
+function isTrustedSender(event: IpcMainInvokeEvent): boolean {
+  if (mainWindow === null || event.sender !== mainWindow.webContents) {
+    return false;
+  }
+  const frame = event.senderFrame;
+  return frame !== null && isAppUrl(frame.url);
+}
+
+/**
+ * Answers the preload bridge (KL33). A rejected sender gets an error instead of
+ * a dialogue, and a cancelled dialogue is reported as `saved: false` rather
+ * than as a failure.
+ */
+async function handleSaveRequest(event: IpcMainInvokeEvent, request: unknown) {
+  if (!isTrustedSender(event)) {
+    throw new Error('duely: rejected save request');
+  }
+  const target = mainWindow;
+  return saveIcs(request, {
+    showSaveDialog: (options: SaveIcsDialogOptions) => target === null
+      ? Promise.resolve({canceled: true})
+      : dialog.showSaveDialog(target, {
+        title: options.title,
+        defaultPath: options.defaultPath,
+        filters: options.filters.map(filter => ({name: filter.name, extensions: [...filter.extensions]}))
+      }),
+    writeFile: (file, data) => writeFile(file, data)
+  });
+}

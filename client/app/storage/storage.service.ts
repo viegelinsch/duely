@@ -106,8 +106,9 @@ export abstract class StorageService {
    * or by downloading it as a text file
    * @param text The file contents that are to be stored
    * @param filename The default file name of the stored file
+   * @param title The save dialogue title, used where the build shows one (KL33)
    * @since 0.4.0
    */
-  public abstract saveText(text: string, filename?: string): void;
+  public abstract saveText(text: string, filename?: string, title?: string): Promise<void>;
 
 }
