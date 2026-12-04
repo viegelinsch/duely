@@ -115,14 +115,17 @@ NOW ------ empty: no task is decided but unaccepted (2026-12-04)
          --- push hold: discharged by KL35's acceptance on 2026-12-04; pushing the batch remains a
              separate instruction and has not happened
          --- KL36 left AHEAD on 2026-12-04 without filling NOW, so the four remaining PROPOSED IDs
-             are KL37, KL38, KL39 and KL40
+             were KL37, KL38, KL39 and KL40
+         --- KL37 was opened and deferred the same day on the gate answer "Defer with a written
+             trigger": no Windows host exists here (arm64 Docker, no Wine), so nothing was built,
+             re-resolved or configured, and AHEAD drops to KL38, KL39 and KL40
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(4 tasks)  currency    no remaining proposed currency task
+(3 tasks)  currency    no remaining proposed currency task
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
-           closing     KL37 | KL38 | KL39 | KL40
+           closing     KL38 | KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
 ```
 
@@ -157,7 +160,7 @@ retries. The separate KL22 agent supplied regression design; implementation and 
 gates remained coordinator-owned. The subsequent request authorized one combined current-state Git
 checkpoint and push for all three accepted tasks, with no successor work. Their 18-file implementation
 and acceptance record is committed as `76be4a6`; this final position-map/hash record follows it.
-[KL23](#kl23-impl) is the newest metadata record: the neutral defaults stay, Settings requires a
+[KL23](#kl23) is the newest metadata record: the neutral defaults stay, Settings requires a
 visible Name and Product ID, and the export boundary resolves blank stored values to Duely's own
 identity, so `ical-generator`'s `sebbo.net` PRODID cannot reach a file. The URL is optional and a blank
 one omits the property; stored legacy values are deliberately not migrated. It is accepted and
@@ -227,8 +230,10 @@ from its first line: the git-excluded capture script is replaced by a tracked to
 measured cells of the served production build, and six interactions run in all four shells at exactly
 800×600 with density assertions. Three independent captures are byte-identical, which is what makes
 the committed manifest evidence rather than a snapshot. It is accepted on 2026-12-04 and committed as
-`b0f8260` (5 files, no push), so AHEAD lists **4** proposed IDs. Nothing starts without its own
-approval.
+`b0f8260` (5 files, no push), so AHEAD listed **4** proposed IDs. [KL37](#kl37-defer) was opened and
+deferred the same day on its own gate answer: no Windows host exists in this workspace, so nothing was
+built, re-resolved or configured, the artifact and signing answers stand as intent only, and AHEAD now
+lists **3** proposed IDs — KL38, KL39 and KL40. Nothing starts without its own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -244,7 +249,7 @@ its original six-diagnostic inventory is retained as history. The separately app
 [The UI5 picker migration](#ui5-picker-impl) is verified, reviewed, accepted and committed as `137d86f`.
 [KL20](#kl20-impl), [KL21](#kl21-impl) and [KL22](#kl22-impl) are ACCEPTED and committed together as
 `76be4a6`; implementation and all scoped Docker gates are complete. The user explicitly authorized
-pushing their combined current state. [KL23](#kl23-impl) was then authorized separately, accepted on
+pushing their combined current state. [KL23](#kl23) was then authorized separately, accepted on
 2026-12-02 and committed as `4158ed2`. [KL24](#kl24-impl) followed the same day, accepted and
 committed as `e8485b5`. [KL25](#kl25-impl) followed the same day, accepted and committed as `4275813`.
 [KL26](#kl26-impl) is accepted on 2026-12-02 and committed as `e874497` (5 files, no push).
@@ -263,7 +268,9 @@ hold names — accepting it discharges the hold, while the push itself still nee
 [KL41](#kl41-impl) and [its one follow-up](#kl35-forms) were accepted together after it, on
 2026-12-04, as `23cb868` (10 files) and `045cb8f` (1 file). [KL36](#kl36-impl) was accepted the same
 day and committed as `b0f8260` (5 files), with its record and the [testing-guide section](TESTING_GUIDE.md#kl36-verification)
-in the documentation commit that follows; pushing remains a separate instruction and has not happened.
+in the documentation commit that follows. [KL37](#kl37-defer) was opened and deferred the same day,
+with a written trigger and the artifact and signing answers recorded as intent; it changes this record
+and nothing else. Pushing remains a separate instruction and has not happened.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -1367,7 +1374,7 @@ second Node runtime.
 
 ### Conditional Windows-packaging prerequisite
 
-Remediation: [KL37](#kl37), separately gated by [KL02](#kl02) support/native authority.
+Remediation: [KL37](#kl37-defer), deferred 2026-12-04 on [KL02](#kl02) support/native authority; the trigger and the measured state are in the record.
 
 - **WHAT.** Linux lockfile regeneration pruned 13 Windows-only optional electron-builder nodes
   (recorded in commit `48989b0`); the current lockfile still names the Squirrel Windows peer without
@@ -1381,6 +1388,14 @@ Remediation: [KL37](#kl37), separately gated by [KL02](#kl02) support/native aut
 - **WHAT WOULD CHANGE THE DECISION.** If Windows packaging is authorized, re-resolve the lockfile in
   an authorized Windows environment or with empirically effective platform handling, audit the restored
   optional nodes and verify actual packaging. Do not hand-craft entries or assume the old flags worked.
+
+**UPDATE 2026-12-04 by [KL37](#kl37-defer):** deferred on its gate answer, and the lockfile half of
+this block was re-measured rather than repeated: `electron-builder-squirrel-windows` 26.18.1 and
+`electron-winstaller` 5.4.0 are present with `resolved` and `integrity` (as peers) and installed in
+the gate image, and `@electron/windows-sign` 1.2.2 is an optional entry — so the "Squirrel peer without
+its package entry" sentence above no longer describes the tree. The 13 pruned nodes stay a historical
+note. Nothing was built, no target was added and no Windows claim is made; the reopen trigger includes
+a real Windows x64 machine or an explicit request for a build-only artifact.
 
 ---
 
@@ -2217,7 +2232,7 @@ ceilings that produce it.
 
 ### (m.2) Linux packaging scope is the deb only
 
-Remediation: [KL38](#kl38) deb/optional formats, [M1](#m1) macOS, [KL37](#kl37) Windows;
+Remediation: [KL38](#kl38) deb/optional formats, [M1](#m1) macOS, [KL37](#kl37-defer) Windows (deferred 2026-12-04);
 configuration and historical artifact existence do not establish verified support.
 
 - **WHAT.** `electron/package.json` declares `build.linux.target: ["deb"]`. B12 measured an `arm64`
@@ -2776,9 +2791,9 @@ or successor was triggered by acceptance or this documentation-only commit.
 | Chromium, web build | verified engine | Playwright 1.65.0 Chromium 158.0.8127.18, the only engine any recorded E2E gate ran |
 | Chromium, desktop | verified engine | Electron 45.2.3, Chromium 156.0.8078.80 |
 | Linux arm64 deb | verified platform | B12/E1/E2/R2 built, installed, read back and launched it; not re-run here |
-| Linux x64 deb | **committed, unverified** | no amd64 artifact has been built, installed or launched |
+| Linux x64 deb | committed and verified under emulation | the [x64 record](#kl02-x64) built, installed, launched and read back an `amd64` deb under Rosetta on 2026-11-30; no native x64 machine was used |
 | macOS | unsupported | [M1](#m1) stays deferred behind its own native, user-operated gate |
-| Windows | unsupported | [KL37](#kl37) stays deferred behind its own gate |
+| Windows | unsupported | [KL37](#kl37-defer) closed as an explicit deferral on 2026-12-04, with a written trigger; no artifact exists |
 | Firefox 119+ | build target only | pinned by the lock, never provisioned or run |
 | Safari 17+ / iOS 17+ | build target only | no Apple engine was ever run; Linux WebKit would not be evidence |
 | Edge 119+ | build target only | Chromium-based, but never run as Edge |
@@ -9672,14 +9687,79 @@ section are the documentation commit that follows it.
 - **Commit:** After approval and acceptance, commit approved packaging changes and truthful acceptance/unsupported records under the commit contract.
 
 <a id="kl37"></a>
-#### KL37 — Decide and verify Windows packaging only if wanted
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL02's support decision, authorized Windows environment/native execution authority and final relevant desktop state. Independent of web/Linux closure.
+#### KL37 — Decide and verify Windows packaging only if wanted (DEFERRED 2026-12-04)
+- **Status:** DEFERRED 2026-12-04 on its own gate answer, with a written trigger; see the
+  [deferral record](#kl37-defer). **Owner:** coordinator. **Needs:** KL02's support decision, authorized Windows environment/native execution authority and final relevant desktop state. Independent of web/Linux closure.
 - **Sources:** (f) Windows prerequisite, (d.6), (m.2).
 - **Decision gate:** Ask whether Windows support is wanted, architecture/package format and native execution authority; otherwise defer with a trigger. Signing is a separate explicit choice.
 - **Scope:** Empirically re-resolve required optional tooling without handwritten lock entries or trusting previously ineffective flags. Do not blindly overwrite the accepted Linux lock or infer failure/support from configuration.
 - **Exit/evidence:** Audit/install/package/launch in the authorized environment, exercise routes/locales/saving/platform security and record measured acceptance, or explicit deferral with alternatives and trigger.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or platform/environment/signing choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved platform/lock changes and acceptance, or explicit deferral, under the commit contract.
+
+<a id="kl37-defer"></a>
+#### KL37 — Windows packaging deferred with a written trigger (DEFERRED 2026-12-04)
+
+- **Status:** DEFERRED 2026-12-04. **Owner:** coordinator. **Needs:** [KL02](#kl02-impl)'s support
+  decision, which deferred the Windows native exception to this task and is now satisfied by the
+  deferral below; independent of web closure, of [KL38](#kl38) (deb-only scope) and of
+  [KL40](#kl40). Reopens only on the trigger at the end of this record.
+- **Gate, answered 2026-12-04:** *"Defer with a written trigger"* for the scope, *"Both, x64 only"*
+  for an artifact if one is ever built, and *"Unsigned, local only"* for signing. The artifact and
+  signing answers are recorded as **intent**, not as an approved change: nothing was built.
+
+**What was measured before answering** (read-only; `.git/duely-batch-20261202/kl37/`)
+
+| Fact | Value |
+| --- | --- |
+| Packaging configuration | `electron/package.json` declares `linux.target: ["deb"]` and a `mac.category`; there is **no `win` block** |
+| Support decision | KL02's table: *Windows — unsupported; KL37 stays deferred behind its own gate*, and its gate kept the native Windows exception deferred |
+| Execution environment | Docker on an arm64 macOS host; the gate image reports `linux arm64`, and **Wine is absent** (`which wine` exits 1, `--network none`) |
+| Packaging toolchain present | `electron-builder` 26.18.1, `electron-builder-squirrel-windows` 26.18.1 and `electron-winstaller` 5.4.0 are installed in that image |
+| Windows artifacts in the tree | none: no `.exe`, `.msi` or `.dmg` exists anywhere, and no Windows package has ever been built |
+
+**The (f) prerequisite, re-measured rather than repeated.** The (f) block recorded that Linux lockfile
+regeneration had pruned 13 Windows-only optional electron-builder nodes and that the lockfile named the
+Squirrel Windows peer *without its package entry*. That specific gap is **not present in today's
+lockfile**: `electron-builder-squirrel-windows` 26.18.1 and `electron-winstaller` 5.4.0 carry
+`resolved` and `integrity` (both marked as peers), `@electron/windows-sign` 1.2.2 is an optional
+entry, and the first two are installed in the gate image. There is no `nsis` or `winCodeSign` lock key
+at all, because electron-builder fetches those at build time. This corrects the stale half of (f); it
+does **not** make Windows supported and it does not prove a build would succeed — no build was run.
+
+**Why the deferral is the honest outcome here.** The build could at best be attempted in a Linux
+container, and the artifact could never be launched: no Windows host or VM exists in this workspace.
+This register does not accept configuration, a container build or an unlaunched installer as platform
+evidence — the same rule that keeps the Linux x64 deb a *committed, verified-by-emulation* case and
+macOS behind [M1](#m1). A Windows claim therefore needs a Windows machine, which is not here.
+
+| Alternative | Why not chosen now |
+| --- | --- |
+| Build both x64 artifacts in Docker and inspect them | Possible shape (the user selected it as intent), but it produces an installer nobody ran; it is only worth doing when the trigger asks for it |
+| Native acceptance on a supplied Windows machine | Impossible today: it needs a Windows host and the user present to install and launch |
+| Decline Windows permanently | Rejected by the gate answer: the user chose a deferral with a trigger, not a refusal |
+
+**The trigger that reopens KL37** — any one of these:
+
+1. a Windows x64 machine or VM under the user's control, with native execution authorized: build both
+   artifacts, install the NSIS one, launch it, then exercise the five routes plus the empty-storage
+   redirect, both locales, saving through the platform dialog and the sandbox/security read-back,
+   recording every output verbatim;
+2. a request for a build-only artifact: build the **NSIS installer and portable zip, x64 only,
+   unsigned**, inspect both and record them as *built, never launched* — explicitly not support
+   evidence, in the shape of [KL02 x64](#kl02-x64);
+3. a hoster or upstream asking for a Windows distribution: the answers above then supply the shape.
+
+**Not done:** no `win` target or installer configuration added, no lockfile or dependency change, no
+build, no artifact, no signing configuration or certificate, no Windows support claim, and no change
+to the deb-only scope, which stays [KL38](#kl38)'s to confirm.
+
+**Evidence:** `.git/duely-batch-20261202/kl37/` holds `README.md`, `container.txt`, `config.txt` and
+`lockfile.txt` — the commands above and their verbatim output from 2026-12-04. No gate ran because
+nothing in the tree changed.
+
+**Commit:** this record, the map change and the definition's status line are the whole change; there is
+no code commit.
 
 <a id="kl38"></a>
 #### KL38 — Reconsider deb-only scope without automatically restoring AppImage
@@ -9939,7 +10019,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (d.6) | [KL03](#kl03) maps all 18 npm findings (including the production 3); [KL05](#kl05) remediates the 15 moderate tooling findings; [KL13](#kl13)/[KL14](#kl14) own the production chain; [KL04](#kl04) image risk; [KL17](#kl17) embedded runtime; [M1](#m1)/[KL37](#kl37)/[KL38](#kl38) platforms. R2 repairs remain historical. |
 | (e) | Closed upgrade path stays closed; future compatible work [KL19](#kl19); native [M1](#m1) distinct. |
 | (f), including disproved beliefs and old file:// risk | [KL01](#kl01) historical clarification; [KL33](#kl33) real native saving. Disproved archive/library/OS attributions need new evidence; observations and revisable product choices stay distinct. |
-| (f) Windows prerequisite | [KL37](#kl37), no handcrafted restoration or unsupported build claim. |
+| (f) Windows prerequisite | [KL37](#kl37-defer) deferred on 2026-12-04 with a written trigger; the lockfile half was re-measured and no handcrafted restoration or unsupported build claim was made. |
 | (g), every table row | [KL35](#kl35-impl) re-scored all twelve rows on 2026-12-04 against a measured production build and retained them; the two historical rows have nothing left to decide. Tooltips [KL28](#kl28), trimmed zones [KL13](#kl13), form lifecycle [KL12](#kl12). |
 | (h.1–2) | [KL13](#kl13) strategy and [KL15](#kl15) safe ownership/shared types. |
 | (h.3) | [KL08](#kl08) horizon; [KL13](#kl13)/[KL14](#kl14) correctness-preserving backend choice, no automatic trimming. |
@@ -9988,7 +10068,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges
   exclude TypeScript 7, so reopening it needs both to widen first.
 - **Platforms:** Final relevant client/runtime/storage state → separately approved [M1](#m1)/KL37/KL38 where wanted. Unwanted/unavailable formats stay explicitly deferred and do not block KL39.
-- **Closure:** Only approved completed scopes → KL36 where applicable → [KL39](#kl39). KL40 precedes applicable final server/package acceptance despite its late ID.
+- **Closure:** Only approved completed scopes → [KL39](#kl39), with [KL36](#kl36-impl) delivered and [KL37](#kl37-defer) deferred on 2026-12-04. KL40 precedes applicable final server/package acceptance despite its late ID.
 
 ### Acceptance and deferred outcomes
 

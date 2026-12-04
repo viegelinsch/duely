@@ -1362,7 +1362,7 @@ with KL20 as `76be4a6`; the user's request also authorizes the push, with no suc
 <a id="kl23-verification"></a>
 ### KL23 calendar metadata — verified and accepted 2026-12-02
 
-[KL23's delivery record](2026_KNOWN_LIMITATIONS.md#kl23-impl) records the four approved decisions:
+[KL23's delivery record](2026_KNOWN_LIMITATIONS.md#kl23) records the four approved decisions:
 neutral defaults, required Name/Product ID with a matching export guard, no migration of stored
 values, and an optional blank URL. The guards are ordinary product code, so they are exercised by the
 normal gate set; only the negative control is KL23-specific. Image `duely-kl23:implementation`
@@ -2264,6 +2264,31 @@ no Ozone flags, so desktop acceptance stays with KL33, M1, KL37 and KL38. No scr
 accessibility tree is driven. The twelve `03-creator` cells are date-bound (`capturedOn` records the
 day); a recapture on another day differs in those images alone. The PNGs are not committed; only the
 tool, the spec, the manifest and this guide are.
+
+<a id="kl37-verification"></a>
+### KL37 Windows packaging — deferred 2026-12-04
+
+No gate ran: the task was **decided, not implemented**. On the gate answer *"Defer with a written
+trigger"* — with *NSIS installer and portable zip, x64 only* recorded as artifact intent and
+*unsigned, local only* for signing — nothing was added to `electron/package.json`, no lockfile or
+dependency moved and no artifact was built.
+
+| Measured 2026-12-04 | Value |
+| --- | --- |
+| Build targets | `linux.target: ["deb"]` plus a `mac.category`; there is no `win` block |
+| Execution environment | gate image reports `linux arm64`, Wine absent, `--network none` |
+| Windows toolchain in the tree | `electron-builder` 26.18.1, `electron-builder-squirrel-windows` 26.18.1, `electron-winstaller` 5.4.0; `@electron/windows-sign` 1.2.2 optional |
+| Windows artifacts | none anywhere; nothing was built |
+
+A Linux container can assemble an installer but cannot launch it, and an unlaunched installer is not
+platform evidence in this project. The register therefore records a trigger rather than a partial
+result: a Windows x64 machine or VM with native authority (then install, launch, five routes plus the
+empty-storage redirect, both locales, platform saving and the sandbox read-back, all recorded
+verbatim), or an explicit request for a build-only artifact (then both x64 artifacts, unsigned,
+recorded as built and never launched).
+
+**Evidence:** `.git/duely-batch-20261202/kl37/` — `README.md` plus `container.txt`, `config.txt` and
+`lockfile.txt`, the verbatim measurement output behind the table.
 
 ## 5. The baseline contract (must not move without authorization)
 
