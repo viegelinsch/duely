@@ -57,8 +57,9 @@ nested `browser/index.html` path. `dist/` is git-excluded.
 Angular writes `3rdpartylicenses.txt` (production only) and `prerendered-routes.json` one level
 **above** `browser/`, at each static output root. Preserve those artefacts in distribution; copying
 only `browser/` can omit licence notices. The production Docker image copies the **entire** server
-distribution, including these files. Express does not serve the licence text at
-`/3rdpartylicenses.txt`: its catch-all returns `index.html` instead (Known Limitations (b.5)).
+distribution, including these files. Express does not serve the licence text: since KL40
+`/3rdpartylicenses.txt` is a 404 like any other missing asset, and the notice is retained in the
+distribution rather than exposed (Known Limitations (b.5)).
 
 ## Production container
 
@@ -70,9 +71,13 @@ docker compose up duely-prod
 Open `http://localhost:8000`. The production stage installs runtime dependencies and runs
 `node ./dist/server/app.js` as the `node` user. `NODE_ENV=production` enables compression;
 `server/app.ts` uses `Number(process.env.PORT ?? 8000)` and serves `static/browser` relative to the
-built server entry. An unconditional SPA catch-all returns HTML/200 for unmatched paths, including
-missing assets. Deep multi-segment URLs have a separate relative-asset/base-href limitation
-(Known Limitations (i.9)); a green root-page probe does not establish all routing behaviour.
+built server entry. Only a browser navigation receives the application document: GET or HEAD, an
+`Accept` that negotiates to `text/html`, a last path segment without a dot and nothing below
+`/assets`. A missing asset, a dotted path and every other method are 404, so an unknown extensionless
+route still answers 200 with the app's own not-found view (KL40; [Testing
+Guide](docs/TESTING_GUIDE.md#kl40-verification)). Deep multi-segment URLs have a separate
+relative-asset/base-href limitation (Known Limitations (i.9)); a green root-page probe does not
+establish all routing behaviour.
 
 ## Publishing a legal notice
 
@@ -106,6 +111,8 @@ What the page does with the file:
   lists, tables) is kept. The author is whoever can write the deployed assets directory.
 - The file is read once per session. A language switch re-selects from the copy already read; a
   page load picks up a new file; deleting it restores the placeholder.
+- A published file is served as a plain asset. A missing one answers 404 — the desktop protocol and,
+  since KL40, the server both do — which restores the placeholder.
 - A rebuild or redeploy replaces `assets/`, so keep the notice with the deployment configuration
   and publish it again afterwards.
 

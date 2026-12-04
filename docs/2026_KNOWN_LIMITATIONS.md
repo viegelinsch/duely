@@ -108,6 +108,10 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              artifact was rebuilt from the tree (97,137,736 B, c3a4b9f5…), installed by dpkg, launched
              under Xvfb, driven through 7 route states and both locales, and saved through the real GTK
              dialogue; 22 packaging and 48 launch checks
+         --- KL40 fallback corrected 2026-12-04 and committed as 52b915d: a navigation is GET/HEAD with
+             an HTML Accept and a dot-free last segment outside /assets, every other unmatched request
+             is a real 404, and the notices stay retained without an HTTP route; 39 HTTP cases against
+             23 before, 460 units on two zones, 109 browser cases across both projects
               |
               v
 NOW ------ empty: no task is decided but unaccepted (2026-12-04)
@@ -127,13 +131,17 @@ NOW ------ empty: no task is decided but unaccepted (2026-12-04)
              deb-only": no target was added, but the deb was rebuilt from that tree, installed and
              driven — routes, titles, both locales, the GTK save dialogue — and the stale dist/
              artifact was replaced, so AHEAD drops to KL39 and KL40
+         --- KL40 was opened and corrected the fallback the same day: the gate chose GET/HEAD plus an
+             HTML Accept and a dot-free last segment outside /assets, unknown routes keep the client's
+             not-found view at 200, and the notices are retained without an HTTP route, so AHEAD
+             drops to KL39
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(2 tasks)  currency    no remaining proposed currency task
+(1 task)   currency    no remaining proposed currency task
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
-           closing     KL39 | KL40
+           closing     KL39
               all PROPOSED: nothing starts without its own approval; no task launches a successor
 ```
 
@@ -243,8 +251,10 @@ deferred the same day on its own gate answer: no Windows host exists in this wor
 built, re-resolved or configured, the artifact and signing answers stand as intent only. [KL38](#kl38-impl)
 then kept the deb-only scope on its own gate answer — no target added, but the deb was rebuilt from
 `ca947d2`, installed, launched and saved through the real dialogue, and the November artifact in
-`dist/` was replaced — so AHEAD now lists **2** proposed IDs, KL39 and KL40. Nothing starts without its
-own approval.
+`dist/` was replaced. [KL40](#kl40-impl) was the last server task: the unconditional fallback became a
+navigation test with a real 404 behind it, and the licence notices were verified in both packages
+without an HTTP route. AHEAD now lists **1** proposed ID, KL39. Nothing starts without its own
+approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -727,13 +737,15 @@ Remediation: [KL33](#kl33) desktop design, delivered; [KL34](#kl34) deleted the 
 
 ### (b.5) The Express catch-all returns 200 for every unmatched path
 
-Remediation: [KL40](#kl40) fallback/status policy and licence distribution/exposure.
+Remediation: [KL40](#kl40-impl), delivered 2026-12-04 — a navigation-test fallback, real 404s and
+verified notice retention.
 
-- **WHAT.** `server/app.ts:69-71` ends with an **unconditional**
+- **WHAT.** Before KL40 the file ended at `server/app.ts:69-71` with an **unconditional**
   `app.use((req, res) => res.sendFile(...index.html))` — no `Accept` header test, no extension test.
   Against a running `node dist/server/app.js`, **every** unmatched path returns **200 with
   `index.html`**: `/definitely-not-here.txt` → 200 and even `/assets/does-not-exist.png` → 200, where
-  the `@angular/build:dev-server` correctly returns 404 for the same missing asset.
+  the `@angular/build:dev-server` correctly returns 404 for the same missing asset. The fallback now
+  sits at lines 121-127, behind `isNavigation()`.
 - **WHY ACCEPTED.** Pre-existing behaviour, not introduced by the migration; deep links work in both
   servers (the Angular router renders `notFound` for unknown routes). Only genuine missing-asset
   detection differs, and nothing in the app fetches a bare asset URL expecting a 404.
@@ -747,6 +759,17 @@ Remediation: [KL40](#kl40) fallback/status policy and licence distribution/expos
   asset 404s pass through — a server behaviour change outside the migration's scope. A release must
   explicitly retain/distribute the parent-root licence artefact; changing its HTTP exposure is a
   separate packaging/server decision. Output paths are documented in `INSTALL.md`.
+
+- **REPAIRED 2026-12-04 BY [KL40](#kl40-impl).** The gate answered the question this entry posed: a
+  navigation is GET or HEAD, an Accept header that negotiates to `text/html`, a last path segment
+  without a dot and nothing below `/assets`. Those receive `index.html` (200), so deep links and the
+  client's not-found view keep working; every other unmatched request is `404 text/plain`. On the
+  built production image **39/39** HTTP cases pass, against **23/39** on the unedited tree where the
+  16 failures are exactly the former 200-index answers. What remains by decision, not by defect: an
+  unknown extensionless route still answers 200 with the SPA, so a monitoring check that needs a real
+  404 must probe a dotted path or `/assets/`; and the licence is **retained, not exposed** — the image
+  carries `/app/LICENSE` and `/app/dist/server/static/3rdpartylicenses.txt`, the desktop app directory
+  carries `LICENSE` and `static/3rdpartylicenses.txt`, and `/3rdpartylicenses.txt` is now a 404.
 
 ### (b.6) No tracked explicit browser-target policy
 
@@ -9910,14 +9933,82 @@ update and the testing-guide section are the whole commit.
 - **Commit:** After approval and acceptance, commit approved integration and final task/limitation/evidence reconciliation under the commit contract, then stop; no push or automatic successor.
 
 <a id="kl40"></a>
-#### KL40 — Correct server fallback policy and retain/distribute licence notices
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL01 and applicable KL02 decisions; KL23 chose deployment-neutral metadata on 2026-12-02, so no hoster configuration is pending. May run early independently of client architecture. Its late ID is not execution priority.
+#### KL40 — Correct server fallback policy and retain/distribute licence notices (ACCEPTED 2026-12-04)
+- **Status:** ACCEPTED 2026-12-04 and committed as `52b915d` (2 files, no push); see the
+  [delivery record](#kl40-impl). **Owner:** coordinator. **Needs:** KL01's regression evidence and
+  [KL02](#kl02-impl)'s distribution intent, both satisfied; KL23's deployment-neutral metadata left no
+  hoster configuration pending. Ran independently of client architecture.
+- **Gate, answered 2026-12-04:** *"GET/HEAD, HTML, extensionless"* for the navigation rule, *"200
+  with the SPA view"* for unknown routes, and *"Retain and verify only"* for the notices.
 - **Sources:** (b.5/b.11); server/app.ts, Angular/build output and Docker/Electron packaging manifests.
 - **Decision gate:** Ask which methods, Accept values, extensions/reserved asset paths and ambiguous extensionless requests qualify as SPA navigation. Decide unknown-route HTTP status separately from missing-asset 404s; a rendered not-found view does not establish server 404. Separately choose licence distribution and optional HTTP exposure; no compliance violation is presumed.
 - **Scope:** Replace unconditional fallback only with approved policy. Retain/distribute required notices in server containers and Electron packages. If /3rdpartylicenses.txt exposure is selected, serve only that known artifact without broader filesystem access; preserve Express-5 alignment and deep/base routing.
 - **Exit/evidence:** GET/HEAD/non-navigation methods, HTML/non-HTML Accept, missing/existing assets, nested routes, compression, true 404s and negative controls verified, with notice-distribution evidence.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or HTTP-status/fallback/licence-exposure choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved server/packaging changes, probes and notice-distribution evidence under the commit contract.
+
+<a id="kl40-impl"></a>
+#### KL40 — The fallback corrected and the notices verified (ACCEPTED 2026-12-04)
+
+- **Gate, answered 2026-12-04:** *"GET/HEAD, HTML, extensionless"* — only GET or HEAD, an Accept
+  that negotiates to `text/html`, a last path segment without a dot and nothing below `/assets` may
+  receive the application document. *"200 with the SPA view"* — the server keeps no route list, so an
+  unknown extensionless route stays 200 and the client renders its not-found view. *"Retain and verify
+  only"* — no HTTP route and no build change for the notices.
+
+**The policy, as measured** (39 cases on the built production image, `evidence/http-matrix.json`)
+
+| Request | Answer |
+| --- | --- |
+| `GET /`, `/settings`, `/about`, `/legal`, `/creator`, `/settings/connection/advanced`, `/settings/`, `/v1.2/settings` with `Accept: text/html` | 200, `index.html` byte-equal |
+| `HEAD /` | 200, headers only |
+| `GET /settings` with `*/*`, no Accept, or `TEXT/HTML` | 200, `index.html` (negotiation, not a substring test) |
+| `GET /settings` with `Accept: application/json` or `text/plain` | 404 `text/plain` |
+| `GET /definitely-not-here.txt`, `/missing.png`, `/main-DOESNOTEXIST.js`, `/.env`, `/.well-known/security.txt`, `/3rdpartylicenses.txt` with `Accept: text/html` | 404, never the page |
+| `GET /assets/does-not-exist.png`, `/assets/nope`, `/assets/` | 404; `/assets` is still the static 301 to `/assets/` |
+| `POST /settings`, `PUT /about`, `DELETE /creator`, `OPTIONS /settings` | 404 |
+| Existing `styles-*.css`, `main-*.js`, `/assets/duely.svg`, `/favicon.ico`, `/index.html` | served as before, whatever the Accept |
+| `GET /settings` or `/` with `Accept-Encoding: gzip` | 200, `content-encoding: gzip`, gunzips to `index.html` |
+
+**Before and after, and the controls.** The same matrix against the unedited tree, built into the
+same image, passes **23/39**; its 16 failures are exactly the requests that used to return 200 with
+`index.html`. The pre-change `server/app.ts` (`sha256 52dc35d0…`), bundled with the same esbuild
+settings and driven through the same cases, answers all 16 former-404 cases with 200 and `index.html`,
+and keeps the other 23 — the matrix cannot pass vacuously. The image's own `CMD` and `USER node`
+(uid 1000) answer root 200, `/settings` 200, and a missing asset, the licence path and a POST 404. A
+written `assets/kl40-published.json` is served as `application/json` under either Accept, so KL41's
+operator file is untouched by the policy; a missing `assets/*.json` is 404.
+
+**Notices, retained and not exposed.** The production image carries `/app/LICENSE` (17,098 B,
+`2684de17…`) and `/app/dist/server/static/3rdpartylicenses.txt` (112,001 B, `ba4793ee…`). The builder's
+`dist/electron` — the directory electron-builder packages as `resources/app` — carries the same two
+files, and [KL38](#kl38-impl)'s deb record shows them in the installed layout beside
+`LICENSE.electron.txt` and `LICENSES.chromium.html`. No packaging input changed, and
+`/3rdpartylicenses.txt` now answers 404 instead of the page, which is the gate's choice rather than an
+omission.
+
+**Gates on the committed tree:** four `tsc --noEmit` projects 0 errors, `npm run lint` 0, units
+**31 files / 460 passed** in UTC and Europe/Berlin, E2E **109 passed / 7 skipped** — 58 on the
+Express-served `server` project, 51 on `dev`, including KL41's published-notice case — and both
+production images built from the pinned base.
+
+**Runs I kept rather than tidied.** The first harness draft closed its own JSDoc on the `*/*` literal
+and could not load; the first check for the new bundle looked for `isNavigation`, which production
+minification renames — both were corrected before the recorded run, and the binary string checks
+(`Not Found`, `/assets`) replaced the identifier test.
+
+**Boundaries:** no licence route or directory access, no build or packaging change, no change to the
+desktop `app://` protocol (it already answers a missing asset with 404 and a non-GET request with 405),
+no new dependency, no route table. Unknown extensionless routes answer 200 by decision; a real 404 is
+observable on any dotted or `/assets/` miss.
+
+**Evidence:** `.git/duely-batch-20261202/kl40/` — `README.md`, the harness (`matrix.cjs`, `probe.cjs`,
+`control-old.cjs`, `licences.cjs`, `default-user.cjs`, `published-asset.cjs`, `run.sh`), the before and
+after matrices, the control, both licence inventories, the as-shipped run and every gate log.
+**Reproduce:** `sh .git/duely-batch-20261202/kl40/run.sh all`.
+
+**Commit:** `52b915d` — `server/app.ts` and one corrected client comment, no packaging change; this
+record, the (b.5) resolution, the map change and the guide section are the documentation commit.
 
 <a id="kl41"></a>
 #### KL41 — Publish a legal notice without rebuilding (ACCEPTED 2026-12-04)
@@ -9984,6 +10075,8 @@ shown only in the placeholder state.
   catch-all returns `200 text/html` for a missing asset, which `responseType: 'text'` lets
   `parseLegalNotice` reject, while a file protocol answers `404`. Declaring `responseType: 'json'`
   would have turned the first case into a parse error instead of an honest absence.
+  [KL40](#kl40-impl) changed the server's answer on 2026-12-04 — a missing asset is now `404` — so the
+  parse rejection stays only as a defence for other servers.
 - One file, not two: an operator publishes one language or both, and a reader in the other language
   gets the published one rather than the placeholder. That is deliberate — a notice in the wrong
   language beats no notice.
@@ -10128,7 +10221,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (b.2) | [KL21](#kl21) meaningful harness coverage; never a production defect. |
 | (b.3) | [KL13](#kl13)–[KL16](#kl16) holiday footprint; [KL31](#kl31) FileSaver; KL01 historical specifier clarification. |
 | (b.4) | [KL34](#kl34-impl) deleted all four variants on 2026-12-04 after a zero-import scan and both build metafiles found no consumer; [KL33](#kl33) supplied the desktop design that made them describable as unreachable. |
-| (b.5) | [KL40](#kl40) dedicated server/licence scope, not hidden in final acceptance. |
+| (b.5) | [KL40](#kl40-impl) corrected the fallback on 2026-12-04 and verified notice retention; unknown extensionless routes stay 200 by decision and the licence is not exposed. |
 | (b.6) | [KL02](#kl02) targets and [KL36](#kl36-impl) actual coverage, delivered 2026-12-04. |
 | (b.7) | [KL32](#kl32-impl) inline blocker with focus hand-off delivered 2026-12-03; native alert removed. |
 | (b.8) | [KL22](#kl22) lifecycle robustness. |

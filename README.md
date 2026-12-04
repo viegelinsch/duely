@@ -206,7 +206,8 @@ installs the repository `LICENSE` inside `resources/app`, the Angular build's ge
 `resources/app/static/3rdpartylicenses.txt`, and the runtime notices `LICENSE.electron.txt` and
 `LICENSES.chromium.html` at the package root. A package that copied only `static/browser/` would
 drop the generated notices, which sit one level above the served root (Known Limitations (b.5));
-the production container copies all of `dist/server` and keeps them.
+the production container copies all of `dist/server` and keeps them. It does not serve them: since
+KL40 `/3rdpartylicenses.txt` is a 404 like any other missing asset, not the application page.
 
 ## Contributing
 

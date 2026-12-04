@@ -1226,7 +1226,8 @@ controls match exactly. No unexplained baseline delta remains.
 The default production user is uid/gid 1000; separate readiness controls return 1 without a server
 and 0 with HTTP 200. Writable-evidence route/audit inspection ran as root and is not that non-root
 proof. Missing assets and `/3rdpartylicenses.txt` still return index.html/200; the actual parent-root
-license artifact is 56,795 B, not an exposed HTTP license response. Electron's Node-mode version
+license artifact is 56,795 B, not an exposed HTTP license response. (KL40 later changed the server's
+answer to `404`; this paragraph records the 2026-11-11 measurement.) Electron's Node-mode version
 probe is not a GUI launch. Existing B12/E1/E2/R2 Linux launch/deb records remain historical; no fresh
 desktop package, macOS/Windows execution, full visual matrix or container scanner run occurred.
 Production base layers 1–5 match E2, but changing advisory databases still requires fresh assessment
@@ -2321,6 +2322,38 @@ the first. And "retained" did not mean "unchanged": the deb that had been sittin
 (48 checks), the three debs, 10 screenshots, every log, the determinism comparisons and
 `control-old-deb/`, which installs the superseded artifact and records where the driver rejects it.
 
+<a id="kl40-verification"></a>
+### KL40 server fallback policy — corrected 2026-12-04
+
+The gate fixed the policy: a navigation is GET or HEAD, an `Accept` that negotiates to `text/html`, a
+last path segment without a dot and nothing below `/assets`; an unknown extensionless route stays 200
+with the client's not-found view; the licence notices stay retained and are not exposed.
+`server/app.ts` tests exactly that and answers every other unmatched request `404 text/plain`.
+
+| Measured 2026-12-04 | Value |
+| --- | --- |
+| Matrix | **39/39** cases on the production image: methods, Accept values, dotted and `/assets/` misses, nested routes, existing assets, gzip and identity |
+| Before | the same matrix on the unedited tree: **23/39**, its 16 failures are exactly the former 200-index answers |
+| Control | the pre-change source, bundled and driven: all 16 now-404 cases answer 200 with `index.html`, the other 23 unchanged |
+| As shipped | the image's own CMD and `USER node` (uid 1000): root 200, `/settings` 200, missing asset/licence/POST 404 |
+| Published notice | a written `assets/kl40-published.json` is served as JSON under either Accept; a missing one is 404 |
+| Notices | image `/app/LICENSE` and `/app/dist/server/static/3rdpartylicenses.txt`; Electron app directory `LICENSE` and `static/3rdpartylicenses.txt` |
+| Gates | four `tsc` projects 0 errors, lint 0, **460 units / 31 files** in UTC and Berlin, E2E **109 passed / 7 skipped** (58 `server`, 51 `dev`), both images built |
+
+What a green root-page probe no longer hides: a missing asset, a dotted path and any non-GET request
+are genuine 404s. An unknown extensionless route is still 200 by decision, because the server keeps
+no route list; a monitoring check that needs a 404 must use a dotted or `/assets/` path. The E2E
+`server` project exercises the real Express process, so its 58 passing cases are browser evidence for
+this policy, not only CLI probes.
+
+**Reproduce** (Docker only): `sh .git/duely-batch-20261202/kl40/run.sh all`, then
+`docker run --rm --ipc=host duely-kl40:dev npx playwright test` for the browser half.
+
+**Evidence:** `.git/duely-batch-20261202/kl40/` — `http-matrix.json` (39 cases) and
+`http-matrix-before.json` (23/39), `control-old.json`, `licences-server.json`,
+`licences-electron.json`, `default-user.json`, `published-asset.json`, `e2e.log` with the copied
+reports, every gate log and the harness.
+
 ## 5. The baseline contract (must not move without authorization)
 
 The last full-suite migration run reported the partition below. Commit `74a271d` subsequently changed
@@ -2606,10 +2639,11 @@ The `server` project's `webServer.timeout` is **300 s** to cover the production 
 `:8000` while `npm run serve` published `:4200` — the port mismatch meant Playwright's readiness
 wait never resolved, so `npm run test:e2e` hung indefinitely.
 
-> **Express catch-all limitation.** The `server` project cannot assert on HTTP 404 status codes
-> because `server/app.ts`'s unconditional catch-all returns 200 + `index.html` for every unmatched
-> path. Client-side routing (Angular's `AutoRedirectGuard` / wildcard) still works — the limitation
-> is HTTP-level only. The accepted disposition is in Known Limitations (b.5).
+> **Express fallback (KL40).** Since 2026-12-04 the server answers only real navigations with
+> `index.html`; a dotted path, anything below `/assets/` and every non-GET/HEAD request is a 404
+> ([KL40 verification](#kl40-verification)). No Playwright case asserts those status codes: the
+> `server` project drives the real Express process with the shared suite, and the HTTP matrix above
+> is the direct status evidence.
 
 ### How the container and ports work
 
