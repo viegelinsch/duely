@@ -9,17 +9,19 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL35](#kl35-verification), decided 2026-12-04: **no source file
-changed**, so the runtime gates remain [KL43](#kl43-verification)'s (443/443 units on three hosts,
-0 errors and 0 warnings from lint, three type-checks, both production builds, 51/51 production E2E and
-three rendered negative controls). KL35 added a measured production build (**208,228 B gzip** initial
+**Latest scoped verification:** [KL35](#kl35-verification), accepted 2026-12-04 and committed as
+`995f6a5`: **no source file changed**, so the runtime gates remain [KL43](#kl43-verification)'s
+(443/443 units on three hosts, 0 errors and 0 warnings from lint, three type-checks, both production
+builds, 51/51 production E2E and three rendered negative controls). KL35 added a measured production
+build (**208,228 B gzip** initial
 JS), a 92-file lint overlay scan and one build-stopping control, and decided all 18
 modernization/rejected-alternative rows. KL43 leaves one caption per date row — the picker's own
 "From/To: Select date and time" line above the field — and sets it 1.3x its old size, measured as
 18.2 px instead of 14 px, while a picker outside those rows keeps 14 px. The task before it was
 [KL34](#kl34-verification), committed as `39c9f5d`: 443/443 units on three hosts, 50/50 production E2E,
 a 16-capture layout measurement and four negative controls. The push hold that opened with KL31's
-instruction ran to KL35, so it discharges with KL35's decision; no push is performed by any task here.
+instruction ran to KL35, so it discharged with KL35's acceptance on 2026-12-04; no push was
+performed.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -2045,7 +2047,7 @@ in the desktop window. KL43 is accepted and committed as `84602ff`; the push hol
 ---
 
 <a id="kl35-verification"></a>
-### KL35 modernization and rejected alternatives — decided 2026-12-04
+### KL35 modernization and rejected alternatives — accepted 2026-12-04
 
 [KL35's decision record](2026_KNOWN_LIMITATIONS.md#kl35-impl) carries the 18-row matrix. This section
 adds how the sizes were produced and how to reproduce them, because the task's own rule is that the
@@ -2109,8 +2111,8 @@ its per-package table is corrupt and its file sizes are not.
 re-run; KL43's 443 units and 51 cases remain the runtime evidence and this section makes no new
 behavioural claim. Entry-point sizes are ceilings, not deltas — per-module tree-shaken builds were not
 made. Gzip is zlib level 9 over the built artefacts and comparable only within these records. Nothing
-was measured in the desktop window. KL35's decision discharges the push hold opened by KL31; no push
-is performed by this task.
+was measured in the desktop window. KL35's acceptance on 2026-12-04 discharged the push hold opened
+by KL31; the delivery commit is `995f6a5` and no push was performed.
 
 ## 5. The baseline contract (must not move without authorization)
 

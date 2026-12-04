@@ -95,13 +95,14 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              and only those two rows changed; 443 units on three hosts, 51 production browser cases
               |
               v
-NOW ------ KL35 decided 2026-12-04, awaiting acceptance: all 18 alternatives re-scored against a
-         measured production build (208 KB gzip initial JS) and retained; signals/zoneless and
-         MatTooltip stay deferred with written triggers; three stale counts corrected; no code change
+NOW ------ empty: no task is decided but unaccepted (2026-12-04)
+         --- KL35 was accepted and committed that day as `995f6a5`: all 18 alternatives re-scored
+             against a measured production build (208,228 B gzip initial JS) and retained, with
+             signals/zoneless and MatTooltip deferred on written triggers
          --- KL42 was opened and declined the same day: the calendar week above the picker is not
              wanted, so the readout was withdrawn and nothing was committed
-         --- push hold: the hold opens with KL31's instruction (2026-12-03) and runs to KL35's
-             acceptance, so accepting this task discharges it; pushing stays a separate instruction
+         --- push hold: discharged by KL35's acceptance on 2026-12-04; pushing the batch remains a
+             separate instruction and has not happened
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
@@ -197,7 +198,9 @@ From/To captions were removed and the one that stays was set 1.3x its size. It i
 item and every (g) row was re-scored against a production build measured in Docker (**208,228 B
 gzip** initial JS) instead of the planning-era estimates, all 18 rows were retained,
 signals/zoneless and `MatTooltip` stay deferred with written triggers, three stale counts were
-corrected and no source file changed. Nothing starts without its own approval.
+corrected and no source file changed. It is accepted on 2026-12-04 and committed as `995f6a5`
+(2 files, no push), which discharges the push hold; the push itself is still a separate instruction.
+Nothing starts without its own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -9301,7 +9304,7 @@ runs to [KL35](#kl35).
 
 <a id="kl35"></a>
 #### KL35 — Reevaluate harmless modernization and every rejected alternative
-- **Status:** DECIDED 2026-12-04: **all 18 rows retained**, two standing deferrals with written triggers, three stale facts corrected, **no source file changed**. **Owner:** coordinator. **Needs:** [KL34](#kl34-impl)'s corrected source and the KL43 tree, both satisfied.
+- **Status:** ACCEPTED 2026-12-04 and committed as `995f6a5` (2 files, no push): **all 18 rows retained**, two standing deferrals with written triggers, three stale facts corrected, **no source file changed**. **Owner:** coordinator. **Needs:** [KL34](#kl34-impl)'s corrected source and the KL43 tree, both satisfied.
 - **Sources:** (c.1–6), every (g) table row and related historical architectural choices.
 - **Decision gate:** Present keep/change/defer recommendations and measured benefits before reversals. Removing migration-era restrictions does not authorize wholesale rewriting.
 - **Scope:** Revisit class/functional guards, standalone flags, signals/zoneless/current updates, factory new/DI, import type and constructor/inject. Rescore MatTable, MatExpansion, icons/fonts/CDN, Roboto, all-component themes, MatGridList, dialog/chips/tooltip/sidenav/menu, exclusion-row, standalone:false and Bootstrap grid against present offline/lifecycle/accessibility/maintenance/size needs. Old KB estimates are not current measurements.
@@ -9311,13 +9314,16 @@ runs to [KL35](#kl35).
 - **Delivery:** [KL35's decision record](#kl35-impl) — the matrix, the measured bundle and the triggers.
 
 <a id="kl35-impl"></a>
-#### KL35 — Every alternative re-scored against a measured build (DECIDED 2026-12-04)
+#### KL35 — Every alternative re-scored against a measured build (ACCEPTED 2026-12-04)
 
-- **Status:** DECIDED 2026-12-04: all 18 rows retained, two deferrals with triggers, three
+- **Status:** ACCEPTED 2026-12-04: all 18 rows retained, two deferrals with triggers, three
   corrections, no code change. **Owner:** coordinator. **Needs:** [KL34](#kl34-impl)'s corrected
   source and the KL43 tree, satisfied.
 - **Decision:** 2026-12-04, verbatim: *"retain all, defer signals/zoneless and tooltip, apply the
   three corrections"* — given after the gate presented the matrix below with each row's measurement.
+- **Acceptance:** 2026-12-04, verbatim: *"I accept KL35. Commit but do not push. Please work on KL41
+  first."* It arrived before the commit, so the record below was committed as written and this line,
+  the hash and the map change were added in the documentation commit that follows it.
 
 **How the numbers were taken**
 
@@ -9424,10 +9430,11 @@ value. Gzip figures are zlib level 9 over the built artefacts and are comparable
 record. The lint scan ran with a temporary overlay config inside the throwaway container; the
 repository config was never modified. Nothing was measured in the desktop window.
 
-**Commit:** no code change, so there is no implementation commit to cite; the decision and the
-(c)/(g)/map corrections ship as one documentation commit, with no push. The push hold opened with
-KL31's instruction and runs to KL35's acceptance, so it discharges here; pushing remains a separate
-instruction and is not performed by this task.
+**Commit:** no code change, so there is no implementation commit; the decision and the (c)/(g)/map
+corrections are `995f6a5` (2 files, no push), and this acceptance record is the documentation commit
+that follows it. The push hold opened with KL31's instruction and ran to KL35's acceptance, so it is
+discharged; pushing remains a separate instruction and was not performed. [KL41](#kl41) is the task
+the acceptance instruction names next, and it starts only on its own approval.
 
 ### Visual, platform and final acceptance
 
