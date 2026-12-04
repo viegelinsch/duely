@@ -162,5 +162,6 @@
   "EXPORT NOTICE DEFAULT_TIMEZONE": "Es wurde keine Zeitzone gewählt; {{detail}} wird verwendet.",
   "EXPORT NOTICE SELECTOR_REWRITTEN": "Das Muster {{detail}} ist mit diesem Starttag nicht möglich und wurde durch die einfache Tagesregel ersetzt.",
   "EXPORT NOTICE WEEKDAY_ADDED": "Der Startwochentag {{detail}} wurde zu den Wochentagen hinzugefügt.",
-  "EXPORT NOTICE NONEXISTENT_START": "Diese Startzeit gibt es in {{detail}} an diesem Tag wegen der Zeitumstellung nicht. Der Termin behält den in Duely gespeicherten Zeitpunkt, andere Kalender zeigen jedoch unter Umständen eine andere Uhrzeit oder lassen den Eintrag aus."
+  "EXPORT NOTICE NONEXISTENT_START": "Diese Startzeit gibt es in {{detail}} an diesem Tag wegen der Zeitumstellung nicht. Der Termin behält den in Duely gespeicherten Zeitpunkt, andere Kalender zeigen jedoch unter Umständen eine andere Uhrzeit oder lassen den Eintrag aus.",
+  "EXPORT NOTICE SERIES_HORIZON": "Die Serie hat kein Ende; sie wird bis {{detail}} exportiert."
 }

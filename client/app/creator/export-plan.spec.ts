@@ -12,7 +12,7 @@ import type { Appointment } from './appointment';
 import type { RecurringSettings } from './recurring-settings';
 import { wallDateFromParts } from '../shared/wall-clock';
 import {
-  DEFAULT_EVENT_TIMEZONE, ExportBlockedError, ExportPlan, MAX_PLANNED_OCCURRENCES, prepareExport
+  DEFAULT_EVENT_TIMEZONE, ExportBlockedError, ExportPlan, MAX_PLANNED_OCCURRENCES, SERIES_HORIZON, prepareExport
 } from './export-plan';
 
 /** A model value: UTC fields carry the wall clock the user picked. */
@@ -177,6 +177,61 @@ describe('KL10-B1 complete finite coverage (D14)', () => {
   });
 });
 
+/**
+ * KL44: the file has to define every instance it generates.
+ *
+ * RFC 5545 §3.6.5 requires the VTIMEZONE a recurring component names to describe
+ * all of that component's instances, and this export publishes a finite table. A
+ * series with no end is therefore published through SERIES_HORIZON. These guards
+ * fix that day, the notice that announces it, and the untouched bounded paths.
+ */
+describe('KL44 the series horizon of an export that has no end', () => {
+  // The seed is a Tuesday, so the series needs no weekday correction: these
+  // guards are about the end of the series, not about KL10-B1's weekdays.
+  const unbounded = (overrides: Partial<Appointment> = {}): ExportPlan =>
+    only({recurringSettings: settings({frequency: 'WEEKLY', tuesday: true, ends: 'NEVER'}), ...overrides});
+
+  it('ends a named series on the retained last day, read in the event zone', () => {
+    const plan = unbounded();
+    expect(plan.ok).toBe(true);
+    expect(plan.prepared[0].untilLabel).toBe(SERIES_HORIZON);
+    // 23:59:59.999 Berlin is 22:59:59.999Z on that day.
+    expect((plan.prepared[0].until as Date).toISOString()).toBe('2080-12-31T22:59:59.999Z');
+  });
+
+  it('announces the horizon once and reports nothing else', () => {
+    expect(notices(unbounded())).toEqual(['SERIES_HORIZON']);
+    expect(unbounded().notices).toEqual([{code: 'SERIES_HORIZON', appointment: 0, detail: SERIES_HORIZON}]);
+  });
+
+  it('keeps a floating cutoff a wall holder and an all-day cutoff a DATE', () => {
+    const floating = unbounded({floating: true, timezone: undefined}).prepared[0].until as Date;
+    expect([floating.getUTCFullYear(), floating.getUTCMonth(), floating.getUTCDate()]).toEqual([2080, 11, 31]);
+    expect([floating.getUTCHours(), floating.getUTCMinutes(), floating.getUTCSeconds()]).toEqual([23, 59, 59]);
+    const allDay = unbounded({allDay: true, end: wall('2032-02-11')});
+    expect(allDay.prepared[0].until).toBe(SERIES_HORIZON);
+  });
+
+  it('leaves every bounded series and every one-off untouched', () => {
+    const counted = only({recurringSettings: settings({frequency: 'WEEKLY', tuesday: true, ends: 'COUNT', count: 3})});
+    expect(counted.prepared[0].until).toBeUndefined();
+    expect(notices(counted)).toEqual([]);
+    const cutoff = only({recurringSettings: settings({frequency: 'WEEKLY', tuesday: true, ends: 'UNTIL', untilDate: '2032-03-01'})});
+    expect(notices(cutoff)).toEqual(['INCLUSIVE_UNTIL']);
+    const oneOff = only();
+    expect(oneOff.prepared[0].until).toBeUndefined();
+    expect(notices(oneOff)).toEqual([]);
+  });
+
+  it('does not promise an export when the plan is blocked', () => {
+    const plan = unbounded({recurringSettings: settings({
+      frequency: 'DAILY', ends: 'NEVER', exclusions: [{type: 'holidays', holiday_countries: 'DE'}]
+    })});
+    expect(issues(plan)).toEqual(['FINITE_END_REQUIRED']);
+    expect(notices(plan)).toEqual([]);
+  });
+});
+
 describe('KL10-B1 measured resource ceiling', () => {
   it('accepts the documented limit and refuses one start more', () => {
     const at = only({recurringSettings: settings({frequency: 'DAILY', ends: 'COUNT', count: MAX_PLANNED_OCCURRENCES})});
@@ -204,18 +259,21 @@ describe('KL10-B1 measured resource ceiling', () => {
 });
 
 describe('KL10-B1 selector normalization', () => {
+  // These series have no end, so every plan below also carries KL44's horizon
+  // notice. It is listed first because the cap is decided before the selector
+  // and weekday rules are normalized.
   const monthly = (repByMonthly: RecurringSettings['repByMonthly'], start = '2032-02-10') =>
     only({start: wall(start), recurringSettings: settings({frequency: 'MONTHLY', repByMonthly})});
 
   it('rewrites a last-day rule that cannot schedule the entered start', () => {
     const plan = monthly('MONTHINV');
-    expect(notices(plan)).toEqual(['SELECTOR_REWRITTEN']);
+    expect(notices(plan)).toEqual(['SERIES_HORIZON', 'SELECTOR_REWRITTEN']);
     expect(plan.prepared[0].recurrence).toEqual({freq: 'MONTHLY', interval: 1});
   });
 
   it('keeps a last-day rule that does schedule the entered start', () => {
     const plan = monthly('MONTHINV', '2032-02-29');
-    expect(notices(plan)).toEqual([]);
+    expect(notices(plan)).toEqual(['SERIES_HORIZON']);
     expect(plan.prepared[0].recurrence).toEqual({freq: 'MONTHLY', interval: 1, byMonthDay: [-1]});
   });
 
@@ -237,7 +295,7 @@ describe('KL10-B1 selector normalization', () => {
 
   it('rewrites the yearly last-day rule by the same rule', () => {
     const plan = only({recurringSettings: settings({frequency: 'YEARLY', repByYearly: 'DAYMONTHYEARINV'})});
-    expect(notices(plan)).toEqual(['SELECTOR_REWRITTEN']);
+    expect(notices(plan)).toEqual(['SERIES_HORIZON', 'SELECTOR_REWRITTEN']);
     expect(plan.prepared[0].recurrence).toEqual({freq: 'YEARLY', interval: 1, byMonth: [2]});
   });
 });
@@ -254,12 +312,16 @@ describe('KL10-B1 weekly days', () => {
     expect(plan.prepared[0].recurrence).toEqual({
       freq: 'WEEKLY', interval: 1, byDay: ['MO', 'TU', 'WE'], startOfWeek: 'MO'
     });
-    expect(plan.notices).toEqual([{code: 'WEEKDAY_ADDED', appointment: 0, detail: 'TU'}]);
+    expect(plan.notices).toEqual([
+      {code: 'SERIES_HORIZON', appointment: 0, detail: SERIES_HORIZON},
+      {code: 'WEEKDAY_ADDED', appointment: 0, detail: 'TU'}
+    ]);
   });
 
-  it('does not add a notice when the seed is already selected', () => {
+  it('does not add a weekday notice when the seed is already selected', () => {
     const plan = only({recurringSettings: settings({frequency: 'WEEKLY', tuesday: true})});
-    expect(notices(plan)).toEqual([]);
+    // The seeded weekday needs no correction; the only notice is the horizon.
+    expect(notices(plan)).toEqual(['SERIES_HORIZON']);
     expect(plan.prepared[0].recurrence).toEqual({freq: 'WEEKLY', interval: 1, byDay: ['TU'], startOfWeek: 'MO'});
   });
 });

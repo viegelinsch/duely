@@ -475,7 +475,7 @@ describe('KL11 published VTIMEZONE per exported TZID', () => {
         const seed = service.defaultAppointment();
         return {...seed, start: new Date('2032-02-07T09:00:00Z'), end: new Date('2032-02-07T11:00:00Z'),
             summary: 'KL11 zone table', timezone: 'Europe/Berlin', floating: false, alarms: [], ...overrides,
-            recurringSettings: {...seed.recurringSettings!, untilDate: '2032-03-08'}};
+            recurringSettings: {...seed.recurringSettings!, untilDate: '2032-03-08', ...overrides.recurringSettings}};
     }
     function exported(event: Appointment): string[] {
         service.addAppointment(event);
@@ -507,6 +507,18 @@ describe('KL11 published VTIMEZONE per exported TZID', () => {
         expect(lines).toContain('DTSTART;TZID=Europe/Berlin:20321031T023000');
         expect(lines).toContain('TZOFFSETFROM:+0200');
         expect(lines).toContain('TZOFFSETTO:+0100');
+    });
+
+    it('covers a series without an end through the retained horizon (KL44)', () => {
+        const lines = exported(appointment({recurringSettings: {frequency: 'WEEKLY', interval: 1, ends: 'NEVER',
+            monday: true, tuesday: false, wednesday: false, thursday: false, friday: false, saturday: false,
+            sunday: false, repByMonthly: 'MONTH', repByYearly: 'DAYMONTHYEAR', count: 1,
+            untilDate: '2032-03-08', exclusions: []}}));
+        const rule = lines.find(line => line.startsWith('RRULE:')) ?? '';
+        expect(rule).toContain('UNTIL=20801231T225959Z');
+        // 49 spring changes from 2032 to 2080, every one published: the table
+        // now reaches past the last instance the RRULE can generate.
+        expect(lines.filter(line => line === 'BEGIN:DAYLIGHT')).toHaveLength(49);
     });
 
     it('leaves a floating export without any VTIMEZONE', () => {

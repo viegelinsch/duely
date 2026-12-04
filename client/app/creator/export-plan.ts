@@ -17,6 +17,11 @@
  *   plan reports it. The written digits keep their §3.3.5 meaning (offset before
  *   the gap), which is the instant the model stores; only the clock reading a
  *   consumer displays can differ.
+ * - KL44: a series with no end is published through the retained 2080 horizon
+ *   instead of as an unbounded rule, so the finite VTIMEZONE the export writes
+ *   covers every instance it generates (§3.6.5). The case that still refuses is
+ *   the one needing computed corrections, which the correction engine cannot
+ *   scan without a finite end.
  *
  * The module is pure: it validates and normalizes, it does not build an iCalendar
  * and it does not mutate the appointment.
@@ -41,6 +46,17 @@ export const MAX_PLANNED_OCCURRENCES = 50000;
  * requests depend on this value.
  */
 const CORRECTION_HORIZON = Date.UTC(2080, 11, 31);
+/**
+ * Last day a series without an end includes (KL44).
+ *
+ * RFC 5545 §3.6.5 requires the "VTIMEZONE" a recurring component names to
+ * describe every instance that component generates, and this export publishes a
+ * finite, measured table. An unbounded rule would leave the table behind at the
+ * first daylight-saving change, so a series with no end is published through
+ * this horizon instead. It is the same 2080 boundary the correction engine
+ * already uses, so the table covers every instance the file can generate.
+ */
+export const SERIES_HORIZON = '2080-12-31';
 const WEEKDAY_CODES = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] as const;
 const WORKDAY_CODES = ['MO', 'TU', 'WE', 'TH', 'FR'];
 const WEEKEND_CODES = ['SA', 'SU'];
@@ -63,7 +79,8 @@ export type ExportNoticeCode =
   | 'DEFAULT_TIMEZONE'
   | 'SELECTOR_REWRITTEN'
   | 'WEEKDAY_ADDED'
-  | 'NONEXISTENT_START';
+  | 'NONEXISTENT_START'
+  | 'SERIES_HORIZON';
 
 /**
  * Blocking conditions the creator can add after the plan has passed.
@@ -331,6 +348,7 @@ function prepareEvent(index: number, event: Appointment, issues: ExportIssue[],
   let until: string | Date | undefined;
   let untilLabel: string | undefined;
   let recurrence: PreparedRecurrence | undefined;
+  let capped = false;
 
   if (settings !== undefined && settings.frequency !== 'NEVER') {
     if (!Number.isSafeInteger(settings.interval) || settings.interval < 1) {
@@ -354,6 +372,13 @@ function prepareEvent(index: number, event: Appointment, issues: ExportIssue[],
       }
       // D15: every stored date-only cutoff adopts the inclusive final-day meaning.
       notices.push({code: 'INCLUSIVE_UNTIL', appointment: index, detail: untilLabel});
+    } else {
+      // KL44: "no end" is published through the retained horizon, so every
+      // VTIMEZONE the export names describes every instance it generates. The
+      // reported day is the last one the series includes, so the client's own
+      // collision view agrees with the file.
+      untilLabel = SERIES_HORIZON;
+      capped = true;
     }
 
     // D14/D16: corrections must be computable over the complete requested span.
@@ -376,6 +401,11 @@ function prepareEvent(index: number, event: Appointment, issues: ExportIssue[],
     if (limit > MAX_PLANNED_OCCURRENCES) {
       issues.push({code: 'RESOURCE_LIMIT', appointment: index, detail: String(MAX_PLANNED_OCCURRENCES)});
       return null;
+    }
+    if (capped) {
+      // Reported only once the series is known to be exportable: a blocked plan
+      // must not also promise an export.
+      notices.push({code: 'SERIES_HORIZON', appointment: index, detail: SERIES_HORIZON});
     }
 
     let selector = settings.repByMonthly ?? 'MONTH';
