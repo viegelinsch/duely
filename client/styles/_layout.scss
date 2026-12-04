@@ -1,11 +1,13 @@
 /**
  * Duely layout vocabulary.
  *
- * These eight classes are the forward-looking replacement for Bootstrap's
- * grid/container utilities. They are defined here in Phase 1 and adopted screen
- * by screen in later phases; nothing binds to them yet, so they are inert until
- * then. The vocabulary deliberately avoids Bootstrap's 12-column mental model in
- * favour of intrinsic flex/grid plus a single responsive breakpoint.
+ * These eight classes replaced Bootstrap's grid/container utilities and are now
+ * composed by the screens themselves: `.page` on every route, `.card` across the
+ * appointment and form sections, `.field-row`/`.field-label`/`.field-cluster`/
+ * `.pattern-grid` in the appointment, alarm and recurrence forms, `.actions` in
+ * the action bars and `.stack` for vertical spacing. The vocabulary deliberately
+ * avoids Bootstrap's 12-column mental model in favour of intrinsic flex/grid plus
+ * a single responsive breakpoint.
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this

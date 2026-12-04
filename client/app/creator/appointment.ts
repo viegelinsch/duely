@@ -2,8 +2,8 @@
  * sets the types for the form
  */
 
-import { RecurringSettings } from './recurring-settings';
-import { AlarmData } from './alarmData';
+import type { RecurringSettings } from './recurring-settings';
+import type { AlarmData } from './alarmData';
 
 export interface Appointment {
   start: Date;

@@ -960,3 +960,37 @@ test.describe('KL31 download boundary', () => {
     expect(lines).toContain('END:VCALENDAR');
   });
 });
+
+test.describe('KL34 no horizontal overflow', () => {
+  // The body carried the user agent's 8 px margin on a `width: 100%` body, so
+  // every route scrolled 8 px sideways. KL34 resets the margin; this case
+  // measures the result on the shipped bundle instead of trusting that no rule
+  // hides the overflow.
+  test('every route fits three viewport widths', async ({ browser }, info) => {
+    test.setTimeout(120_000);
+    const baseURL = info.project.use.baseURL!;
+    const context = await browser.newContext({baseURL, viewport: {width: 375, height: 812}});
+    const page = await context.newPage();
+    // Without stored settings AutoRedirectGuard sends every route to /settings.
+    await page.addInitScript(() => {
+      if (window.localStorage.getItem('settings') === null) {
+        window.localStorage.setItem('settings', JSON.stringify({language: 'en', timeZone: 'floating'}));
+      }
+    });
+    const routes: [string, string][] = [['/', 'rac-creator'], ['/settings', 'rac-settings'],
+      ['/about', 'rac-about'], ['/legal', 'rac-impress']];
+    for (const width of [375, 800, 1280]) {
+      await page.setViewportSize({width, height: 900});
+      for (const [route, marker] of routes) {
+        await page.goto(route);
+        await expect(page.locator(marker)).toBeVisible();
+        const measured = await page.evaluate(() => ({
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          margin: getComputedStyle(document.body).marginTop,
+        }));
+        expect(measured, `${route} at ${width} px`).toEqual({overflow: 0, margin: '0px'});
+      }
+    }
+    await context.close();
+  });
+});

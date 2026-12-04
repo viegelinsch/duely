@@ -1,7 +1,8 @@
-/* You can add global styles to this file, and also import other style files */
-/* Material 3 design tokens + Duely layout vocabulary. `@use` must precede the
-   legacy `@import`s below (Sass module rule). The indigo-pink prebuilt theme was
-   removed here — _theme.scss replaces it with Duely-branded --mat-sys-* tokens. */
+/* Global styles. Material 3 design tokens and the Duely layout vocabulary come
+   from the two modules below: _theme.scss supplies the Duely-branded --mat-sys-*
+   tokens, _layout.scss the page vocabulary. Sass requires every `@use` at the top
+   of the file, before any other rule; there are no `@import`s left to order
+   against. The indigo-pink prebuilt theme is gone. */
 @use './styles/theme';
 @use './styles/layout';
 
@@ -26,23 +27,18 @@ html {
 }
 
 /* The shell is a --mat-sys-* surface rather than a hardcoded #ddd: a fixed grey
-   stayed light in dark mode, which is what put light body text on a light page. */
+   stayed light in dark mode, which is what put light body text on a light page.
+   The margin is reset because the user-agent 8 px margin on a `width: 100%` body
+   widened the scroll box by 8 px, which put a horizontal scrollbar on every
+   route (i.6). The e2e suite measures that overflow; it is not hidden with
+   `overflow-x: hidden`. */
 body {
+  margin: 0;
   background-color: var(--mat-sys-surface-container);
   color: var(--mat-sys-on-surface);
 }
 
-date-input-polyfill {
-  z-index: 100 !important;
-}
-
 /* Splash Screen */
-/*html, body, #splashScreen {
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-}*/
-
 #splashScreen {
   background-color: var(--mat-sys-surface);
   height: 100%;

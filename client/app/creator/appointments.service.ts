@@ -12,8 +12,8 @@ import { CollisionDetector, Collision } from '../DatesAndCollisions/CollisionDet
 import { EventCollisionData } from '../DatesAndCollisions/EventCollisionData';
 
 import ical, { ICalCalendar, ICalEvent, ICalEventData, ICalAlarmData, ICalRepeatingOptions } from 'ical-generator';
-import { Appointment } from './appointment';
-import { AlarmData } from './alarmData';
+import type { Appointment } from './appointment';
+import type { AlarmData } from './alarmData';
 import { alarmTrigger } from './alarm-trigger';
 import { addWallHours, formatWallDate, wallDateFromParts, zoneWallDateTimeText } from '../shared/wall-clock';
 import { DEFAULT_EVENT_TIMEZONE, ExportBlockedError, ExportPlan, PreparedEvent, prepareExport } from './export-plan';
