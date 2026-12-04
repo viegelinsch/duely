@@ -90,19 +90,21 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              environment variants are deleted after a zero-import scan and both build metafiles, the
              8 px body margin is reset so the measured overflow is 0, two dead style rules go and four
              comments are corrected; 443 units on three hosts, 50 production browser cases
+         --- KL43 single caption accepted 2026-12-04 and committed as 84602ff: the inline From/To
+             captions are gone, the picker's own caption above each date field is 1.3x its old size,
+             and only those two rows changed; 443 units on three hosts, 51 production browser cases
               |
               v
 NOW ------ empty: no task is decided but unaccepted (2026-12-04)
-         --- KL42 opened the same day by the same instruction; its decision gate is unanswered, so
-             nothing is implemented and it stays in AHEAD
+         --- KL42 was opened and declined the same day: the calendar week above the picker is not
+             wanted, so the readout was withdrawn and nothing was committed
          --- push hold: no push until KL35 is accepted (2026-12-03); KL24-KL35 ship as one push
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(8 tasks)  currency    no remaining proposed currency task
+(7 tasks)  currency    no remaining proposed currency task
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      KL41 legal-notice override without a rebuild (proposed by KL24)
-           dates       KL42 the selected date's week number (proposed by KL34)
            desktop     KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
@@ -181,10 +183,15 @@ and both the real GTK dialogue and the bytes it writes were driven under Xvfb. I
 record: the four unreachable environment variants are deleted, the 8 px body margin is reset and the
 resulting overflow is measured rather than hidden, two dead style rules are gone, four misleading
 comments are corrected and four whole-statement imports are type-only. It is accepted and committed as
-`39c9f5d` (11 files, no push), so the NOW slot is empty again. AHEAD still holds **8** proposed IDs
+`39c9f5d` (11 files, no push), so the NOW slot was empty again. AHEAD briefly held **8** proposed IDs
 because KL34 left that list and the week-number task it produced, [KL42](#kl42), joined it; that task
-was opened by the same instruction and its decision gate is unanswered. Nothing starts without its own
-approval.
+was opened by the same instruction, implemented against its four gate answers, then declined on
+2026-12-04 on the user's judgement that the calendar week is not necessary, so the readout was
+withdrawn and AHEAD is back to **7**. [KL43](#kl43) then arrived as a report from the running app:
+both date rows named their field twice, once beside the control and once above it, so the inline
+From/To captions were removed and the one that stays was set 1.3x its size. It is accepted on
+2026-12-04 and committed as `84602ff` (4 files, no push), so the NOW slot is empty again. Nothing
+starts without its own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -1596,8 +1603,9 @@ carries its measured outcome.
   really about says the column already exists: with the date picker open, the shadow-root traversal
   records two `Week Number` column headers beside `Sun`…`Sat` across fourteen rows, and the screenshot
   shows weeks 49–52 in the left column. What the picker does **not** do is report the week number of
-  the date currently in the field, which is a feature rather than a repair; it is proposed as
-  [KL42](#kl42) and not started.
+  the date currently in the field, which is a feature rather than a repair; it was proposed as
+  [KL42](#kl42), implemented and then declined on 2026-12-04, so the column stands and nothing reports
+  the field's week.
 
 ### (i.9) The missing `<base href="/">` (backlog item e / decision D20) — evaluated, SKIPPED, then RESOLVED by B12
 
@@ -9062,7 +9070,7 @@ runs to [KL35](#kl35), which is where the batch stops before it ships.
 | Question | Answer | Effect |
 | --- | --- | --- |
 | Delete the four retained environment variants? | *Delete all four* | The variants go, but only after two independent unreachability proofs; the two live environs stay. |
-| Are real week numbers wanted? | *Yes, as a separate task* | KL34 stays cleanup-only. The feature is proposed as [KL42](#kl42) and nothing was written for it. |
+| Are real week numbers wanted? | *Yes, as a separate task* | KL34 stays cleanup-only; the feature was proposed as [KL42](#kl42) and declined later the same day. |
 
 **Why the deletion is a proof, not an assumption**
 
@@ -9164,11 +9172,78 @@ Chromium, which keeps the runtime version the earlier gates used but does not ca
 history; every claim above was re-measured in the new image rather than inherited. The measurement
 uses the shipped production bundle in Chromium only — no other engine, and no native window. The
 week-number measurement is a fact about the retained UI5 picker, not an implementation:
-[KL42](#kl42) owns any feature, and [KL36](#kl36) still owns the visual/density matrix. Screen-reader
-behaviour of the reset is unmeasured and stays with [KL36](#kl36).
+[KL42](#kl42) was proposed for the feature and declined, and [KL36](#kl36) still owns the
+visual/density matrix. Screen-reader behaviour of the reset is unmeasured and stays with [KL36](#kl36).
 
 **Commit:** `39c9f5d` (11 files, no push); this acceptance checkpoint follows it. The push hold still
 runs to [KL35](#kl35), which is where the batch stops before it ships.
+
+<a id="kl43-impl"></a>
+#### KL43 — One caption per date row, above the field and 1.3x larger (2026-12-04)
+
+- **Status:** ACCEPTED 2026-12-04 and committed as `84602ff`, four files. **Owner:** coordinator.
+  **Needs:** [KL34](#kl34-impl)'s measured layout, satisfied; the `.field-row` / `.field-label`
+  vocabulary from the Material conversion; the retained UI5 picker from [KL30](#kl30-impl).
+- **Authorization:** 2026-12-04, verbatim: *"There are too many labels. One is "From: Select date and
+  time" and one is in front "From". Same for "To". Please keep the bot labels above and increase the
+  fontsize 1.3 times of what it is now. Remove the two labels in front."* The words are recorded as
+  written; the work reads "bot labels" as *both captions*, because two were named and two were kept.
+  **Acceptance:** 2026-12-04 — "I approve and accept all results so far."
+
+The four committed files: `appointment-form.component.html`, `appointment-form.component.scss`,
+`ui5-date-picker.component.ts` and `e2e/app.e2e.spec.ts` — three source files and the suite.
+
+**What changed**
+
+| File | Change |
+| --- | --- |
+| `appointment-form.component.html` | the `<span class="field-label">From</span>` and `…To…` captions are gone; the two rows keep the caption `[label]` they already bound and gain `date-row` |
+| `appointment-form.component.scss` | one rule: `.date-row { --duely-picker-label-size: 1.1375rem; }`, with the arithmetic in a comment |
+| `ui5-date-picker.component.ts` | `font-size: var(--duely-picker-label-size, 0.875rem)` and `data-identifier="picker-caption"` on the caption, which stays a `<label [attr.for]>` pointing at the control |
+| `e2e/app.e2e.spec.ts` | one case, 50 → 51: one caption per row, its text, its place above the control, its computed size, and the scoped UNTIL caption |
+
+0.875rem is 14 px at the default root size, so 1.3x is 1.1375rem, measured as **18.2 px** from
+`getComputedStyle` rather than trusted. The enlargement rides on a custom property instead of a second
+component or a style: the picker keeps one presentation and a caller that has no second caption can
+raise it.
+
+**Gates (Docker, `--network none`, image `sha256:19dda1d0…`)**
+
+| Gate | Result |
+| --- | --- |
+| Units on UTC, Europe/Berlin and America/New_York | **443/443** on each host (unchanged) |
+| Lint | exit 0, **no problems reported** |
+| Application, spec and Electron type-checks | 0 / 0 / 0 errors |
+| Build-script suite | exit 0 with the three Node contexts |
+| Electron production build | exit 0; the preload still carries `duely:save-ics`, the built document still carries `<html lang="en"` |
+| Production server build | exit 0 (it also builds the Angular client into `dist/server/static`) |
+| Production Chromium suite | **51/51** passed, retries 0 (50 accepted + the KL43 caption case) |
+| Source parity / preservation | **142** source hashes match the image; **12,126** protected artifacts unchanged |
+
+**Negative controls, each rendered**
+
+| Control | Expected | Actual |
+| --- | --- | --- |
+| The inline `From` caption restored in the start row | the case fails | exit 1, **1 failed**, and the source assertion names the restored caption |
+| The caption set back to `0.875rem` | the 1.3x measurement fails | exit 1, **1 failed** |
+| The property widened from `.date-row` to `form` | the UNTIL caption no longer measures 14 px | exit 1, **1 failed** |
+| Everything restored | the case passes again | **1/1 passed** |
+
+The third control is why the case measures a second picker: without it, "1.3x" could be satisfied by
+growing every picker in the app, which is not what was asked.
+
+**Evidence:** `.git/duely-batch-20261202/kl43/run-1/` holds `implementation-gates.json`, one log per
+gate, the 51-case result tree and the three control runs. `run-0/` is kept: it stopped on my own gate
+reading the CRLF component stylesheet with plain newlines (`1 !== 2`), before any gate ran.
+
+**Boundaries:** the size is measured in Chromium at the suite's default 1280 px viewport, in the
+theme the case opens with; a theme cannot change a `rem` size, but that is an argument and not a
+measurement, and the visual matrix stays [KL36](#kl36)'s. No screenshot is attached for this task. The
+size is in `rem`, so it still follows a reader's root font size. Nothing here is a claim about the
+desktop window, where the same bundle is reused but was not opened.
+
+**Commit:** `84602ff` (4 files, no push); this acceptance checkpoint follows it. The push hold still
+runs to [KL35](#kl35).
 
 <a id="kl35"></a>
 #### KL35 — Reevaluate harmless modernization and every rejected alternative
@@ -9253,40 +9328,65 @@ runs to [KL35](#kl35), which is where the batch stops before it ships.
 - **Commit:** After approval and acceptance, commit the chosen mechanism, its tests and documentation under the commit contract; no push before [KL32](#kl32).
 
 <a id="kl42"></a>
-#### KL42 — Show the week number of the selected date (PROPOSED 2026-12-04)
+#### KL42 — Show the week number of the selected date (DECLINED 2026-12-04)
 
-- **Status:** PROPOSED, opened 2026-12-04. **Owner:** coordinator. **Needs:** the approved
-  [UI5 picker migration](#ui5-picker-impl) and [KL26](#kl26-impl)'s locale behaviour, both in the tree.
-  Proposed by the KL34 gate, which answered *yes, as a separate task* for week numbers after the
-  measurement below; the instruction that accepted KL34 also said to continue here. Its decision gate
-  is not yet answered, so nothing has been implemented. It is grouped in this section by chronology
-  rather than by subject — the work itself is a date-presentation feature.
+- **Status:** DECLINED on 2026-12-04, the day it was opened, on the user's judgement that the number
+  is not wanted: *"The calender week above the date time picker is not necessary."* **Owner:**
+  coordinator. **Needs:** the approved [UI5 picker migration](#ui5-picker-impl) and
+  [KL26](#kl26-impl)'s locale behaviour, both in the tree.
+- **What happened before the decline.** The KL34 gate answered *yes, as a separate task* for week
+  numbers after the measurement below, and the instruction that accepted KL34 said to continue here.
+  The four gate answers — **beside the label**, **ISO 8601 everywhere**, **the start date only**,
+  **read-only text** — were implemented and gated: 469 units on three hosts, 51 production browser
+  cases, three attributable negative controls and a recovery run. The result was then shown in the
+  running app and judged unnecessary, so it was removed rather than tuned. The tree is byte-identical
+  to `c6d3843`, and no gate result of that prototype describes the shipped product.
+- **Where the withdrawn work lives.** One stash, `KL42 week-number readout: withdrawn 2026-12-04`,
+  holding the eight files the prototype touched — the arithmetic and its spec, the picker presentation
+  and its spec, the two start-field bindings, one `WEEK` key per locale and one browser case — plus the
+  documentation written for it. It is a reference for a future decision, not a deliverable: restoring
+  it would need a new approval and a fresh gate run.
 - **Sources:** (i.8); `client/app/shared/ui5-date-picker/` (the wrapper, its runtime service and three
   specs), the date fields in `client/app/creator/appointment-form`, `client/app/creator/export-plan.ts`
   and both locale files.
-- **Why this is a feature rather than the repair (i.8) declined.** (i.8) was a dead Material `@Input`;
-  the UI5 migration had already deleted it, so KL34 had nothing to remove. What remains is a gap the
-  register never claimed: with the date picker open, the calendar draws a `Week Number` column beside
-  `Sun`…`Sat` — **two** such headers across **fourteen** rows, weeks 49–52 in the December 2026 grid —
-  so a week can be read off the grid, but nothing states the week of the date that is actually in the
-  field, and no value leaves the picker.
-- **Decision gate:** Ask where the number belongs (beside the field, in the calendar header, or both),
-  which week-numbering system is meant — ISO 8601 (`de`, Monday-based) or the Sunday-based number the
-  UI5 calendar currently shows — and whether it is read-only text or a value the user may type. The
-  choice has to agree with the rest of the form or name the difference: the recurrence vocabulary is
-  already Monday-based (`startOfWeek: 'MO'` and the `WORKDAY_CODES` order in `export-plan.ts`), so a
-  Sunday-based display would be a second convention in the same screen.
-- **Scope:** One presentation of the selected date's week number in the existing picker surface, in
-  both locales, with the numbering system explicit and tested. No new dependency, no second calendar, no
-  change to stored dates, ICS output or the recurrence vocabulary; UI5's own week column stays as it is.
-- **Exit/evidence:** The number matches an independent calculation at year boundaries (2026-12-31,
-  2027-01-01 and a 53-week year), after a language switch and in both themes; a spec pins the chosen
-  system; a negative control shows a Sunday- and a Monday-based expectation disagreeing on the same
-  date, so the assertion cannot pass under either. Nothing enters the export path.
-- **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for the placement and
-  week-numbering decisions; explain the needed response.
-- **Commit:** After approval and acceptance, commit the presentation, its specs and the locale keys
-  under the commit contract; no push before [KL35](#kl35)'s acceptance.
+- **Why this was a feature rather than the repair (i.8) declined.** (i.8) was a dead Material
+  `@Input`; the UI5 migration had already deleted it, so KL34 had nothing to remove. What remained is a
+  gap the register never claimed: with the date picker open, the calendar draws a `Week Number` column
+  beside `Sun`…`Sat` — **two** such headers across **fourteen** rows, weeks 49–52 in the December 2026
+  grid — so a week could be read off the grid, but nothing stated the week of the date actually in the
+  field.
+- **Scope that was implemented and withdrawn:** one presentation of the selected date's week number in
+  the existing picker surface, in both locales, with the numbering system explicit and tested. No new
+  dependency, no second calendar, no change to stored dates, ICS output or the recurrence vocabulary;
+  UI5's own week column stayed as it was.
+- **Exit criteria the prototype met, and the one that decided it:** the number matched an independent
+  calculation at year boundaries (2026-12-31, 2027-01-01 and a 53-week year), after a language switch
+  and in both themes; a spec pinned the chosen system; a negative control showed a Sunday- and a
+  Monday-based expectation disagreeing on the same date. None of that answered the question that
+  actually decided the task — whether the number is wanted at all — and that was answered *no*.
+- **Commit:** none, and none is planned. A decline needs no code; this record is documentation only.
+
+<a id="kl43"></a>
+#### KL43 — One caption per date row, larger, instead of two (ACCEPTED 2026-12-04)
+
+- **Status:** ACCEPTED 2026-12-04 and committed as `84602ff` (4 files, no push); see the
+  [delivery record](#kl43-impl). **Owner:** coordinator. **Needs:** [KL34](#kl34-impl)'s measured
+  layout and the `.field-row` / `.field-label` vocabulary the Material conversion introduced, both in
+  the tree.
+- **Sources:** the `From`/`To` rows of `client/app/creator/appointment-form/`, the caption inside
+  `client/app/shared/ui5-date-picker/`, and `e2e/app.e2e.spec.ts`.
+- **Why it is a defect rather than a preference.** Each date row printed its field's name twice: once
+  as a `.field-label` span in front of the control, and once inside the caption the picker draws above
+  it. Two names for one control, one of them not associated with anything, and the row reads as a
+  prompted field while the picker's own label is already the field's accessible name.
+- **Scope:** Remove only the two inline captions, keep the composed `From: Select date and time` line
+  the picker already owns, and set that caption 1.3x its previous size on those two rows alone. No
+  locale key, no other screen, no export path, no change to what a picker accepts or emits.
+- **Exit/evidence:** One caption per date row, above its control, at 1.3x the previous size; a picker
+  outside those rows keeps the old size; a control that restores the duplicate, reverts the size or
+  widens the scope fails the case.
+- **Commit:** `84602ff` (4 files, no push); this acceptance record follows it. The push hold still
+  runs to [KL35](#kl35)'s acceptance.
 
 <a id="issue-coverage"></a>
 ### Complete original-issue coverage ledger
@@ -9336,7 +9436,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (i.1–5) | [KL27](#kl27) coherent theme/contrast/native scheme/brand visibility. |
 | (i.6) | [KL34](#kl34-impl) measured the 8 px overflow on 12 route/viewport combinations and four dark captures, reset the body margin and committed the measuring case on 2026-12-04; [KL36](#kl36) matrix acceptance. |
 | (i.7) | [KL27](#kl27) user-selected destructive/accent semantics, not an assumed bug. |
-| (i.8) | [KL34](#kl34-impl) closed the markup half on 2026-12-04 — the dead attribute had already gone with the Material picker — and measured that UI5 draws a `Week Number` column; the selected date's week is proposed as [KL42](#kl42). |
+| (i.8) | [KL34](#kl34-impl) closed the markup half on 2026-12-04 — the dead attribute had already gone with the Material picker — and measured that UI5 draws a `Week Number` column; the selected date's week was proposed as [KL42](#kl42) and declined the same day, so the item closes with KL34's measurement only. |
 | (i.9) | Repaired app://duely/base contract; [KL01](#kl01) history and [KL33](#kl33)/platform guards. |
 | (i.10) | [KL30](#kl30-impl) freshly evaluated the picker and retained the approved UI5 control on 2026-12-03; stale citation corrected. |
 | (i.11) | [KL28](#kl28-impl) names/keyboard/assistive-technology evidence delivered 2026-12-02 (no help text by decision; no screen reader driven). |
@@ -9366,8 +9466,8 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
   [KL30](#kl30-impl) picker retention are accepted and committed; [KL40](#kl40)
   server/licences and the proposed [KL41](#kl41) override remain, each
   still needing its own dependencies, decisions and approval. [KL34](#kl34-impl) delivered the
-  low-risk cleanup scope on 2026-12-04 and awaits acceptance; [KL42](#kl42) is the separate
-  week-number feature its gate produced.
+  low-risk cleanup scope, was accepted on 2026-12-04 and is committed as `39c9f5d`; [KL42](#kl42), the
+  week-number feature its gate produced, was declined the same day.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
 - **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03, accepted and committed as `c5c7a0d`; [KL30](#kl30-impl) closed the picker question the same day by retaining the approved control and is accepted and committed as `be080e3`; [KL32](#kl32-impl) closed the invalid-input feedback question on the same day, accepted and committed as `38a8d3e`, so [KL31](#kl31) is the last product task before the push.

@@ -9,14 +9,15 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL34](#kl34-verification), accepted 2026-12-04 and committed as
-`39c9f5d`: 443/443 units on three hosts, 0 errors and 0 warnings from lint, three type-checks, both
-production builds, 50/50 production E2E, a 16-capture layout measurement and four negative controls;
-this does not remeasure earlier audit, packaging or platform claims. KL34 deletes the four
-proved-unreachable environment variants, corrects four misleading comments, removes two dead style
-rules and resets the body margin so the measured 8 px overflow becomes 0. The previously scoped and
-accepted task is [KL33](#kl33-verification), committed as `5a20ea8`; the push hold still runs to KL35,
-so the product batch ships as one push.
+**Latest scoped verification:** [KL43](#kl43-verification), accepted 2026-12-04 and committed as
+`84602ff`: 443/443 units on three hosts, 0 errors and 0 warnings from lint, three type-checks, both
+production builds, 51/51 production E2E and three rendered negative controls. KL43 leaves one caption
+per date row — the picker's own "From/To: Select date and time" line above the field — and sets it
+1.3x its old size, measured as 18.2 px instead of 14 px, while a picker outside those rows keeps
+14 px. The previously scoped and accepted task is [KL34](#kl34-verification), committed as `39c9f5d`:
+443/443 units on three hosts, 50/50 production E2E, a 16-capture layout measurement and four negative
+controls; that does not remeasure earlier audit, packaging or platform claims. The push hold still
+runs to KL35, so the product batch ships as one push.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1978,9 +1979,67 @@ ESLint's absent summary (`null !== 0`) after two stops where the harness matched
 No dependency, route, storage key, export format, server file, packaging manifest or design token moved,
 and the type-only imports change no emitted byte. Chromium is still the only verified browser engine; the
 native window was not launched, so desktop saving remains KL33's evidence. The week-number measurement
-is a fact about the retained UI5 picker, not a feature: any implementation is
-[KL42](2026_KNOWN_LIMITATIONS.md#kl42)'s. Screen-reader judgement stays KL36's. KL34 is accepted and
+is a fact about the retained UI5 picker, not a feature: that feature was opened as
+[KL42](2026_KNOWN_LIMITATIONS.md#kl42) on the same day and declined, so the picker still reports no
+week number for the date in the field. Screen-reader judgement stays KL36's. KL34 is accepted and
 committed as `39c9f5d`; no push happens before KL35 is accepted.
+
+---
+
+<a id="kl43-verification"></a>
+### KL43 one caption per date row — verified and accepted 2026-12-04
+
+[KL43's delivery record](2026_KNOWN_LIMITATIONS.md#kl43-impl) records the request verbatim: the date
+rows showed two names for one field, `From` in front of the control and `From: Select date and time`
+above it. The inline caption is removed and the surviving one is set 1.3x its size. The size is pinned
+by measurement, not by reading the stylesheet:
+
+| Fact | Before | After |
+| --- | --- | --- |
+| Captions per date row | 2 (`.field-label` + the picker's label) | **1** (the picker's label) |
+| Caption place | one in front of the control | **above** the control, aligned to its left edge |
+| Caption size, From/To rows | 0.875 rem = **14 px** | 1.1375 rem = **18.2 px** |
+| Caption size, UNTIL picker | 14 px | **14 px** (unchanged) |
+
+The mechanism is one CSS custom property, `--duely-picker-label-size`, read by the picker with its old
+size as the fallback and set only on `.date-row`. The controls prove each half: restoring the span
+fails the "no duplicate" assertion, writing `0.875rem` fails the 1.3x measurement, and moving the
+property from `.date-row` to `form` fails the UNTIL measurement — which is what makes "1.3x" specific
+to those two rows rather than to every picker in the app.
+
+The gates ran in `duely-kl43:implementation` (`sha256:19dda1d0…`), built `FROM duely-kl34:base` so the
+runtime and dependency layer are the accepted KL34 ones.
+
+| Gate | Actual result |
+| --- | --- |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **443/443** passed / 0 failed |
+| Lint | exit 0, no summary line, i.e. **no problems reported** |
+| Application / spec / Electron type-checks | exits 0 / 0 / 0 |
+| Build-script suite | exit 0 with the three Node contexts |
+| Electron production build | exit 0; the preload still carries `duely:save-ics`, the built document still carries `<html lang="en"` |
+| Production server build | exit 0; it also builds the Angular client that the suite drives |
+| Production Chromium suite, `--project=server` | exit 0, **51/51**, retries 0 (50 accepted + the KL43 case) |
+| Control: inline caption restored | expected exit 1, **1 failed** |
+| Control: caption back at 0.875rem | expected exit 1, **1 failed** |
+| Control: property widened to `form` | expected exit 1, **1 failed** |
+| Recovery after restoring the source | 1/1 passed |
+| Source parity / preservation | **142** hashes match the image; **12,126** protected artifacts unchanged |
+
+**To reproduce:** build `Dockerfile.implementation` from `.git/duely-batch-20261202/kl43/` and run
+`sh .git/duely-batch-20261202/kl43/run.sh <run-name>`. The runner mounts the workspace read-only at
+`/workspace`, the harness read-only at `/gate` and an empty directory at `/evidence`, with
+`--network none`. It writes `implementation-gates.json` and one log per gate, plus the browser result
+tree for each run.
+
+**Evidence:** `.git/duely-batch-20261202/kl43/run-1/` is the green run. `run-0/` is kept rather than
+overwritten: it stopped inside the gate's own source assertions, on the gate reading the CRLF
+component stylesheet with plain newlines, before any unit or browser work began.
+
+**Boundaries:** Chromium only, at the suite's default 1280 px viewport in the theme the case opens
+with; the visual and density matrix stays KL36's, and no screenshot is attached. The size is a `rem`
+value, so it follows a reader's root font size rather than freezing at 18.2 px. Nothing was measured
+in the desktop window. KL43 is accepted and committed as `84602ff`; no push happens before KL35 is
+accepted.
 
 ---
 
