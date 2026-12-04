@@ -104,6 +104,10 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              script is replaced by a tracked 63-cell tool with measured labels and a content-sized
              viewport, and six interactions run in all four shells at 800×600; three captures are
              byte-identical, 460 units, 58 production browser cases
+         --- KL38 scope retained 2026-12-04 with no code commit: the Linux scope stays the deb, and that
+             artifact was rebuilt from the tree (97,137,736 B, c3a4b9f5…), installed by dpkg, launched
+             under Xvfb, driven through 7 route states and both locales, and saved through the real GTK
+             dialogue; 22 packaging and 48 launch checks
               |
               v
 NOW ------ empty: no task is decided but unaccepted (2026-12-04)
@@ -119,13 +123,17 @@ NOW ------ empty: no task is decided but unaccepted (2026-12-04)
          --- KL37 was opened and deferred the same day on the gate answer "Defer with a written
              trigger": no Windows host exists here (arm64 Docker, no Wine), so nothing was built,
              re-resolved or configured, and AHEAD drops to KL38, KL39 and KL40
+         --- KL38 was opened and kept the deb-only scope the same day on the gate answer "Retain
+             deb-only": no target was added, but the deb was rebuilt from that tree, installed and
+             driven — routes, titles, both locales, the GTK save dialogue — and the stale dist/
+             artifact was replaced, so AHEAD drops to KL39 and KL40
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(3 tasks)  currency    no remaining proposed currency task
+(2 tasks)  currency    no remaining proposed currency task
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
-           closing     KL38 | KL39 | KL40
+           closing     KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
 ```
 
@@ -232,8 +240,11 @@ measured cells of the served production build, and six interactions run in all f
 the committed manifest evidence rather than a snapshot. It is accepted on 2026-12-04 and committed as
 `b0f8260` (5 files, no push), so AHEAD listed **4** proposed IDs. [KL37](#kl37-defer) was opened and
 deferred the same day on its own gate answer: no Windows host exists in this workspace, so nothing was
-built, re-resolved or configured, the artifact and signing answers stand as intent only, and AHEAD now
-lists **3** proposed IDs — KL38, KL39 and KL40. Nothing starts without its own approval.
+built, re-resolved or configured, the artifact and signing answers stand as intent only. [KL38](#kl38-impl)
+then kept the deb-only scope on its own gate answer — no target added, but the deb was rebuilt from
+`ca947d2`, installed, launched and saved through the real dialogue, and the November artifact in
+`dist/` was replaced — so AHEAD now lists **2** proposed IDs, KL39 and KL40. Nothing starts without its
+own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -1228,7 +1239,7 @@ limitations and separately gated KL13/KL14 scopes are not automatically closed.
 ### (d.6) Residual advisories, container findings and platform scope (recorded 2026-11-11 by E2)
 
 Remediation: [KL03](#kl03), [KL04](#kl04), [KL05](#kl05), [KL17](#kl17) for npm/image/runtime risks;
-[M1](#m1), [KL37](#kl37), [KL38](#kl38) platform scope. R2 repairs remain historical.
+[M1](#m1), [KL37](#kl37-defer), [KL38](#kl38-impl) platform scope. R2 repairs remain historical.
 
 - **WHAT.** E2 reproduced the accepted tree from scratch and measured three separate surfaces.
   **Development tree:** `npm audit` reads `0 critical / 4 high / 17 moderate / 3 low = 24`, the same set
@@ -2232,8 +2243,9 @@ ceilings that produce it.
 
 ### (m.2) Linux packaging scope is the deb only
 
-Remediation: [KL38](#kl38) deb/optional formats, [M1](#m1) macOS, [KL37](#kl37-defer) Windows (deferred 2026-12-04);
-configuration and historical artifact existence do not establish verified support.
+Remediation: [KL38](#kl38-impl) kept the deb-only scope and re-verified the deb on 2026-12-04,
+[M1](#m1) macOS, [KL37](#kl37-defer) Windows (deferred 2026-12-04); configuration and historical artifact
+existence do not establish verified support.
 
 - **WHAT.** `electron/package.json` declares `build.linux.target: ["deb"]`. B12 measured an `arm64`
   AppImage as part of its one-off acceptance evidence (127,595,082 B, verified by `--appimage-extract`
@@ -2249,6 +2261,15 @@ configuration and historical artifact existence do not establish verified suppor
 - **WHAT WOULD CHANGE THE DECISION.** An explicit, per-platform packaging request that rebuilds and
   actually installs or mounts each artifact and repeats the route, locale and sandbox checks the deb
   received.
+- **UPDATE 2026-12-04.** [KL38](#kl38-impl) re-examined the deb-only scope instead of assuming it. The
+  two facts that decide it were measured, not quoted: this environment has no `/dev/fuse` and no
+  `fusermount`, so an AppImage here could only be extracted — exactly the weaker acceptance the paragraph
+  above rejects — and the deb in `dist/` was from 2026-11-11, two runtimes and four accepted tasks behind
+  the tree. The scope was retained, the artifact rebuilt from `ca947d2` (97,137,736 B, `c3a4b9f5…`) and
+  installed, launched and saved through the real dialogue: 7 route states with their own titles, both
+  locales, `Seccomp: 2` on native arm64, 36/36 requests on `app://`, and four dialogue cases including a
+  refused write that rejects. No second format exists, and this paragraph's "what would change the
+  decision" is unchanged: a format is added only when one can be accepted in its normal form.
 
 ---
 
@@ -9666,7 +9687,7 @@ and the label mismatch. **Reproduce:** `sh .git/duely-batch-20261202/kl36/run.sh
 
 **Boundaries:** browser evidence only — Chromium, one device scale, through the production server;
 no Electron window was opened, so desktop acceptance stays with [KL33](#kl33-impl),
-[M1](#m1), [KL37](#kl37) and [KL38](#kl38). No screen reader or accessibility tree is driven; the
+[M1](#m1), [KL37](#kl37) and [KL38](#kl38-impl). No screen reader or accessibility tree is driven; the
 matrix photographs and asserts geometry, not assistive technology. The twelve creator cells are
 date-bound: they render today's date, `capturedOn` records the day, and a recapture on another day
 will differ in those images alone. The PNGs are not committed; the manifest's hashes are what makes a
@@ -9762,14 +9783,121 @@ nothing in the tree changed.
 no code commit.
 
 <a id="kl38"></a>
-#### KL38 — Reconsider deb-only scope without automatically restoring AppImage
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL02 distribution intent and relevant final desktop state.
+#### KL38 — Reconsider deb-only scope without automatically restoring AppImage (RETAINED 2026-12-04)
+- **Status:** RETAINED 2026-12-04 on its own gate answer: the scope stays the deb, and that artifact was
+  rebuilt from the current tree, installed and driven; see the [retention record](#kl38-impl).
+  **Owner:** coordinator. **Needs:** KL02's distribution intent and the final desktop state, both settled
+  by now.
 - **Sources:** (m.2) and historical (g) packaging assumptions.
 - **Decision gate:** Ask whether deb-only remains sufficient and why another format is needed; benefits must justify acceptance and maintenance cost.
 - **Scope:** Retain deb-only with refreshed rationale, or add only an explicitly selected target and actually install/mount/run it in an authorized suitable environment. AppImage extraction alone is not normal mounted-form acceptance.
 - **Exit/evidence:** Selected artifact contents, licences, sandbox, routes/locales/saving and installation/mount/run verified. Keep unavailable FUSE/native acceptance explicit; retention is a valid outcome.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or distribution-format/runtime-environment choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit selected packaging/evidence changes or refreshed deb-only decisions under the commit contract.
+
+<a id="kl38-impl"></a>
+#### KL38 — The deb-only scope retained, with the artifact rebuilt and driven (RETAINED 2026-12-04)
+
+- **Status:** RETAINED 2026-12-04. **Owner:** coordinator. **Needs:** [KL02](#kl02-impl)'s distribution
+  intent and the final desktop state — [KL33](#kl33-impl)'s native saving and [KL41](#kl41-impl)'s notice
+  are both in the tree, so the artifact could be exercised as it ships. Does not depend on
+  [KL37](#kl37-defer), [KL39](#kl39) or [KL40](#kl40).
+- **Gate, answered 2026-12-04:** *"Retain deb-only"* for the scope, *"Fresh build replacing the `dist/`
+  deb"* for the artifact, and *"Install, launch, routes, locales, saving"* for the verification. The
+  first answer is the decision; the other two fixed how it would be measured.
+
+**What the decision rests on** (measured in `.git/duely-batch-20261202/kl38/` before the gate was asked)
+
+| Fact | Value |
+| --- | --- |
+| Target | `electron/package.json` declares `linux.target: ["deb"]`; no AppImage, rpm, snap or flatpak target exists |
+| Mount capability | the container is `aarch64` / Debian 13 trixie with **no `/dev/fuse`** and **no `fusermount`** |
+| What an AppImage could be here | `--appimage-extract` only — which (m.2) already rules out as normal mounted-form acceptance |
+| The artifact in the tree | `dist/duely_2.0.0_arm64.deb`, 97,279,596 B, `d7c25bc1…`, from **2026-11-11**, i.e. Electron 45.2.3 and before KL25, KL33, KL34 and KL41 |
+
+Retention is the outcome because the deb is the only Linux artifact this workspace can accept in the
+form a user meets it — installed by `dpkg`, then launched — while a second format would either ship with
+weaker acceptance than the deb has or leave the project maintaining a target nothing here can mount. The
+weak artifact was the *deb itself*: two runtimes and four accepted tasks behind the tree, so it was
+rebuilt rather than argued about.
+
+**The rebuilt artifact** (build B3; `dpkg-deb -I` / `-c`, payload extracted and hashed)
+
+| Fact | Value |
+| --- | --- |
+| Package | `duely_2.0.0_arm64.deb`, **97,137,736 B**, `sha256 c3a4b9f5…`, `Installed-Size 289,169` |
+| Control fields | `duely` 2.0.0, `arm64`, `MPL-2.0`, maintainer `Till Affeldt <t.affeldt@tu-braunschweig.de>`, description present, and the nine `Depends` the previous deb declared |
+| Client payload | **43** files, 4,049,735 B; every hash equals this tree's `--target electron` build; main bundle `dd7e40b0…`; `LICENSE` `2684de17…` |
+| Launcher | `ELF 64-bit LSB pie executable, ARM aarch64`, 226,758,024 B; `chrome-sandbox` 0755 root in the payload |
+| Desktop entry | `Exec=/opt/Duely/duely %U`, `Categories=Office;`, 180 B |
+| postinst | 2,855 B, both branches present; on install it chose the **namespace branch** because `unshare --user true` succeeds |
+| Install | `dpkg -i` exit 0, **164** files, `/opt/Duely`, `/usr/bin/duely` → `/opt/Duely/duely`, `/usr/share/applications/duely.desktop` |
+
+**What the installed package did** (48 checks, `--network none`, uid 1000 under Xvfb, arm64 native)
+
+- A root launch without `--no-sandbox` is still refused by Electron's own policy, and no process carries
+  the flag; every app process runs as uid 1000.
+- The runtime identifies itself as `Duely/2.0.0 Chrome/156.0.8078.109 Electron/45.5.0` on
+  `X11; Linux aarch64` — the version the tree depends on, not the one the old artifact carried.
+- The renderer carries **`Seccomp: 2`** and `NoNewPrivs: 1`. Unlike the emulated x64 run, the BPF filter
+  itself is present here, so the sandbox claim needs no fallback.
+- Seven route states render with their own shipped titles: the empty-storage redirect to `/settings`, the
+  settings, about, legal and 404 states, a deep unknown path, and the seeded creator
+  (`Duely – Settings`, `Duely – About`, `Duely – Imprint`, `Duely – Not found`, `Duely – iCal generator`).
+  English and German labels come from the `en.json`/`de.json` inside the deb, including the German title
+  `Duely – Einstellungen`.
+- **36 of 36** requests stayed on `app://`, with 0 console errors, 0 page exceptions and 0 failed
+  requests. The single network log entry is KL41's probe of `app://duely/assets/legal-notice.json`
+  returning 404: the build ships only the example file, so the desktop app keeps the shipped placeholder,
+  which is the documented default rather than a defect.
+
+**The real GTK dialogue, driven four ways**
+
+| Case | Measured |
+| --- | --- |
+| Accept | 137 B written, sha `e237f878…`, byte-equal to the requested calendar, no BOM, 8 CRLF, **0** bare LF; dialogue closed |
+| Cancel | `{saved: false}`, folder unchanged |
+| Overwrite | the second calendar replaces the first (sha `68c7f762…`), still byte-equal |
+| Refused write | `EACCES: permission denied, open '/tmp/kl38-save/locked.ics'` reaches the renderer as a rejection |
+
+**Determinism, and the one file that is not deterministic.** Three builds of the same tree:
+B1 97,138,492 B `f9a2803c…`, B2 97,138,692 B `5eaff75e…`, B3 97,137,736 B `c3a4b9f5…`. Their payloads
+hold **132** files; **131** are byte-identical build to build. The only difference is
+`usr/share/doc/duely/changelog.gz`, whose gzip header carries the build time, so the `.deb` bytes differ
+per build and only the payload claim is made.
+
+**Controls, each rendered**
+
+| Control | Expected | Actual |
+| --- | --- | --- |
+| The payload comparison | fails, naming the file | one byte appended to the first shipped client file → `assets/duely-small.png` reported, nothing else |
+| The superseded 2026-11-11 deb, same driver | fails on its own build | `dpkg -i` succeeds and the driver stops at the version check: measured `Electron/45.2.3` against the tree's `45.5.0` |
+| Root launch | refused | exit 1 with Chromium's own refusal message |
+| A destination it cannot write | rejection, not success | `EACCES` as above |
+
+**Runs I kept rather than tidied.** `package-3` failed on my own parser: `Description` is folded in
+`dpkg-deb -I`, so the field read empty until the check asked for the value directly. `launch-1` failed on
+a stale expectation from the copied KL02 harness — it asserted the single pre-KL25 document title — and
+`launch-4` ran before its install existed because `package-3` had aborted. Each failure is beside the run
+that replaced it.
+
+**The artifact that was replaced:** `dist/duely_2.0.0_arm64.deb` held the 2026-11-11 build
+(`d7c25bc1…`, 97,279,596 B). It now holds B3, byte-identical to `artifact/duely-b3.deb`. `dist/` is
+git-ignored, so this is a local artifact and not a commit.
+
+**Boundaries:** no AppImage, rpm, snap or flatpak was built, added or configured; no FUSE mount was
+attempted because this environment has none, so the reason an AppImage cannot be accepted here stands as
+measured rather than argued. No signing, no CI, no macOS or Windows work, no second device scale, and no
+claim about native x86-64 — that remains [KL02 x64](#kl02-x64) under Rosetta. Nothing here restates a
+contrast or visual comparison; [KL36](#kl36-impl) owns the browser matrix.
+
+**Evidence:** `.git/duely-batch-20261202/kl38/` — `README.md`, the harness (`Dockerfile`, `run.sh`,
+`packaging.cjs`, `installed.cjs`), `packaging.json` and `installed.json` (22 + 48 checks), the three
+debs, the 10 screenshots, every log, the determinism comparisons and `control-old-deb/`.
+**Reproduce:** `sh .git/duely-batch-20261202/kl38/run.sh build && …package && …launch`.
+
+**Commit:** no product change — the decision was retention, so this record, the map change, the (m.2)
+update and the testing-guide section are the whole commit.
 
 <a id="kl39"></a>
 #### KL39 — Final approved integration, acceptance and residual-risk reconciliation
@@ -10016,7 +10144,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (d.3) | [KL20](#kl20) actual provider/animation dependency. |
 | (d.4) | Engine alignment repaired; [KL02](#kl02)/[KL17](#kl17)/[KL19](#kl19) future runtime/platform acceptance. |
 | (d.5) | [KL03](#kl03) maps all 3 production package findings; [KL13](#kl13)/[KL14](#kl14) compare and implement the approved upgrade/patch/replacement/older-release remedy, or explicit user-accepted deferral. [Audit requirements](#audit-remediation) govern downgrade consequences and alternatives. |
-| (d.6) | [KL03](#kl03) maps all 18 npm findings (including the production 3); [KL05](#kl05) remediates the 15 moderate tooling findings; [KL13](#kl13)/[KL14](#kl14) own the production chain; [KL04](#kl04) image risk; [KL17](#kl17) embedded runtime; [M1](#m1)/[KL37](#kl37)/[KL38](#kl38) platforms. R2 repairs remain historical. |
+| (d.6) | [KL03](#kl03) maps all 18 npm findings (including the production 3); [KL05](#kl05) remediates the 15 moderate tooling findings; [KL13](#kl13)/[KL14](#kl14) own the production chain; [KL04](#kl04) image risk; [KL17](#kl17) embedded runtime; [M1](#m1)/[KL37](#kl37-defer)/[KL38](#kl38-impl) platforms. R2 repairs remain historical. |
 | (e) | Closed upgrade path stays closed; future compatible work [KL19](#kl19); native [M1](#m1) distinct. |
 | (f), including disproved beliefs and old file:// risk | [KL01](#kl01) historical clarification; [KL33](#kl33) real native saving. Disproved archive/library/OS attributions need new evidence; observations and revisable product choices stay distinct. |
 | (f) Windows prerequisite | [KL37](#kl37-defer) deferred on 2026-12-04 with a written trigger; the lockfile half was re-measured and no handcrafted restoration or unsupported build claim was made. |
@@ -10047,7 +10175,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (k.4) | [KL36](#kl36-impl) interpreted the bounded rendering region without a fake repair or a weakened assertion, and delivered it 2026-12-04. |
 | (l) | [M1](#m1) separate interactive native acceptance. |
 | (m.1) | Electron [KL17](#kl17) and Sass [KL18](#kl18) applied; TypeScript [KL19](#kl19) closed as a peer-gated hold; recheck registry facts at execution. |
-| (m.2) | [KL38](#kl38) deb/optional formats; [M1](#m1) macOS; [KL37](#kl37) Windows, no inferred support. |
+| (m.2) | [KL38](#kl38-impl) kept the deb-only scope and rebuilt, installed and drove the deb on 2026-12-04; [M1](#m1) macOS; [KL37](#kl37-defer) Windows deferred, no inferred support. |
 
 ### Dependency schedule
 
@@ -10067,8 +10195,8 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 - **Currency:** KL17 and KL18 landed 2026-11-30 as independent package scopes ([KL17](#kl17-impl),
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges
   exclude TypeScript 7, so reopening it needs both to widen first.
-- **Platforms:** Final relevant client/runtime/storage state → separately approved [M1](#m1)/KL37/KL38 where wanted. Unwanted/unavailable formats stay explicitly deferred and do not block KL39.
-- **Closure:** Only approved completed scopes → [KL39](#kl39), with [KL36](#kl36-impl) delivered and [KL37](#kl37-defer) deferred on 2026-12-04. KL40 precedes applicable final server/package acceptance despite its late ID.
+- **Platforms:** Final relevant client/runtime/storage state → separately approved [M1](#m1)/[KL37](#kl37-defer)/[KL38](#kl38-impl) where wanted. KL38 kept the Linux scope on the deb and re-verified that artifact on 2026-12-04; unwanted/unavailable formats stay explicitly deferred and do not block KL39.
+- **Closure:** Only approved completed scopes → [KL39](#kl39), with [KL36](#kl36-impl) delivered, [KL37](#kl37-defer) deferred and [KL38](#kl38-impl) retained on 2026-12-04. KL40 precedes applicable final server/package acceptance despite its late ID.
 
 ### Acceptance and deferred outcomes
 

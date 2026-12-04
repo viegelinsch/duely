@@ -2290,6 +2290,37 @@ recorded as built and never launched).
 **Evidence:** `.git/duely-batch-20261202/kl37/` — `README.md` plus `container.txt`, `config.txt` and
 `lockfile.txt`, the verbatim measurement output behind the table.
 
+<a id="kl38-verification"></a>
+### KL38 deb-only scope — retained and re-verified 2026-12-04
+
+The gate answer was *"Retain deb-only"*, with *"Fresh build replacing the `dist/` deb"* and *"Install,
+launch, routes, locales, saving"* fixing how the decision would be measured. No target was added and no
+tracked file changed; the artifact in `dist/` was replaced (that directory is git-ignored) and the
+package was then treated as the user's own: installed, launched, driven and saved through.
+
+| Measured 2026-12-04 | Value |
+| --- | --- |
+| Target | `linux.target: ["deb"]`; no AppImage, rpm, snap or flatpak target exists |
+| What this environment can mount | neither `/dev/fuse` nor `fusermount`; an AppImage here would be extract-only |
+| Rebuilt artifact | `duely_2.0.0_arm64.deb`, 97,137,736 B, `sha256 c3a4b9f5…`, `Installed-Size 289,169` |
+| Install | `dpkg -i` exit 0, 164 files, `/usr/bin/duely` → `/opt/Duely/duely`; the postinst chose the namespace branch |
+| Launch | uid 1000 under Xvfb with `--network none`: `Duely/2.0.0 … Electron/45.5.0`, renderer `Seccomp: 2` |
+| Routes and locales | 7 states with their shipped titles, English and German from the deb's own dictionaries |
+| Saving | the real GTK dialogue: accept (137 B, byte-equal, no BOM, 8 CRLF), cancel, overwrite, and a refused write that rejects with `EACCES` |
+| Build-to-build drift | 132 payload files, 131 identical across three builds; `changelog.gz` differs because gzip stores the build time |
+
+Two things to take from it. The only Linux artifact this workspace can accept in the form a user meets
+it is the deb — installed and then launched — so a second format would ship with weaker acceptance than
+the first. And "retained" did not mean "unchanged": the deb that had been sitting in `dist/` was from
+2026-11-11, two runtimes behind the tree, which the same driver shows by refusing it on its version.
+
+**Reproduce** (Docker only; `package` needs the network once for the Electron archive):
+`sh .git/duely-batch-20261202/kl38/run.sh build`, then `… package`, then `… launch`.
+
+**Evidence:** `.git/duely-batch-20261202/kl38/` — `packaging.json` (22 checks), `installed.json`
+(48 checks), the three debs, 10 screenshots, every log, the determinism comparisons and
+`control-old-deb/`, which installs the superseded artifact and records where the driver rejects it.
+
 ## 5. The baseline contract (must not move without authorization)
 
 The last full-suite migration run reported the partition below. Commit `74a271d` subsequently changed
