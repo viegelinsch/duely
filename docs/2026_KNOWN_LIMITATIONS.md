@@ -86,9 +86,15 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              main process for a save through one preload function, the browser keeps KL31's download,
              and the real GTK dialogue is driven under Xvfb; 443 units on three hosts, 49 production
              browser cases and 14 desktop checks
+         --- KL34 cleanup accepted 2026-12-04 and committed as 39c9f5d: the four unreachable
+             environment variants are deleted after a zero-import scan and both build metafiles, the
+             8 px body margin is reset so the measured overflow is 0, two dead style rules go and four
+             comments are corrected; 443 units on three hosts, 50 production browser cases
               |
               v
-NOW ------ empty: no task is decided but unaccepted (2026-12-04); KL33 shipped as 5a20ea8
+NOW ------ empty: no task is decided but unaccepted (2026-12-04)
+         --- KL42 opened the same day by the same instruction; its decision gate is unanswered, so
+             nothing is implemented and it stays in AHEAD
          --- push hold: no push until KL35 is accepted (2026-12-03); KL24-KL35 ship as one push
               |
               v
@@ -96,7 +102,8 @@ AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
 (8 tasks)  currency    no remaining proposed currency task
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      KL41 legal-notice override without a rebuild (proposed by KL24)
-           desktop     KL34 | KL35
+           dates       KL42 the selected date's week number (proposed by KL34)
+           desktop     KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
 ```
@@ -170,8 +177,14 @@ to [KL35](#kl35) and opens the desktop group, so AHEAD lists **8** proposed IDs 
 [KL33](#kl33) is where work resumes. [KL33](#kl33-impl) is the newest desktop record: the renderer
 asks the main process for a save through one preload function, the browser keeps KL31's download,
 and both the real GTK dialogue and the bytes it writes were driven under Xvfb. It is accepted on
-2026-12-04 and committed as `5a20ea8` (19 files, no push), so the marker's NOW slot is empty and
-AHEAD stays at **8** proposed IDs; nothing starts without its own approval.
+2026-12-04 and committed as `5a20ea8` (19 files, no push). [KL34](#kl34-impl) is the newest cleanup
+record: the four unreachable environment variants are deleted, the 8 px body margin is reset and the
+resulting overflow is measured rather than hidden, two dead style rules are gone, four misleading
+comments are corrected and four whole-statement imports are type-only. It is accepted and committed as
+`39c9f5d` (11 files, no push), so the NOW slot is empty again. AHEAD still holds **8** proposed IDs
+because KL34 left that list and the week-number task it produced, [KL42](#kl42), joined it; that task
+was opened by the same instruction and its decision gate is unanswered. Nothing starts without its own
+approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -614,9 +627,10 @@ Remediation: [KL13](#kl13), [KL14](#kl14), [KL15](#kl15), [KL16](#kl16) for holi
   remains solely because `date-holidays` → `date-holidays-parser` → `caldate` requires it; the count is
   still nondeterministic in the importing-file field and must not be gated.
 
-### (b.4) Four retained unreachable environment files — with ZERO compiler warnings
+### (b.4) Four retained unreachable environment files — DELETED by KL34 (2026-12-04)
 
-Remediation: [KL33](#kl33) desktop design, then [KL34](#kl34) approved retention/deletion.
+Remediation: [KL33](#kl33) desktop design, delivered; [KL34](#kl34) deleted the four variants on
+2026-12-04.
 
 - **WHAT.** `client/environments/environment.electron.ts`, `environment.electron-prod.ts`,
   `environment.server.ts` and `environment.server-prod.ts` are unreachable dead code: only
@@ -632,6 +646,15 @@ Remediation: [KL33](#kl33) desktop design, then [KL34](#kl34) approved retention
 - **WHAT WOULD CHANGE THE DECISION.** A user decision to delete the four variants (they would need to
   be proven unreachable by a zero-import grep, as `client/polyfills.ts` and `client/typings.d.ts`
   were in Phase 7).
+- **RESOLVED 2026-12-04 BY [KL34](#kl34-impl).** The user chose *delete all four* at the gate. The
+  proof is the one this entry asked for and more: a zero-import scan over `client`, `e2e`, `electron`
+  and `scripts` found no binding site, and neither build metafile listed a variant among its **1,248**
+  (development) or **1,251** (production) inputs — the only environments input in each was
+  `client/environments/environment.ts`. `angular.json`'s single `fileReplacements` entry still points
+  at `environment.prod.ts`. The four files are deleted, `client/environments/` holds exactly the two
+  live files, and the three type-checks plus both production builds stayed green afterwards.
+  `environment.prod.ts` now records the deletion instead of describing configurations that never
+  existed.
 
 ### (b.5) The Express catch-all returns 200 for every unmatched path
 
@@ -717,9 +740,9 @@ findings below are historical, not a description of the implemented source or it
 - **WHAT WOULD CHANGE THE DECISION.** Explicit authorization for build-script changes, with Docker
   verification of watch shutdown, rejected disposal and signalled child termination.
 
-### (b.9) The global Sass header still describes removed imports
+### (b.9) The global Sass header still describes removed imports — CORRECTED by KL34 (2026-12-04)
 
-Remediation: [KL34](#kl34) separately approvable low-risk comment scope.
+Remediation: [KL34](#kl34) corrected the header on 2026-12-04.
 
 - **WHAT.** `client/styles.scss:2-4` says `@use` must precede the legacy `@import`s below, although
   the three directives at `:5-7` are all `@use`. Phase 4 assigned this wording correction to Phase 13,
@@ -729,6 +752,12 @@ Remediation: [KL34](#kl34) separately approvable low-risk comment scope.
 - **RISK.** Misleading guidance for a future stylesheet edit; no runtime or Sass compilation impact.
 - **WHAT WOULD CHANGE THE DECISION.** A scoped comment correction retaining the actual module-order
   requirement without referring to nonexistent imports.
+- **CORRECTED 2026-12-04 BY [KL34](#kl34-impl).** The header now names the two modules it loads
+  (`_theme.scss`, `_layout.scss`), states the real rule — every `@use` at the top of the file, before
+  any other rule — and says there are no `@import`s left to order against. The dead
+  `date-input-polyfill { z-index: 100 !important; }` rule and the commented-out `html, body,
+  #splashScreen` block went with it; the live `#splashScreen` rules and the element they style in
+  `client/index.html` are retained.
 
 ### (b.10) Unused palette helper families — REMOVED by KL27 (2026-12-01)
 
@@ -899,14 +928,21 @@ Remediation: [KL35](#kl35) optional DI reconsideration; actual desktop/save need
   both services have no-arg constructors.
 - **RISK.** None functional. **WHAT WOULD CHANGE IT.** A DI refactor of the storage layer.
 
-### (c.5) Two missed `import type` opportunities
+### (c.5) Two missed `import type` opportunities — RESOLVED by KL34 (2026-12-04)
 
-Remediation: [KL35](#kl35) reconsideration; approved small type-only cleanup [KL34](#kl34).
+Remediation: [KL34](#kl34) converted four whole-statement imports on 2026-12-04; broader
+reconsideration stays [KL35](#kl35).
 
 - **WHAT.** `appointment.ts:5` (`import { RecurringSettings }`) and `appointments.service.ts:18`
   (`import { AlarmData }`) import types without the `type` keyword.
 - **WHY ACCEPTED.** Cosmetic; `verbatimModuleSyntax` is not enabled, so there is no runtime cost.
 - **RISK.** None. **WHAT WOULD CHANGE IT.** A lint rule or a tidy-up pass.
+- **RESOLVED 2026-12-04 BY [KL34](#kl34-impl).** Four whole-statement imports are now `import type`:
+  the two this entry names (`appointment.ts:5-6` → `RecurringSettings` and `AlarmData`;
+  `appointments.service.ts:15-16` → `Appointment` and `AlarmData`). The neighbouring statement in each
+  file was the same defect as the reported one, so all four were converted together rather than half
+  of a file. Nothing else about them changed, and `verbatimModuleSyntax` is still off; this is a
+  declaration of intent, not a bundle change.
 
 ### (c.6) `@angular-eslint/prefer-inject` DECLINED and turned OFF
 
@@ -1534,6 +1570,13 @@ carries its measured outcome.
 - **(i.6) An 8 px horizontal scrollbar on every route at every viewport.** `html, body { width: 100% }`
   combined with the UA default `body { margin: 8px }` (never reset). *Risk:* a permanent spurious
   scrollbar. *Changes when:* the body margin is reset. Remediation: [KL34](#kl34), [KL36](#kl36).
+  **UPDATE 2026-12-04 by [KL34](#kl34-impl):** measured, then repaired. On the pre-change production
+  build `documentElement.scrollWidth` was **383** at a **375** viewport — exactly 8 px, the right
+  margin only, since `body` measured 375 wide — on all twelve route/viewport combinations and all
+  four dark-mode captures. With `body { margin: 0 }` the same measurement is **0** everywhere and the
+  toolbar is flush at 1280. The fix is a margin reset, not `overflow-x: hidden`: a control rebuild
+  with the 8 px margin restored fails the committed browser case **1/1**, and restoring it passes
+  **1/1** again. The 16-case KL36 matrix still owns visual acceptance.
 - **(i.7) Hardcoded `label-red` on the remove-appointment icon.** `creator.component.html` hardcodes
   `class="label-red"`, so the icon stays red even under a blue accent. *Risk:* accent-inconsistent
   icon. *Changes when:* the class is token-derived. Remediation: [KL27](#kl27), with destructive
@@ -1547,6 +1590,14 @@ carries its measured outcome.
   Remediation: [KL34](#kl34); a real week-number feature needs separate scope/approval.
   **UPDATE 2026-12-01:** the [UI5 migration](#ui5-picker-impl) removes this Material markup; the
   replacement shows UI5's built-in calendar week column. KL34's broader cleanup scope remains proposed.
+  **UPDATE 2026-12-04 by [KL34](#kl34-impl):** closed as a markup defect, and the "or" branch measured.
+  There is no dead attribute left to remove — the `showWeekNumbers` markup went with the Material
+  picker in the UI5 migration — so nothing was deleted for this item. The measurement the concern was
+  really about says the column already exists: with the date picker open, the shadow-root traversal
+  records two `Week Number` column headers beside `Sun`…`Sat` across fourteen rows, and the screenshot
+  shows weeks 49–52 in the left column. What the picker does **not** do is report the week number of
+  the date currently in the field, which is a feature rather than a repair; it is proposed as
+  [KL42](#kl42) and not started.
 
 ### (i.9) The missing `<base href="/">` (backlog item e / decision D20) — evaluated, SKIPPED, then RESOLVED by B12
 
@@ -8980,13 +9031,144 @@ runs to [KL35](#kl35), which is where the batch stops before it ships.
 
 <a id="kl34"></a>
 #### KL34 — Remove proved dead artifacts and correct misleading source guidance
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL07 for deletion evidence and KL33 for obsolete environment branches, only where applicable. KL27 is satisfied and already removed `_palette.scss`'s two unused helper families.
+- **Status:** DONE 2026-12-04 ([record](#kl34-impl)); accepted and committed as `39c9f5d`. **Owner:**
+  coordinator. **Needs:** KL07 for deletion evidence and KL33 for obsolete environment branches, only where applicable. KL27 is satisfied and already removed `_palette.scss`'s two unused helper families.
 - **Sources:** (b.4/b.9/b.10), (c.5), (i.6/i.8), proved KL07 candidates.
 - **Decision gate:** Ask before removing retained environments; decide if real week numbers are wanted. A week-number feature needs a separately scoped task. The unused-helper half of this gate is closed: KL27 deleted the two families and kept the labels, accent map and swatches.
 - **Scope:** Prove static/dynamic unreachability; preserve needed configurations. Correct Sass wording/type-only imports. Reset body margin and measure overflow rather than hide it. Low-risk comment/margin/inert-attribute subscopes may be separately approved early with bounded acceptance and no automatic successors.
 - **Exit/evidence:** Approved candidates removed without live consumer damage; focused build/layout guards prove the cleanup.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or retention/deletion/week-number choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit only proved approved cleanup and focused evidence under the commit contract.
+
+<a id="kl34-impl"></a>
+#### KL34 — The dead artifacts are gone, and the overflow is measured rather than hidden (2026-12-04)
+
+- **Status:** ACCEPTED 2026-12-04 and committed as `39c9f5d`. Eleven files:
+  four deleted — `client/environments/environment.electron.ts`,
+  `environment.electron-prod.ts`, `environment.server.ts`, `environment.server-prod.ts` — and seven
+  edited: `client/styles.scss`, `client/styles/_layout.scss`, the two surviving environment files,
+  `client/app/creator/appointment.ts`, `client/app/creator/appointments.service.ts` and
+  `e2e/app.e2e.spec.ts`. No dependency, route, storage key, export format, server file, packaging
+  manifest or design token moved. **Owner:** coordinator. **Needs:** [KL07](#kl07)'s dead-code audit,
+  satisfied; [KL27](#kl27-impl), which had already removed the unused palette helper families;
+  [KL33](#kl33-impl)'s `isElectron` finding, which is what made the four variants describable; the
+  [UI5 picker migration](#ui5-picker-impl), which had already removed the `showWeekNumbers` markup.
+  **Authorization:** 2026-12-04 — "Please continue with KL34". **Acceptance:** 2026-12-04 — "I accept
+  KL43, please commit." The register has no KL43; the only task awaiting acceptance was this one, so
+  that instruction was applied here and the identifier is recorded as written.
+
+**The gates, answered 2026-12-04**
+
+| Question | Answer | Effect |
+| --- | --- | --- |
+| Delete the four retained environment variants? | *Delete all four* | The variants go, but only after two independent unreachability proofs; the two live environs stay. |
+| Are real week numbers wanted? | *Yes, as a separate task* | KL34 stays cleanup-only. The feature is proposed as [KL42](#kl42) and nothing was written for it. |
+
+**Why the deletion is a proof, not an assumption**
+
+Two measurements were taken on the unchanged tree before anything was deleted, and they agree:
+
+- A zero-import scan over `client`, `e2e`, `electron` and `scripts` (`.ts/.mts/.js/.mjs/.cjs/.json/.html`)
+  found no `from`/`import()` site naming any of the four variants; `angular.json` has one
+  `fileReplacements` entry and it targets `environment.prod.ts`.
+- Both build metafiles (`ng build --stats-json`) list **1,248** inputs for the development
+  configuration and **1,251** for production. Neither lists a variant; the only environments input in
+  each is `client/environments/environment.ts`.
+
+The four files were then deleted, and the three type-checks and both production builds stayed green —
+which they would not if anything had imported them. `client/environments/` now holds exactly
+`environment.prod.ts` and `environment.ts`.
+
+**The 8 px was measured on the shipped bundle, not asserted**
+
+| Fact | Before | After |
+| --- | --- | --- |
+| `documentElement.scrollWidth` at a 375 px viewport | **383** (`body` 375 wide + the 8 px right margin) | **375** |
+| Horizontal overflow, 12 route/viewport combinations | **8 px** on every one | **0 px** on every one |
+| Horizontal overflow, four dark-mode captures at 1280 | **8 px** on every one | **0 px** on every one |
+| Computed `body` margin | `8px 8px 8px 8px` | `0px 0px 0px 0px` |
+| `date-input-polyfill` rule in the shipped CSS | present | gone |
+| `#splashScreen` rule and its element | present | retained |
+| `overflow-x: hidden` anywhere in the stylesheet | absent | absent — the reset is a margin, not a hidden box |
+
+The guard belongs to the change set rather than to this run alone: `e2e/app.e2e.spec.ts` gained one
+case that seeds stored settings (otherwise `AutoRedirectGuard` sends every route to `/settings`), walks
+`/`, `/settings`, `/about` and `/legal` at 375, 800 and 1280 px, and asserts zero overflow **and**
+`margin: 0px` on each. A control rebuild with `margin: 8px` restored fails that case `1/1`, and the
+restored tree passes `1/1` again.
+
+**What changed, and what the four corrected comments now say**
+
+- `client/styles.scss`: the header names the two modules it loads and states the real rule (every
+  `@use` at the top, before any other rule; there are no `@import`s left). `body` gained `margin: 0`
+  with the reason written beside it. The dead `date-input-polyfill` rule and the commented-out
+  `html, body, #splashScreen` block are gone; the live splash rules are not.
+- `client/styles/_layout.scss`: the header claimed the eight classes were inert because "nothing binds
+  to them yet". They are composed by every screen, so the header now says which class each screen
+  uses. This was an unregistered finding, repaired here rather than left as a second misleading
+  comment.
+- `client/environments/environment.prod.ts`: the NOTE no longer points at a never-wired replacement
+  target; it records the deletion and says the desktop capability is detected at call time by
+  [KL33](#kl33-impl)'s bridge.
+- `client/environments/environment.ts`: `isElectron` is documented as `false` in every reachable
+  configuration and forbidden as a gate for a desktop capability.
+- `appointment.ts` and `appointments.service.ts`: four whole-statement `import type` conversions — the
+  two [KL34](#kl34) was given by (c.5) plus the neighbouring statement in each file, which was the
+  same defect.
+
+**Gates (Docker, `--network none`, image `sha256:cc913699…`)**
+
+| Gate | Result |
+| --- | --- |
+| Units on UTC, Europe/Berlin and America/New_York | **443/443** on each host (unchanged) |
+| Lint | exit 0, **0 errors / 0 warnings** ("no problems reported") |
+| Application, spec and Electron type-checks | 0 / 0 / 0 errors |
+| Build-script suite | exit 0 with the three Node contexts |
+| Electron production build | exit 0; the preload still carries `duely:save-ics`, and the built document still carries `<html lang="en"` |
+| Production server build | exit 0 |
+| Production Chromium suite | **50/50** passed, retries 0 (49 accepted cases + the KL34 overflow guard) |
+| Layout measurement | 1/1; 12 route/viewport combinations and 4 dark captures, overflow 0 everywhere |
+| Control rebuild with the 8 px margin | expected exit 1, the committed case **1 failed / 0 passed** |
+| Recovery after restoring the reset | 1/1 passed |
+| Source parity / preservation | **142** `client`+`e2e`+`electron`+`scripts` hashes match the image; **14,656** protected artifacts unchanged |
+
+**Negative controls, each attributable**
+
+1. *A re-added import site (source).* Adding `import { legacy } from '../environments/environment.server'`
+   to `app.config.ts` makes the zero-import guard report that exact file, so the guard reads imports
+   rather than file names.
+2. *The dead selector restored (source).* Putting `date-input-polyfill` back fails the stylesheet
+   assertions, so removing it is what the check observes.
+3. *The old Sass sentence restored (source).* Reinstating "the legacy `@import`s below" fails the
+   wording guard, so the header asserts the corrected claim rather than merely being re-read.
+4. *The 8 px margin restored (rendered).* Rebuilding with `margin: 8px` fails the committed browser
+   case and nothing else; restoring the reset and rebuilding passes it again. This is the control that
+   separates "the overflow is gone" from "the assertion is vacuous".
+
+**Evidence:** `.git/duely-batch-20261202/kl34/run-3/` — the before-run: `before-gates.json`,
+`before-metafiles.json` (1,248 / 1,251 inputs), `before-import-sites.json`, `measurement-before.json`
+(8 px, margin 8px) and 16 screenshots including `ui5-calendar-open.png`. `run-5/` — the after-run:
+`implementation-gates.json`, every gate log, `measurement-after.json` (0 px, margin 0px),
+`browser-results/` with the 50-case suite and `after-results/` with the after captures. The unfiltered
+runs are kept rather than overwritten: `run-0/` measured nothing because the first visitor is
+redirected to `/settings`, `run-1/` and `run-2/` stopped on my own wrong expectations (16 px instead
+of 8; `sap.m` class names instead of shadow-root traversal), and `run-4/` stopped on the gate's own
+reading of ESLint's absent summary (`null !== 0`) after two earlier stops where the harness matched
+itself — its workspace-wide scan read the file that quotes a fake import, and its `overflow-x` guard
+matched the comment naming the property it refuses to use.
+
+**Boundaries.** The Docker image store was reset between sessions: the KL24–KL33 evidence images and
+the UI5 preview image were gone, so the after image is **not** derived from `duely-kl33:implementation`.
+The base was rebuilt from the surviving official Node 26.13.1 image with `npm ci` and Playwright's
+Chromium, which keeps the runtime version the earlier gates used but does not carry their layer
+history; every claim above was re-measured in the new image rather than inherited. The measurement
+uses the shipped production bundle in Chromium only — no other engine, and no native window. The
+week-number measurement is a fact about the retained UI5 picker, not an implementation:
+[KL42](#kl42) owns any feature, and [KL36](#kl36) still owns the visual/density matrix. Screen-reader
+behaviour of the reset is unmeasured and stays with [KL36](#kl36).
+
+**Commit:** `39c9f5d` (11 files, no push); this acceptance checkpoint follows it. The push hold still
+runs to [KL35](#kl35), which is where the batch stops before it ships.
 
 <a id="kl35"></a>
 #### KL35 — Reevaluate harmless modernization and every rejected alternative
@@ -9070,6 +9252,42 @@ runs to [KL35](#kl35), which is where the batch stops before it ships.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for the storage, rendering and authorization choices; explain the needed response.
 - **Commit:** After approval and acceptance, commit the chosen mechanism, its tests and documentation under the commit contract; no push before [KL32](#kl32).
 
+<a id="kl42"></a>
+#### KL42 — Show the week number of the selected date (PROPOSED 2026-12-04)
+
+- **Status:** PROPOSED, opened 2026-12-04. **Owner:** coordinator. **Needs:** the approved
+  [UI5 picker migration](#ui5-picker-impl) and [KL26](#kl26-impl)'s locale behaviour, both in the tree.
+  Proposed by the KL34 gate, which answered *yes, as a separate task* for week numbers after the
+  measurement below; the instruction that accepted KL34 also said to continue here. Its decision gate
+  is not yet answered, so nothing has been implemented. It is grouped in this section by chronology
+  rather than by subject — the work itself is a date-presentation feature.
+- **Sources:** (i.8); `client/app/shared/ui5-date-picker/` (the wrapper, its runtime service and three
+  specs), the date fields in `client/app/creator/appointment-form`, `client/app/creator/export-plan.ts`
+  and both locale files.
+- **Why this is a feature rather than the repair (i.8) declined.** (i.8) was a dead Material `@Input`;
+  the UI5 migration had already deleted it, so KL34 had nothing to remove. What remains is a gap the
+  register never claimed: with the date picker open, the calendar draws a `Week Number` column beside
+  `Sun`…`Sat` — **two** such headers across **fourteen** rows, weeks 49–52 in the December 2026 grid —
+  so a week can be read off the grid, but nothing states the week of the date that is actually in the
+  field, and no value leaves the picker.
+- **Decision gate:** Ask where the number belongs (beside the field, in the calendar header, or both),
+  which week-numbering system is meant — ISO 8601 (`de`, Monday-based) or the Sunday-based number the
+  UI5 calendar currently shows — and whether it is read-only text or a value the user may type. The
+  choice has to agree with the rest of the form or name the difference: the recurrence vocabulary is
+  already Monday-based (`startOfWeek: 'MO'` and the `WORKDAY_CODES` order in `export-plan.ts`), so a
+  Sunday-based display would be a second convention in the same screen.
+- **Scope:** One presentation of the selected date's week number in the existing picker surface, in
+  both locales, with the numbering system explicit and tested. No new dependency, no second calendar, no
+  change to stored dates, ICS output or the recurrence vocabulary; UI5's own week column stays as it is.
+- **Exit/evidence:** The number matches an independent calculation at year boundaries (2026-12-31,
+  2027-01-01 and a 53-week year), after a language switch and in both themes; a spec pins the chosen
+  system; a negative control shows a Sunday- and a Monday-based expectation disagreeing on the same
+  date, so the assertion cannot pass under either. Nothing enters the export path.
+- **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for the placement and
+  week-numbering decisions; explain the needed response.
+- **Commit:** After approval and acceptance, commit the presentation, its specs and the locale keys
+  under the commit contract; no push before [KL35](#kl35)'s acceptance.
+
 <a id="issue-coverage"></a>
 ### Complete original-issue coverage ledger
 
@@ -9089,16 +9307,16 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (b.1) | [KL23](#kl23) keeps the neutral defaults and closes the blank-PRODID leak; stored legacy values stay by explicit decision (2026-12-02, committed `4158ed2`). |
 | (b.2) | [KL21](#kl21) meaningful harness coverage; never a production defect. |
 | (b.3) | [KL13](#kl13)–[KL16](#kl16) holiday footprint; [KL31](#kl31) FileSaver; KL01 historical specifier clarification. |
-| (b.4) | [KL33](#kl33) desktop design before [KL34](#kl34) deletion/retention. |
+| (b.4) | [KL34](#kl34-impl) deleted all four variants on 2026-12-04 after a zero-import scan and both build metafiles found no consumer; [KL33](#kl33) supplied the desktop design that made them describable as unreachable. |
 | (b.5) | [KL40](#kl40) dedicated server/licence scope, not hidden in final acceptance. |
 | (b.6) | [KL02](#kl02) targets and [KL36](#kl36) actual coverage. |
 | (b.7) | [KL32](#kl32-impl) inline blocker with focus hand-off delivered 2026-12-03; native alert removed. |
 | (b.8) | [KL22](#kl22) lifecycle robustness. |
-| (b.9–10) | [KL34](#kl34) comments/dead helpers; live palette/token behavior [KL27](#kl27). |
+| (b.9–10) | [KL34](#kl34-impl) corrected the Sass header and removed two dead style rules on 2026-12-04; live palette/token behavior [KL27](#kl27). |
 | (b.11) | Express alignment repaired; [KL01](#kl01)/[KL40](#kl40) preserve regression evidence. |
 | (b.12–13) | [KL05](#kl05)/[KL19](#kl19) coherent upstream/configuration compatibility, not rollbacks. |
 | (b.14) | [KL21](#kl21) builder-path reproduction/conditional helper removal; [KL05](#kl05) compatible runner maintenance. |
-| (c.1–6) | [KL35](#kl35) explicit optional-modernization reconsideration; actual form/DI needs [KL12](#kl12)/[KL33](#kl33); small approved types cleanup [KL34](#kl34). |
+| (c.1–6) | [KL35](#kl35) explicit optional-modernization reconsideration; actual form/DI needs [KL12](#kl12)/[KL33](#kl33); [KL34](#kl34-impl) converted four whole-statement imports to `import type` on 2026-12-04. |
 | (c.7) | Router tests [KL21](#kl21); animation [KL20](#kl20); [KL31](#kl31-impl) replaced FileSaver with a first-party download boundary on 2026-12-03, so no advisory remains; future API removals [KL19](#kl19). |
 | (c.8) | [KL28](#kl28-impl) accessibility scope/lint/real behavior delivered 2026-12-02: all 11 preset rules at `error`, names, keyboard and expanded state, computed tree plus keyboard evidence. |
 | (d.1) | App Moment replacement retained; upstream remnant [KL13](#kl13)/[KL14](#kl14). |
@@ -9116,9 +9334,9 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (h.4) | [KL16](#kl16) real lazy data boundary. |
 | (h.5–6) | Budget duplication/healthcheck repaired; [KL01](#kl01) history, [KL04](#kl04) healthcheck control, [KL14](#kl14)/[KL16](#kl16) graph checks. |
 | (i.1–5) | [KL27](#kl27) coherent theme/contrast/native scheme/brand visibility. |
-| (i.6) | [KL34](#kl34) margin/overflow; [KL36](#kl36) matrix acceptance. |
+| (i.6) | [KL34](#kl34-impl) measured the 8 px overflow on 12 route/viewport combinations and four dark captures, reset the body margin and committed the measuring case on 2026-12-04; [KL36](#kl36) matrix acceptance. |
 | (i.7) | [KL27](#kl27) user-selected destructive/accent semantics, not an assumed bug. |
-| (i.8) | [KL34](#kl34) inert markup removal or separately approved real week-number feature. |
+| (i.8) | [KL34](#kl34-impl) closed the markup half on 2026-12-04 — the dead attribute had already gone with the Material picker — and measured that UI5 draws a `Week Number` column; the selected date's week is proposed as [KL42](#kl42). |
 | (i.9) | Repaired app://duely/base contract; [KL01](#kl01) history and [KL33](#kl33)/platform guards. |
 | (i.10) | [KL30](#kl30-impl) freshly evaluated the picker and retained the approved UI5 control on 2026-12-03; stale citation corrected. |
 | (i.11) | [KL28](#kl28-impl) names/keyboard/assistive-technology evidence delivered 2026-12-02 (no help text by decision; no screen reader driven). |
@@ -9146,8 +9364,10 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
   committed; [KL24](#kl24) copy is accepted and committed; [KL25](#kl25) titles are accepted and
   committed; [KL26](#kl26-impl) is accepted and committed 2026-12-02; [KL29](#kl29-impl) removal and
   [KL30](#kl30-impl) picker retention are accepted and committed; [KL40](#kl40)
-  server/licences, low-risk [KL34](#kl34) subscopes and the proposed [KL41](#kl41) override remain, each
-  still needing its own dependencies, decisions and approval.
+  server/licences and the proposed [KL41](#kl41) override remain, each
+  still needing its own dependencies, decisions and approval. [KL34](#kl34-impl) delivered the
+  low-risk cleanup scope on 2026-12-04 and awaits acceptance; [KL42](#kl42) is the separate
+  week-number feature its gate produced.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
 - **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03, accepted and committed as `c5c7a0d`; [KL30](#kl30-impl) closed the picker question the same day by retaining the approved control and is accepted and committed as `be080e3`; [KL32](#kl32-impl) closed the invalid-input feedback question on the same day, accepted and committed as `38a8d3e`, so [KL31](#kl31) is the last product task before the push.

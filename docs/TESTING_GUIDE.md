@@ -9,14 +9,14 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL33](#kl33-verification), accepted 2026-12-04 and committed as
-`5a20ea8`: 443/443 units on three hosts, 60/60 focused specs, 8/8 `save-ics` Node checks, four negative
-controls, 49/49 production E2E plus 1/1 KL31 case, and a 14-check run against the real GTK save
-dialogue under Xvfb; this does not remeasure earlier audit, packaging or platform claims. KL33 routes
-the desktop build's save through one preload function into the main process, keeps the browser on
-[KL31](#kl31-verification)'s download boundary, and no push happens before KL35 is accepted, so the
-product batch still ships as one push. The previously scoped and accepted task is
-[KL31](#kl31-verification), committed as `efbc5b4`.
+**Latest scoped verification:** [KL34](#kl34-verification), accepted 2026-12-04 and committed as
+`39c9f5d`: 443/443 units on three hosts, 0 errors and 0 warnings from lint, three type-checks, both
+production builds, 50/50 production E2E, a 16-capture layout measurement and four negative controls;
+this does not remeasure earlier audit, packaging or platform claims. KL34 deletes the four
+proved-unreachable environment variants, corrects four misleading comments, removes two dead style
+rules and resets the body margin so the measured 8 px overflow becomes 0. The previously scoped and
+accepted task is [KL33](#kl33-verification), committed as `5a20ea8`; the push hold still runs to KL35,
+so the product batch ships as one push.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1908,6 +1908,79 @@ server file or packaging manifest changed, and the `.deb` was not rebuilt or ins
 form remains with KL02 and KL17. Chromium is still the only verified browser engine, the web path
 still has no caller-visible write failure, and screen-reader judgement stays KL36's. KL33 is accepted
 and committed as `5a20ea8`; no push happens before KL35 is accepted.
+
+<a id="kl34-verification"></a>
+### KL34 dead artifacts and source guidance — verified and accepted 2026-12-04
+
+[KL34's delivery record](2026_KNOWN_LIMITATIONS.md#kl34-impl) records the two gate answers: **delete all
+four** unreachable environment variants, and keep week numbers **as a separate task**
+([KL42](2026_KNOWN_LIMITATIONS.md#kl42) in the limitations register). Deletion was approved only after
+two independent proofs on the unchanged tree — a zero-import scan over `client`, `e2e`, `electron` and
+`scripts`, and both `--stats-json` build metafiles, which list **1,248** development and **1,251**
+production inputs with `client/environments/environment.ts` as the only environments input. The layout
+half is the same principle applied to a defect: the margin is reset and the result **measured**, never
+hidden with `overflow-x: hidden`.
+
+The gates ran in `duely-kl34:implementation` (`sha256:cc9136997c93`), built `FROM duely-kl34:base` —
+`node:26-slim` (Node 26.13.1) plus `npm ci` and Playwright's Chromium. The Docker image store had been
+reset between sessions, so this implementation image is **not** derived from
+`duely-kl33:implementation`; every result below was measured in the new image rather than inherited
+from earlier ones.
+
+| Gate | Actual result |
+| --- | --- |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **443/443** passed / 0 failed |
+| Lint | exit 0, no summary line, i.e. **0 errors / 0 warnings** |
+| Application / spec / Electron type-checks | exits 0 / 0 / 0 |
+| Build-script suite | exit 0 with the three Node contexts |
+| Electron production build | exit 0; the preload still carries `duely:save-ics`, and the built document still carries `<html lang="en"` |
+| Production server build | exit 0 |
+| Production Chromium suite, `--project=server` | exit 0, **50/50**, retries 0 (49 accepted + the KL34 case) |
+| Layout measurement, 12 route/viewport combinations + 4 dark captures | 1/1; overflow **0**, `body` margin **0px** everywhere |
+| Control rebuild with `margin: 8px` restored | expected exit 1, **1 failed / 0 passed** on the KL34 case only |
+| Recovery after restoring the reset | 1/1 passed |
+| Negative controls, source | a re-added import site is reported; a restored `date-input-polyfill` rule fails; a restored "legacy `@import`s below" sentence fails |
+| Source parity / preservation | **142** `client`+`e2e`+`electron`+`scripts` hashes match the image; **14,656** protected artifacts unchanged |
+
+**The measurement, before and after** (production bundle, Chromium, stored settings seeded so
+`AutoRedirectGuard` does not divert the route under test)
+
+| Fact | Before | After |
+| --- | --- | --- |
+| `scrollWidth` at a 375 px viewport | **383** (`body` 375 + the 8 px right margin) | **375** |
+| Overflow, 12 route/viewport combinations | **8 px** on every one | **0 px** on every one |
+| Overflow, four dark-mode captures at 1280 | **8 px** on every one | **0 px** on every one |
+| Computed `body` margin | `8px 8px 8px 8px` | `0px 0px 0px 0px` |
+| `date-input-polyfill` in the shipped CSS | present | gone |
+| `#splashScreen` rule and its element | present | retained |
+
+The guard belongs to the suite rather than to this run alone: `KL34 no horizontal overflow` in
+`e2e/app.e2e.spec.ts` walks `/`, `/settings`, `/about` and `/legal` at 375, 800 and 1280 px and asserts
+zero overflow **and** `margin: 0px`. Its discriminating power is the fourth control above — a rebuild
+with the margin put back fails that case and nothing else.
+
+**To reproduce:** build `Dockerfile.base`, `Dockerfile.before` and `Dockerfile.implementation` from
+`.git/duely-batch-20261202/kl34/`, then run `node /gate/implementation-gates.cjs` with the harness
+mounted read-only at `/gate`, the workspace at `/workspace` and an empty directory at `/evidence`,
+`--network none`, `KL34_IMAGE_ID` set to the implementation image. It writes `implementation-gates.json`
+and one log per gate; the measurement spec (`measure/measure.spec.js`) and the suite config
+(`suite.config.cjs`) are mounted beside it. The before-run uses `before-gates.cjs` against
+`duely-kl34:before` and writes `before-gates.json`, `before-metafiles.json`,
+`before-import-sites.json` and `measurement-before.json`.
+
+**Evidence:** `.git/duely-batch-20261202/kl34/run-5/` is the after-run (gate JSON, every log, the
+50-case browser result tree and 16 after captures); `run-3/` is the before-run. Failed attempts are
+kept rather than overwritten: `run-0/` measured nothing because the first visitor is redirected to
+`/settings`; `run-1/` and `run-2/` stopped on my own wrong expectations (16 px instead of 8; `sap.m`
+class names where UI5 web components render in shadow roots); `run-4/` stopped on the gate's reading of
+ESLint's absent summary (`null !== 0`) after two stops where the harness matched itself.
+
+No dependency, route, storage key, export format, server file, packaging manifest or design token moved,
+and the type-only imports change no emitted byte. Chromium is still the only verified browser engine; the
+native window was not launched, so desktop saving remains KL33's evidence. The week-number measurement
+is a fact about the retained UI5 picker, not a feature: any implementation is
+[KL42](2026_KNOWN_LIMITATIONS.md#kl42)'s. Screen-reader judgement stays KL36's. KL34 is accepted and
+committed as `39c9f5d`; no push happens before KL35 is accepted.
 
 ---
 
