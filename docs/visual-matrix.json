@@ -1,0 +1,1045 @@
+{
+  "tool": "e2e/capture-matrix.cjs",
+  "baseUrl": "http://localhost:8000",
+  "capturedOn": "2026-12-04",
+  "viewport": {
+    "widths": [
+      375,
+      800,
+      1440
+    ],
+    "initialHeight": 900,
+    "sizedToContent": true
+  },
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "accents": [
+    "red",
+    "blue"
+  ],
+  "states": [
+    "default",
+    "settings",
+    "creator",
+    "about",
+    "legal",
+    "notfound"
+  ],
+  "renderer": {
+    "engine": "chromium",
+    "playwright": "1.65.0",
+    "platform": "linux/arm64"
+  },
+  "cells": [
+    {
+      "file": "01-default-0375.png",
+      "state": "default",
+      "route": "/",
+      "width": 375,
+      "height": 919,
+      "theme": "default",
+      "accent": "default",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 35614,
+      "sha256": "8ba168d0e46c2068b79da524ce25e60c127b76537a647c8875efa5f32d23e8f9"
+    },
+    {
+      "file": "01-default-0800.png",
+      "state": "default",
+      "route": "/",
+      "width": 800,
+      "height": 927,
+      "theme": "default",
+      "accent": "default",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 39313,
+      "sha256": "84c8a2ccd54614d0480fa972b30db07a488750c0b9c56ead0ecd7d3fba221f50"
+    },
+    {
+      "file": "01-default-1440.png",
+      "state": "default",
+      "route": "/",
+      "width": 1440,
+      "height": 927,
+      "theme": "default",
+      "accent": "default",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 43290,
+      "sha256": "2aad4daa3a5c76cd410b8aaff9ba3511776a951d024465686e6a3edf9c96d86c"
+    },
+    {
+      "file": "02-settings-0375-light-red.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 375,
+      "height": 919,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 36756,
+      "sha256": "f0f4d0e73c35fcf756772169edd2c8dc71b8a2da0aafdccb1701a046f75a7037"
+    },
+    {
+      "file": "03-creator-0375-light-red.png",
+      "state": "creator",
+      "route": "/",
+      "width": 375,
+      "height": 1106,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 39516,
+      "sha256": "92ac60288ade361bb16f3dbda9afe6899a8499ae632fa38f32f88ac00e534972"
+    },
+    {
+      "file": "04-about-0375-light-red.png",
+      "state": "about",
+      "route": "/about",
+      "width": 375,
+      "height": 983,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 43570,
+      "sha256": "fb1841eec63971c85f8f9d7086cd30e7254c4a13b89f278935e10161c223ec21"
+    },
+    {
+      "file": "05-legal-0375-light-red.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 375,
+      "height": 900,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 32247,
+      "sha256": "1088feb0d0b5cb536f7a0b02493714fecb0974ae478f3d11e2e3d6379a47ccbe"
+    },
+    {
+      "file": "06-notfound-0375-light-red.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 375,
+      "height": 900,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 33712,
+      "sha256": "916e9dcb2a1566bd6cda97843a7f117982284f58c0ead3a584ab40aa0e3855b6"
+    },
+    {
+      "file": "02-settings-0800-light-red.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 800,
+      "height": 927,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 40524,
+      "sha256": "04a307b6e0ed843a499806cd84a89249f1ef57687dde1e7cdced46ba46038158"
+    },
+    {
+      "file": "03-creator-0800-light-red.png",
+      "state": "creator",
+      "route": "/",
+      "width": 800,
+      "height": 988,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 42056,
+      "sha256": "fde8d528c82a4ebb6bfd0a26d83057f987f90c1318d1c34816d2e9a2a3cf6645"
+    },
+    {
+      "file": "04-about-0800-light-red.png",
+      "state": "about",
+      "route": "/about",
+      "width": 800,
+      "height": 1127,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 69074,
+      "sha256": "fc49f1aea19a31707eabe8a1a41705a79bb856071ffe2deaa57f230e02985bfb"
+    },
+    {
+      "file": "05-legal-0800-light-red.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 800,
+      "height": 900,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 34367,
+      "sha256": "885db7cce7dafdeccd1f5a8bdf5433fd267e8d469050a4d21ec37f6fcd3855e8"
+    },
+    {
+      "file": "06-notfound-0800-light-red.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 800,
+      "height": 900,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 51208,
+      "sha256": "710afa68b10deb125cba79570f426ffcfb4d2f4b38c53651134b28677d312dd7"
+    },
+    {
+      "file": "02-settings-1440-light-red.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 1440,
+      "height": 927,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 44609,
+      "sha256": "51417600fc91cf7d17480464b4da1b6f1aa7b674365cb61e2d39eb7df8d37797"
+    },
+    {
+      "file": "03-creator-1440-light-red.png",
+      "state": "creator",
+      "route": "/",
+      "width": 1440,
+      "height": 988,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 46147,
+      "sha256": "4046bdbe571bc2352163ccf6a71060ff6a80db2fce7fcb62821459e05acc8f33"
+    },
+    {
+      "file": "04-about-1440-light-red.png",
+      "state": "about",
+      "route": "/about",
+      "width": 1440,
+      "height": 1211,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 85727,
+      "sha256": "2836f28f9791da1b838d37667e6424a234bc8ed089e9e45cd1644d2e15164e2d"
+    },
+    {
+      "file": "05-legal-1440-light-red.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 37016,
+      "sha256": "e047e52b1256baeec4bf392f191493a0804502c477d26bb527ad6b65aa7584aa"
+    },
+    {
+      "file": "06-notfound-1440-light-red.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "accent": "red",
+      "measured": {
+        "theme": "light",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 63777,
+      "sha256": "ab45701417e10a12ec5971791e1a3846df1f35f2ef4c481bf28d930e6d08591a"
+    },
+    {
+      "file": "02-settings-0375-light-blue.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 375,
+      "height": 919,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 36371,
+      "sha256": "4410545f0a51d8b56924cdec25f16ca9c7582044de41f8b6eb3dd30a06d47487"
+    },
+    {
+      "file": "03-creator-0375-light-blue.png",
+      "state": "creator",
+      "route": "/",
+      "width": 375,
+      "height": 1106,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 38464,
+      "sha256": "411631898f63708e23537949c917737e46d57e875b5b085ed7100380b2de9311"
+    },
+    {
+      "file": "04-about-0375-light-blue.png",
+      "state": "about",
+      "route": "/about",
+      "width": 375,
+      "height": 983,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 43523,
+      "sha256": "8b9f0d987f0d9f66d068f62b1d44dab968bb24594e429af5639841ec63e1c5b6"
+    },
+    {
+      "file": "05-legal-0375-light-blue.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 375,
+      "height": 900,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 32294,
+      "sha256": "3b841d6c74cdd265bf42bcfd677928546d5859f46bfe5b35cf74325580a728aa"
+    },
+    {
+      "file": "06-notfound-0375-light-blue.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 375,
+      "height": 900,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 33746,
+      "sha256": "decd64bb5c78c2fb884633cf7f49bf88af10820fcabc315858eb69dbaf3e19ff"
+    },
+    {
+      "file": "02-settings-0800-light-blue.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 800,
+      "height": 927,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 40163,
+      "sha256": "cee98ff856da3311dba24ff231e086b66fa1006f41afaac40ed11239aba7dcdb"
+    },
+    {
+      "file": "03-creator-0800-light-blue.png",
+      "state": "creator",
+      "route": "/",
+      "width": 800,
+      "height": 988,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 41054,
+      "sha256": "7f0981d2850f1829de63bf2cb0bb33c82099d8af321e4dcdfcc50239821211c2"
+    },
+    {
+      "file": "04-about-0800-light-blue.png",
+      "state": "about",
+      "route": "/about",
+      "width": 800,
+      "height": 1127,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 69053,
+      "sha256": "d7a7eb244cc978dfc71f1dbad9ff05bc4eb86f41b9409b5a42c8b6d74ec51a74"
+    },
+    {
+      "file": "05-legal-0800-light-blue.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 800,
+      "height": 900,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 34440,
+      "sha256": "5d0b1708216de1e1723f489d75ef14baa6126766c36ced5db1f0b93a32d17c22"
+    },
+    {
+      "file": "06-notfound-0800-light-blue.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 800,
+      "height": 900,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 51258,
+      "sha256": "f0d870aebc7d06d6301052b0d0375d863e7c683fd746835543da13de41da87d4"
+    },
+    {
+      "file": "02-settings-1440-light-blue.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 1440,
+      "height": 927,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 44181,
+      "sha256": "d209850c2d9f75c7fc250865cf859d5ecda2929cfe376d2338a30072d24f743b"
+    },
+    {
+      "file": "03-creator-1440-light-blue.png",
+      "state": "creator",
+      "route": "/",
+      "width": 1440,
+      "height": 988,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 44891,
+      "sha256": "465255c6d7adb78b80cc3cd8bd3d36558adbfd7a3269f8dc75ca498309a89a79"
+    },
+    {
+      "file": "04-about-1440-light-blue.png",
+      "state": "about",
+      "route": "/about",
+      "width": 1440,
+      "height": 1211,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 85686,
+      "sha256": "26461c1145d9470e61c6b044915a0bb97596813db278e2468b66e93da6c0a89c"
+    },
+    {
+      "file": "05-legal-1440-light-blue.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 37119,
+      "sha256": "ec67b1bfa08bd2e695f67020dbe0758d49e31cd9deb959f9ac0b01ef76147d53"
+    },
+    {
+      "file": "06-notfound-1440-light-blue.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "accent": "blue",
+      "measured": {
+        "theme": "light",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 63839,
+      "sha256": "f67d96236b48bccd7414f70adc31a6472d96ed380a9ae0d2dbf189291076d72f"
+    },
+    {
+      "file": "02-settings-0375-dark-red.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 375,
+      "height": 919,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 38038,
+      "sha256": "97f3530a88f81f46efa36574128500152452594ee80ec3c00ae1377399a403ee"
+    },
+    {
+      "file": "03-creator-0375-dark-red.png",
+      "state": "creator",
+      "route": "/",
+      "width": 375,
+      "height": 1106,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 40634,
+      "sha256": "cdf299720a76ccf8ab8218ae11fdc34f79c9809c7114326802200fc0ff44987c"
+    },
+    {
+      "file": "04-about-0375-dark-red.png",
+      "state": "about",
+      "route": "/about",
+      "width": 375,
+      "height": 983,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 44924,
+      "sha256": "5607ada3de2505d3379ae2c433c6944cce29ba850bd124a82fe354a60b2f5770"
+    },
+    {
+      "file": "05-legal-0375-dark-red.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 375,
+      "height": 900,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 32682,
+      "sha256": "6a71c5faaf972f163c12f89d7d9a5a8092e21d1f879920d266b9cbe416ea30e4"
+    },
+    {
+      "file": "06-notfound-0375-dark-red.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 375,
+      "height": 900,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 31712,
+      "sha256": "95c1a1686ac268682b20e7855c3d971b61386202225e63166b4c6e75bc318daf"
+    },
+    {
+      "file": "02-settings-0800-dark-red.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 800,
+      "height": 927,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 41660,
+      "sha256": "c1a103b768f1a646d54a56baac3c7ed2cd42af99c7acab6b7be13b38b7e172d6"
+    },
+    {
+      "file": "03-creator-0800-dark-red.png",
+      "state": "creator",
+      "route": "/",
+      "width": 800,
+      "height": 988,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 43310,
+      "sha256": "2de923e75f0a895547ffc76925a1d4b0fadf2557f6f779d01b7e4f079ccc9a63"
+    },
+    {
+      "file": "04-about-0800-dark-red.png",
+      "state": "about",
+      "route": "/about",
+      "width": 800,
+      "height": 1127,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 72237,
+      "sha256": "e7369f27ddbc21873efa071a98a740a24dbb8f16b46dc4133a04ac2b5956b672"
+    },
+    {
+      "file": "05-legal-0800-dark-red.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 800,
+      "height": 900,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 35004,
+      "sha256": "22bc7caa26e83c60286dffc3f75f8fa6e0e21fee4e2951c7ce48c32d932a73ec"
+    },
+    {
+      "file": "06-notfound-0800-dark-red.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 800,
+      "height": 900,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 43430,
+      "sha256": "8d0473728c0181ac1ff4b4c8c408899c956b958133a335b24693875cad6ac784"
+    },
+    {
+      "file": "02-settings-1440-dark-red.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 1440,
+      "height": 927,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 45620,
+      "sha256": "1d7d2ae3d7f5705e3d17fe4372ba2672bc6f0fad2ee342b96287f1e960f7f72b"
+    },
+    {
+      "file": "03-creator-1440-dark-red.png",
+      "state": "creator",
+      "route": "/",
+      "width": 1440,
+      "height": 988,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 47484,
+      "sha256": "417eeae5af75b7c10934ba6a3b3fae029f8fecdcf7776d6e8f6b5c10d502efbb"
+    },
+    {
+      "file": "04-about-1440-dark-red.png",
+      "state": "about",
+      "route": "/about",
+      "width": 1440,
+      "height": 1211,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 89457,
+      "sha256": "696b68b25dbc82bbc60d1933bb73f8b9bbc3e7218144c532b8a23598a17bffb4"
+    },
+    {
+      "file": "05-legal-1440-dark-red.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 37798,
+      "sha256": "2289e0604a35a543ea442883644a5ee92d3f1366b042ecebfb2c968157ec6d19"
+    },
+    {
+      "file": "06-notfound-1440-dark-red.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "accent": "red",
+      "measured": {
+        "theme": "dark",
+        "accent": "red",
+        "overflowPx": 0
+      },
+      "bytes": 53024,
+      "sha256": "e838ece06e91515e201a8efa4e9074d3df9b2e563048febce9a2351cd281d080"
+    },
+    {
+      "file": "02-settings-0375-dark-blue.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 375,
+      "height": 919,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 37888,
+      "sha256": "72c86b53922181852e3c297c20fe613a02ab0c89f9c0d523ecedc71e23aeee1c"
+    },
+    {
+      "file": "03-creator-0375-dark-blue.png",
+      "state": "creator",
+      "route": "/",
+      "width": 375,
+      "height": 1106,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 40682,
+      "sha256": "14562d7c89d9dd8ed7265ef44bf0ef9b7a5657678d1462c168efa039b61e756e"
+    },
+    {
+      "file": "04-about-0375-dark-blue.png",
+      "state": "about",
+      "route": "/about",
+      "width": 375,
+      "height": 983,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 44947,
+      "sha256": "93b0d6408e1d0995586e84e4db1bdd6011cbb85f0bc72b6b0bea820d9e3b3dfa"
+    },
+    {
+      "file": "05-legal-0375-dark-blue.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 375,
+      "height": 900,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 32706,
+      "sha256": "32733252c512dcd1d429923d5d1cbf8723b8a4961417099c19aa985a1ab1c3b4"
+    },
+    {
+      "file": "06-notfound-0375-dark-blue.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 375,
+      "height": 900,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 31741,
+      "sha256": "383342f75d54efa0a70bf6566393dc38ff62f6e7ff2c0bf0f337edf417b1c428"
+    },
+    {
+      "file": "02-settings-0800-dark-blue.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 800,
+      "height": 927,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 41461,
+      "sha256": "a7f61d5e6db904b0c1b83652b5851891dadcf24a17f7de819ff837193e32badb"
+    },
+    {
+      "file": "03-creator-0800-dark-blue.png",
+      "state": "creator",
+      "route": "/",
+      "width": 800,
+      "height": 988,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 43265,
+      "sha256": "2ee23bc8fd3c6e4cff2ffbe63632ad047087b77dc3587d722bb502cd7c7cd248"
+    },
+    {
+      "file": "04-about-0800-dark-blue.png",
+      "state": "about",
+      "route": "/about",
+      "width": 800,
+      "height": 1127,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 72242,
+      "sha256": "c8fdbeaba0bb61ed6b1bd907d42babe47e9022f9e8e9ffddf9930d6569f9d0cb"
+    },
+    {
+      "file": "05-legal-0800-dark-blue.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 800,
+      "height": 900,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 34996,
+      "sha256": "5edb62172cd49eaac6403ad99e44f83d9e6902da639a2cff8558b9dfd9d59173"
+    },
+    {
+      "file": "06-notfound-0800-dark-blue.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 800,
+      "height": 900,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 43437,
+      "sha256": "e4501ba50a60e6fa24618946aa4dc83b73323bde9bc84836b72b32165d350f3f"
+    },
+    {
+      "file": "02-settings-1440-dark-blue.png",
+      "state": "settings",
+      "route": "/settings",
+      "width": 1440,
+      "height": 927,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 45429,
+      "sha256": "410eed423812052e3ff22316e2ec64e65ca672e0e4c0942a10fb26cad8669876"
+    },
+    {
+      "file": "03-creator-1440-dark-blue.png",
+      "state": "creator",
+      "route": "/",
+      "width": 1440,
+      "height": 988,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 47388,
+      "sha256": "33671a9ccc8430c9aefb930d33c896d793356a4d43f3b8c48d5c13357a9cb375"
+    },
+    {
+      "file": "04-about-1440-dark-blue.png",
+      "state": "about",
+      "route": "/about",
+      "width": 1440,
+      "height": 1211,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 89459,
+      "sha256": "689dc08e8e9f86227ebf82c97fb565edaef6c05ff148dadd6b20d654d11fdf50"
+    },
+    {
+      "file": "05-legal-1440-dark-blue.png",
+      "state": "legal",
+      "route": "/legal",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 37794,
+      "sha256": "52dae4c1c317123662859fb201f65d44f8c55dd16dd80584674d62dde0dde373"
+    },
+    {
+      "file": "06-notfound-1440-dark-blue.png",
+      "state": "notfound",
+      "route": "/nope",
+      "width": 1440,
+      "height": 900,
+      "theme": "dark",
+      "accent": "blue",
+      "measured": {
+        "theme": "dark",
+        "accent": "blue",
+        "overflowPx": 0
+      },
+      "bytes": 53039,
+      "sha256": "97ee0967af4060b36010ba020c9e900f8b91c5ba736602f1841980928f6da6ab"
+    }
+  ]
+}

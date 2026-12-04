@@ -26,7 +26,8 @@
  * findings against generated bundles. `coverage/` is created by
  * `npm run test:coverage`. The two `e2e/capture-*.cjs` scripts are git-excluded
  * migration tooling, not project source, and they WOULD otherwise be linted
- * because this config matches `.cjs` files at any depth.
+ * because this config matches `.cjs` files at any depth. KL36's
+ * `e2e/capture-matrix.cjs` is tracked, so it IS linted by the CommonJS block.
  * `docs/migration-shots/` and `TODO-notes-he.md` are listed defensively
  * (ESLint lints no `.md` or `.png`), to keep the ignore set aligned with
  * `.git/info/exclude`.
@@ -303,9 +304,9 @@ module.exports = tseslint.config(
   },
 
   // -------------------------------------------------------------------------
-  // CommonJS JavaScript. No tracked file matches today (the only two `.cjs`
-  // files are the ignored capture scripts); kept so the config is correct if
-  // one is added.
+  // CommonJS JavaScript. KL36's `e2e/capture-matrix.cjs` is tracked, so this
+  // block has a real file to lint; the two earlier capture scripts stay in the
+  // ignore list above.
   // -------------------------------------------------------------------------
   {
     name: 'duely/js-cjs',
