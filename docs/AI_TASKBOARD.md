@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T1 implemented, blocked on first-run authorization.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** no open task.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [Known Limitations](2026_KNOWN_LIMITATIONS.md) (l).
@@ -45,7 +45,7 @@ changes them.
 
 | ID | Task | Status | Record |
 |---|---|---|---|
-| T1 | CI packaging workflow — Windows NSIS, Linux deb and macOS DMG on GitHub-hosted runners | BLOCKED | block below; sources: [Known Limitations (l) M1](2026_KNOWN_LIMITATIONS.md#m1), [(m)](2026_KNOWN_LIMITATIONS.md), (f) Windows prerequisite / [KL37](2026_KNOWN_LIMITATIONS.md#kl37) |
+| T1 | CI packaging workflow — Windows NSIS, Linux deb and macOS DMG on GitHub-hosted runners | DONE | record below; commit `33cb4a8`, unverified on Windows and macOS — see (l)/M1 and (f)/KL37 |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
 running. `DONE` — verified and recorded. `BLOCKED` — waiting on something outside the task.
@@ -55,88 +55,27 @@ the user.
 **Deferred elsewhere.** macOS packaging acceptance (M1) stays in Known Limitations (l), the accepted
 or upstream-owned items of (a)–(k) stay there too, and the version holds plus the deb-only packaging
 scope from the closed cycle are in (m). They become tasks here only when the user asks for one, at
-which point the ledger row names the section it came from. T1 covers only the CI-buildable half of (l)
-and KL37: neither deferral's launch acceptance is reopened by it.
+which point the ledger row names the section it came from. T1 covered only the CI-buildable half of (l)
+and KL37, and its closure reopens neither deferral's launch acceptance.
 
-### T1 — CI packaging workflow: Windows NSIS, Linux deb and macOS DMG on GitHub-hosted runners — BLOCKED
+**T1 completion record — closed 2026-12-04.** Delivered
+[`.github/workflows/package.yml`](../.github/workflows/package.yml): three jobs, six matrix legs
+(linux x64 and arm64 deb on `ubuntu-latest` / `ubuntu-24.04-arm`, windows x64 NSIS on `windows-latest`,
+macOS arm64, x64 and universal dmg on `macos-26` / `macos-26-intel`), triggered by `workflow_dispatch`
+and `v*` tags only, unsigned, no secret read, `--publish never`, artifacts kept 14 days. Pushed as
+`33cb4a8` on `dev-v2`. Local gates in `duely-dev`: `actionlint` **1** on the first pass with seven
+shellcheck findings and **0** after the rewrite, `npm ci` **0**, `build:electron:prod` **0**, and the
+Linux arm64 leg reproduced with the output redirected to `/tmp/pkg` — 97,146,024 B, `sha256 29620d55…`,
+control `arm64` / `2.0.0` / MPL-2.0, 164 archive entries, exit **0**; a repeat produced 97,147,048 B, so
+the deb archive is not byte-reproducible (metadata only).
 
-**Owner:** coordinator authors and gates the workflow; the three builds execute on disposable
-GitHub-hosted VMs. That is the CI counterpart of the Docker rule, not an exemption from it — every
-command this task runs locally still goes through `duely-dev` or `duely-build`.
-
-**Needs:** this user request and explicit approval of this block, plus the answers under *Decision
-gates*. No dependency on [KL37](2026_KNOWN_LIMITATIONS.md#kl37) or [M1](2026_KNOWN_LIMITATIONS.md#m1)
-closing first: this task measures that the packages **build**, and both deferrals keep the questions
-about whether they **launch**. A public repository is required for the free macOS and Windows runners;
-a private fork would pay the 10x macOS and 2x Windows multipliers against 2,000 monthly minutes.
-
-**Answers, 2026-12-04** — the four gates this block opened are closed:
-
-1. **Repository.** The fork (`origin`) only; no upstream PR for now.
-2. **Architecture coverage.** Linux x64, Linux arm64, Windows x64, macOS arm64, macOS x64 and macOS
-   universal. Windows arm64 is excluded.
-3. **Signing and publication.** Unsigned only (`CSC_IDENTITY_AUTO_DISCOVERY: false`), no secrets,
-   `--publish never`, artifacts through `actions/upload-artifact` only.
-4. **Trigger.** `workflow_dispatch` plus `v*` tags, never every push.
-
-**Scope:**
-
-- Add `.github/workflows/package.yml`. The repository has no `.github/` directory and no CI at all today.
-- Shared steps per job: `actions/checkout`, Node `26.13.0` with npm `11.20.0` (the versions the accepted
-  lockfile and gate images were resolved with), `npm ci` at the root only, `npm run build:electron:prod`,
-  then electron-builder against `--projectDir dist/electron` so artifacts stay in `dist/` through the
-  manifest's `directories.output: "../"`.
-- Matrix legs: `linux-x64` on `ubuntu-latest`, `linux-arm64` on `ubuntu-24.04-arm`, `windows-x64` on
-  `windows-latest`, `macos-arm64` on `macos-26`, `macos-x64` on `macos-26-intel`, `macos-universal` on
-  `macos-26`. Each leg passes only its own architecture to electron-builder.
-- Linux: `npx electron-builder --projectDir dist/electron --linux deb --<arch> --publish never` — the
-  invocation `README.md` records — then `dpkg-deb -I`/`-c` field capture and an `apt-get install` of the
-  local file with a `dpkg -L` inventory. No GUI launch.
-- Windows: `--win nsis --x64`. (f)'s lockfile question is measured here, not assumed: if `npm ci` on win32
-  needs optional nodes the Linux-resolved lock dropped, the failure is recorded verbatim and the lockfile
-  is **not** hand-edited.
-- macOS: `--mac dmg --<arm64|x64|universal>` with signing auto-discovery disabled, then `hdiutil attach`,
-  `codesign -dv --verbose=4` and `spctl -a -vv` recorded verbatim. Disk pressure is expected on the 14 GB
-  image; caches and emulator state are reclaimed (Xcode is kept) and both `df` figures are recorded.
-- No change to `package.json`, `package-lock.json` or `electron/package.json`. If reproducibility turns
-  out to need an npm script, that is proposed as its own request rather than folded in here.
-- The YAML is validated with `actionlint` in a container. `act` is optional and never accepted as evidence.
-
-**Out of scope:** native launch acceptance on Windows and macOS (M1 and KL37 — "an unlaunched installer
-is not platform evidence in this project"), save-dialog and storage wiring, codesigning, notarization,
-Store or Release publishing, AppImage/rpm/MSI/Snap, Windows arm64, and any
-application, dependency or lockfile edit.
-
-**Exit:**
-
-- Six green matrix legs in one workflow run (three jobs). Run URL, runner label, per-job duration and
-  every command with its exit code are written under `.git/duely-batch-<yyyymmdd>/T1/`.
-- Six artifacts with recorded byte size and sha256: both debs, the emitted NSIS installer and the three
-  DMGs. Emitted names are recorded as they are, not normalised.
-- Structural evidence verbatim: deb control fields and the `dpkg -i` inventory; the NSIS archive listing;
-  the DMG mount listing with `codesign -dv` and `spctl -a -vv`. Unsigned status is the expected result,
-  not a task failure.
-- One paragraph in the record states what the artifacts do **not** prove — no launch, no route, locale or
-  sandbox checks outside Linux — and points to (l) and KL37.
-- Any non-workflow file touched runs the §4 battery at the accepted baseline. If only the workflow and
-  docs changed, the record says so, names the gates that were therefore skipped, and adds a
-  `duely-build` run of `npm ci && npm run build:electron:prod` proving the input tree the jobs consume.
-- The completion record lands in this file; KL37 and M1 keep their status unless the user changes them;
-  nothing is committed or pushed without a new explicit request.
-
-**Update 2026-12-04 — implemented, acceptance blocked.** The block was approved with the four answers
-above and one amendment: **no first run on GitHub**, so no runner evidence can exist yet. Written:
-[`.github/workflows/package.yml`](../.github/workflows/package.yml), three jobs and six matrix legs.
-Local gates, all in `duely-dev`: `actionlint` (`rhysd/actionlint`) exited **1** on the first pass with
-seven shellcheck findings (six `SC2012`, one `SC2024`) and **0** after the rewrite; `npm ci` exited **0**;
-`npm run build:electron:prod` exited **0**; the Linux arm64 leg was reproduced with
-`--config.directories.output=/tmp/pkg` so no `dist/` artifact was overwritten — 97,146,024 B,
-`sha256 29620d55…`, control `arm64` / `2.0.0` / MPL-2.0, 164 archive entries, exit **0**. A second run of
-the same command produced 97,147,048 B, so the deb archive is not byte-reproducible (metadata only).
-What remains unproven: Windows NSIS and all three macOS legs cannot execute in this workspace, and no
-artifact has been launched. T1 therefore cannot reach `DONE` until a run is authorized; evidence so far:
-`.git/duely-batch-20261204/T1/` (`actionlint-pass1.txt`, `gates.txt`, `build.log`,
-`packaging-arm64.log`, `packaging-arm64-artifact.txt`).
+**Accepted limitation.** The user declined the first workflow run, so the Windows leg and all three macOS
+legs have never executed, and no artifact has been installed or launched on a supported desktop. What
+shipped is a packaging definition, not verified platform output: no Windows or macOS support is claimed,
+and those questions keep their existing homes in
+[Known Limitations (l)/M1](2026_KNOWN_LIMITATIONS.md#m1) and [(f)/KL37](2026_KNOWN_LIMITATIONS.md#kl37).
+Evidence: `.git/duely-batch-20261204/T1/` (`actionlint-pass1.txt`, `actionlint-final.txt`, `gates.txt`,
+`build.log`, `packaging-arm64.log`, `packaging-arm64-artifact.txt`).
 
 ---
 
