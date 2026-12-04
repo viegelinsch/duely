@@ -7,8 +7,10 @@ from the repository root, not the retired SVN `trunk/source` directory. Dependen
 builds, linting, type-checks and tests must run inside Docker; do not install a second host toolchain.
 Python 2.7 and `windows-build-tools` are no longer required.
 
-The root, `server/` and `electron/` manifests require Node `^26.0.0` and npm `^11.20.0`, and every
-`Dockerfile` stage starts from `node:26-slim`. Check the actual runtime with
+The root, `server/` and `electron/` manifests require Node `^26.0.0` and npm `^11.20.0`. The
+`Dockerfile`'s build and development stages start from `node:26-slim`; the production runtime starts
+from `node:26-alpine`. Both bases are pinned by digest in `docker-compose.yml`, not in the Dockerfile,
+so build through Compose rather than with a bare `docker build`. Check the actual runtime with
 `docker compose run --rm duely-dev node --version`. If Docker is unavailable, stop rather than
 falling back to host execution.
 

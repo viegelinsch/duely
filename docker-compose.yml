@@ -5,6 +5,13 @@ services:
       context: .
       dockerfile: Dockerfile
       target: development
+      # The base digest is supplied here, not in the Dockerfile, so that file reads as
+      # names. This digest is Debian 13.8 with node 26.13.1, published 2026-11-24; the
+      # 13.7 image it replaced carries one more fixable high finding (zlib1g). A
+      # refresh is an explicit change, adopted only with a fresh scan. KL04 evidence:
+      # .git/duely-batch-20261127/kl04/base-13.8-trivy-summary.txt
+      args:
+        NODE_BASE: node:26-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
     container_name: duely-development
     ports:
       - "8000:8000"
@@ -24,6 +31,14 @@ services:
       context: .
       dockerfile: Dockerfile
       target: production-server
+      args:
+        # The builder stage still needs the pinned slim base as well, or the bundle
+        # would be built on whatever the tag resolves to.
+        NODE_BASE: node:26-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+        # Runtime family is Alpine: measured 2026-12-04, the same recipe ships zero
+        # scan rows on this base against 51 on slim, and 117 MB less. KL46 evidence:
+        # .git/duely-batch-20261205/kl46/
+        NODE_RUNTIME_BASE: node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
     container_name: duely-production
     ports:
       - "8000:8000"
@@ -51,6 +66,8 @@ services:
       context: .
       dockerfile: Dockerfile
       target: builder
+      args:
+        NODE_BASE: node:26-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
     container_name: duely-builder
     volumes:
       - ./dist:/app/dist

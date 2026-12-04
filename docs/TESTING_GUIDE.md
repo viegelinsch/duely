@@ -2,7 +2,8 @@
 
 **Stack:** Vitest through Angular's `@angular/build:unit-test` builder · Playwright for visual/E2E
 checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScript 6 · Docker
-`node:26-slim` (Node 26 updates retained; B0/A1/A4/A2/I3/D2/B12/I4/E1/E1a/E2 verified).
+`node:26-slim` for the build and development stages and `node:26-alpine` for the production runtime
+(Node 26 updates retained; B0/A1/A4/A2/I3/D2/B12/I4/E1/E1a/E2 verified).
 `package.json` / `package-lock.json` are authoritative for declared / resolved versions.
 **Documentation consolidated:** 2026-11-09, against source at `f527f26` and existing migration records.
 **Initial factual reconciliation baseline:** KL01, 2026-11-11, at `d47b59e2ac059d0c96250d07d491ba519677703d`;
@@ -107,7 +108,8 @@ global too; you will see `vi.spyOn(...)`, `vi.fn()` used bare.)
 
 **Every** npm/Node/Angular/TypeScript/lint/test/build diagnostic runs inside Docker. If the daemon
 is unavailable, **STOP**; there is no host fallback. Host source editing and Git inspection are allowed.
-All three Docker stages use `node:26-slim`; B0 measured Node 26.13.0 / npm 11.20.0 on Linux arm64.
+The build and development stages use `node:26-slim`; the production stage uses `node:26-alpine` since
+KL46. B0 measured Node 26.13.0 / npm 11.20.0 on Linux arm64.
 
 For upgrade acceptance, use a task-specific, rebuilt image with the approved source/lock and private
 image-layer dependencies, cache and output. Serialize provisioning and builds/E2E; keep Playwright

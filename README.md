@@ -12,9 +12,10 @@ macOS and Windows are outside the verified platform scope (Known Limitations (d.
 
 Install Git and Docker with Docker Compose. All dependency installation, builds, linting, type-checks
 and tests run inside Docker, never on the development host. All three manifests require Node `^26.0.0`
-and npm `^11.20.0`, and every `Dockerfile` stage starts from `node:26-slim`; the container measured for
-the final audit ran Node 26.13.0 with npm 11.20.0. Python 2 and `windows-build-tools` are not
-prerequisites.
+and npm `^11.20.0`; the `Dockerfile`'s build and development stages start from `node:26-slim` and the
+production runtime from `node:26-alpine`, with both digests supplied by `docker-compose.yml`. The
+container measured for the final audit ran Node 26.13.0 with npm 11.20.0. Python 2 and
+`windows-build-tools` are not prerequisites.
 
 From the repository root:
 

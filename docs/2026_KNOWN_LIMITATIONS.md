@@ -126,9 +126,18 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              states and 4 save cases, 22 packaging and 48 launch checks — and the full-scope audit,
              whose input is not in the tree, reported four development-scope advisories against
              versions unchanged since KL05 measured zero
+         --- KL46 build base accepted 2026-12-05, committed in the commit that carries this record:
+             the Dockerfile reads as names with both digests in docker-compose.yml, and the production
+             stage moved to node:26-alpine, so the shipped image scans empty with 103 components
+             against 51 rows on Debian slim and 117 MB less; the 47-file bundle hashes identically on
+             both bases, and the refresh it deferred is KL47
               |
               v
-NOW ------ empty: no task is decided but unaccepted (2026-12-04)
+NOW ------ empty: no task is decided but unaccepted (2026-12-05)
+         --- KL46 answered two gates the same day — "digest outside the file" and "node:26-alpine for the
+             production stage" — then was accepted the same day, so the slot is empty again: the
+             Dockerfile reads as names with both digests in docker-compose.yml, the runtime changed
+             family, and 51 scan rows became zero
          --- KL39 was accepted the same day on the gate answer "Fix nothing, open a task": the delta is
              neither repaired nor hidden, it is KL45, and KL45 stays stopped until it is opened
          --- KL44 was opened, decided, implemented and accepted the same day on the gate answer "Cap
@@ -157,11 +166,12 @@ NOW ------ empty: no task is decided but unaccepted (2026-12-04)
               |
               v
 AHEAD ---- export      closed: KL44 was the last export task (accepted 2026-12-04)
-(1 task)   currency    KL45: the four dev-scope advisories KL39 measured and did not close
+(2 tasks)  currency    KL45: the four dev-scope advisories KL39 measured and did not close
+           build       KL47: refresh the pinned Node base 26.13.1 → 26.14.0, measured and deferred
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
            closing     closed: KL39 was the last closing task (accepted 2026-12-04)
-              KL45 is PROPOSED and stays stopped; no task launches a successor
+              KL45 and KL47 are PROPOSED and stay stopped; no task launches a successor
 ```
 
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
@@ -281,9 +291,13 @@ unit, build, browser, HTTP and desktop gate came back green on `f19ba6b` — the
 repeat run is the known picker flake — and the deb it rebuilt has the same payload hash as KL38's. The
 one gate whose input is not in the tree, the registry audit, reported four development-scope advisories
 against package versions that have not changed since [KL05](#kl05)'s zero, and the gate answer after
-that measurement was *"Fix nothing, open a task"*. It was accepted the same day, so the NOW slot is empty
-again and AHEAD lists **1** proposed ID, [KL45](#kl45), which stays stopped. Nothing starts without its
-own approval.
+that measurement was *"Fix nothing, open a task"*. It was accepted the same day, so the NOW slot was
+empty again and AHEAD listed **1** proposed ID, [KL45](#kl45), which stays stopped. [KL46](#kl46-impl)
+then took the two build-base decisions the user asked about on 2026-12-05: the digest moves out of the
+Dockerfile into `docker-compose.yml`, and the production stage moves to `node:26-alpine`, so the same
+recipe that scans 51 rows on Debian slim scans none. The base refresh it deferred became [KL47](#kl47).
+KL46 was accepted later the same day, so the NOW slot is empty again and AHEAD lists **2** proposed
+IDs, KL45 and KL47. Nothing starts without its own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -401,6 +415,11 @@ no source, manifest, lock, workflow or packaging input; its only finding is a ne
 tree, and it is recorded rather than repaired: four development-scope advisories now name versions that
 KL05's own overrides hold, `npm audit fix` was measured to make the count worse, and the remedy is
 [proposed](#kl45) rather than applied and stays stopped. The production scope is still zero.
+[KL46](#kl46-impl) changes the one thing [KL04](#kl04-impl) had decided the other way: the base is now a
+build argument, both digests live in `docker-compose.yml`, and the production runtime is Alpine rather
+than Debian slim, measured at zero scan rows in the shipped shape against 51. The build and development
+stages stay where KL04 put them, and nothing about the served bundle changed — the 47-file `dist/server`
+tree hashes identically on both bases. It is accepted on 2026-12-05, so the NOW slot is empty again.
 **Branch:** `dev-v2`. **Authored:** 2026-11-09 by Phase 13 (task #38), the closing phase of the
 Bootstrap-to-Material migration.
 
@@ -2368,9 +2387,11 @@ this documentation checkpoint under separate explicit approval.
 KL03's assessment is `DONE`, individually approved and accepted on 2026-11-20
 [below](#kl03-evidence); remedy selection remains pending. KL06 has separate approval below;
 KL07 and KL08 are `DONE`, verified and accepted; [KL02](#kl02-impl), [KL04](#kl04-impl) and
-[KL05](#kl05) are `DONE` with their records; KL09–KL44 are accepted, and the retained M1 identifier
+[KL05](#kl05) are `DONE` with their records; KL09–KL46 are accepted, and the retained M1 identifier
 remains `PROPOSED`. [KL39](#kl39-impl) ran the final battery on 2026-12-04 and was accepted the same
-day; the one task left `PROPOSED` is [KL45](#kl45), the audit delta KL39 measured, and it stays stopped.
+day; [KL46](#kl46-impl) was implemented and accepted on 2026-12-05, and the two tasks left `PROPOSED`
+are [KL45](#kl45), the audit delta KL39 measured, and [KL47](#kl47), the base refresh KL46 deferred;
+both stay stopped.
 The existing macOS acceptance remains deferred until separately approved.
 The separately approved [KL03-L1](#kl03-l1) config repair is `DONE`: implemented, verified and accepted
 on 2026-11-20, with six diagnostics OPEN at that checkpoint and no dependency or repair Git authority.
@@ -4231,6 +4252,11 @@ Git work remain separately unapproved; no other successor starts automatically.
   of the root one, stops shipping the npm tooling it never runs, copies its licence, and pins the base
   by digest with a review on every new `node:26-slim` or dependency cycle. The base family stays
   `node:26-slim`: no alternative family exists locally, and an unmeasured one cannot be assumed.
+- **KL46 UPDATE — 2026-12-05:** that family sentence is superseded for the runtime stage, not rewritten.
+  [KL46](#kl46-impl) measured the families this record declined to assume and moved `production-server`
+  to `node:26-alpine`, where the production recipe scans zero rows against the 51 recorded below. The
+  build and development stages stay on `node:26-slim`, and the digest this record pinned is still the
+  same digest — it now lives in `docker-compose.yml` instead of the Dockerfile.
 
 **Window, and what it had to reach.** One network window did everything that cannot run offline: it
 pulled the base tag (which had moved since KL03) to discover the current digest, generated
@@ -10577,6 +10603,136 @@ the definition's status line are the documentation commit that follows it, which
 - **Commit:** After approval and acceptance, commit the overrides, the lock and the record, then stop; no
   push or automatic successor.
 
+<a id="kl46"></a>
+#### KL46 — Names in the Dockerfile, digests in Compose, Alpine runtime (ACCEPTED 2026-12-05)
+- **Status:** ACCEPTED 2026-12-05, implemented and verified the same day; see the
+  [record](#kl46-impl).
+  **Owner:** coordinator. **Needs:** the measurement in `.git/duely-batch-20261204/base-probe/` and the
+  committed tree at `aca5ed5`.
+- **Sources:** [KL04](#kl04-impl)'s base decision and the trigger it wrote; the `Dockerfile`'s digest pin;
+  the user's question of 2026-12-05 about names versus hashes and about the smallest attack surface.
+- **Gates, answered 2026-12-05:** *"Digest outside the file"* — the Dockerfile shows names and the
+  caller supplies the pin — and *"node:26-alpine"* for the production stage. The base refresh was
+  excluded from this scope and became [KL47](#kl47).
+- **Decision gate:** which naming policy the base follows, and which family the runtime ships on. A
+  family change needs the measurement first and KL04's probes repeated afterwards.
+- **Scope:** the `Dockerfile`'s three `FROM` lines and header, `docker-compose.yml`'s three build
+  sections, the four sentences in README/INSTALL/TESTING_GUIDE that named one base for every stage, and
+  the register. No application source, manifest, lock or workflow change; the deb path is untouched
+  because it is built in `development`.
+- **Exit/evidence:** all three Compose targets build with the pinned digests; a bare `docker build` is
+  recorded as unpinned, including what it resolved to; the production image scans clean, serves the SPA,
+  the assets, the 404 boundary and gzip, and passes the Compose healthcheck in both directions; the
+  `dist/server` tree is byte-identical across bases.
+- **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for the naming or family choice and
+  for acceptance; name which option each answer selects. All three were answered 2026-12-05 — "digest
+  outside the file", "node:26-alpine", then acceptance.
+- **Commit:** Accepted 2026-12-05; the commit that carries this definition also carries the Dockerfile,
+  Compose, the three documentation corrections and the record, then stops; no push or automatic
+  successor.
+
+<a id="kl46-impl"></a>
+#### KL46 record — what moved, and what the moved base measured (ACCEPTED 2026-12-05)
+
+**Product change**
+
+- **`Dockerfile`.** Two global arguments, `ARG NODE_BASE=node:26-slim` and
+  `ARG NODE_RUNTIME_BASE=node:26-alpine`. `builder` and `development` build `FROM ${NODE_BASE}`;
+  `production-server` builds `FROM ${NODE_RUNTIME_BASE}`. No instruction inside any stage changed, so the
+  install, npm removal, licence copy, `USER node` and command are exactly as [KL04](#kl04-impl) left them.
+- **`docker-compose.yml` supplies the pins.** `duely-dev` and `duely-build` pass `NODE_BASE`;
+  `duely-prod` passes both, because its target still builds the `builder` stage. The values are
+  `node:26-slim@sha256:abe7e5a8…` — the same digest KL04 verified, Debian 13.8, node 26.13.1 — and
+  `node:26-alpine@sha256:454d0b04…`, Alpine 3.25, node 26.14.0.
+- **Four documentation sentences** that named one base for every stage: `README.md`, `INSTALL.md`, and
+  two in `docs/TESTING_GUIDE.md`. INSTALL now says to build through Compose, because a bare
+  `docker build` is unpinned by design.
+
+**What the new base ships**
+
+- The built `duely-duely-prod` image scans **empty** — no critical, high, medium, low or unknown row —
+  with **103** SBOM components on Alpine 3.25.0. The same recipe on the pinned Debian base, built with
+  the same steps in the probe directory, reported **51 high / 79 medium / 83 low / 12 unknown** and 164
+  components; the 51 reproduce KL04's figure on a newer database, which is the consistency check.
+- Image size 275,754,633 B. The like-for-like pair from the probe — same recipe, same builder, different
+  base — is 289,327,390 B on Alpine against 406,537,695 B on slim, 117 MB apart.
+- The base candidates behind that choice, one database, arm64: pinned slim 76 high, today's slim tag 70,
+  Alpine 19 (all of them `tar 7.5.22` inside npm's own tree), Chainguard 0, distroless 2 high / 42
+  medium. The npm rows leave with npm, which is why Alpine's 19 do not reach the image.
+
+**Probes**
+
+- Routes: `/`, `/creator`, `/settings` and `/index.html` return 200 with 12,809 B of HTML;
+  `styles-KKLBXHDM.css` 200 / 27,328 B, `polyfills-LVNOU2XZ.js` 200 / 35,876 B, `main-WFFR7VFP.js`
+  200 / 530,030 B; `/assets/`, `/assets/missing.json` and `/nope.js` are 404s, not SPA views;
+  `/missing-route` is 200 with an HTML `Accept` and 404 with a JSON one; `HEAD /` is 200; and
+  `Accept-Encoding: gzip` returns `Content-Encoding: gzip` at 2,815 B.
+- Healthcheck: the exact Compose command exits **0** against the running container and **1** with
+  nothing listening; `docker compose up -d duely-prod` reached `healthy` on the third poll (about 15 s),
+  logged `Server running in production mode`, and `docker compose down` was clean.
+- Builds: all three targets through Compose, each log naming the pinned digest it resolved —
+  `node:26-slim@sha256:abe7e5a8…` for `builder` and `development`, `node:26-alpine@sha256:454d0b04…` for
+  `production-server`. The development image reports Debian 13, node 26.13.1, npm 11.20.0, Playwright
+  1.65.0, so the dev toolchain is unchanged.
+- Runtime identity: Alpine 3.25, node 26.14.0, uid 1000, `npm` and `npx` absent.
+- **The served artefact did not move.** The 47-file `dist/server` tree, 4,203,304 B, hashes identically
+  in the pinned-Alpine image and in a build whose `builder` stage resolved the slim tag to the newer
+  26.14.0 base, so the change is base-only.
+- **Unpinned control, measured:** `docker build --target production-server` with no arguments resolved
+  the runtime to the same `454d0b04…` but the builder to `0266f6c9…` — node 26.14.0 / npm 11.21.3. That
+  is the cost of moving the pin out of the file, stated as a measurement rather than a caveat.
+
+**Errors found and fixed during the task (recorded, not hidden)**
+
+- The first probe run reported **404 for every asset and no gzip**. Both were probe defects: the asset
+  names came from the host's `dist/`, which is a different build, instead of the image's own `index.html`;
+  and the container was started without `NODE_ENV=production`, which is the switch `server/app.ts` reads
+  before it registers `compression`. Re-run with the image's names and the Compose service's mode: every
+  asset 200, gzip present.
+
+**Not claimed**
+
+- No browser, unit or lint run: no application source changed, and the builder stage's
+  `npm run build:prod` is the build gate it already was. [KL36](#kl36-impl) still owns visual coverage.
+- The Alpine runtime was not exercised through the desktop shell. The deb and Electron paths are built in
+  `development`, which did not change family.
+- The runtime base is node 26.14.0 while the pinned builder is 26.13.1. That is the deferred refresh
+  [KL47](#kl47), not a hidden mismatch: the bundle hashes identically on both.
+- The 51-row baseline is a count at one database date, not a reachability argument; most of those rows
+  are system libraries the server never calls.
+
+**Evidence:** `.git/duely-batch-20261205/kl46/` — `README.md` (method, tables, the recorded probe
+defects), `probe.sh`, `routes.txt`, `probe.log`, `prod-trivy.json`, `prod-summary.txt`,
+`prod-sbom.cdx.json`, `build-prod.log`, `build-dev.log`, `build-build.log`, `build-unpinned.log`,
+`bundle-*.sha256`, `compose-config.yml`, `compose-up.log`, `compose-health.log`, `compose-down.log`.
+The candidate comparison this record builds on is `.git/duely-batch-20261204/base-probe/` with its
+`scan.sh`, `prod.sh` and `README.md`.
+
+**Commit:** accepted 2026-12-05; one commit carries the `Dockerfile`, `docker-compose.yml`, `README.md`,
+`INSTALL.md`, `docs/TESTING_GUIDE.md` and this file — the commit that carries this line; no push, and
+no successor.
+
+<a id="kl47"></a>
+#### KL47 — Refresh the pinned Node base from 26.13.1 to 26.14.0 (PROPOSED)
+- **Status:** PROPOSED, deferred by the user on 2026-12-05; **not started and stopped**. **Owner:**
+  coordinator. **Needs:** nothing — the comparison is already in
+  `.git/duely-batch-20261204/base-probe/`.
+- **Sources:** [KL04](#kl04-impl)'s rule that the next digest is adopted only with a fresh scan, and
+  [KL46](#kl46-impl)'s measurement of both.
+- **Decision gate:** whether to adopt `node:26-slim@sha256:0266f6c9…` — Debian 13.8, node 26.14.0, npm
+  11.21.3 — for the build and development stages. It scans 70 high against the pinned base's 76 and
+  carries the npm the KL39 probes already used. Ask before any evidence that names the old digest is
+  regenerated.
+- **Scope:** the `NODE_BASE` value in `docker-compose.yml` and the records that cite it. No source,
+  lock, manifest or workflow change; the runtime base is not part of this task.
+- **Exit/evidence:** the refreshed base built through Compose, both scans before and after, the deb
+  rebuilt from the new `development` base and installed and launched, and the unit, lint, build and
+  browser gates — the build and development toolchain moves a Node minor, so those are not assumed.
+- **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for the adoption decision and
+  acceptance; state which digest is adopted.
+- **Commit:** After approval and acceptance, the Compose digest change and the record, then stop; no push
+  or automatic successor.
+
 <a id="issue-coverage"></a>
 ### Complete original-issue coverage ledger
 
@@ -10613,7 +10769,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (d.3) | [KL20](#kl20) actual provider/animation dependency. |
 | (d.4) | Engine alignment repaired; [KL02](#kl02)/[KL17](#kl17)/[KL19](#kl19) future runtime/platform acceptance. |
 | (d.5) | [KL03](#kl03) maps all 3 production package findings; [KL13](#kl13)/[KL14](#kl14) compare and implement the approved upgrade/patch/replacement/older-release remedy, or explicit user-accepted deferral. [Audit requirements](#audit-remediation) govern downgrade consequences and alternatives. |
-| (d.6) | [KL03](#kl03) maps all 18 npm findings (including the production 3); [KL05](#kl05) remediates the 15 moderate tooling findings; [KL13](#kl13)/[KL14](#kl14) own the production chain; [KL04](#kl04) image risk; [KL17](#kl17) embedded runtime; [M1](#m1)/[KL37](#kl37-defer)/[KL38](#kl38-impl) platforms. R2 repairs remain historical. [KL39](#kl39-impl) re-measured on 2026-12-04 and found four new dev-scope advisories against versions unchanged since KL05; their remedy is [KL45](#kl45) and is not done. |
+| (d.6) | [KL03](#kl03) maps all 18 npm findings (including the production 3); [KL05](#kl05) remediates the 15 moderate tooling findings; [KL13](#kl13)/[KL14](#kl14) own the production chain; [KL04](#kl04) image risk; [KL17](#kl17) embedded runtime; [M1](#m1)/[KL37](#kl37-defer)/[KL38](#kl38-impl) platforms. R2 repairs remain historical. [KL39](#kl39-impl) re-measured on 2026-12-04 and found four new dev-scope advisories against versions unchanged since KL05; their remedy is [KL45](#kl45) and is not done. [KL46](#kl46-impl) replaced the runtime base family on 2026-12-05 after measuring the families KL04 left unassumed. |
 | (e) | Closed upgrade path stays closed; future compatible work [KL19](#kl19); native [M1](#m1) distinct. |
 | (f), including disproved beliefs and old file:// risk | [KL01](#kl01) historical clarification; [KL33](#kl33) real native saving. Disproved archive/library/OS attributions need new evidence; observations and revisable product choices stay distinct. |
 | (f) Windows prerequisite | [KL37](#kl37-defer) deferred on 2026-12-04 with a written trigger; the lockfile half was re-measured and no handcrafted restoration or unsupported build claim was made. |
@@ -10665,7 +10821,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges
   exclude TypeScript 7, so reopening it needs both to widen first.
 - **Platforms:** Final relevant client/runtime/storage state → separately approved [M1](#m1)/[KL37](#kl37-defer)/[KL38](#kl38-impl) where wanted. KL38 kept the Linux scope on the deb and re-verified that artifact on 2026-12-04; unwanted/unavailable formats stay explicitly deferred and do not block KL39.
-- **Closure:** [KL39](#kl39-impl) ran the final battery on 2026-12-04, with [KL36](#kl36-impl) delivered, [KL37](#kl37-defer) deferred and [KL38](#kl38-impl) retained; its one open delta is [KL45](#kl45), which precedes any claim that audit remediation is complete.
+- **Closure:** [KL39](#kl39-impl) ran the final battery on 2026-12-04, with [KL36](#kl36-impl) delivered, [KL37](#kl37-defer) deferred and [KL38](#kl38-impl) retained; its one open delta is [KL45](#kl45), which precedes any claim that audit remediation is complete. [KL46](#kl46-impl) then moved the runtime to Alpine and the pin into Compose on 2026-12-05, and the base refresh it left is [KL47](#kl47).
 
 ### Acceptance and deferred outcomes
 

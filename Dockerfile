@@ -1,14 +1,23 @@
 # Duely v2.0 - Modern Development & Production Container
 # Multi-stage build for optimized production image
 #
-# The Node base is pinned by digest. A refresh is an explicit change: adopt it when
-# a new node:26-slim is published or at the next dependency cycle, and scan the
-# new digest before adopting it. This digest is Debian 13.8, published 2026-11-24;
-# the Debian 13.7 image it replaced carries one more fixable high finding (zlib1g).
-# KL04 evidence: .git/duely-batch-20261127/kl04/base-13.8-trivy-summary.txt
+# The Node base is a build argument, not a literal, so this file reads as names.
+# The digest pin lives where deployments are configured: docker-compose.yml passes
+# node:26-slim@sha256:... for the build and development stages and
+# node:26-alpine@sha256:... for the runtime. A bare `docker build` without those
+# arguments therefore builds unpinned - the documented cost of keeping the hash out
+# of this file (KL46 evidence, .git/duely-batch-20261205/kl46/).
+#
+# The build and development stages stay on Debian slim: development installs the
+# apt packages, Xvfb and GTK stack the deb packaging needs. The runtime stage runs
+# on Alpine: the same recipe there ships zero scan rows against 51 on slim, and
+# 117 MB less (KL46; KL04 holds the slim baseline, base-13.8-trivy-summary.txt).
+
+ARG NODE_BASE=node:26-slim
+ARG NODE_RUNTIME_BASE=node:26-alpine
 
 # Stage 1: Build environment
-FROM node@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS builder
+FROM ${NODE_BASE} AS builder
 
 LABEL maintainer="Duely Developer Team"
 LABEL description="Modern build environment for Duely v2.0"
@@ -30,7 +39,7 @@ COPY . .
 RUN npm run build:prod
 
 # Stage 2: Production runtime (server only)
-FROM node@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS production-server
+FROM ${NODE_RUNTIME_BASE} AS production-server
 
 LABEL maintainer="Duely Developer Team"
 LABEL description="Production runtime for Duely Server v2.0"
@@ -68,7 +77,7 @@ USER node
 CMD ["node", "./dist/server/app.js"]
 
 # Stage 3: Development environment
-FROM node@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS development
+FROM ${NODE_BASE} AS development
 
 LABEL maintainer="Duely Developer Team"
 LABEL description="Development environment for Duely v2.0"
