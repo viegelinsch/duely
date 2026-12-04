@@ -9,7 +9,8 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL44](#kl44-verification), 2026-12-04, committed as `f25af07`. A
+**Latest scoped verification:** [KL44](#kl44-verification), decided and accepted 2026-12-04, committed as
+`f25af07` with documentation `aab515a`. A
 series with no end is published through `2080-12-31`, so the finite `VTIMEZONE` the export writes
 describes every instance its rule can generate (RFC 5545 §3.6.5): **466/466** units on `TZ=UTC` and
 `TZ=Europe/Berlin` (up from 460), **109 passed / 7 skipped** browser cases, lint at 0 problems, four
@@ -2360,7 +2361,7 @@ this policy, not only CLI probes.
 reports, every gate log and the harness.
 
 <a id="kl44-verification"></a>
-### KL44 series horizon and VTIMEZONE coverage — decided 2026-12-04
+### KL44 series horizon and VTIMEZONE coverage — decided and accepted 2026-12-04
 
 The gate answered *"Cap at 2080 and cover it"*. RFC 5545 §3.2.19's naming rules were already met —
 every named value carries `TZID`, one `VTIMEZONE` per `TZID`, and never on `DATE` or UTC values. §3.6.5

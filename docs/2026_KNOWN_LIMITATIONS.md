@@ -112,17 +112,24 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              an HTML Accept and a dot-free last segment outside /assets, every other unmatched request
              is a real 404, and the notices stay retained without an HTTP route; 39 HTTP cases against
              23 before, 460 units on two zones, 109 browser cases across both projects
+         --- KL44 endless-series horizon accepted 2026-12-04 and committed as f25af07 (docs aab515a):
+             a series with no end is published through 2080-12-31 so the finite VTIMEZONE it names
+             describes every instance RFC 5545 §3.6.5 requires, and the creator announces the horizon;
+             466 units on two zones, 109 browser cases across both projects, 0 of 214 sampled starts
+             disagreeing with ICU where 31 of 60 did before
               |
               v
-NOW ------ KL44 endless-series horizon: decided 2026-12-04 on the gate answer "Cap at 2080 and cover
-(1 task)   it", implemented and committed as f25af07, awaiting acceptance — see [KL44](#kl44-impl)
+NOW ------ empty: no task is decided but unaccepted (2026-12-04)
+         --- KL44 was opened, decided, implemented and accepted the same day on the gate answer "Cap
+             at 2080 and cover it": the file carries UNTIL, the measured table reaches the instant and
+             the creator states it, so AHEAD holds only KL39
          --- KL35 was accepted and committed that day as `995f6a5`: all 18 alternatives re-scored
              against a measured production build (208,228 B gzip initial JS) and retained, with
              signals/zoneless and MatTooltip deferred on written triggers
          --- KL42 was opened and declined the same day: the calendar week above the picker is not
              wanted, so the readout was withdrawn and nothing was committed
-         --- push hold: discharged by KL35's acceptance on 2026-12-04; pushing the batch remains a
-             separate instruction and has not happened
+         --- push hold: discharged by KL35's acceptance on 2026-12-04; the batch through KL44's
+             acceptance was then pushed to dev-v2 on the user's instruction the same day
          --- KL36 left AHEAD on 2026-12-04 without filling NOW, so the four remaining PROPOSED IDs
              were KL37, KL38, KL39 and KL40
          --- KL37 was opened and deferred the same day on the gate answer "Defer with a written
@@ -138,7 +145,7 @@ NOW ------ KL44 endless-series horizon: decided 2026-12-04 on the gate answer "C
              drops to KL39
               |
               v
-AHEAD ---- export      KL44 (in NOW) is the newest export task; no other export task is proposed
+AHEAD ---- export      closed: KL44 was the last export task (accepted 2026-12-04)
 (1 task)   currency    no remaining proposed currency task
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
@@ -252,10 +259,13 @@ deferred the same day on its own gate answer: no Windows host exists in this wor
 built, re-resolved or configured, the artifact and signing answers stand as intent only. [KL38](#kl38-impl)
 then kept the deb-only scope on its own gate answer — no target added, but the deb was rebuilt from
 `ca947d2`, installed, launched and saved through the real dialogue, and the November artifact in
-`dist/` was replaced. [KL40](#kl40-impl) was the last server task: the unconditional fallback became a
-navigation test with a real 404 behind it, and the licence notices were verified in both packages
-without an HTTP route. AHEAD now lists **1** proposed ID, KL39. Nothing starts without its own
-approval.
+`dist/` was replaced. [KL40](#kl40-impl) then corrected the server fallback: the unconditional route
+became a navigation test with a real 404 behind it, and the licence notices were verified in both
+packages without an HTTP route. [KL44](#kl44-impl) closed the export question the batch opened with —
+§3.2.19's naming rules were already met, §3.6.5's coverage was not: a series with no end got a table of
+about five days, so it is now published through 2080-12-31 with an `UNTIL` and a notice. It is accepted
+on 2026-12-04 and committed as `f25af07` (5 files) with documentation `aab515a`, so the NOW slot is
+empty again. AHEAD lists **1** proposed ID, KL39. Nothing starts without its own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -282,8 +292,9 @@ and committed as `be080e3` (1 file, no push); [KL32](#kl32-impl) is authorized, 
 *inline card, focus field*, and it is accepted and committed as `38a8d3e` (4 files, no push);
 [KL33](#kl33-impl) is authorized, its gates were answered *capability bridge* and *inline export
 card*, and it is accepted and committed on 2026-12-04 as `5a20ea8` (19 files, no push).
-Every push is still deferred, so the whole product batch ships in one push; each task keeps its own
-acceptance and commit, and no successor task is otherwise authorized. [KL34](#kl34-impl) was accepted
+Every push stayed deferred until KL44's acceptance, so the whole product batch
+shipped in one push; each task keeps its own acceptance and commit, and no successor task is otherwise
+authorized. [KL34](#kl34-impl) was accepted
 and committed on 2026-12-04 as `39c9f5d`; [KL43](#kl43-impl) the same day as `84602ff`; [KL42](#kl42)
 was declined rather than accepted, so it contributes no commit; and [KL35](#kl35-impl) is the task the
 hold names — accepting it discharges the hold, while the push itself still needs its own instruction.
@@ -292,7 +303,10 @@ hold names — accepting it discharges the hold, while the push itself still nee
 day and committed as `b0f8260` (5 files), with its record and the [testing-guide section](TESTING_GUIDE.md#kl36-verification)
 in the documentation commit that follows. [KL37](#kl37-defer) was opened and deferred the same day,
 with a written trigger and the artifact and signing answers recorded as intent; it changes this record
-and nothing else. Pushing remains a separate instruction and has not happened.
+and nothing else. Pushing remained a separate instruction until 2026-12-04, when
+[KL44](#kl44-impl) was accepted as `f25af07` with documentation `aab515a` and the same instruction
+pushed the batch through it — the nine commits from KL36's `b0f8260` — to `dev-v2`, which closes the
+hold KL35 discharged.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -975,7 +989,8 @@ The existing storage helpers and pinned runner remain unchanged; no workaround-r
 
 ### (b.15) A series with no end is published through 2080-12-31, not forever (KL44, 2026-12-04)
 
-Remediation: [KL44](#kl44-impl), delivered 2026-12-04 — a stated cutoff, a covering table and a notice.
+Remediation: [KL44](#kl44-impl), delivered and accepted 2026-12-04 — a stated cutoff, a covering
+table and a notice.
 
 - **WHAT.** Until KL44 the export published a series with `ends: 'NEVER'` as an unbounded `RRULE`,
   while the `VTIMEZONE` it wrote described a window that `zone-table.ts`'s `seriesEnd()` closed at the
@@ -6765,11 +6780,12 @@ cases, the emitted calendars and the independent existence answers), `gate-run-k
 - **Commit:** After approval and acceptance, commit synchronization refactor and model/form/export guards under the commit contract.
 
 <a id="kl44"></a>
-#### KL44 — Make the published VTIMEZONE describe every instance the export can generate (DECIDED 2026-12-04)
-- **Status:** DECIDED 2026-12-04 on the gate answer *"Cap at 2080 and cover it"*, implemented and
-  committed as `f25af07`; the result awaits acceptance ([delivery record](#kl44-impl)). **Owner:**
-  coordinator. **Needs:** [KL11](#kl11-impl)'s measured table and [KL10](#kl10)'s UNTIL/all-day/horizon
-  contracts, both in the tree. Opened by the user's question about RFC 5545 §3.2.19.
+#### KL44 — Make the published VTIMEZONE describe every instance the export can generate (ACCEPTED 2026-12-04)
+- **Status:** ACCEPTED 2026-12-04, the gate answer *"Cap at 2080 and cover it"* taken the same day;
+  implemented and committed as `f25af07` with documentation `aab515a` (no separate push commit); see the
+  [delivery record](#kl44-impl). **Owner:** coordinator. **Needs:** [KL11](#kl11-impl)'s measured table
+  and [KL10](#kl10)'s UNTIL/all-day/horizon contracts, both in the tree. Opened by the user's question
+  about RFC 5545 §3.2.19.
 - **Sources:** (i.12.2) and [KL11](#kl11-impl)'s span-scoped window; `client/app/creator/export-plan.ts`,
   `zone-table.ts`, `appointments.service.ts` and both locales.
 - **Decision gate:** What a series with no end should produce — a refusal, an unbounded rule its table
@@ -6788,7 +6804,7 @@ cases, the emitted calendars and the independent existence answers), `gate-run-k
   contract; no push.
 
 <a id="kl44-impl"></a>
-#### KL44 — A series with no end is published through 2080, and the table covers it (DECIDED 2026-12-04)
+#### KL44 — A series with no end is published through 2080, and the table covers it (ACCEPTED 2026-12-04)
 
 - **Gate, answered 2026-12-04:** *"Cap at 2080 and cover it"* — publish `UNTIL` 2080-12-31 for a series
   with no end, let the measured table reach that instant, and say so in the creator. **Owner:**
@@ -6895,7 +6911,8 @@ pre-change cases), `bundle.mjs` built from the tree with esbuild, `probe-capped.
 archived `4a00fa7` client they ran against.
 
 **Commit:** `f25af07` (5 files, no push). This record, the map change, the new (b.15) entry, the Testing
-Guide section and the README correction are the documentation commit that follows it.
+Guide section and the README correction are the documentation commit `aab515a` that followed it; the
+acceptance is recorded in the commit that carries this line.
 
 ### Holiday architecture and performance
 
