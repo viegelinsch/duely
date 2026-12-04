@@ -25,11 +25,12 @@ export const LEGAL_NOTICE_SOURCE = './assets/legal-notice.json';
 /**
  * Reads the operator's notice once per session.
  *
- * Absence has three shapes and all three mean "no notice": a 404 (the desktop
- * protocol answers missing assets with 404), the SPA fallback page (the server
- * answers a missing asset with `index.html`, so the body is HTML and JSON
- * parsing rejects it), and malformed content. In every case the page keeps the
- * shipped placeholder instead of showing something half-written.
+ * Absence has three shapes and all three mean "no notice": a 404 (both the
+ * desktop protocol and, since KL40, the Express server answer a missing asset
+ * with 404), the SPA fallback page a pre-KL40 server returned for a missing
+ * asset (its body is HTML, so JSON parsing rejects it), and malformed content.
+ * In every case the page keeps the shipped placeholder instead of showing
+ * something half-written.
  */
 @Injectable({ providedIn: 'root' })
 export class LegalNoticeService {

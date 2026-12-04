@@ -8,7 +8,7 @@
  */
 
 import compression from 'compression';
-import express, { type Application } from 'express';
+import express, { type Application, type Request } from 'express';
 import os from 'os';
 import path from 'path';
 
@@ -57,6 +57,57 @@ const mode = process.env.NODE_ENV || 'development';
  */
 const files: string = path.resolve(__dirname, 'static', 'browser');
 
+/**
+ * The application document, served for client-side routes
+ */
+const indexFile: string = path.join(files, 'index.html');
+
+/**
+ * Requests below this prefix can only ever be assets, so a miss there stays a
+ * 404 instead of becoming the application document
+ */
+const assetsPrefix = '/assets';
+
+/**
+ * Decodes a request path once
+ * @param urlPath The path as Express parsed it, still percent-encoded
+ * @return The decoded path, or null when the escape sequence is invalid
+ */
+function decodePath(urlPath: string): string | null {
+  try {
+    return decodeURIComponent(urlPath);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether the Angular router owns this request (KL40): GET or HEAD, an Accept
+ * header that negotiates to text/html (an absent header or the wildcard media
+ * range accepts it), a last segment without a dot and nothing below the assets
+ * prefix. Every other unmatched request is a real 404, as the dev server and the
+ * desktop app:// protocol already answer.
+ * @param req The incoming request
+ * @return True when the request is a browser navigation
+ */
+function isNavigation(req: Request): boolean {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return false;
+  }
+  const decoded = decodePath(req.path);
+  if (decoded === null) {
+    return false;
+  }
+  if (decoded === assetsPrefix || decoded.startsWith(`${assetsPrefix}/`)) {
+    return false;
+  }
+  const lastSegment = decoded.slice(decoded.lastIndexOf('/') + 1);
+  if (lastSegment.includes('.')) {
+    return false;
+  }
+  return req.accepts('html') === 'html';
+}
+
 if (mode === 'production') {
   app.use(compression());
 }
@@ -64,10 +115,15 @@ if (mode === 'production') {
 app.use(express.static(files));
 
 /**
- * Let the angular router handle everything else
+ * Let the angular router handle navigations and answer everything else with a
+ * genuine 404, so a missing asset can no longer return the page
  */
 app.use((req, res) => {
-  res.sendFile(path.join(__dirname, 'static', 'browser', 'index.html'));
+  if (isNavigation(req)) {
+    res.sendFile(indexFile);
+    return;
+  }
+  res.status(404).type('text/plain').send('Not Found\n');
 });
 
 /**
