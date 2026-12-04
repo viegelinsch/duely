@@ -2205,6 +2205,66 @@ before any control ran.
 overwrites `assets/`; the web path assumes the server's static root; the desktop path is built but no
 Electron window was opened; no screenshot; no compliance claim.
 
+<a id="kl36-verification"></a>
+### KL36 capture matrix and 800×600 interaction pass — accepted 2026-12-04
+
+Committed as `b0f8260` (5 files, no push). The git-excluded capture script is replaced by
+`e2e/capture-matrix.cjs`, which photographs **63 cells** of the served production build, reads every
+theme and accent label back off the document and sizes the real viewport to the content before a
+plain screenshot. `docs/visual-matrix.json` is the manifest of that capture: per cell the requested
+label, the measured theme/accent/width/height/overflow, the byte count and the image SHA-256.
+`e2e/visual-matrix.spec.ts` drives six interactions in all four shells at exactly 800×600 and
+measures density on each.
+
+| Check | Actual result |
+| --- | --- |
+| Changed source files against `ef88c19` | **6**, of which **3** are new |
+| Cells | **63** — three empty-storage redirect cells plus 5 routes × 2 modes × 2 accents × 3 widths |
+| Determinism | three captures: identical manifest bytes, **63/63** identical images, 63 distinct hashes |
+| Sideways overflow | **0 px** in every cell |
+| Lint | exit 0, no problems reported (the new `.cjs` included) |
+| Units (UTC) | **460/460**, 31 files; no unit added — the change set is E2E tooling |
+| E2E type-check, build-script suite, production server build | exit 0 each |
+| Production browser suite | **58/58** (52 + 6), retries 0 |
+| Interaction outputs | **24** screenshots, **24** attachments, **4** `.ics` files |
+| Preserved artifacts | **234** stored captures, `TODO-notes-he.md` and the old capture script unchanged |
+
+The controls are what the numbers are worth. Not applying the shell fails all six interaction
+cases on the document theme; blocking the save fails exactly the save/reload case; pinning every
+capture seed to light/red makes the tool abort on `02-settings-0375-light-blue.png` with
+`labelled light/blue, measured light/red` and write no manifest; forcing the page to 1200 px fails
+the six density assertions and makes the capture abort on `01-default-0375.png` with
+`the page overflows sideways by 825 px`. Restoring the tree passes **6/6** and reproduces the
+committed manifest byte for byte.
+
+The stored `after` set is **not** a pixel baseline for this one and no delta is claimed against it:
+every stored image is 8 px wider than the viewport it was taken at (383/808/1448) because the old
+pass photographed a page that still carried the UA body margin KL34 reset, heights differ by +8 px in
+36 cells and +3 in 8, the four creator cells at 375 read 1433 against 1106, the about page moved in
+all three widths (963 → 983, 1153 → 1127, 1259 → 1211), and the stored settings cells disagree with
+each other (927 and 935) — the resize artefact again. Compare a new capture only with another
+capture from this tool.
+
+**To reproduce:**
+
+```sh
+sh .git/duely-batch-20261202/kl36/run.sh run-7   # attribution, lint, units, 58 cases, 3 captures, 4 controls, recovery
+```
+
+The tool itself is `npm run capture:matrix` (after `npm run build:server:prod && npm run
+start:server`), and it refuses an existing output directory rather than overwriting evidence.
+
+**Evidence:** `.git/duely-batch-20261202/kl36/run-6/` (`gates.json`, one log per gate, the 58-case
+result tree, three captures, four controls, the recovery) plus `smoke-1…7/`, `probe-1…6/` and
+`run-1…5/`, the throwaway runs that found the `fullPage`/autosize race, the two settings heights and
+the label mismatch before a gate claimed anything.
+
+**Boundaries:** Chromium only, one device scale, through the production server — no Electron window,
+no Ozone flags, so desktop acceptance stays with KL33, M1, KL37 and KL38. No screen reader or
+accessibility tree is driven. The twelve `03-creator` cells are date-bound (`capturedOn` records the
+day); a recapture on another day differs in those images alone. The PNGs are not committed; only the
+tool, the spec, the manifest and this guide are.
+
 ## 5. The baseline contract (must not move without authorization)
 
 The last full-suite migration run reported the partition below. Commit `74a271d` subsequently changed
@@ -2502,8 +2562,9 @@ wait never resolved, so `npm run test:e2e` hung indefinitely.
   Compose bind-mounts `.:/app`, keeps `node_modules` as an anonymous volume, and declares ports
   `8000`, `4200`, `49152`; one-shot `run` needs explicit port publication. Upgrade gates use isolated
   task-specific images/outputs instead of that main-tree bind mount (§2).
-- **Port 4200** = the Angular dev server (`ng serve`) — this is what the capture scripts shoot
-  (`BASE_URL = 'http://localhost:4200'`, resolved *inside* the container).
+- **Port 4200** = the Angular dev server (`ng serve`) — what the historical capture script shot
+  (`BASE_URL = 'http://localhost:4200'`, resolved *inside* the container). KL36's matrix targets the
+  production build on **8000** instead, because the acceptance claim is about the shipped bundle.
   Note: the default compose command (`npm run serve` = `ng serve`) binds to `localhost` inside the
   container, so published port 4200 is **not reachable from the Docker host** without an explicit
   `--host 0.0.0.0` override (the capture recipe below passes it). This is not a regression — at the
@@ -2535,7 +2596,8 @@ No `-T` flag is required when invoking from a standard interactive terminal. The
 piping stdout, running from certain CI harnesses, or invoking through a subprocess without
 `stdin` attached. If you see `the input device is not a TTY`, add `-T`.
 
-**Screenshot capture workflow** (for visual regression passes):
+**Historical screenshot capture workflow** (the git-excluded `capture-after-shots.cjs`, kept only to
+reproduce the stored migration baselines):
 
 ```bash
 # 1. Start a long-running dev server on 4200, named so it can be exec'd into.
@@ -2562,47 +2624,81 @@ docker stop duely-serve
 Because `.:/app` is bind-mounted, the PNGs land directly on the host under
 `docs/migration-shots/` (git-excluded), no copy step needed.
 
-### The capture matrix
+### The capture matrix — KL36 replaced the historical capture tool
 
-`e2e/capture-after-shots.cjs` captures the **after** baseline: **6 route states × 2 themes × 2
-accents × 3 viewports = 72 PNGs** (it exits non-zero if it captures fewer than 72).
+The migration's visual pass used `e2e/capture-after-shots.cjs`, which is git-excluded: neither the
+script nor its PNGs were ever committed coverage. KL36 replaced it with tracked artefacts:
 
-**`--output-dir` is mandatory** (CLI flag or `CAPTURE_OUTPUT_DIR` env var). The script refuses to
-run without it and refuses to target the reference baseline directory
-(`docs/migration-shots/after`). This prevents accidental overwrite of the stored 72-PNG set.
+| Artefact | Role |
+|---|---|
+| `e2e/capture-matrix.cjs` | captures **63 cells** from the served production build |
+| `docs/visual-matrix.json` | committed manifest: per cell the requested label, the **measured** `data-theme` / `data-color` / overflow, and the image SHA-256 |
+| `e2e/visual-matrix.spec.ts` | six interactions × four shells at exactly **800×600**, each asserted (`--grep=KL36`) |
 
-- **Viewports:** widths **375 / 800 / 1440**, height **900**. Matching Electron's 800px width does
-  **not** test its actual 800×600 window or expanded-form density (Known Limitations (k.1)).
-- **Themes:** `light`, `dark` (`settings.themeMode`) for seeded settings states.
-- **Accents:** `red`, `blue` (`settings.color`).
-- **Context:** a fresh `browserContext` per route-state × width, with `locale: 'en-US'` and
-  `timezoneId: 'Europe/Berlin'`.
-- **The six route states** (there is no `/creator` route — the creator *is* `/` with settings loaded):
+```bash
+# Build and serve the shipped bundle, then capture into a NEW directory.
+npm run build:server:prod && npm run start:server            # port 8000
+node e2e/capture-matrix.cjs --output-dir /tmp/kl36-matrix     # = npm run capture:matrix
+```
+
+`--output-dir` (or `CAPTURE_OUTPUT_DIR`) is mandatory; the directory must be new or empty, every file is
+written with `O_EXCL`, and the four preserved capture directories are refused outright, so no earlier
+evidence can be overwritten. The PNGs stay in the git-excluded `docs/migration-shots/` tree; only the
+manifest is committed.
+
+**The 63 cells.** The empty-storage redirect is captured once per width (3 cells, labelled `default`
+because that is the state it renders). The five seeded route states are captured 2 modes × 2 accents ×
+3 widths (60 cells):
 
 | # | Route state | Notes |
 |---|---|---|
-| 1 | `/` with **empty** localStorage | `AutoRedirectGuard` redirects to `/settings` |
+| 1 | `/` with **empty** localStorage | `AutoRedirectGuard` redirects to `/settings`; one `default` cell per width, no theme/accent variant is claimed |
 | 2 | `/settings` | timezone, language, location, colour scheme, calendar metadata |
 | 3 | `/` with settings loaded | the creator: full appointment form |
 | 4 | `/about` | licence and architecture |
-| 5 | `/legal` | translated notice; cold-load/language-change rendering repaired in Phase 10.3 |
+| 5 | `/legal` | translated notice |
 | 6 | unknown path (`/nope`) | wildcard redirect to `/404` |
 
-For states 2–6 the script seeds `localStorage['settings']` (colour, themeMode, `Europe/Berlin`,
-`en`, calendar metadata) before navigating; state 1 uses **empty** localStorage so the redirect
-renders default Settings. Its filenames vary theme/accent, but that branch never applies them:
-those are duplicate default-state captures, not independent dark/blue coverage. A seeded Settings
-visit is not necessarily identical to the empty-storage redirect.
+- **Widths:** 375 / 800 / 1440. The context starts at height 900 and the capture grows the viewport to
+  the page's own content height, so no cell is cut off; heights therefore differ per cell and are
+  recorded in the manifest.
+- **Themes and accents:** `light` / `dark` (`settings.themeMode`) × `red` / `blue` (`settings.color`),
+  seeded into `localStorage` through a `/settings` visit before the route loads.
+- **Labels are measured, not assumed.** Each cell reads `data-theme`, `data-color` and
+  `scrollWidth - clientWidth` from the document and aborts the run when they disagree with the filename
+  or when the page overflows sideways. The historical script's redirect branch varied theme and accent
+  in the filename but never applied them — four names for one state (Known Limitations (k.1)). The
+  manifest's `measured` block is what makes that impossible to repeat.
+- **Context:** a fresh `browserContext` per cell, `deviceScaleFactor: 1`, `locale: 'en-US'`,
+  `timezoneId: 'Europe/Berlin'`.
 
-Static images and the historical 16 passing E2E executions do not prove the full functional matrix.
-P1W replaced the conditional nonexistent selector, collision logging and filename/panel-only checks
-with real semantic guards; separately approved I1 integrated them. B0 reproduced 8F/14P; approved
-D1/D2 repairs moved this to 22/0, reproduced twice in KL01 (§4). Broader visual, platform and export
-contract limitations remain; a passing bounded suite does not waive them.
+**Capture parameters are part of the evidence.** Playwright's `fullPage` screenshot resizes the layout
+viewport (`captureBeyondViewport`) while the frame is painted, which re-runs `cdkTextareaAutosize`: the
+creator's description field settled at its 48 px autosized height in some cells and stayed at its 30 px
+CSS height in others, so two otherwise identical runs differed in three creator cells. The tool sets the
+real viewport to the content height (up to five 250 ms rounds) and takes a plain screenshot instead; two
+independent runs then produced byte-identical manifests and 63/63 identical images. Do not reintroduce
+`fullPage` here to "keep the old height".
 
-**Readiness waits (do not skip):** before each shot the script waits for `document.fonts.ready`, for
-every `<img>` to `decode()`, then an 800 ms settle. **Never** use `waitForLoadState('networkidle')` —
-the dev server's HMR websocket keeps the connection open and hangs the wait indefinitely.
+**Readiness waits (do not skip):** before each shot the tool waits for `document.fonts.ready`, for
+every `<img>` to `decode()`, an 800 ms settle, and then the viewport settle loop. **Never** use
+`waitForLoadState('networkidle')` — the dev server's HMR websocket keeps the connection open and hangs
+the wait indefinitely.
+
+**Historical note.** The git-excluded `capture-after-shots.cjs` produced the stored 72-PNG `after` set
+(6 route states × 2 themes × 2 accents × 3 widths, fixed height 900). Its redirect branch varied
+theme/accent in the filename without applying them, and matching Electron's 800 px width never tested
+its actual 800×600 window or expanded-form density (Known Limitations (k.1)). Both gaps are what KL36
+closed; the stored PNGs stay as history and keep their (k.4) Material icon-rasterisation caveat.
+
+**What the 800×600 interaction suite does and does not claim.** `e2e/visual-matrix.spec.ts` runs six
+cases × four shells against the production build: expand every creator section and add a second
+appointment; open the settings dropdowns and close them with Escape; save settings and keep them across
+a reload; discard an unsaved draft on Back without writing storage; download a real `.ics`; walk the
+creator with the keyboard and keep focus inside the window. Every case also measures density (no
+sideways overflow, no control past the window width, no clipped text). That is browser evidence for the
+smallest supported desktop window — it is **not** Electron acceptance (no window is opened, no Ozone
+flags, no device scale) and it says nothing about how 375 or 1440 behave under interaction.
 
 ### Where the images land, and how they are diffed
 
@@ -2611,6 +2707,8 @@ the dev server's HMR websocket keeps the connection open and hangs the wait inde
   theme/accent). The before-shots were captured with a companion `e2e/capture-before-shots.cjs`; that
   script was **git-excluded and removed after the migration session**, so only
   `e2e/capture-after-shots.cjs` survives on disk today. The before baseline PNGs remain.
+- **KL36 matrix:** wherever `--output-dir` points — **63 PNGs plus `manifest.json`**; the committed
+  copy of that manifest is `docs/visual-matrix.json`. The PNGs themselves stay git-excluded.
 - **Diffing:** full-page PNGs are compared before-vs-after per route state × width. Expect a **large,
   legitimate** visual delta on *every* route: the navbar overlay fix (`54a4ffb`, which took the nav
   out of `position: fixed` and rendered it in flow above `main`) alone changes every page, on top of
@@ -2627,6 +2725,12 @@ by fixing code.
 **Mitigation for future visual passes:** use same-session before/after isolation (capture both
 within minutes of each other so the date is identical), or freeze/mock the date in the test
 context (`page.clock.install()` in Playwright 1.45+), or mask the date-input region before diffing.
+
+KL36's manifest is affected the same way: the twelve `03-creator` cells render today's date, so their
+SHA-256 values are date-bound, and `capturedOn` records which day produced them. Two runs in one
+session reproduce all 63 hashes; a run on another day reproduces the other 51. The capture does not
+freeze the clock — the default date is part of the state being photographed — so compare creator cells
+within one session and treat the other hashes as the durable record.
 
 ---
 

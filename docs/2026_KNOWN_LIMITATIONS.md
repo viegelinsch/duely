@@ -100,6 +100,10 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              file read once per session, the shipped placeholder until it arrives and after it is
              withdrawn, the fragment inside the sanitizer and never bypassed; 460 units on three
              hosts, 52 production browser cases
+         --- KL36 coverage accepted 2026-12-04 and committed as b0f8260: the git-excluded capture
+             script is replaced by a tracked 63-cell tool with measured labels and a content-sized
+             viewport, and six interactions run in all four shells at 800×600; three captures are
+             byte-identical, 460 units, 58 production browser cases
               |
               v
 NOW ------ empty: no task is decided but unaccepted (2026-12-04)
@@ -110,13 +114,15 @@ NOW ------ empty: no task is decided but unaccepted (2026-12-04)
              wanted, so the readout was withdrawn and nothing was committed
          --- push hold: discharged by KL35's acceptance on 2026-12-04; pushing the batch remains a
              separate instruction and has not happened
+         --- KL36 left AHEAD on 2026-12-04 without filling NOW, so the four remaining PROPOSED IDs
+             are KL37, KL38, KL39 and KL40
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(5 tasks)  currency    no remaining proposed currency task
+(4 tasks)  currency    no remaining proposed currency task
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
-           closing     KL36 | KL37 | KL38 | KL39 | KL40
+           closing     KL37 | KL38 | KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
 ```
 
@@ -216,7 +222,12 @@ file arrives and returns when it is withdrawn, and the fragment stays inside Ang
 never bypassed. Both were accepted together on 2026-12-04 — *"I accept KL41 and all outstanding
 result. Please commit."* — and committed as `23cb868` (10 files) and `045cb8f` (1 file), with both
 records, the map change and the definition's status line in the documentation commit that follows, so
-the NOW slot is empty again and AHEAD lists **5** proposed IDs. Nothing starts without its own
+the NOW slot was empty again. [KL36](#kl36-impl) then closed the coverage question the batch carried
+from its first line: the git-excluded capture script is replaced by a tracked tool that photographs 63
+measured cells of the served production build, and six interactions run in all four shells at exactly
+800×600 with density assertions. Three independent captures are byte-identical, which is what makes
+the committed manifest evidence rather than a snapshot. It is accepted on 2026-12-04 and committed as
+`b0f8260` (5 files, no push), so AHEAD lists **4** proposed IDs. Nothing starts without its own
 approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
@@ -250,8 +261,9 @@ and committed on 2026-12-04 as `39c9f5d`; [KL43](#kl43-impl) the same day as `84
 was declined rather than accepted, so it contributes no commit; and [KL35](#kl35-impl) is the task the
 hold names — accepting it discharges the hold, while the push itself still needs its own instruction.
 [KL41](#kl41-impl) and [its one follow-up](#kl35-forms) were accepted together after it, on
-2026-12-04, as `23cb868` (10 files) and `045cb8f` (1 file); pushing remains a separate instruction
-and has not happened.
+2026-12-04, as `23cb868` (10 files) and `045cb8f` (1 file). [KL36](#kl36-impl) was accepted the same
+day and committed as `b0f8260` (5 files), with its record and the [testing-guide section](TESTING_GUIDE.md#kl36-verification)
+in the documentation commit that follows; pushing remains a separate instruction and has not happened.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -720,7 +732,7 @@ Remediation: [KL40](#kl40) fallback/status policy and licence distribution/expos
 
 ### (b.6) No tracked explicit browser-target policy
 
-Remediation: [KL02](#kl02) targets/support policy and [KL36](#kl36) actual coverage.
+Remediation: [KL02](#kl02) targets/support policy and [KL36](#kl36-impl) actual coverage, delivered 2026-12-04.
 
 - **WHAT.** The retired `postcss.config.js` contained the only explicit browser-target declaration:
   `['last 2 versions', '> 1%', 'not dead']`. There is no `.browserslistrc` on disk (the filename is
@@ -1656,7 +1668,8 @@ carries its measured outcome.
   four dark-mode captures. With `body { margin: 0 }` the same measurement is **0** everywhere and the
   toolbar is flush at 1280. The fix is a margin reset, not `overflow-x: hidden`: a control rebuild
   with the 8 px margin restored fails the committed browser case **1/1**, and restoring it passes
-  **1/1** again. The 16-case KL36 matrix still owns visual acceptance.
+  **1/1** again. The visual acceptance this left open was delivered by [KL36](#kl36-impl) on
+  2026-12-04 with 63 cells, each measuring **0 px** overflow.
 - **(i.7) Hardcoded `label-red` on the remove-appointment icon.** `creator.component.html` hardcodes
   `class="label-red"`, so the icon stays red even under a blue accent. *Risk:* accent-inconsistent
   icon. *Changes when:* the class is token-derived. Remediation: [KL27](#kl27), with destructive
@@ -2026,7 +2039,7 @@ KL02/KL36. B12/E1 already exercised the Linux desktop, including 800×600 intera
 sentence of the historical RISK below is superseded. These bounded records do not establish the
 full route/theme/accent/density matrix or macOS/Windows support.
 
-Remediation: [KL36](#kl36) truthful matrix and 800×600 interaction evidence; [KL02](#kl02) support scope.
+Remediation: [KL36](#kl36-impl) truthful matrix and 800×600 interaction evidence, delivered 2026-12-04; [KL02](#kl02) support scope.
 
 - **WHAT.** The original Phase 2.7/8 contract covered six route states at 375/800/1440 px, light/dark,
   at least two accents, and density evaluation at Electron's **800×600** window size. Pilot sign-off
@@ -2080,7 +2093,7 @@ The historical option-C decision below is superseded only for KL06's named test 
 
 ### (k.4) The Material 22 datepicker toggle icon rasterises differently (measured, not a defect)
 
-Remediation: [KL36](#kl36) preserves bounded rendering interpretation without weakened assertions.
+Remediation: [KL36](#kl36-impl) preserved the bounded rendering interpretation without weakened assertions, delivered 2026-12-04.
 
 - **WHAT.** The only artifact the A4 integration audit could not attribute to capture noise is
   `e2e-results/…-reason-and-EXDATE-in-de-server/exclusion-de.png`, 64,838 B under I2 and 64,475 B
@@ -9527,14 +9540,126 @@ map entry and its testing-guide section are the documentation commit that follow
 ### Visual, platform and final acceptance
 
 <a id="kl36"></a>
-#### KL36 — Close the real visual/interaction coverage gaps
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** KL02 and relevant approved UI/form/async fixes; preceding tasks still receive focused acceptance.
+#### KL36 — Close the real visual/interaction coverage gaps (ACCEPTED 2026-12-04)
+- **Status:** ACCEPTED 2026-12-04 and committed as `b0f8260` (5 files, no push); see the
+  [delivery record](#kl36-impl). **Owner:** coordinator. **Needs:** KL02 and relevant approved
+  UI/form/async fixes; preceding tasks still receive focused acceptance.
 - **Sources:** (k.1/k.4), (i), resolved (i.9); screenshot tooling and E2E.
 - **Decision gate:** Confirm the final matrix and density acceptance, including actual 800×600 interaction, before capture. Preserve pilot/reduced Phase 13 sign-offs as history.
 - **Scope:** Exercise six route states at 375/800/1440 widths, both modes and at least two approved accents where settings exist; expanded forms, dropdowns, persistence, cancellation, downloads and keyboard at 800×600. Empty-storage redirect is one truthful default state, not mislabeled theme/accent variants. Use KL27's approved contrast scope.
 - **Exit/evidence:** Correct capture parameters/state setup and retain durable, commit-able tooling. Use a new evidence directory and preserve earlier captures; ignored scripts/PNG counts alone are not committed coverage. Classify bounded Material icon rasterization without ignoring new text/layout differences or weakening assertions. Distinguish browser evidence from actual Electron acceptance.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval, matrix/density sign-off or material visual differences requiring input; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved verification tooling and durable summaries; preserve protected captures and report ignored evidence paths truthfully, under the commit contract.
+
+<a id="kl36-impl"></a>
+#### KL36 — A measured 63-cell matrix and a real 800×600 interaction pass (ACCEPTED 2026-12-04)
+
+- **Status:** ACCEPTED 2026-12-04 and committed as `b0f8260` (5 files, no push); this record and the
+  [testing-guide section](TESTING_GUIDE.md#kl36-verification) are the documentation commit that follows.
+  **Owner:** coordinator. **Needs:** [KL02](#kl02-impl)'s Chromium-only browser policy and
+  [KL27](#kl27-impl)'s contrast scope, both satisfied; independent of desktop closure.
+- **Authorization:** 2026-12-04, the four gate answers *"63 cells"*, *"six interactions × four
+  shells at 800×600"*, *"tooling + manifest + summary committed"* and *"browser only"*, all
+  recommended.
+  **Acceptance:** 2026-12-04, verbatim: *"I accept KL36"* — given before the commit, so the hash, this
+  record and the map change land together in the commits that follow it.
+
+**The gate, answered before capture**
+
+| Question | Answer |
+| --- | --- |
+| 1 — how dense the matrix is | **63 cells:** the empty-storage redirect once per width as a truthful `default` state, plus five routes × two modes × two accents × three widths. The redirect is one state, not four theme/accent variants of one document |
+| 2 — what "actual 800×600 interaction" means | **Six interactions in all four shells** (Chromium at 800×600, served production build) — expand and add, dropdowns and Escape, save and reload, discard a draft, a real `.ics` download, a keyboard pass — each asserted, not photographed alone |
+| 3 — what gets committed | **Tool, spec, manifest and guide section.** The PNGs stay in the git-excluded `docs/migration-shots/`; the ignored script and the old PNGs stay as history |
+| 4 — what the evidence is | **Browser only.** Chromium through the production server; no Electron window, no device scale, no desktop acceptance |
+
+**What changed (6 files)**
+
+| File | Change |
+| --- | --- |
+| `e2e/capture-matrix.cjs` | new: 63 cells of the served build, every label read back off the document, the real viewport sized to the content before a plain screenshot, PNG-header dimension check, `O_EXCL` writes, a manifest per run |
+| `e2e/visual-matrix.spec.ts` | new: six cases in all four shells at exactly 800×600, density asserted on each, screenshots written to the run's output path |
+| `docs/visual-matrix.json` | new: the manifest — 63 cells, per cell the requested label, the measured theme/accent/width/height/overflow, byte count and image SHA-256, plus `capturedOn` |
+| `package.json` | `capture:matrix` script |
+| `eslint.config.js` | the tool leaves the ignore list and is linted by the existing CommonJS block; the two historical capture scripts stay ignored |
+| `docs/TESTING_GUIDE.md` | section 8 rewritten around the tool (this file only in the documentation commit) |
+
+**What the old pass could not see**
+
+- **Labels were intent, not measurement.** The ignored script named each file after the theme and
+  accent it *meant* to set. On empty storage the app redirects to `/settings`, where the theme service
+  has already written the defaults, so four differently named images could show one document. Every
+  label is now read back from `data-theme` and `data-color`, and a disagreement aborts the run
+  instead of producing a plausible filename.
+- **`fullPage: true` photographed a page it had resized.** Playwright's full-page form resizes the
+  layout viewport while the frame is painted, which re-runs `cdkTextareaAutosize`: the description
+  field measured 30 px of CSS height against 48 px autosized, and two identical runs differed in
+  three creator cells. The tool now sets the real viewport to `document.documentElement.scrollHeight`
+  and re-measures until it stops changing (five rounds at most, then it fails), takes a plain
+  screenshot and refuses the file unless its header matches the requested size.
+
+**Determinism**
+
+Three independent captures — A, B, and a third after all four controls — produced the same manifest
+bytes and **63 of 63 identical images** (`95c10839161eda51…`), 63 distinct hashes, **0 px** sideways
+overflow in every cell. The creator page is **1106** px at 375 in both modes and both accents (the
+field's autosize) and **988** at 800 and 1440. `docs/visual-matrix.json` is that byte sequence.
+
+**Why the stored `after` set is not a pixel baseline**
+
+The old `docs/migration-shots/after/` set shares 60 of the 63 filenames. Every stored image is 8 px
+wider than the viewport it was taken at (383, 808, 1448) because the old pass photographed a page
+still carrying the UA body margin — the very (i.6) defect [KL34](#kl34-impl) reset. Heights differ by
++8 px in 36 cells and +3 in 8; the four creator cells at 375 read 1433 against 1106; the about page
+moved in all three widths (963 → 983, 1153 → 1127, 1259 → 1211); and the stored settings cells
+disagree with each other (927 and 935), which is the resize artefact again. No pixel delta is claimed
+against that set: it is history from another tool on an older tree, and the task's evidence is the
+three byte-identical captures instead.
+
+**Gates (Docker, `--network none`, image `sha256:19dda1d0…`)**
+
+| Gate | Result |
+| --- | --- |
+| Attribution | HEAD `ef88c19`, branch `dev-v2`, exactly 3 added + 3 modified files, all six not ignored |
+| Lint | exit 0, **no problems reported** (the new tool included) |
+| Unit tests | **460/460** (31 files) under UTC; the change set is E2E tooling and adds no unit |
+| Build-script suite | exit 0 |
+| E2E type-check | exit 0 for both specs (`tsc --ignoreConfig`, since no tsconfig covers them) |
+| Production server build | exit 0 |
+| Production Chromium suite | **58/58** passed, retries 0 (52 accepted + 6) |
+| Interaction outputs | **24** screenshots, **24** attachments, **4** `.ics` files, all KL36-named |
+| Capture runs | 63 images + manifest, three times, byte-identical to the committed manifest |
+| Preserved artifacts | **234** stored captures, `TODO-notes-he.md` and the old capture script hash-identical before and after |
+
+**Controls, each rendered**
+
+| Control | Expected | Actual |
+| --- | --- | --- |
+| The shell is not applied | all six cases fail on the document theme | exit 1, **6 failed**, each naming the theme it did not get |
+| The save never reaches storage | exactly the save/reload case fails | exit 1, **1 failed**, only that case |
+| Every capture seed pinned to light/red | the tool aborts on the first blue label | exit 1, `02-settings-0375-light-blue.png: labelled light/blue, measured light/red`, no manifest written |
+| The page forced to 1200 px | density fails and the capture aborts | exit 1, the six density assertions fail, and `01-default-0375.png: the page overflows sideways by 825 px` |
+| Everything restored | green again, same bytes | **6/6** passed and the capture reproduced the committed manifest byte for byte |
+
+**Evidence:** `.git/duely-batch-20261202/kl36/run-6/` holds `gates.json`, one log per gate, the
+58-case result tree, the three captures, the four controls and the recovery. `run-1…5/` are kept:
+they stopped on my own harness (a trimmed porcelain space, two missing browser globals in the lint
+block, an attachment count that ignored Playwright's copies, a Promise passed where a result was
+expected, and a control sentence that named the wrong cell) before the value was accepted.
+`smoke-1…7/` and `probe-1…6/` are kept too — they found the `fullPage` race, the two settings heights
+and the label mismatch. **Reproduce:** `sh .git/duely-batch-20261202/kl36/run.sh RUN`.
+
+**Boundaries:** browser evidence only — Chromium, one device scale, through the production server;
+no Electron window was opened, so desktop acceptance stays with [KL33](#kl33-impl),
+[M1](#m1), [KL37](#kl37) and [KL38](#kl38). No screen reader or accessibility tree is driven; the
+matrix photographs and asserts geometry, not assistive technology. The twelve creator cells are
+date-bound: they render today's date, `capturedOn` records the day, and a recapture on another day
+will differ in those images alone. The PNGs are not committed; the manifest's hashes are what makes a
+future recapture comparable. Nothing here claims the stored `after` set was confirmed or replaced.
+
+**Commit:** `b0f8260` (5 files, no push): the tool, the spec, the manifest, `package.json` and
+`eslint.config.js`. This record, the map change, the definition's status line and the testing-guide
+section are the documentation commit that follows it.
 
 <a id="m1"></a>
 #### M1 — macOS packaging acceptance, still separately gated
@@ -9796,7 +9921,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (b.3) | [KL13](#kl13)–[KL16](#kl16) holiday footprint; [KL31](#kl31) FileSaver; KL01 historical specifier clarification. |
 | (b.4) | [KL34](#kl34-impl) deleted all four variants on 2026-12-04 after a zero-import scan and both build metafiles found no consumer; [KL33](#kl33) supplied the desktop design that made them describable as unreachable. |
 | (b.5) | [KL40](#kl40) dedicated server/licence scope, not hidden in final acceptance. |
-| (b.6) | [KL02](#kl02) targets and [KL36](#kl36) actual coverage. |
+| (b.6) | [KL02](#kl02) targets and [KL36](#kl36-impl) actual coverage, delivered 2026-12-04. |
 | (b.7) | [KL32](#kl32-impl) inline blocker with focus hand-off delivered 2026-12-03; native alert removed. |
 | (b.8) | [KL22](#kl22) lifecycle robustness. |
 | (b.9–10) | [KL34](#kl34-impl) corrected the Sass header and removed two dead style rules on 2026-12-04; live palette/token behavior [KL27](#kl27). |
@@ -9821,7 +9946,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (h.4) | [KL16](#kl16) real lazy data boundary. |
 | (h.5–6) | Budget duplication/healthcheck repaired; [KL01](#kl01) history, [KL04](#kl04) healthcheck control, [KL14](#kl14)/[KL16](#kl16) graph checks. |
 | (i.1–5) | [KL27](#kl27) coherent theme/contrast/native scheme/brand visibility. |
-| (i.6) | [KL34](#kl34-impl) measured the 8 px overflow on 12 route/viewport combinations and four dark captures, reset the body margin and committed the measuring case on 2026-12-04; [KL36](#kl36) matrix acceptance. |
+| (i.6) | [KL34](#kl34-impl) measured the 8 px overflow on 12 route/viewport combinations and four dark captures, reset the body margin and committed the measuring case on 2026-12-04; [KL36](#kl36-impl) matrix acceptance followed the same day with 0 px in all 63 cells. |
 | (i.7) | [KL27](#kl27) user-selected destructive/accent semantics, not an assumed bug. |
 | (i.8) | [KL34](#kl34-impl) closed the markup half on 2026-12-04 — the dead attribute had already gone with the Material picker — and measured that UI5 draws a `Week Number` column; the selected date's week was proposed as [KL42](#kl42) and declined the same day, so the item closes with KL34's measurement only. |
 | (i.9) | Repaired app://duely/base contract; [KL01](#kl01) history and [KL33](#kl33)/platform guards. |
@@ -9836,10 +9961,10 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (j.3 U5) | Delivered by [KL25](#kl25-impl) on 2026-12-02: translated route titles, no permanent impossibility; committed `4275813`. |
 | (j.4) | [KL24](#kl24) accurate legal customization copy, no nonexistent app editor; [KL41](#kl41-impl) delivered the operator override without a rebuild on 2026-12-04, committed as `23cb868`. |
 | (j.5) | Cold-load/provenance history preserved by [KL01](#kl01)/[KL24](#kl24); KL24 changed only the hint wording. |
-| (k.1) | [KL36](#kl36) truthful matrix/800×600 interaction evidence; [KL02](#kl02) support scope. |
+| (k.1) | [KL36](#kl36-impl) truthful matrix and 800×600 interaction evidence delivered 2026-12-04; [KL02](#kl02) support scope. |
 | (k.2) | Non-vacuous guards preserved/extended by affected tasks and [KL39](#kl39). |
 | (k.3) | [KL06](#kl06)/[KL07](#kl07) coverage/dead-code audit and individually approved follow-ups. |
-| (k.4) | [KL36](#kl36) region-bounded interpretation, no fake repair or weakened assertion. |
+| (k.4) | [KL36](#kl36-impl) interpreted the bounded rendering region without a fake repair or a weakened assertion, and delivered it 2026-12-04. |
 | (l) | [M1](#m1) separate interactive native acceptance. |
 | (m.1) | Electron [KL17](#kl17) and Sass [KL18](#kl18) applied; TypeScript [KL19](#kl19) closed as a peer-gated hold; recheck registry facts at execution. |
 | (m.2) | [KL38](#kl38) deb/optional formats; [M1](#m1) macOS; [KL37](#kl37) Windows, no inferred support. |
@@ -9857,7 +9982,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
   week-number feature its gate produced, was declined the same day.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
-- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL36 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03, accepted and committed as `c5c7a0d`; [KL30](#kl30-impl) closed the picker question the same day by retaining the approved control and is accepted and committed as `be080e3`; [KL32](#kl32-impl) closed the invalid-input feedback question on the same day, accepted and committed as `38a8d3e`, so [KL31](#kl31) is the last product task before the push.
+- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → KL30/KL32; focused acceptance in each task, final matrix delivered by [KL36](#kl36-impl) on 2026-12-04. [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope, which that capture uses. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03, accepted and committed as `c5c7a0d`; [KL30](#kl30-impl) closed the picker question the same day by retaining the approved control and is accepted and committed as `be080e3`; [KL32](#kl32-impl) closed the invalid-input feedback question on the same day, accepted and committed as `38a8d3e`, so [KL31](#kl31) is the last product task before the push.
 - **Downloads/desktop:** Stable export completion + [KL31](#kl31) + accepted KL17 → [KL33](#kl33), preserving routing/base behavior.
 - **Currency:** KL17 and KL18 landed 2026-11-30 as independent package scopes ([KL17](#kl17-impl),
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges
