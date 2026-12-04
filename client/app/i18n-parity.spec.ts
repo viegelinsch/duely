@@ -117,9 +117,11 @@ describe('I18nKeyParity', () => {
  *
  * The legal hint is pinned for a different reason: it used to send readers to
  * `static/main.bundle.js`, a Webpack-era file the current esbuild pipeline
- * never produces. The approved replacement names the shipped locale files and
- * the key to edit, so the guard checks the two facts that made the old text
- * wrong - a real path and a real key - and rejects the retired path returning.
+ * never produces. KL24 replaced that with the shipped locale files and the key
+ * to edit; KL41 then superseded that instruction with a runtime file, so the
+ * guard checks the fact that makes the text right - a path the deployment
+ * really serves - and rejects both retired routes returning. The wording is
+ * KL41's; the guarantee "a real path, no retired artefact" is KL24's.
  */
 describe('KL24 approved copy', () => {
     const en = asLocaleData('en', enData);
@@ -138,15 +140,17 @@ describe('KL24 approved copy', () => {
         }
     });
 
-    it('points the legal hint at the shipped locale files and the key to edit', () => {
+    it('points the legal hint at the deployed notice file', () => {
         for (const [locale, data] of Object.entries({en, de})) {
             const hint = data['LEGAL EDIT HINT'];
             expect(typeof hint, `${locale} LEGAL EDIT HINT is a string`).toBe('string');
 
             const text = hint as string;
-            expect(text, `${locale} names the English locale file`).toContain('client/assets/i18n/en.json');
-            expect(text, `${locale} names the German locale file`).toContain('client/assets/i18n/de.json');
-            expect(text, `${locale} names the key to replace`).toContain('LEGAL DEFAULT MESSAGE');
+            expect(text, `${locale} names the file the deployment serves`).toContain('assets/legal-notice.json');
+            expect(text, `${locale} must not send readers back to the locale sources`)
+                .not.toMatch(/client\/assets\/i18n/);
+            expect(text, `${locale} must not name the key that is no longer the mechanism`)
+                .not.toContain('LEGAL DEFAULT MESSAGE');
             expect(text, `${locale} must not point at the retired bundle`).not.toMatch(/main\.bundle|static\//);
         }
     });

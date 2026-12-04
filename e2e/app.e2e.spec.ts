@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 async function creator(page: Page, language = 'en'): Promise<void> {
   await page.evaluate(lang => localStorage.setItem('settings', JSON.stringify({language: lang, timeZone: 'floating'})), language);
@@ -1034,5 +1035,86 @@ test.describe('KL43 one caption per date row', () => {
     await expect(until).toBeVisible();
     const untilSize = await until.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
     expect(untilSize).toBeCloseTo(14, 1);
+  });
+});
+
+/**
+ * KL41: the legal notice is a runtime file, not a build-time value.
+ *
+ * The case publishes a real file into the served static tree and withdraws it
+ * again, so "no rebuild" is measured on the deployment instead of simulated in
+ * the network layer. Only the production-server project has such a tree; the
+ * dev-server project serves the tracked `client/assets` directory, and writing
+ * there would modify the repository, so the case skips there by name.
+ */
+test.describe('KL41 published legal notice', () => {
+  const assets = join('dist', 'server', 'static', 'browser', 'assets');
+  const deployed = join(assets, 'legal-notice.json');
+  // The fixture uses classes: the sanitizer strips `id`, `data-*` and `style`
+  // attributes, so only its own allowlist can be used as a hook.
+  const notice = {
+    en: '<p class="kl41-notice">Published English notice</p>'
+      + '<b class="kl41-bold">bold</b>'
+      + '<script>window.kl41Script = true;</script>'
+      + '<img class="kl41-image" src="/kl41-missing.png" onerror="window.kl41Handler = true">'
+      + '<a class="kl41-link" href="javascript:window.kl41Link = true;">link</a>',
+    de: '<p class="kl41-notice">Veröffentlichter deutscher Hinweis</p>'
+  };
+
+  test.beforeEach(async ({ page }, info) => {
+    test.skip(info.project.name !== 'server', 'needs the served production tree');
+    await page.goto('/');
+  });
+
+  test.afterEach(async () => {
+    await rm(deployed, {force: true});
+  });
+
+  test('publishes, translates and withdraws the notice without a rebuild', async ({ page }) => {
+    await mkdir(assets, {recursive: true});
+    await writeFile(deployed, JSON.stringify(notice));
+    const reads: string[] = [];
+    page.on('request', request => {
+      if (request.url().endsWith('/assets/legal-notice.json')) reads.push(request.url());
+    });
+
+    await page.goto('/legal');
+    const card = page.locator('#main-rectangle');
+    await expect(card.locator('h1')).toHaveText('Legal notice');
+    await expect(card.locator('.kl41-notice')).toHaveText('Published English notice');
+
+    // The fragment is inserted as markup, so Angular's sanitizer is the
+    // boundary: the script, the handler and the javascript: URL are gone and
+    // the harmless bold text survives.
+    const markup = await card.evaluate(element => ({
+      scripts: element.querySelectorAll('script').length,
+      handlers: element.querySelectorAll('[onerror]').length,
+      javascriptUrls: element.querySelectorAll('[href^="javascript:"]').length,
+      bold: element.querySelector('.kl41-bold')?.textContent ?? null
+    }));
+    expect(markup).toEqual({scripts: 0, handlers: 0, javascriptUrls: 0, bold: 'bold'});
+    expect(await page.evaluate(() => (window as unknown as {kl41Handler?: boolean}).kl41Handler)).toBeUndefined();
+
+    // German through the only language control, then back to /legal inside the
+    // same page: the file is re-selected, not re-read.
+    await page.locator('[data-identifier="settings-link"]').click();
+    await expect(page).toHaveURL(/\/settings$/);
+    await page.locator('mat-select[formControlName="language"]').click();
+    await page.getByRole('option', {name: 'Deutsch', exact: true}).click();
+    await page.getByRole('button', {name: 'Save and exit'}).click();
+    await page.waitForURL(url => !url.pathname.startsWith('/settings'));
+    await page.locator('.additional-links a[href="/legal"]').click();
+    await expect(page).toHaveURL(/\/legal$/);
+    await expect(card.locator('h1')).toHaveText('Impressum');
+    await expect(card.locator('.kl41-notice')).toHaveText('Veröffentlichter deutscher Hinweis');
+    expect(reads, 'the file is read once per session').toHaveLength(1);
+
+    // Withdrawing is the same single file, again without a rebuild.
+    await rm(deployed, {force: true});
+    await page.reload();
+    await expect(card.locator('h1')).toHaveText('Impressum');
+    await expect(card.locator('.kl41-notice')).toHaveCount(0);
+    await expect(card).toContainText('Dies ist der Standardtext für die rechtlichen Hinweise.');
+    await expect(card).toContainText('assets/legal-notice.json');
   });
 });

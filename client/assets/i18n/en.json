@@ -15,7 +15,7 @@
   "SETTINGS": "Settings",
   "LEGAL NOTICE": "Legal notice",
   "LEGAL DEFAULT MESSAGE": "This is the default legal notice message.",
-  "LEGAL EDIT HINT": "To publish your own legal notice, change the LEGAL DEFAULT MESSAGE text in client/assets/i18n/en.json and client/assets/i18n/de.json, then rebuild the app.",
+  "LEGAL EDIT HINT": "To publish your own legal notice, save a JSON file as assets/legal-notice.json in the deployed application, with one HTML fragment per language, for example {\"en\": \"…\", \"de\": \"…\"}. No rebuild is needed; delete the file to show this placeholder again.",
   "ABOUT": "About",
   "LOCATION": "Location",
   "TITLE": "Title",

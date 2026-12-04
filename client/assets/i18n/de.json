@@ -15,7 +15,7 @@
   "SETTINGS": "Einstellungen",
   "LEGAL NOTICE": "Impressum",
   "LEGAL DEFAULT MESSAGE": "Dies ist der Standardtext für die rechtlichen Hinweise.",
-  "LEGAL EDIT HINT": "Um einen eigenen rechtlichen Hinweis zu veröffentlichen, ändern Sie den Text von LEGAL DEFAULT MESSAGE in client/assets/i18n/en.json und client/assets/i18n/de.json und erstellen Sie die Anwendung anschließend neu.",
+  "LEGAL EDIT HINT": "Um einen eigenen rechtlichen Hinweis zu veröffentlichen, speichern Sie eine JSON-Datei als assets/legal-notice.json in der bereitgestellten Anwendung, mit einem HTML-Fragment pro Sprache, zum Beispiel {\"en\": \"…\", \"de\": \"…\"}. Eine Neuerstellung ist nicht nötig; löschen Sie die Datei, um diesen Platzhalter wiederherzustellen.",
   "ABOUT": "Über uns",
   "LOCATION": "Ort",
   "TITLE": "Titel",

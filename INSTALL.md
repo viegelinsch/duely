@@ -74,6 +74,43 @@ built server entry. An unconditional SPA catch-all returns HTML/200 for unmatche
 missing assets. Deep multi-segment URLs have a separate relative-asset/base-href limitation
 (Known Limitations (i.9)); a green root-page probe does not establish all routing behaviour.
 
+## Publishing a legal notice
+
+`/legal` ships a placeholder. An operator replaces it with their own notice by publishing one
+file in the deployed assets directory: no rebuild, no server route, no new dependency.
+
+| Deployment | File to publish |
+|---|---|
+| Production container / PM2 | `dist/server/static/browser/assets/legal-notice.json` (in the container: `/app/dist/server/static/browser/assets/`) |
+| Desktop build | `dist/electron/static/browser/assets/legal-notice.json`, beside the Electron main bundle |
+
+The file is a JSON object whose keys are language codes and whose values are HTML fragments:
+
+```json
+{
+  "en": "<p>Operator name<br>Street<br>City</p>",
+  "de": "<p>Betreiber<br>Straße<br>Ort</p>"
+}
+```
+
+`client/assets/legal-notice.example.json` has the same shape and is copied into every build, so
+copying it to `legal-notice.json` in the deployed `assets/` directory is a valid starting point.
+
+What the page does with the file:
+
+- It uses the entry for the active language. Without one, it uses the first entry the file
+  declares. Without any usable entry, the shipped placeholder and its hint return.
+- An entry that is missing, blank or not a string is ignored.
+- The fragment is sanitised by Angular rather than trusted: `<script>`, event handlers such as
+  `onerror` and `javascript:` URLs are removed, while ordinary markup (`<p>`, `<b>`, `<a href>`,
+  lists, tables) is kept. The author is whoever can write the deployed assets directory.
+- The file is read once per session. A language switch re-selects from the copy already read; a
+  page load picks up a new file; deleting it restores the placeholder.
+- A rebuild or redeploy replaces `assets/`, so keep the notice with the deployment configuration
+  and publish it again afterwards.
+
+Nothing here is a compliance statement: the page renders what the operator publishes.
+
 ## Tests and verification
 
 ```bash
