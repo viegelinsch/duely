@@ -117,9 +117,20 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              describes every instance RFC 5545 §3.6.5 requires, and the creator announces the horizon;
              466 units on two zones, 109 browser cases across both projects, 0 of 214 sampled starts
              disagreeing with ICU where 31 of 60 did before
+         --- T1 packaging workflow, not a register task (docs/AI_TASKBOARD.md owns it): Windows, Linux
+             and macOS legs in .github/workflows/package.yml, committed 33cb4a8 and closed as f19ba6b;
+             no leg has ever run on a runner, so no artifact from it is platform evidence
+         --- KL39 final battery accepted 2026-12-04, documentation only with no code commit: battery ran
+             on f19ba6b — 466 units on three zones, 116 browser cases across both projects (109 passed,
+             7 skipped), 39/39 HTTP cases, a deb rebuilt from the tree and driven through 7 route
+             states and 4 save cases, 22 packaging and 48 launch checks — and the full-scope audit,
+             whose input is not in the tree, reported four development-scope advisories against
+             versions unchanged since KL05 measured zero
               |
               v
 NOW ------ empty: no task is decided but unaccepted (2026-12-04)
+         --- KL39 was accepted the same day on the gate answer "Fix nothing, open a task": the delta is
+             neither repaired nor hidden, it is KL45, and KL45 stays stopped until it is opened
          --- KL44 was opened, decided, implemented and accepted the same day on the gate answer "Cap
              at 2080 and cover it": the file carries UNTIL, the measured table reaches the instant and
              the creator states it, so AHEAD holds only KL39
@@ -146,11 +157,11 @@ NOW ------ empty: no task is decided but unaccepted (2026-12-04)
               |
               v
 AHEAD ---- export      closed: KL44 was the last export task (accepted 2026-12-04)
-(1 task)   currency    no remaining proposed currency task
+(1 task)   currency    KL45: the four dev-scope advisories KL39 measured and did not close
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
-           closing     KL39
-              all PROPOSED: nothing starts without its own approval; no task launches a successor
+           closing     closed: KL39 was the last closing task (accepted 2026-12-04)
+              KL45 is PROPOSED and stays stopped; no task launches a successor
 ```
 
 Read it as a position marker, not a queue: everything above `NOW` is accepted and in the tree, `NOW` is
@@ -264,8 +275,15 @@ became a navigation test with a real 404 behind it, and the licence notices were
 packages without an HTTP route. [KL44](#kl44-impl) closed the export question the batch opened with —
 §3.2.19's naming rules were already met, §3.6.5's coverage was not: a series with no end got a table of
 about five days, so it is now published through 2080-12-31 with an `UNTIL` and a notice. It is accepted
-on 2026-12-04 and committed as `f25af07` (5 files) with documentation `aab515a`, so the NOW slot is
-empty again. AHEAD lists **1** proposed ID, KL39. Nothing starts without its own approval.
+on 2026-12-04 and committed as `f25af07` (5 files) with documentation `aab515a`, so the NOW slot was
+empty again. [KL39](#kl39-impl) then ran the final battery that slot was reserved for: every static,
+unit, build, browser, HTTP and desktop gate came back green on `f19ba6b` — the single failure in the
+repeat run is the known picker flake — and the deb it rebuilt has the same payload hash as KL38's. The
+one gate whose input is not in the tree, the registry audit, reported four development-scope advisories
+against package versions that have not changed since [KL05](#kl05)'s zero, and the gate answer after
+that measurement was *"Fix nothing, open a task"*. It was accepted the same day, so the NOW slot is empty
+again and AHEAD lists **1** proposed ID, [KL45](#kl45), which stays stopped. Nothing starts without its
+own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -378,6 +396,11 @@ KL07/KL08 records are included in the separately authorized all-current-changes 
 Nothing was pushed. No lint-policy change is selected. The KL05 dependency remedies are applied and
 committed; other remediation tasks and any further dependency or Git steps remain separately gated and
 unapproved.
+[KL39](#kl39-impl) ran the final battery on 2026-12-04 and is accepted. It changed
+no source, manifest, lock, workflow or packaging input; its only finding is a new measurement of an old
+tree, and it is recorded rather than repaired: four development-scope advisories now name versions that
+KL05's own overrides hold, `npm audit fix` was measured to make the count worse, and the remedy is
+[proposed](#kl45) rather than applied and stays stopped. The production scope is still zero.
 **Branch:** `dev-v2`. **Authored:** 2026-11-09 by Phase 13 (task #38), the closing phase of the
 Bootstrap-to-Material migration.
 
@@ -2345,9 +2368,10 @@ this documentation checkpoint under separate explicit approval.
 KL03's assessment is `DONE`, individually approved and accepted on 2026-11-20
 [below](#kl03-evidence); remedy selection remains pending. KL06 has separate approval below;
 KL07 and KL08 are `DONE`, verified and accepted; [KL02](#kl02-impl), [KL04](#kl04-impl) and
-[KL05](#kl05) are `DONE` with their records; KL09–KL40 and the retained M1 identifier remain
-`PROPOSED`. The existing macOS
-acceptance remains deferred until separately approved.
+[KL05](#kl05) are `DONE` with their records; KL09–KL44 are accepted, and the retained M1 identifier
+remains `PROPOSED`. [KL39](#kl39-impl) ran the final battery on 2026-12-04 and was accepted the same
+day; the one task left `PROPOSED` is [KL45](#kl45), the audit delta KL39 measured, and it stays stopped.
+The existing macOS acceptance remains deferred until separately approved.
 The separately approved [KL03-L1](#kl03-l1) config repair is `DONE`: implemented, verified and accepted
 on 2026-11-20, with six diagnostics OPEN at that checkpoint and no dependency or repair Git authority.
 [KL03-L1-D1's assessment](#kl03-l1-d1-assessment) is DONE and accepted; the separately approved
@@ -2599,6 +2623,57 @@ moderate rows, eight closed with the lint pair and six with two scoped packager 
 `@eslint/js`, was not reported in the tree measured before either change. The three low `deepmerge` rows
 were withdrawn rather than repaired. This is a measured count of one tree, not a claim that the advisory
 class is gone everywhere.
+
+**Current-count qualification — KL39, 2026-12-04:** the same tree reports **four** findings again, none
+of them a reversal of the eighteen rows. The full-scope audit returns
+`{"info":0,"low":0,"moderate":1,"high":2,"critical":1}` and `--omit=dev` returns zero. Every
+package named below holds the version it held at [KL05](#kl05)'s closure: five later lockfile commits
+(`30e498e`, `3ee00e1`, `137d86f`, `76be4a6`, `efbc5b4`) do not move one of them, so this is the registry
+publishing new advisories against an unchanged tree, not a later change reopening a closed row.
+
+| Package | Version | Severity | Affected range measured | Parent routes |
+| --- | --- | --- | --- | --- |
+| `cross-spawn` | 7.0.6 | critical, with two further high advisories | `7.0.0 - 7.1.0` | `builder-util`, `eslint`, `@malept/cross-spawn-promise` |
+| `glob` | 14.0.4 | moderate | `13.0.5 - 14.0.5` | `@electron/asar`, `@electron/universal`'s asar, `rimraf` |
+| `minimatch` (under `glob`) | 11.0.5 | high, with two further moderate advisories | `7.4.0 - 11.0.7` | `glob` |
+| `tar` | 7.5.22 | high, across 20 advisories | `<= 8.0.1` at package level; no advisory is fixed below 8.0.2 | `app-builder-lib` 26.18.1, `node-gyp` |
+
+Two of the four sit inside this register's own remedy: the `overrides` that closed KL05 pin
+`glob ^14.0.4` and `tar ^7.5.22`, and both pins are now inside an advisory range. That is why KL05's
+stated revisit trigger — a parent release whose own range is `^11` — never fired while the finding
+returned: the trigger watched for a better parent, and the advisory database did the changing. The
+effective baseline identity moved with the tree and is now root manifest `64ffb0fc…` and root lock
+`8c9e3dc7…`, replacing the `79c5d95a…`/`b1ba0291…` pair KL03 recorded; ownership of the active advisory
+class moves to [KL45](#kl45), while the eighteen rows keep their authors as provenance.
+
+**What the standard remedy does, measured rather than assumed.** In a copy of the tree,
+`npm audit fix` takes the count from **4 to 7**: it lifts `cross-spawn`, `glob` and `tar` within their
+ranges, leaves `glob`'s nested `minimatch` at 11.0.5, and re-resolves the packaging parents onto a `tar`
+that is still below 8.0.0, which is what promotes `app-builder-lib`, `dmg-builder`, `electron-builder` and
+`electron-builder-squirrel-windows` to findings of their own. Its proposed repair for that chain is
+`electron-builder` 26.18.1 → 26.18.0 — a downgrade to the registry's `latest` tag from a pin that is one
+release ahead of it. A blind fix is therefore not a remedy here; it is a larger finding set plus a
+downgrade, and both are exactly what this section forbids without comparison.
+
+**Two candidates, measured in resolution only.** C = `cross-spawn ^7.1.2`, `glob ^14.0.7`, one global
+`minimatch 11.0.9` and `tar` unchanged, resolves cleanly and leaves **1** finding (`tar`). D = C plus
+`tar ^8.1.2` resolves cleanly and leaves **0**, but 8.x is outside every parent's declared `^7.5.7` and no
+packaging run has been made with it, so its effect on electron-builder is unknown. Neither is applied:
+D is a global major override, which this section permits only after the compared consequences the
+[KL05](#kl05) gate requires, and the gate answer was to open a task instead.
+
+**Disposition — pending, not closed.** The four identities are owned by [KL45](#kl45) under
+coordinator ownership, with the same alternatives comparison this section requires before any override,
+major bump or downgrade. **The audit remediation is not complete while they stand**, and this register
+records that here rather than in a footnote: the eighteen original rows are accounted for, the new
+identities are not, and a lower count on one scope does not offset a higher one on another.
+
+**Standing watch item for the eighteen rows.** None of the eighteen is reopened by this measurement, and
+none needs a new disposition. Their watch item is dated: re-read this section **before the next
+release-packaging run** and **whenever an advisory names a version this project holds by override**,
+because that second condition is what produced this qualification. Owner: coordinator, who must present
+the two candidates above and the `npm audit fix` measurement before any change is proposed. The row
+owner of record stays KL05 for provenance; the active decision owner is KL45.
 
 **Alternatives comparison required for each root advisory:** evaluate a fixed upstream release or
 compatible parent upgrade; any verified supported backport; a narrowly scoped transitive override;
@@ -3060,6 +3135,13 @@ no containment or deferral policy is accepted here. Proposed interim mitigation 
 untrusted checkouts/configurations/plugins from privileged and release jobs while retaining strict
 locks and visible findings. Recheck compatible parent releases before any approved KL05 or release
 packaging run; obtain explicit user approval before recording DEFERRED or accepting residual risk.
+
+**Reconciled 2026-12-04 by [KL39](#kl39-impl).** The U/O dispositions in the table above were KL03's
+state on 2026-11-20, not a current one: [KL05](#kl05) closed every U and O row on 2026-11-27, so "remain
+OPEN" describes that assessment and is kept as provenance rather than rewritten. What is open now is not
+a row of this table — it is four newly published advisories against unchanged versions, recorded in the
+[KL39 qualification](#audit-remediation) and owned by [KL45](#kl45). The ownership pointer is reconciled
+the same way: KL05 keeps the rows, KL45 holds the decision.
 
 **Reachability and surface separation.** Source traces show minimatch used for repository-controlled
 ESLint/configuration/TypeScript file globs and packager include/exclude/architecture patterns, not a
@@ -4482,7 +4564,11 @@ only in macOS universal builds, and this record does not assert them.
   major beyond what it declares. It is parent-scoped, so nothing outside that subtree sees 11, and the
   payload comparison above shows no packaging behaviour change.
 - **Revisit trigger:** an `app-builder-lib`/`dmg-builder` release whose own range is `^11` (then both
-  overrides are withdrawn), or any deb-build difference that is not FPM's timestamp.
+  overrides are withdrawn), or any deb-build difference that is not FPM's timestamp. **Reconciled
+  2026-12-04:** the first trigger still has not fired — no parent declares `^11` — but a second condition
+  arrived that this record did not name: the registry published advisories against `glob` 14.0.4 and
+  `tar` 7.5.22 themselves, so both held pins are now inside an affected range. That is
+  [KL39](#kl39-impl)'s finding and [KL45](#kl45)'s scope; nothing in the measurement above changed.
 
 **Gates — phase `p3`, in `duely-kl05-packager:20261127` with `--network none --pull never`**
 
@@ -10100,13 +10186,99 @@ update and the testing-guide section are the whole commit.
 
 <a id="kl39"></a>
 #### KL39 — Final approved integration, acceptance and residual-risk reconciliation
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** only named approved completed scopes; separately approved integration scope. Optional/deferred tasks are not silently included.
+- **Status:** ACCEPTED 2026-12-04; documentation only, no code commit (see the [delivery record](#kl39-impl)). **Owner:** coordinator. **Needs:** only named approved completed scopes; separately approved integration scope. Optional/deferred tasks are not silently included.
+- **Gates, answered 2026-12-04:** *"Full final battery"*, *"Close the ledger with a standing watch item"*, *"No review"* (the T1 workflow was not reviewed), *"Register only"* (the Testing Guide is untouched by this task), and — after the audit measurement — *"Fix nothing, open a task"* for the four dev-scope advisories, which are [KL45](#kl45).
 - **Sources:** All original sections and task records.
 - **Decision gate:** Approve the named integration/gate scope and residual-risk outcome; pause for unresolved deltas. No blanket code review is assumed. If requested, separately define/approve its target and use one review agent covering completeness, correctness and impact.
 - **Scope:** Integrate named disjoint candidates if any and use proportional Docker gates, including broad final gates for shared date/form/dependency/runtime changes. Reconcile the [18-finding audit ledger](#audit-remediation): each baseline identity and any new finding needs a verified remedy, explicitly accepted risk/deferral or visible pending owner/decision; do not declare all audit remediation complete while entries remain pending. Keep npm, emitted-code, embedded-runtime and OS/image scopes distinct. Reconcile stale ownership/baseline pointers without deleting provenance. Testing Guide procedures/results are updated only when explicitly included; this file keeps task ownership.
 - **Exit/evidence:** Strict installs/dependency graph; app/spec/server/Electron/E2E types; lint; named unit outcomes in UTC/Berlin plus approved additional zones; builds; server/protocol probes; real content/persistence/download guards; scans; relevant final deb launch, licences and visual evidence. Account for every discrepancy. Every original issue has a verified repair, conscious retention, pending decision, upstream/environment blocker or disproved/historical outcome.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for integration approval, residual-risk acceptance or unresolved gate deltas requiring input; explain the needed response.
 - **Commit:** After approval and acceptance, commit approved integration and final task/limitation/evidence reconciliation under the commit contract, then stop; no push or automatic successor.
+
+<a id="kl39-impl"></a>
+#### KL39 — The final battery on the assembled tree, and the audit delta it hands to KL45 (ACCEPTED 2026-12-04)
+
+**Identity.** `f19ba6b`, clean at entry, with T1's packaging workflow already committed and never run on
+a runner. Only Docker executes: `node:26-slim` for the dependency gate (Node 26.14.0, npm 11.21.3) and
+the retained `duely-kl43:implementation` image for everything else, with `client/`, `e2e/` and
+`playwright.config.ts` mounted over that image's snapshot. The mount is not decoration: without it the
+browser suite silently covers 102 of 109 cases, which is [KL44](#kl44-impl)'s own finding. Root manifest
+`64ffb0fc…`, root lock `8c9e3dc7…`. No source, manifest, lock, workflow or packaging input was changed by
+this task.
+
+**The battery, once.**
+
+| Gate | Result |
+| --- | --- |
+| strict `npm ci`, full and `--omit=dev` (`--strict-peer-deps --engine-strict`, lifecycle off) | exit 0 / exit 0 |
+| `npm ls --all`, both scopes | exit 0, no invalid or missing node |
+| `tsc --noEmit`: app, spec, server, Electron, and both browser specs via `--ignoreConfig` | 0 errors in all five |
+| deliberate negative control (`const n: number = "x"`) | exit 2, as designed |
+| `npm run lint` | exit 0 |
+| units, UTC / Europe/Berlin / America/Los_Angeles | 31 files, **466 passed** in each |
+| `build:prod` / `build:electron:prod` | exit 0 / exit 0 |
+| browser suite, first run | **109 passed, 7 skipped** of 116, 58 cases per project |
+| browser suite, repeat run | 1 failure, the known picker flake (below) |
+| HTTP matrix, licences, as-shipped and published-asset probes | 49 PASS, matrix **39/39**, licences 2 + 3 files, 0 failures |
+| deb rebuilt from the tree | **22** packaging checks |
+| deb installed and driven offline | **48** launch checks |
+| full-scope npm audit | **4** findings |
+| production-scope npm audit | **0** |
+
+**The repeat, and what it does not say.** The second browser run failed one case: the UI5 picker's end
+field on `America/New_York` in German came back with its value doubled
+(`28.03.2032, 02:45:4528.03.2032, 02:45:45`). Three isolated runs of that case on this tree failed once,
+and [KL44](#kl44-impl) measured 2 of 3 failures on its own tree against 1 of 3 on a pre-change client
+snapshot. This is the pre-existing flake with a known rate, not a regression the assembled tree
+introduced, and it is recorded here rather than retried until green. The other known flake — KL26's
+download timeout — did not appear in either run.
+
+**The deb.** Built in a copy of [KL38](#kl38-impl)'s harness retagged `duely-kl39:*`, so KL38's images and
+records were not overwritten: 97,138,792 B, sha256 `f312456d…`, 164 payload entries, postinst exit 0 on
+the unprivileged-namespace branch (`0755`), a clean `dpkg -i`, and `update-alternatives` wiring
+`/usr/bin/duely`. Installed and launched offline under Xvfb it served **7 route states** and both
+locales, answered **36 of 36** requests on `app://`, kept the renderer at seccomp 2 with `noNewPrivs` 1,
+still refused a root launch without `--no-sandbox` (exit 133), and drove **4** save cases through the real
+GTK dialogue: accept wrote 137 B equal to the request with 8 CRLF lines and no BOM, cancel left nothing,
+overwrite replaced the file, and a refused name was refused. Its one error is explained: an absent
+`assets/legal-notice.json` makes KL41's placeholder appear, which is the documented behaviour.
+
+The payload hash `dd7e40b0…` is the **same** one KL38 measured from `ca947d2`, so the packaged application
+is byte-identical across the two trees while the container differs by 1,056 B. KL38's three runs on a
+single tree spanned 97,137,736 / 97,138,492 / 97,138,692 B with that same payload: the difference is
+FPM's own changelog timestamp, which is also why the deb is not byte-reproducible. No size difference in
+this record implies a code difference.
+
+**The one delta this task does not close.** The registry audit is the only gate whose input is not in the
+tree, and it moved: four development-scope advisories now name versions that have not changed since
+[KL05](#kl05)'s zero, two of them versions this project holds by the overrides KL05 itself added.
+`npm audit fix` was measured to take the count from 4 to 7 while proposing a downgrade of the packaging
+chain. The findings, the two scoped candidates that were measured in resolution only, and the dated watch
+item are recorded in the [audit qualification](#audit-remediation); the disposal is [KL45](#kl45), opened
+as proposed and **not started**. The production scope is still zero.
+
+**Also reconciled, without deleting provenance:** KL03's `79c5d95a…`/`b1ba0291…` baseline identity is
+superseded by `64ffb0fc…`/`8c9e3dc7…`; KL03's "remain OPEN" ownership sentence is marked as its 2026-11-20
+state rather than corrected in place; and KL05's revisit trigger gains the second condition that actually
+fired. The T1 packaging workflow is registered in the map as a tree fact with no platform evidence behind
+it, because no leg has run.
+
+**Boundaries:** no integration was needed — the completed scopes were already disjoint and committed — so
+no code was reviewed, merged or changed; the [Testing Guide](TESTING_GUIDE.md) is untouched on the gate
+answer *register only*; nothing is committed before approval and no push is authorized.
+
+**Evidence:** `.git/duely-batch-20261204/kl39/` — `README.md`, `deps.sh` with its logs, graph, identity
+and both audit JSON files, `gates.sh` with every gate log, the picker isolation run, the three remediation
+probes (`fixprobe.sh`, `fixprobe2.sh`, `fixprobe3.sh` and their audit JSON), `kl40-run.log` for the reused
+HTTP and licence harness, and `deb/` for the retagged packaging harness with `packaging.json`,
+`installed.json` and the ten launch screenshots.
+**Reproduce:** `sh deps.sh <repo> <evidence>`, `sh gates.sh <repo> <evidence>`, then
+`bash deb/run.sh all`.
+
+**Commit:** one documentation file, this one. It carries this record, the map change, the two reconciled
+pointers, the audit qualification and the KL45 definition; no code, manifest, lock, workflow or packaging
+input changed, and nothing was pushed by the task itself. There is no code commit to name, which is why
+this record cites none: a commit cannot contain its own hash.
 
 <a id="kl40"></a>
 #### KL40 — Correct server fallback policy and retain/distribute licence notices (ACCEPTED 2026-12-04)
@@ -10377,6 +10549,34 @@ the definition's status line are the documentation commit that follows it, which
 - **Commit:** `84602ff` (4 files, no push); this acceptance record follows it. The push hold still
   runs to [KL35](#kl35)'s acceptance.
 
+<a id="kl45"></a>
+#### KL45 — Remediate the four development-scope advisories the audit now reports (PROPOSED)
+- **Status:** PROPOSED, opened by [KL39](#kl39-impl)'s measurement on 2026-12-04, **not started and stopped**
+  on the user's instruction of that day. **Owner:** coordinator. **Needs:** nothing beyond the committed
+  tree; the findings, the two measured candidates and the rejected `npm audit fix` are already in the
+  [audit qualification](#audit-remediation).
+- **Sources:** (d.2), (d.6), (m.1); `package.json`'s `overrides`, `package-lock.json`, and the
+  [explicit 18-finding audit requirements](#audit-remediation).
+- **Decision gate:** choose a remedy for each of the four identities — `cross-spawn` 7.0.6, `glob` 14.0.4,
+  `glob`'s nested `minimatch` 11.0.5 and `tar` 7.5.22 — after the alternatives comparison this register
+  requires. The candidate that reached zero findings is a global major override of `tar` to 8.x, outside
+  every parent's declared `^7.5.7`, so it needs an explicit decision about its packaging consequences; a
+  fallback that leaves `tar` on 7.x needs an explicit residual-risk acceptance with a dated trigger. Ask
+  before any override, lock regeneration or downgrade.
+- **Scope:** The development-scope dependency tree only. These four are `dev: true`, so no product,
+  server, Electron-runtime or OS/image scope changes follow from them; the production audit is already
+  zero and must be measured again rather than assumed. No `npm audit fix --force`, no hand-edited
+  lockfile, no downgrade of the packaging chain to the `latest` tag, no audit suppression.
+- **Exit/evidence:** A strict install and graph of the changed manifests; both audits with finding
+  identities before and after; the packaging consequence measured rather than argued — the deb rebuilt,
+  installed and driven from the changed tree — plus the lint, type, unit, build and browser gates. If the
+  `tar` line stays on 7.x, a written residual-risk acceptance naming the reachability argument and the
+  revisit trigger.
+- **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for the remedy choice or the
+  residual-risk acceptance; explain which identities each answer leaves open.
+- **Commit:** After approval and acceptance, commit the overrides, the lock and the record, then stop; no
+  push or automatic successor.
+
 <a id="issue-coverage"></a>
 ### Complete original-issue coverage ledger
 
@@ -10413,7 +10613,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (d.3) | [KL20](#kl20) actual provider/animation dependency. |
 | (d.4) | Engine alignment repaired; [KL02](#kl02)/[KL17](#kl17)/[KL19](#kl19) future runtime/platform acceptance. |
 | (d.5) | [KL03](#kl03) maps all 3 production package findings; [KL13](#kl13)/[KL14](#kl14) compare and implement the approved upgrade/patch/replacement/older-release remedy, or explicit user-accepted deferral. [Audit requirements](#audit-remediation) govern downgrade consequences and alternatives. |
-| (d.6) | [KL03](#kl03) maps all 18 npm findings (including the production 3); [KL05](#kl05) remediates the 15 moderate tooling findings; [KL13](#kl13)/[KL14](#kl14) own the production chain; [KL04](#kl04) image risk; [KL17](#kl17) embedded runtime; [M1](#m1)/[KL37](#kl37-defer)/[KL38](#kl38-impl) platforms. R2 repairs remain historical. |
+| (d.6) | [KL03](#kl03) maps all 18 npm findings (including the production 3); [KL05](#kl05) remediates the 15 moderate tooling findings; [KL13](#kl13)/[KL14](#kl14) own the production chain; [KL04](#kl04) image risk; [KL17](#kl17) embedded runtime; [M1](#m1)/[KL37](#kl37-defer)/[KL38](#kl38-impl) platforms. R2 repairs remain historical. [KL39](#kl39-impl) re-measured on 2026-12-04 and found four new dev-scope advisories against versions unchanged since KL05; their remedy is [KL45](#kl45) and is not done. |
 | (e) | Closed upgrade path stays closed; future compatible work [KL19](#kl19); native [M1](#m1) distinct. |
 | (f), including disproved beliefs and old file:// risk | [KL01](#kl01) historical clarification; [KL33](#kl33) real native saving. Disproved archive/library/OS attributions need new evidence; observations and revisable product choices stay distinct. |
 | (f) Windows prerequisite | [KL37](#kl37-defer) deferred on 2026-12-04 with a written trigger; the lockfile half was re-measured and no handcrafted restoration or unsupported build claim was made. |
@@ -10465,7 +10665,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges
   exclude TypeScript 7, so reopening it needs both to widen first.
 - **Platforms:** Final relevant client/runtime/storage state → separately approved [M1](#m1)/[KL37](#kl37-defer)/[KL38](#kl38-impl) where wanted. KL38 kept the Linux scope on the deb and re-verified that artifact on 2026-12-04; unwanted/unavailable formats stay explicitly deferred and do not block KL39.
-- **Closure:** Only approved completed scopes → [KL39](#kl39), with [KL36](#kl36-impl) delivered, [KL37](#kl37-defer) deferred and [KL38](#kl38-impl) retained on 2026-12-04. KL40 precedes applicable final server/package acceptance despite its late ID.
+- **Closure:** [KL39](#kl39-impl) ran the final battery on 2026-12-04, with [KL36](#kl36-impl) delivered, [KL37](#kl37-defer) deferred and [KL38](#kl38-impl) retained; its one open delta is [KL45](#kl45), which precedes any claim that audit remediation is complete.
 
 ### Acceptance and deferred outcomes
 
