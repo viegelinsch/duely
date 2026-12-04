@@ -9,13 +9,14 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL31](#kl31-verification), accepted 2026-12-03 and committed as
-`efbc5b4`: 433/433 units on three hosts, 53/53 focused specs, 49/49 production E2E plus 1/1 KL31
-browser case, three negative controls and 0 errors/0 warnings lint; this does not remeasure earlier
-audit, packaging or platform claims. KL31 removed the `file-saver` dependency and its typings behind one
-first-party download function, and no push happens before KL35 is accepted, so the product batch still
-ships as one push. The previously scoped and accepted task is [KL32](#kl32-verification), committed as
-`38a8d3e`.
+**Latest scoped verification:** [KL33](#kl33-verification), accepted 2026-12-04 and committed as
+`5a20ea8`: 443/443 units on three hosts, 60/60 focused specs, 8/8 `save-ics` Node checks, four negative
+controls, 49/49 production E2E plus 1/1 KL31 case, and a 14-check run against the real GTK save
+dialogue under Xvfb; this does not remeasure earlier audit, packaging or platform claims. KL33 routes
+the desktop build's save through one preload function into the main process, keeps the browser on
+[KL31](#kl31-verification)'s download boundary, and no push happens before KL35 is accepted, so the
+product batch still ships as one push. The previously scoped and accepted task is
+[KL31](#kl31-verification), committed as `efbc5b4`.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1807,6 +1808,106 @@ No route, storage key, dependency version, locale key or export format moved. El
 here, so the native dialog, its cancel path and its write errors remain KL33's; the lifetime is asserted
 with fake timers rather than by waiting; and Chromium remains the only verified engine. KL31 is accepted
 and committed as `efbc5b4`, KL33 opens next, and no push happens before KL35 is accepted.
+
+<a id="kl33-verification"></a>
+### KL33 desktop saving — verified and accepted 2026-12-04
+
+[KL33's delivery record](2026_KNOWN_LIMITATIONS.md#kl33-impl) records the two approved answers: save
+through a **capability bridge** — one preload function into the main process, detected at call time
+rather than through `environment.isElectron` — and report a refused write in the **inline export card**.
+Two images carry the evidence. `duely-kl33:implementation`
+(`sha256:69aa408f9a48eba9651715da9f75e37eac0bf5e61c69a6069efdfd18e0f4f195`) derives `FROM
+duely-kl31:implementation`, copies `client`, `e2e`, `electron` and `scripts`, and installs `xdotool` plus
+`x11-utils` for the dialogue harness. `duely-kl33:desktop`
+(`sha256:45a600bc18009135aef95fe798483f8889a6931cf251b56a812b7b8eb63081b8`) derives from that image and
+adds the GTK/Chromium runtime and the Electron binary, which it downloads at **build** time; nothing is
+fetched at run time.
+
+| Gate | Actual result |
+| --- | --- |
+| Focused specs (boundary, both storage services, Creator, appointment form, locale parity; 6 files) | exit 0, **60/60** |
+| Lint | exit 0, no summary line, i.e. **0 errors / 0 warnings** |
+| Application / spec / Electron type-checks | exits 0 / 0 / 0 |
+| Full units, UTC / Europe/Berlin / America/New_York | each exit 0, **443/443 passed / 0 failed** |
+| `save-ics` Node gate (no window; injected dialogue and writer) | exit 0, **8/8 checks**, esbuild 0.28.2 |
+| Negative control, desktop bridge ignored | expected exit 1, **7 failed / 2 passed** |
+| Negative control, BOM injected before the calendar text | expected exit 1, **1** node-gate failure |
+| Negative control, cancel reported as saved | expected exit 1, **1** node-gate failure |
+| Negative control, preload names the channel itself | expected assertion failure on the channel literal |
+| Electron production build | exit 0; preload carries `duely:save-ics` and `exposeInMainWorld`, and none of `showSaveDialog`, `writeFile`, `MAX_SAVE_BYTES` |
+| Build-script suite | exit 0 with the three Node contexts (main, preload, server) |
+| Production server build | exit 0; built document still carries `<html lang="en"` |
+| Production Chromium suite, `--project=server` | exit 0, **49/49**, retries 0 |
+| KL31 browser subset (`--grep "KL31 download boundary"`) | exit 0, **1/1** |
+| Source parity / preservation | **146** `client`+`e2e`+`electron`+`scripts` hashes match the image; **14,459** protected artifacts unchanged; lock still 947 entries; `npm ls --depth=0` clean |
+| Desktop acceptance, image `45a600bc…`, `--network none` | exit 0, **14/14 checks** |
+
+The Node layer owns the decision logic, because `electron/save-ics.ts` imports nothing from Electron:
+the dialogue and the writer arrive as dependencies, so a plain Node process asserts the request rules
+(a name never carries a path, `.ics` is always present, an oversized or malformed request opens no
+dialogue), that accepting writes exactly `Buffer.from(text, 'utf8')`, that a cancel and a path-less
+answer both resolve `{saved: false}` without touching the disk, and that a failed write propagates.
+
+Everything else in that module is a boundary assertion rather than a behavioural one, and the harness
+names the property with each one: the main process sets the preload, registers the handler before the
+window exists, and both checks the sender's `webContents` and the frame origin; the preload exposes
+exactly one object once, imports no `fs`, `path` or privileged module, and keeps the save module
+type-only; the channel literal exists in one module; the window still carries `sandbox: true`,
+`contextIsolation: true`, `nodeIntegration: false` and the `will-attach-webview` refusal. A future edit
+that widens the bridge fails with a reason rather than a diff.
+
+The **desktop gate** is where the dialogue stops being a mock. It builds the application it is about
+to launch, asserts the emitted preload bundle, then starts Electron as uid 1000 under Xvfb with
+`--security-opt seccomp=unconfined` on the container — Chromium's Zygote cannot start without it — and
+with `chrome-sandbox` at 4755 root:root. Playwright is deliberately absent: its launcher adds
+`--no-sandbox`, which would hide exactly the property under test. The renderer is driven over the
+DevTools protocol, the dialogue over `xdotool`, and the two are joined by the promise the renderer
+holds while the toolkit is open.
+
+Driving a GTK save dialogue with no window manager has four traps, all now encoded in the harness.
+`windowfocus --sync` works but does not route keystrokes to the name entry — the entry has to be
+clicked. `Ctrl+A` moves focus to the file list, so the entry is cleared with `End` and repeated
+`BackSpace`. The `.ics` suffix is pre-selected, so typing an absolute path without clearing yields
+`duely.ics.ics`. And the inline path-completion popup swallows the first click on Save unless `Tab`
+commits it. The dialogue's own title arrives through `WM_NAME` ("Kalender speichern" in the German
+run), which is how the localized title is proven without a title bar to photograph.
+
+The four saves are attributable. Accepting writes 144 bytes, sha256
+`dae6f43df9f58f1bd5968ca720f0bd65ad02f86ab7d541dd93ace292139fb361`, equal to the request, eight CRLF
+sequences, no LF-only line, no BOM. Cancelling resolves `{saved: false}` and leaves the folder as it
+was. Saving over an existing destination replaces it with 133 bytes, sha256
+`088c2b3aae41707915eb3fe35e645f5039a3fd4b65254ac151b3647d76078792` — this toolkit asks no second time,
+which is recorded as observed. A write the file system refuses rejects over IPC with
+`EACCES: permission denied, open '/tmp/kl33-save/locked.ics'` and the renderer shows the German
+`SAVE_FAILED` card; the refusal case uses a read-only **file** in a writable folder because the
+dialogue itself rejects an unwritable folder. The last check drives the form's own Save button and
+lands 547 bytes, 26 lines and one event, then repeats it against a read-only destination to photograph
+the card.
+
+Settings persistence is proved in the same run rather than assumed: the time zone and language are
+chosen through the real controls (native select for the zone, Material select for the language), the
+stored object and the "Kalender speichern" label are read after a reload **and** after the process is
+replaced. Nothing in this task moved settings onto disk — they stay in `localStorage`, and the
+relaunch proves Chromium's profile persists them.
+
+To reproduce the implementation half, build `Dockerfile.implementation` from this workspace, then run
+`node /evidence/implementation-gates.cjs` in that image with `--network none`, the workspace mounted
+read-only at `/workspace`, an empty directory at `/evidence`, and `implementation-gates.cjs`,
+`save-ics-gate.mjs` and `playwright.config.cjs` mounted into `/evidence` beside it; `KL33_IMAGE_ID` is
+what the preflight records. To reproduce the desktop half, build `Dockerfile.desktop` on top, then run
+`node /evidence/desktop-gate.cjs` the same way with `--security-opt seccomp=unconfined` and the gate
+mounted at `/evidence/desktop-gate.cjs`; it builds, launches and drives the app, writes
+`desktop-gate.json` and five screenshots, and gives up after twelve minutes.
+
+`run-4/` and `desktop-1/` are the evidence. `run-2/` stopped because the Node gate sat in `/evidence`,
+where `esbuild` does not resolve; `run-3/` stopped on my own expectation for the bridge control (five
+failures — the correct count is seven, and one browser case and the absent-bridge case still pass).
+The six probes under `kl33/dev/` are what established the dialogue's keyboard behaviour before the
+gate encoded it; they are scratch, not evidence. No dependency, route, storage key, export format,
+server file or packaging manifest changed, and the `.deb` was not rebuilt or installed, so installed
+form remains with KL02 and KL17. Chromium is still the only verified browser engine, the web path
+still has no caller-visible write failure, and screen-reader judgement stays KL36's. KL33 is accepted
+and committed as `5a20ea8`; no push happens before KL35 is accepted.
 
 ---
 
