@@ -95,17 +95,19 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              and only those two rows changed; 443 units on three hosts, 51 production browser cases
               |
               v
-NOW ------ empty: no task is decided but unaccepted (2026-12-04)
+NOW ------ KL35 decided 2026-12-04, awaiting acceptance: all 18 alternatives re-scored against a
+         measured production build (208 KB gzip initial JS) and retained; signals/zoneless and
+         MatTooltip stay deferred with written triggers; three stale counts corrected; no code change
          --- KL42 was opened and declined the same day: the calendar week above the picker is not
              wanted, so the readout was withdrawn and nothing was committed
-         --- push hold: no push until KL35 is accepted (2026-12-03); KL24-KL35 ship as one push
+         --- push hold: the hold opens with KL31's instruction (2026-12-03) and runs to KL35's
+             acceptance, so accepting this task discharges it; pushing stays a separate instruction
               |
               v
 AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
-(7 tasks)  currency    no remaining proposed currency task
+(6 tasks)  currency    no remaining proposed currency task
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      KL41 legal-notice override without a rebuild (proposed by KL24)
-           desktop     KL35
            closing     KL36 | KL37 | KL38 | KL39 | KL40
               all PROPOSED: nothing starts without its own approval; no task launches a successor
 ```
@@ -190,8 +192,12 @@ was opened by the same instruction, implemented against its four gate answers, t
 withdrawn and AHEAD is back to **7**. [KL43](#kl43) then arrived as a report from the running app:
 both date rows named their field twice, once beside the control and once above it, so the inline
 From/To captions were removed and the one that stays was set 1.3x its size. It is accepted on
-2026-12-04 and committed as `84602ff` (4 files, no push), so the NOW slot is empty again. Nothing
-starts without its own approval.
+2026-12-04 and committed as `84602ff` (4 files, no push), so the NOW slot was empty again.
+[KL35](#kl35-impl) then closed the modernization question the batch had carried since KL24: every (c)
+item and every (g) row was re-scored against a production build measured in Docker (**208,228 B
+gzip** initial JS) instead of the planning-era estimates, all 18 rows were retained,
+signals/zoneless and `MatTooltip` stay deferred with written triggers, three stale counts were
+corrected and no source file changed. Nothing starts without its own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -219,7 +225,10 @@ and committed as `be080e3` (1 file, no push); [KL32](#kl32-impl) is authorized, 
 [KL33](#kl33-impl) is authorized, its gates were answered *capability bridge* and *inline export
 card*, and it is accepted and committed on 2026-12-04 as `5a20ea8` (19 files, no push).
 Every push is still deferred, so the whole product batch ships in one push; each task keeps its own
-acceptance and commit, and no successor task is otherwise authorized.
+acceptance and commit, and no successor task is otherwise authorized. [KL34](#kl34-impl) was accepted
+and committed on 2026-12-04 as `39c9f5d`; [KL43](#kl43-impl) the same day as `84602ff`; [KL42](#kl42)
+was declined rather than accepted, so it contributes no commit; and [KL35](#kl35-impl) is the task the
+hold names — accepting it discharges the hold, while the push itself still needs its own instruction.
 [KL07](#kl07) is verified, accepted and complete as a read-only audit.
 [KL08](#kl08) is verified, accepted and complete as a decision-only date/recurrence contract task.
 [KL09-A1](#kl09-a1) is verified, accepted and committed as a read-only export-feasibility assessment.
@@ -898,6 +907,11 @@ as *not deprecated* or *not worth the churn*; none is a defect.
 
 Remediation: [KL35](#kl35) evidence-based keep/change/defer reconsideration.
 
+**KL35 decision 2026-12-04: RETAINED.** Both guard idioms now coexist in the tree — this class guard
+and the functional `holidayCatalogueGuard` that [KL16](#kl16) added — and both are supported APIs, so
+converting would buy consistency rather than correctness, for no measured size. Reopen only if a
+future Angular major deprecates the interface.
+
 - **WHAT.** `auto-redirect.guard.ts` uses a class-based `CanActivate` guard rather than a functional
   guard.
 - **WHY ACCEPTED.** `CanActivate` is **NOT deprecated** — it carries no `@deprecated` tag at
@@ -910,6 +924,10 @@ Remediation: [KL35](#kl35) evidence-based keep/change/defer reconsideration.
 
 Remediation: [KL35](#kl35); retaining harmless explicitness remains a valid decision.
 
+**KL35 decision 2026-12-04: RETAINED, and the count corrected.** It is **11** of 11 components, not
+ten: `ui5-date-picker.component.ts` joined the set with [KL30](#kl30-impl)'s retained picker and spells
+the flag like every other component.
+
 - **WHAT.** Every component still spells `standalone: true` even though it is the default in
   Angular 20.
 - **WHY ACCEPTED.** Harmless and explicit; removing it is churn with no benefit.
@@ -918,6 +936,12 @@ Remediation: [KL35](#kl35); retaining harmless explicitness remains a valid deci
 ### (c.3) Zero signal usage across 42 non-spec client files
 
 Remediation: [KL35](#kl35) optional reactivity choices; actual form state ownership [KL12](#kl12).
+
+**KL35 decision 2026-12-04: DEFERRED, with a written trigger.** Measured: **0** signal APIs anywhere,
+zone.js confined to the `polyfills` chunk at **35,876 B raw / 12,822 B gzip (6.0% of the 208,228 B
+initial gzip)**, and `provideZoneChangeDetection()` in `app.config.ts` is deliberate — removing it
+would change when plain promise callbacks repaint. Trigger: a task that needs fine-grained reactivity
+or actually removes zone.js. Adoption is a behavioural rewrite and needs its own approval.
 
 - **WHAT.** No Angular signals are used anywhere.
 - **WHY ACCEPTED.** A signals migration is a large behavioural refactor, squarely barred by decision
@@ -929,6 +953,10 @@ Remediation: [KL35](#kl35) optional reactivity choices; actual form state owners
 
 Remediation: [KL35](#kl35) optional DI reconsideration; actual desktop/save needs [KL33](#kl33).
 
+**KL35 decision 2026-12-04: RETAINED.** Two sites, both constructing a service with no constructor
+dependencies at the provider boundary that picks the implementation. Routing that through DI would add
+indirection without removing a dependency.
+
 - **WHAT.** The storage factory returns `new ElectronStorageService()` / `new WebStorageService()`
   rather than using DI.
 - **WHY ACCEPTED.** Deliberate: the factory selects an implementation at the provider boundary, and
@@ -939,6 +967,14 @@ Remediation: [KL35](#kl35) optional DI reconsideration; actual desktop/save need
 
 Remediation: [KL34](#kl34) converted four whole-statement imports on 2026-12-04; broader
 reconsideration stays [KL35](#kl35).
+
+**KL35 decision 2026-12-04: RETAINED as KL34 left it.** Enabling
+`@typescript-eslint/consistent-type-imports` reports **78** statements in application code (plus 28 in
+specs), and **50 of the flagged identifiers are injection tokens**: the rule cannot tell a service used
+only in a constructor parameter list from a data type, so its autofix rewrites the import to
+`import type` and the AOT build then fails with `NG2003 — no suitable injection token`. That is
+measured, not assumed; the control run is in [KL35's record](#kl35-impl). The genuinely safe remainder
+is cosmetic while `verbatimModuleSyntax` stays off.
 
 - **WHAT.** `appointment.ts:5` (`import { RecurringSettings }`) and `appointments.service.ts:18`
   (`import { AlarmData }`) import types without the `type` keyword.
@@ -954,6 +990,11 @@ reconsideration stays [KL35](#kl35).
 ### (c.6) `@angular-eslint/prefer-inject` DECLINED and turned OFF
 
 Remediation: [KL35](#kl35); no framework-wide DI rewrite is automatically authorized.
+
+**KL35 decision 2026-12-04: RETAINED**, so the 2026-10-30 decision stands. A one-off scan with the
+rule flipped to `error` finds **54** constructor-injected parameters across 15 classes: adopting it
+would rewrite every component and service for **0 B** of bundle, and it is also the precondition for
+the type-only imports that (c.5) shows to be an unsafe autofix.
 
 - **WHAT.** The constructor-injection → `inject()` DI modernisation is not adopted; the rule is
   `off` in `eslint.config.js:244`.
@@ -1332,6 +1373,15 @@ summary; that duplicate plan has now been retired. Do not re-litigate without ne
 | Mirroring Bootstrap's 12-column grid or drop-in identical class names | rejected by the user's layout decision in favour of seven intention-revealing classes; drop-in names would leave Bootstrap vocabulary in the codebase permanently, contradicting "remove Bootstrap entirely". |
 | Webpack/`ts-loader transpileOnly` JIT → `ng build` esbuild AOT, plus its neighbours (route-level lazy loading, shared `HolidayCatalogService`, `OnPush`, trimmed moment-timezone build, Playwright service) | all excluded by the "blocking fixes only" scope decision; the AOT item is the most consequential — see backlog (e). **The AOT/Webpack-retirement half was subsequently DONE by backlog-emptying Phases 5–6, so (e) is CLOSED; the neighbours listed with it were each closed or deferred on their own merits (lazy loading → Phase 11.1 FIXED, `HolidayCatalogService` → Phase 11.2 FIXED, `OnPush` → Phase 11.4 FIXED, trimmed moment-timezone → DECLINED see (h.3), Playwright service → Phase 9 FIXED).** |
 | ESLint flat config, dead Protractor/tslint deletion, the missing `environment.prod.ts`, an en/de key-parity test, the 7 unused ngx-bootstrap i18n keys, the 4 `aria-label="Left Align"` copies | excluded by the same scope decision; **all subsequently closed** (ESLint → Phase 8, Protractor/tslint → Phase 7, `environment.prod.ts` → Phase 8, key-parity test → Phase 12, unused keys + aria-labels → Phase 10). |
+
+**KL35 current decisions (2026-12-04).** Every row above was re-scored against a measured production
+build rather than the planning-era estimates; the full matrix, the numbers and the triggers live in
+[KL35's record](#kl35-impl). In summary: **all twelve rows retained**, the two historical rows
+(Webpack/JIT and the ESLint/Protractor set) have nothing left to decide, and `MatTooltip` stays
+deferred — but the measurement changed that row's argument, because its entry point costs only
+**618 B gzip**, so it is deferred for need and not for size. One count in this section was stale and
+is corrected here: **8** `mat-icon-button` tags exist, not 6. The other two corrections belong to
+(c.1) and (c.2) and are recorded there.
 
 ---
 
@@ -7025,7 +7075,10 @@ reported rather than one being substituted for the other.
 
 - **Structural:** 35 mirrors removed, no `ngModel` left in the four templates (only comments mention
   it), no bare `FormsModule` in the four components. `settings.component.ts` still lists
-  `FormsModule`; that file is outside this entry's scope and is left for KL34/KL35.
+  `FormsModule`; that file was outside this entry's scope and was left for KL34/KL35. Neither took
+  it: KL34 was accepted on 2026-12-04 with its dead-artifact scope already fixed, and KL35 decided
+  no code change the same day, so the unused entry is recorded in [KL35's record](#kl35-impl) as
+  observed but not scheduled.
 - **Behavioural:** focused **200/200** on 10 files → **218/218** on 11 files, suite **345/345** →
   **355/355** on 24 files, each on UTC, Europe/Berlin and America/Los_Angeles. The new coverage is a
   projection test, a hydration-on-rebuild test and an exclusion-row alignment test for the recurrence
@@ -7552,8 +7605,9 @@ pins that its stale snapshot omitted. No other dependency is changed.
 
 **Boundary / preservation:** desktop/phone runs are Chromium emulation, not Safari/iOS or real-device
 support. English/light and German/dark are the new motion matrix; existing UI5 cases cover both themes
-in both languages. No fresh Electron GUI launch/deb packaging, Firefox/WebKit, full KL35 visual or
-accessibility claim, online install/audit or unchanged-config compiler-negative rerun is included.
+in both languages. No fresh Electron GUI launch/deb packaging, Firefox/WebKit, the full visual or
+accessibility claim of KL36, online install/audit or unchanged-config compiler-negative rerun is
+included.
 The relevant original-provider negative control was run instead. During continuation, **11,935**
 pre-existing KL20 evidence and protected `dist/`, screenshot/report/result files stay hash-identical;
 all 145 executable inputs stay unchanged. Earlier UI5 evidence and the existing UI5 preview are not
@@ -8264,7 +8318,7 @@ history.
   remaining (b.10) cleanup scopes stay with [KL34](#kl34)/[KL36](#kl36); nothing about them changed.
 - **Not claimed:** this is measured AA for the sampled pairs on two routes, not a full WCAG
   conformance statement. The six-route × three-viewport × two-theme × two-accent matrix is
-  [KL35](#kl35)'s. No screen-reader or accessibility-tree work is included ([KL28](#kl28)); Electron
+  [KL36](#kl36)'s. No screen-reader or accessibility-tree work is included ([KL28](#kl28)); Electron
   was not launched (Chromium is the only verified engine, per [KL02](#kl02-impl)); the two failing E2E
   specs are reported, not fixed.
 
@@ -9247,13 +9301,133 @@ runs to [KL35](#kl35).
 
 <a id="kl35"></a>
 #### KL35 — Reevaluate harmless modernization and every rejected alternative
-- **Status:** PROPOSED. **Owner:** coordinator. **Needs:** relevant coverage/current framework information.
+- **Status:** DECIDED 2026-12-04: **all 18 rows retained**, two standing deferrals with written triggers, three stale facts corrected, **no source file changed**. **Owner:** coordinator. **Needs:** [KL34](#kl34-impl)'s corrected source and the KL43 tree, both satisfied.
 - **Sources:** (c.1–6), every (g) table row and related historical architectural choices.
 - **Decision gate:** Present keep/change/defer recommendations and measured benefits before reversals. Removing migration-era restrictions does not authorize wholesale rewriting.
 - **Scope:** Revisit class/functional guards, standalone flags, signals/zoneless/current updates, factory new/DI, import type and constructor/inject. Rescore MatTable, MatExpansion, icons/fonts/CDN, Roboto, all-component themes, MatGridList, dialog/chips/tooltip/sidenav/menu, exclusion-row, standalone:false and Bootstrap grid against present offline/lifecycle/accessibility/maintenance/size needs. Old KB estimates are not current measurements.
 - **Exit/evidence:** Decision matrix covers every alternative. Delivered AOT/esbuild/lazy routes/catalogue extraction/change-detection/Playwright/ESLint/dead-tool/prod-environment/parity/i18n/ARIA repairs remain historical. KL13 governs trimmed data. Substantial optional rewrites become separately written/approved follow-ups; retaining harmless choices is valid.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or reversals/retain/defer confirmations; explain the needed response.
 - **Commit:** After approval and acceptance, commit decisions and explicitly approved small changes only, with no speculative imports/wholesale rewrite, under the commit contract.
+- **Delivery:** [KL35's decision record](#kl35-impl) — the matrix, the measured bundle and the triggers.
+
+<a id="kl35-impl"></a>
+#### KL35 — Every alternative re-scored against a measured build (DECIDED 2026-12-04)
+
+- **Status:** DECIDED 2026-12-04: all 18 rows retained, two deferrals with triggers, three
+  corrections, no code change. **Owner:** coordinator. **Needs:** [KL34](#kl34-impl)'s corrected
+  source and the KL43 tree, satisfied.
+- **Decision:** 2026-12-04, verbatim: *"retain all, defer signals/zoneless and tooltip, apply the
+  three corrections"* — given after the gate presented the matrix below with each row's measurement.
+
+**How the numbers were taken**
+
+The task's exit criterion says the planning-era KB estimates are not measurements. The harness
+`.git/duely-batch-20261202/kl35/` therefore built the shipped production bundle inside
+`duely-kl43:implementation` with `--network none`, after proving the image source set is
+byte-identical to the workspace (**146** files, hashes in `run-1/source-hashes.json`, and the same
+image the KL43 gates accepted). Every size below describes this tree; none is inherited from a
+planning pass, and the build wrote `stats.json`, so each initial chunk could be split by package.
+
+| Measured | Value |
+| --- | --- |
+| Initial JS | 786,880 B raw / **208,228 B gzip** — main 552,987 / 130,847, vendor 195,521 / 63,435, polyfills 35,876 / 12,822, bootstrap 2,496 / 1,124 |
+| Initial CSS | 27,328 B raw / **3,607 B gzip**, all eight accents included |
+| Lazy JS | 2,862,703 B raw / 532,948 B gzip |
+| Main chunk by package | Material **34.6%** (227,587), app 17.7%, router 91,637, forms 61,773, `ical-generator` 44,375, CDK 38,874 |
+| Vendor chunk | Angular core 182,090, rxjs 28,127, `@ngx-translate/core` 24,587 |
+
+The per-package column is the build metafile's byte attribution, which runs slightly above the
+minified file size; it is used for shares only. The size column in the matrix is each alternative's
+own Material entry point, gzipped whole: the code a consumer *could* keep before tree-shaking, so it
+is a **ceiling** on the delta, not a promise.
+
+**The matrix**
+
+| # | Alternative | 2026 measurement | Decision |
+| --- | --- | --- | --- |
+| c.1 | class `CanActivate` guard | one class guard and one functional guard coexist; both supported; conversion ≈ 0 B | **retain** |
+| c.2 | explicit `standalone: true` | **11 of 11** components | **retain** |
+| c.3 | signals / zoneless | **0** signal APIs; zone.js 35,876 B raw / **12,822 B gzip** = 6.0% of initial gzip | **defer** (trigger below) |
+| c.4 | `new` in the storage factory | 2 sites, both no-arg, at the provider boundary | **retain** |
+| c.5 | `import type` | 23 statements; the rule flags **78** application statements, **50 identifiers are injection tokens** | **retain** (autofix fails AOT) |
+| c.6 | `prefer-inject` | **54** constructor-injected parameters across 15 classes, 0 B of bundle | **retain** |
+| g.1 | `MatTable` | ceiling 5,599 + CDK table 13,569 = **19.2 KiB gzip**; the collisions table is a plain two-column `<table>` | **retain** |
+| g.2 | `MatExpansion` | ceiling 6,491 B gzip; the three collapse sections use `@if` (31 `@if` in templates) and keep 0 DOM when closed | **retain** |
+| g.3 | icon webfont or CDN | 8 path literals in **2,205 B**; 0 `@font-face`, 0 woff files; `index.html` loads only the favicon | **retain** |
+| g.4 | Roboto | named only as a *system* fallback in the stack; 0 font requests, 0 B | **retain** |
+| g.5 | `all-component-themes()` | not called; the whole global sheet is 27,328 B / 3,607 B gzip | **retain** |
+| g.6 | `MatGridList` | ceiling 4,003 B gzip plus CDK re-measure; layout CSS is 2,838 B in 8 classes | **retain** |
+| g.7 | Dialog / Chips / Tooltip / Sidenav / Menu | 0 uses; ceilings 6,994 / 19,489 / **618** / 7,855 / 11,489 B gzip | **retain**; tooltip **defer** |
+| g.8 | `exclusion-row` component | `@for` over the FormArray with `$index`; no template references | **retain** |
+| g.9 | `standalone: false` | 0 sites; all-standalone is the end state | **retain** |
+| g.10 | Bootstrap grid or class names | 0 live bindings (mentions are comments); vocabulary 8 classes / 2,838 B | **retain** |
+| g.11 | Webpack/JIT and its neighbours | AOT/esbuild, lazy routes, catalogue extraction, `OnPush` and Playwright are delivered | historical |
+| g.12 | ESLint/Protractor/environment/parity set | all closed in Phases 7, 8, 10 and 12 | historical |
+
+**The two deferrals, with triggers instead of dates**
+
+| Deferred | Trigger to reopen | Measured upside |
+| --- | --- | --- |
+| signals / zoneless | a task that needs fine-grained reactivity, or that actually removes zone.js | 12,822 B gzip plus the `zone.js` dependency; the change is behavioural, not cosmetic |
+| `MatTooltip` | a request for hover/focus hints on the 8 icon-only buttons | 618 B gzip; [KL28](#kl28-impl) already supplies translated accessible names, so the deferral rests on need, not cost |
+
+**The three corrections**
+
+| Where | Was | Is |
+| --- | --- | --- |
+| (c.2) | "all 10 components" | **11** — `ui5-date-picker.component.ts` joined with [KL30](#kl30-impl) |
+| (c.1) | "the guard" implied to be the only one | two idioms coexist: this class guard and [KL16](#kl16)'s functional `holidayCatalogueGuard` |
+| (g.7) | "the 6 icon-only buttons" | **8** `mat-icon-button` tags in five templates |
+
+The `consistent-type-imports` finding is the one that changed a decision's reasoning rather than a
+count. The rule cannot distinguish a service that is only ever mentioned in a constructor parameter
+list from a data type, so its autofix converts the injection token as well; the control run below
+shows that this does not merely tidy the import, it stops the build.
+
+**Verification**
+
+| Check | Result |
+| --- | --- |
+| Production client build inside the image | exit 0; `stats.json` written; the tables above are its output |
+| Baseline `npm run lint` | exit 0 with no output at all — KL31's zero stands |
+| Overlay scan, `consistent-type-imports` and `prefer-inject` at `error` | 92 files; **106** type-import findings (78 application, 28 spec) and **54** `prefer-inject` findings |
+| Per-identifier classification | 22 statements entirely injection tokens, 23 mixed, 33 entirely safe; **50** injection-token identifiers against **146** safe ones |
+| Control: autofix `legal.component.ts`, then rebuild | exit 1 — `NG2003: No suitable injection token for parameter 'translate'`; the fix rewrote two injected services to `import type` in one file |
+| Source parity | **146** source hashes identical between image and workspace |
+| Matrix coverage | **18 of 18** rows decided: six (c) items and twelve (g) rows |
+
+**What was deliberately not done:** no import was added, no component was rewritten, no dependency
+changed, and `eslint.config.js` is untouched — `prefer-inject` stays `off` and
+`consistent-type-imports` was never enabled. Enabling either is exactly the kind of substantial
+optional rewrite the task says must arrive as its own approved follow-up.
+
+**Observed, not scheduled.** Three items fall outside the matrix and are recorded without a
+decision: `ical-generator` contributes 44,375 metafile units (6.8%) to the *initial* main chunk
+even though only the export path calls it; the lazy holiday engine is one 1,442,144 B /
+238,691 B gzip chunk (`moment-timezone` 862,159, `date-holidays` 535,722, `astronomia` 188,879);
+and `settings.component.ts:9,33` still imports and lists `FormsModule` although its template is
+entirely reactive, a one-line removal that the gate answer did not authorise. None is a defect and
+none is proposed here.
+
+**Evidence:** `.git/duely-batch-20261202/kl35/run-1/` — `bundle.json` (files, totals, per-package
+split, entry points), `source-hashes.json`, `lint-scan.json`, `lint-baseline.txt` (empty output),
+`type-import-classification.json` and `control.json` (the autofix diff, the build exit code and the
+`NG2003` text). `run-0/` is kept rather than overwritten: it stopped in my own aggregation, which
+concatenated esbuild's `{bytesInOutput}` objects instead of reading the number, so its per-package
+table is corrupt while its file sizes are not.
+
+**Boundaries.** This is a decision task: no source file changed, so no unit or browser suite was
+re-run, the accepted KL43 gates remain the behavioural evidence, and this record makes no new
+behavioural claim. The size column is a ceiling measured on each entry point whole, not a delta any
+consumer pays; per-module tree-shaken builds were not made, and no decision depends on their exact
+value. Gzip figures are zlib level 9 over the built artefacts and are comparable only within this
+record. The lint scan ran with a temporary overlay config inside the throwaway container; the
+repository config was never modified. Nothing was measured in the desktop window.
+
+**Commit:** no code change, so there is no implementation commit to cite; the decision and the
+(c)/(g)/map corrections ship as one documentation commit, with no push. The push hold opened with
+KL31's instruction and runs to KL35's acceptance, so it discharges here; pushing remains a separate
+instruction and is not performed by this task.
 
 ### Visual, platform and final acceptance
 
@@ -9402,7 +9576,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (a.3) | [KL06](#kl06) positive coverage supersedes planned deletion under option C; [KL07](#kl07) broader audit. |
 | (a.4) | Representation repair retained; unresolved UNTIL/all-day semantics [KL08](#kl08)/[KL10](#kl10). |
 | (a.5–8) | Repaired boundaries retained in [KL01](#kl01) and affected date/form/export acceptance; no duplicate repair tasks. |
-| (a.9) | [KL12](#kl12) explicit synchronization; optional reactivity choices [KL35](#kl35). |
+| (a.9) | [KL12](#kl12) explicit synchronization; [KL35](#kl35-impl) deferred signals/zoneless with a written trigger on 2026-12-04. |
 | (a.10) | [KL07](#kl07)/[KL15](#kl15) public-behavior testing and method privacy. |
 | (b.1) | [KL23](#kl23) keeps the neutral defaults and closes the blank-PRODID leak; stored legacy values stay by explicit decision (2026-12-02, committed `4158ed2`). |
 | (b.2) | [KL21](#kl21) meaningful harness coverage; never a production defect. |
@@ -9416,7 +9590,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (b.11) | Express alignment repaired; [KL01](#kl01)/[KL40](#kl40) preserve regression evidence. |
 | (b.12–13) | [KL05](#kl05)/[KL19](#kl19) coherent upstream/configuration compatibility, not rollbacks. |
 | (b.14) | [KL21](#kl21) builder-path reproduction/conditional helper removal; [KL05](#kl05) compatible runner maintenance. |
-| (c.1–6) | [KL35](#kl35) explicit optional-modernization reconsideration; actual form/DI needs [KL12](#kl12)/[KL33](#kl33); [KL34](#kl34-impl) converted four whole-statement imports to `import type` on 2026-12-04. |
+| (c.1–6) | [KL35](#kl35-impl) re-scored all six against a measured build on 2026-12-04: all retained, signals/zoneless deferred with a trigger, `consistent-type-imports` kept off because its autofix measurably fails AOT with `NG2003`; [KL34](#kl34-impl) converted four whole-statement imports to `import type` on 2026-12-04. |
 | (c.7) | Router tests [KL21](#kl21); animation [KL20](#kl20); [KL31](#kl31-impl) replaced FileSaver with a first-party download boundary on 2026-12-03, so no advisory remains; future API removals [KL19](#kl19). |
 | (c.8) | [KL28](#kl28-impl) accessibility scope/lint/real behavior delivered 2026-12-02: all 11 preset rules at `error`, names, keyboard and expanded state, computed tree plus keyboard evidence. |
 | (d.1) | App Moment replacement retained; upstream remnant [KL13](#kl13)/[KL14](#kl14). |
@@ -9428,7 +9602,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
 | (e) | Closed upgrade path stays closed; future compatible work [KL19](#kl19); native [M1](#m1) distinct. |
 | (f), including disproved beliefs and old file:// risk | [KL01](#kl01) historical clarification; [KL33](#kl33) real native saving. Disproved archive/library/OS attributions need new evidence; observations and revisable product choices stay distinct. |
 | (f) Windows prerequisite | [KL37](#kl37), no handcrafted restoration or unsupported build claim. |
-| (g), every table row | [KL35](#kl35) current decision matrix; delivered items historical. Tooltips [KL28](#kl28), trimmed zones [KL13](#kl13), form lifecycle [KL12](#kl12). |
+| (g), every table row | [KL35](#kl35-impl) re-scored all twelve rows on 2026-12-04 against a measured production build and retained them; the two historical rows have nothing left to decide. Tooltips [KL28](#kl28), trimmed zones [KL13](#kl13), form lifecycle [KL12](#kl12). |
 | (h.1–2) | [KL13](#kl13) strategy and [KL15](#kl15) safe ownership/shared types. |
 | (h.3) | [KL08](#kl08) horizon; [KL13](#kl13)/[KL14](#kl14) correctness-preserving backend choice, no automatic trimming. |
 | (h.4) | [KL16](#kl16) real lazy data boundary. |
@@ -9470,7 +9644,7 @@ also subject to [KL01](#kl01) factual reconciliation and [KL39](#kl39) final out
   week-number feature its gate produced, was declined the same day.
 - **Dates:** KL06/KL07 → [KL08](#kl08) → [KL09](#kl09)/[KL10](#kl10) → [KL11](#kl11) and [KL12](#kl12) where contracts require it.
 - **Holiday work:** KL03 → bounded security-only [KL13](#kl13) → separately approved [KL14](#kl14) if a safe remedy is selected. Backend/date-semantic changes also need KL08 and relevant coverage; no security urgency silently settles those contracts. KL13/KL14 outcome → [KL15](#kl15) → [KL16](#kl16); explicit form/export state and positive coverage precede async integration. Closed 2026-11-27: KL13 selected retention, [KL14](#kl14-remedy) applied no remedy, [KL15](#kl15-impl) and [KL16](#kl16-impl) landed.
-- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL35 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03, accepted and committed as `c5c7a0d`; [KL30](#kl30-impl) closed the picker question the same day by retaining the approved control and is accepted and committed as `be080e3`; [KL32](#kl32-impl) closed the invalid-input feedback question on the same day, accepted and committed as `38a8d3e`, so [KL31](#kl31) is the last product task before the push.
+- **UI:** KL02 plus accessibility/branding choices → KL20/KL26/KL27/KL28 → KL30/KL32; focused acceptance in each task, final matrix in [KL36](#kl36). [KL27](#kl27-impl) closed 2026-12-01 with its contrast scope; KL36 captures against it. [KL28](#kl28-impl) closed the accessibility scope on 2026-12-02, accepted and committed as `5534a82`; [KL29](#kl29-impl) closed the removal/survivor behaviour on 2026-12-03, accepted and committed as `c5c7a0d`; [KL30](#kl30-impl) closed the picker question the same day by retaining the approved control and is accepted and committed as `be080e3`; [KL32](#kl32-impl) closed the invalid-input feedback question on the same day, accepted and committed as `38a8d3e`, so [KL31](#kl31) is the last product task before the push.
 - **Downloads/desktop:** Stable export completion + [KL31](#kl31) + accepted KL17 → [KL33](#kl33), preserving routing/base behavior.
 - **Currency:** KL17 and KL18 landed 2026-11-30 as independent package scopes ([KL17](#kl17-impl),
   [KL18](#kl18-impl)); [KL19](#kl19-impl) is closed as a hold because two published peer ranges

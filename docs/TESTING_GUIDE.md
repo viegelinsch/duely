@@ -9,15 +9,17 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL43](#kl43-verification), accepted 2026-12-04 and committed as
-`84602ff`: 443/443 units on three hosts, 0 errors and 0 warnings from lint, three type-checks, both
-production builds, 51/51 production E2E and three rendered negative controls. KL43 leaves one caption
-per date row — the picker's own "From/To: Select date and time" line above the field — and sets it
-1.3x its old size, measured as 18.2 px instead of 14 px, while a picker outside those rows keeps
-14 px. The previously scoped and accepted task is [KL34](#kl34-verification), committed as `39c9f5d`:
-443/443 units on three hosts, 50/50 production E2E, a 16-capture layout measurement and four negative
-controls; that does not remeasure earlier audit, packaging or platform claims. The push hold still
-runs to KL35, so the product batch ships as one push.
+**Latest scoped verification:** [KL35](#kl35-verification), decided 2026-12-04: **no source file
+changed**, so the runtime gates remain [KL43](#kl43-verification)'s (443/443 units on three hosts,
+0 errors and 0 warnings from lint, three type-checks, both production builds, 51/51 production E2E and
+three rendered negative controls). KL35 added a measured production build (**208,228 B gzip** initial
+JS), a 92-file lint overlay scan and one build-stopping control, and decided all 18
+modernization/rejected-alternative rows. KL43 leaves one caption per date row — the picker's own
+"From/To: Select date and time" line above the field — and sets it 1.3x its old size, measured as
+18.2 px instead of 14 px, while a picker outside those rows keeps 14 px. The task before it was
+[KL34](#kl34-verification), committed as `39c9f5d`: 443/443 units on three hosts, 50/50 production E2E,
+a 16-capture layout measurement and four negative controls. The push hold that opened with KL31's
+instruction ran to KL35, so it discharges with KL35's decision; no push is performed by any task here.
 
 The former Karma/Jasmine stack and `client/test.ts` are gone. This guide preserves the historical
 migration-closure snapshot, **P0 baseline run**, **isolated P1 candidate results**, the approved
@@ -1277,7 +1279,7 @@ are retained and explained in the delivery record; only final successful runs en
 stats records; `continuation-preflight.json`, `continuation-gates.json`, development build/browser
 logs/results and runner/config scripts. These local Git-excluded records are not portable.
 No fresh online install/audit, desktop GUI/deb packaging, non-Chromium/real-phone support, accessibility
-or full KL35 visual claim is made. The unchanged-config compiler-negative rerun is skipped; the actual
+or full KL36 visual claim is made. The unchanged-config compiler-negative rerun is skipped; the actual
 provider regression has its own negative control. Existing UI5 preview/evidence are preserved, and no
 KL20 verification container remains. At this verification checkpoint the work was uncommitted and
 awaiting acceptance. The user subsequently accepted KL20 on 2026-12-01 and approved KL21/KL22
@@ -2038,10 +2040,77 @@ component stylesheet with plain newlines, before any unit or browser work began.
 **Boundaries:** Chromium only, at the suite's default 1280 px viewport in the theme the case opens
 with; the visual and density matrix stays KL36's, and no screenshot is attached. The size is a `rem`
 value, so it follows a reader's root font size rather than freezing at 18.2 px. Nothing was measured
-in the desktop window. KL43 is accepted and committed as `84602ff`; no push happens before KL35 is
-accepted.
+in the desktop window. KL43 is accepted and committed as `84602ff`; the push hold then ran to KL35.
 
 ---
+
+<a id="kl35-verification"></a>
+### KL35 modernization and rejected alternatives — decided 2026-12-04
+
+[KL35's decision record](2026_KNOWN_LIMITATIONS.md#kl35-impl) carries the 18-row matrix. This section
+adds how the sizes were produced and how to reproduce them, because the task's own rule is that the
+planning-era KB estimates are not measurements.
+
+The harness builds the shipped production bundle inside `duely-kl43:implementation` — the image the
+KL43 gates accepted — with `--network none`, and refuses to measure unless the image source set is
+byte-identical to the workspace (**146** files compared by hash, before anything else runs).
+
+| Measured fact | Value |
+| --- | --- |
+| Initial JS | 786,880 B raw / **208,228 B gzip** (main 552,987 / 130,847) |
+| Initial CSS, all eight accents | 27,328 B raw / 3,607 B gzip |
+| Lazy JS | 2,862,703 B raw / 532,948 B gzip |
+| Material's share of the initial main chunk | **34.6%** (227,587 metafile bytes) |
+| zone.js polyfill | 35,876 B raw / 12,822 B gzip — 6.0% of initial gzip |
+| `MatTable` ceiling, with the CDK table | **19.2 KiB gzip** |
+| `MatTooltip` ceiling | **618 B gzip** |
+
+| Check | Actual result |
+| --- | --- |
+| Production client build inside the image | exit 0, `stats.json` emitted |
+| Baseline `npm run lint` | exit 0 with **no output at all** |
+| Overlay scan, `consistent-type-imports` and `prefer-inject` at `error` | 92 files; **106** type-import findings (78 application / 28 spec), **54** `prefer-inject` findings |
+| Per-identifier classification | 22 wholly injection-token statements, 23 mixed, 33 wholly safe; **50** unsafe identifiers against **146** safe |
+| Control: autofix `legal.component.ts`, then rebuild | exit 1 — **`NG2003: No suitable injection token for parameter 'translate'`** |
+| Source parity | **146/146** hashes identical |
+| Decision coverage | **18/18** rows |
+
+The control is the load-bearing one. `consistent-type-imports` cannot tell a service that appears only
+in a constructor parameter list from a data type, so its autofix converts the injection token and the
+AOT compiler stops the build with `NG2003`. That is why both rules stay off and `eslint.config.js` did
+not change.
+
+**To reproduce** (each script mounts the workspace read-only at `/workspace`, the harness read-only at
+`/gate` and an evidence directory at `/evidence`, with `--network none`):
+
+```sh
+sh .git/duely-batch-20261202/kl35/run.sh run-2           # build, file sizes, per-package split
+sh .git/duely-batch-20261202/kl35/kl35-scan.sh run-2    # baseline lint + overlay rule scan
+sh .git/duely-batch-20261202/kl35/kl35-control.sh run-2 # autofix one file, then rebuild
+```
+
+The classification step runs the script against an existing evidence directory:
+
+```sh
+docker run --rm --network none \
+  -v "$PWD":/workspace:ro \
+  -v "$PWD/.git/duely-batch-20261202/kl35":/gate:ro \
+  -v "$PWD/.git/duely-batch-20261202/kl35/run-1":/evidence \
+  -w /gate duely-kl43:implementation node /gate/classify-type-imports.mjs
+```
+
+**Evidence:** `.git/duely-batch-20261202/kl35/run-1/` holds `bundle.json`, `source-hashes.json`,
+`lint-scan.json`, `lint-baseline.txt` (empty output), `type-import-classification.json` and
+`control.json` (the autofix diff and the `NG2003` text). `run-0/` is kept: it stopped in my own
+aggregation, which concatenated esbuild's `{bytesInOutput}` objects instead of reading the number, so
+its per-package table is corrupt and its file sizes are not.
+
+**Boundaries:** KL35 is a decision task, so no source file changed and no unit or browser suite was
+re-run; KL43's 443 units and 51 cases remain the runtime evidence and this section makes no new
+behavioural claim. Entry-point sizes are ceilings, not deltas — per-module tree-shaken builds were not
+made. Gzip is zlib level 9 over the built artefacts and comparable only within these records. Nothing
+was measured in the desktop window. KL35's decision discharges the push hold opened by KL31; no push
+is performed by this task.
 
 ## 5. The baseline contract (must not move without authorization)
 
