@@ -114,7 +114,8 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              23 before, 460 units on two zones, 109 browser cases across both projects
               |
               v
-NOW ------ empty: no task is decided but unaccepted (2026-12-04)
+NOW ------ KL44 endless-series horizon: decided 2026-12-04 on the gate answer "Cap at 2080 and cover
+(1 task)   it", implemented and committed as f25af07, awaiting acceptance — see [KL44](#kl44-impl)
          --- KL35 was accepted and committed that day as `995f6a5`: all 18 alternatives re-scored
              against a measured production build (208,228 B gzip initial JS) and retained, with
              signals/zoneless and MatTooltip deferred on written triggers
@@ -137,7 +138,7 @@ NOW ------ empty: no task is decided but unaccepted (2026-12-04)
              drops to KL39
               |
               v
-AHEAD ---- export      closed: KL12 was the last export task (2026-11-27)
+AHEAD ---- export      KL44 (in NOW) is the newest export task; no other export task is proposed
 (1 task)   currency    no remaining proposed currency task
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
@@ -971,6 +972,30 @@ The existing storage helpers and pinned runner remain unchanged; no workaround-r
   through the Angular builder rather than a bare Vitest config, before removing the helper). If a future
   spec must use an async arrow, prefer an `async function` declaration for the awaited part; do not
   disable `vi.mock` hoisting or move mocks into the test body.
+
+### (b.15) A series with no end is published through 2080-12-31, not forever (KL44, 2026-12-04)
+
+Remediation: [KL44](#kl44-impl), delivered 2026-12-04 — a stated cutoff, a covering table and a notice.
+
+- **WHAT.** Until KL44 the export published a series with `ends: 'NEVER'` as an unbounded `RRULE`,
+  while the `VTIMEZONE` it wrote described a window that `zone-table.ts`'s `seriesEnd()` closed at the
+  event's own end — about five days. RFC 5545 §3.6.5 requires the time zone a recurring component names
+  to describe **every** instance that component generates, so from the first daylight-saving change
+  after that window the file disagreed with itself. Measured on a weekly Berlin series: **31 of 60**
+  resolved starts disagreed with ICU from 2027-03-30, and **22 of 60** in `America/Santiago`.
+- **WHY ACCEPTED.** Publishing an endless rule with a finite table is not a smaller limitation but a
+  wrong file; refusing the series would have removed a feature the form offers. The user selected the
+  third policy: publish a cutoff and cover it.
+- **RISK.** A series that the user never ended now ends on 2080-12-31 in every consumer, and a series
+  that is still running then stops. The cutoff is visible twice — `UNTIL` in the file and a translated
+  notice in the creator — so it is a stated horizon, not the silent truncation decision **D14**
+  forbids. A consumer that extends the rule past 2080 gets no table beyond it. Each published zone is
+  larger: 548 lines / 10,187 B instead of 8 lines / 143 B, built in about 35 ms instead of 0.3 ms.
+- **WHAT WOULD CHANGE THE DECISION.** A consumer contract that needs true unbounded rules (for example
+  an import round trip that must preserve `COUNT`/`UNTIL` absence), a timezone-data source with
+  published future rules that could be written instead of measured observances, or a user preference for
+  a different horizon. D14's refusal stays for the case that needs computed corrections: an unbounded
+  series with holiday or user-date exclusions is still blocked with `FINITE_END_REQUIRED`.
 
 ---
 
@@ -5779,7 +5804,8 @@ operational safeguards must be approved and measured before wiring the public ge
 `INVALID_START`, `INVALID_INTERVAL`, `INVALID_COUNT`, `INVALID_UNTIL`, `UNTIL_BEFORE_START`,
 `FINITE_END_REQUIRED`, `CORRECTION_HORIZON`, `FLOATING_HOLIDAYS`, `INVALID_WEEKLY_DAYS`,
 `INVALID_ALL_DAY_RANGE`, `RESOURCE_LIMIT`, plus the notices `INCLUSIVE_UNTIL`, `DEFAULT_TIMEZONE`,
-`SELECTOR_REWRITTEN`, `WEEKDAY_ADDED`. `getICalString()` throws `ExportBlockedError` instead of emitting a
+`SELECTOR_REWRITTEN`, `WEEKDAY_ADDED` — later joined by `SERIES_HORIZON`, see [KL44](#kl44-impl).
+`getICalString()` throws `ExportBlockedError` instead of emitting a
 partial calendar, and the Creator runs the same preflight **before** `StorageService.saveText`, so a blocked
 plan neither downloads nor saves anything. Notices are rendered as localized text; they never silently edit
 the model. D5/D15 turns the stored inclusive final day into an explicit cutoff (named 23:59:59 in the event
@@ -6737,6 +6763,139 @@ cases, the emitted calendars and the independent existence answers), `gate-run-k
 - **Exit/evidence:** All groups, programmatic dates, collapsed/reopened views, alarms, recurrence and actual model/form/export values stay synchronized under regression coverage.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for approval or state/validation architecture decisions; explain the needed response.
 - **Commit:** After approval and acceptance, commit synchronization refactor and model/form/export guards under the commit contract.
+
+<a id="kl44"></a>
+#### KL44 — Make the published VTIMEZONE describe every instance the export can generate (DECIDED 2026-12-04)
+- **Status:** DECIDED 2026-12-04 on the gate answer *"Cap at 2080 and cover it"*, implemented and
+  committed as `f25af07`; the result awaits acceptance ([delivery record](#kl44-impl)). **Owner:**
+  coordinator. **Needs:** [KL11](#kl11-impl)'s measured table and [KL10](#kl10)'s UNTIL/all-day/horizon
+  contracts, both in the tree. Opened by the user's question about RFC 5545 §3.2.19.
+- **Sources:** (i.12.2) and [KL11](#kl11-impl)'s span-scoped window; `client/app/creator/export-plan.ts`,
+  `zone-table.ts`, `appointments.service.ts` and both locales.
+- **Decision gate:** What a series with no end should produce — a refusal, an unbounded rule its table
+  cannot follow, or a stated cutoff the table covers. Ask what a consumer must be able to resolve, and
+  whether an announced cutoff may replace an unbounded rule.
+- **Scope:** Only the selected policy: the `UNTIL` the file carries, the table that reaches it, the notice
+  that announces it and the guards that keep bounded series unchanged. No new generator, no bundled
+  timezone database, no change to D1/D5/D15 semantics, and no relaxation of D14's refusal for the case
+  that needs computed corrections.
+- **Exit/evidence:** Every emitted series is finite and its published table resolves every instance;
+  bounded series and one-offs emit what they emitted before; a blocked plan carries no horizon promise;
+  documents updated.
+- **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` for the horizon or refusal choices;
+  explain the needed response.
+- **Commit:** After approval, commit the export change, its tests and the evidence under the commit
+  contract; no push.
+
+<a id="kl44-impl"></a>
+#### KL44 — A series with no end is published through 2080, and the table covers it (DECIDED 2026-12-04)
+
+- **Gate, answered 2026-12-04:** *"Cap at 2080 and cover it"* — publish `UNTIL` 2080-12-31 for a series
+  with no end, let the measured table reach that instant, and say so in the creator. **Owner:**
+  coordinator. **Commit:** `f25af07` (5 files, 117 insertions, 11 deletions, no push).
+
+**What was wrong, measured before any edit**
+
+| Case | Window | Observances | Starts sampled | Mismatches | First disagreement |
+| --- | --- | --- | --- | --- | --- |
+| Weekly `Europe/Berlin`, no end | 29 Nov – 4 Dec 2026 | 1 | 60 | **31** | 2027-03-30: table 08:00Z, ICU 07:00Z (+3600 s) |
+| Weekly `America/Santiago`, no end | 29 Nov – 4 Dec 2026 | 1 | 60 | **22** | 2027-04-06: table 12:00Z, ICU 13:00Z (−3600 s) |
+| Weekly Berlin, `UNTIL` 2027-12-31 | to 3 Jan 2028 | 3 | 60 | 0 | — |
+| One-off, July 2026 | 13–18 Jul 2026 | 1 | 1 | 0 | — |
+
+Each start was resolved twice: through the emitted table, read the way §3.6.5 says, and through ICU,
+searching for the earliest instant whose zoned clock equals the written digits (§3.3.5). `seriesEnd()`
+returns the event's own end when the series has neither `COUNT` nor `UNTIL`, so the window closed days
+after the first occurrence while the `RRULE` kept generating — the file contradicted itself from the
+first daylight-saving change, not from some future year.
+
+**The policy, and why it is not the silent fallback D14 forbids**
+
+`SERIES_HORIZON = '2080-12-31'` is the same 2080 boundary `CORRECTION_HORIZON` already used, so a capped
+series and a corrected one stop at the same place. A series with `ends: 'NEVER'` now gets
+`untilLabel = SERIES_HORIZON`, which `prepareEvent` turns into an `UNTIL` read in the event's own zone
+(23:59:59.999 local; a wall holder when floating, a `DATE` when all-day), and the table follows because
+`seriesEnd()` already counts `untilLabel`. D14 forbids a *silent* fallback or truncation: here the cutoff
+is written into the file and announced by a translated notice, and the case D14 really protects — an
+unbounded series that needs holiday or user-date corrections — still refuses with `FINITE_END_REQUIRED`.
+The notice is pushed only after the `RESOURCE_LIMIT` check, so a blocked plan never promises an export.
+
+**Behaviour now, measured after the change**
+
+| Case | Cutoff | Window | Observances | Starts sampled | Mismatches |
+| --- | --- | --- | --- | --- | --- |
+| Weekly Berlin, no end | 2080-12-31 | 29 Nov 2026 – 3 Jan 2081 | 109 | 214 | **0** |
+| Weekly Santiago, no end | 2080-12-31 | same | 109 | 214 | **0** |
+| Weekly Berlin, `UNTIL` 2027-12-31 | 2027-12-31 | to 3 Jan 2028 | 3 | 57 | 0 |
+| Weekly Berlin, `COUNT` 40 | — | to 4 Sep 2027 | 2 | 40 | 0 |
+| One-off | — | 13–18 Jul 2026 | 1 | 1 | 0 |
+| Control: the cutoff removed | — | 29 Nov – 4 Dec 2026 | 1 | 60 | **31**, first 2027-03-30 |
+
+The control is the pre-KL44 window reconstructed from the same prepared event, so a green run cannot be
+green because the measurement stopped looking. Verdict `PASS` with `controlDetectsDefect: true` under
+`TZ=UTC` and `TZ=Europe/Berlin`.
+
+**What it costs.** A 54-year table for one zone is 548 lines / 10,187 B, built in about 35 ms, against
+8 lines / 143 B / 0.3 ms for the old five-day window. A file with three zones pays that three times.
+
+**Files (5)**
+
+| File | Change |
+| --- | --- |
+| `client/app/creator/export-plan.ts` | `SERIES_HORIZON`, the `SERIES_HORIZON` notice code, the branch that caps an `ends: 'NEVER'` series, and the notice after the resource check |
+| `client/app/creator/export-plan.spec.ts` | 5 cases: the cutoff instant in the event zone, the single notice, the floating and all-day holders, bounded and one-off plans unchanged, no notice on a blocked plan; the KL10-B1 fixtures now name the horizon notice they also produce |
+| `client/app/creator/appointments.service.spec.ts` | 1 case: `UNTIL=20801231T225959Z` and **49** published `BEGIN:DAYLIGHT` blocks for a series running to 2080; the helper now honours a `recurringSettings` override |
+| `client/assets/i18n/en.json`, `de.json` | `EXPORT NOTICE SERIES_HORIZON`, 167 keys each, CRLF preserved |
+
+**Gates (Docker, `--network none`, image `duely-kl43:implementation`, the tree's `client/`, `e2e/` and
+`playwright.config.ts` mounted over the image's older snapshot)**
+
+| Gate | Result |
+| --- | --- |
+| Application, spec, server and Electron type-checks | 0 / 0 / 0 / 0 errors |
+| `eslint .` | exit 0, no problems reported |
+| Units, `TZ=UTC` and `TZ=Europe/Berlin` | **466/466** on each host (460 + 6), 31 files |
+| `npm run build:prod` | exit 0 |
+| Browser suite, `TZ=Europe/Berlin` | **109 passed / 7 skipped** (58 `server`, 51 `dev`), run 3 |
+
+**The runs that were not green, and why they are not this change.** Of four full-suite runs on this
+tree one was green (109 passed / 7 skipped) and three failed one or two cases, all of them outside the
+export path: the UI5 picker's end field received its value twice
+(`07.11.2032, 01:45:4507.11.2032, 01:45:45`, at the repeated fall-back hour), the KL36 compact-window
+download once did not arrive within 20 s, and the KL26 round trip's 10 s download twice did not fire. A
+default appointment is `frequency: 'NEVER'`, so the capped branch is never entered, and a one-off's plan
+is unchanged — asserted in the unit suite. Isolation puts the same rate on a snapshot of the pre-KL44
+`client/` (`git archive 4a00fa7`) mounted the same way: the picker case failed **2 of 3** runs on this
+tree and **1 of 3** on that snapshot, the KL26 download **1 of 6** on each. Both are pre-existing races
+under load — the picker's own value parsing and the server's timing — so the browser gate is the one
+that occasionally needs a re-run, not a gate this change moved.
+
+**Boundaries.** The horizon belongs to the export, not the model: the stored appointment keeps
+`ends: 'NEVER'`, so editing and exporting again reproduces the same cutoff. Every node the table writes
+is a measured observance — still no `RRULE`/`RDATE` and no `TZNAME` inside `VTIMEZONE` — so the file stays
+valid for exactly the interval it covers, which is now the whole series. `America/Santiago` was measured
+because its transitions are southern-hemisphere; no other zone was, and the claim is about the table's
+construction, not a zone list. Nothing here claims anything about unbounded rules a consumer might
+synthesise from this file.
+
+**The README's conformity notice was corrected here.** It still described the pre-KL11 output — a `TZID`
+with no definition plus a `TIMEZONE-ID` property — as current, which [KL11](#kl11-impl) had already
+made false. Two probes of `ical-generator` 11.1.3 decided the wording: with Duely's generator the file
+carries a `VTIMEZONE` whose `TZID` matches the event's parameter and no `TIMEZONE-ID`, while the same
+library without a generator writes `TIMEZONE-ID:Europe/Berlin` and leaves `TZID` unresolvable. The
+section now states what is emitted, names `X-WR-TIMEZONE` as an extension property RFC 5545 permits but
+does not define, and keeps both limits — measured observances, and the stated 2080 horizon.
+
+**Evidence:** `.git/duely-batch-20261204/kl44-tzid/` — `probe-never.mjs` and `probe-never.log` (the four
+pre-change cases), `bundle.mjs` built from the tree with esbuild, `probe-capped.mjs` and
+`probe-capped.log`, `measure-size.mjs` and `measure-size.log`, `probe-ics-head.mjs` and
+`probe-ics-nogen.mjs` (the two conformity probes), `gates.sh` with one log per gate, `gates-summary.log`,
+`e2e-run{1,2,3}.log`, `e2e-pristine.log`, `e2e-harness-fixed.log`, the isolated flake runs
+(`flake-picker-{isolated,pre44}.log`, `flake-kl26-{isolated,pre44}.log`) and `pre44-client/`, the
+archived `4a00fa7` client they ran against.
+
+**Commit:** `f25af07` (5 files, no push). This record, the map change, the new (b.15) entry, the Testing
+Guide section and the README correction are the documentation commit that follows it.
 
 ### Holiday architecture and performance
 

@@ -9,9 +9,14 @@ checks · Electron 45.5.0 on the `app://duely` protocol · Angular 22 · TypeScr
 see [the KL01 evidence record](#kl01-baseline). Its 2F/131P unit, 1F/23P focused, 22/0 E2E
 and 0E/7W lint results superseded earlier migration tables at that checkpoint. All retain their
 historical counts and diagnoses; they do not prescribe the current acceptance target.
-**Latest scoped verification:** [KL41](#kl41-verification), 2026-12-04, committed as `23cb868`, and
-[its predecessor's follow-up](#kl35-forms-verification), committed as `045cb8f`. `/legal` reads one
-file from the deployed assets, so an operator publishes a notice without a rebuild: **460/460** units
+**Latest scoped verification:** [KL44](#kl44-verification), 2026-12-04, committed as `f25af07`. A
+series with no end is published through `2080-12-31`, so the finite `VTIMEZONE` the export writes
+describes every instance its rule can generate (RFC 5545 §3.6.5): **466/466** units on `TZ=UTC` and
+`TZ=Europe/Berlin` (up from 460), **109 passed / 7 skipped** browser cases, lint at 0 problems, four
+type-checks and both production builds, and 0 of 214 sampled starts disagreeing with ICU where 31 of 60
+disagreed before. Before it, [KL41](#kl41-verification) committed `23cb868` and
+[its predecessor's follow-up](#kl35-forms-verification) `045cb8f`: `/legal` reads one
+file from the deployed assets, so an operator publishes a notice without a rebuild — **460/460** units
 on three hosts, **52/52** production browser cases (up from 443 and 51), lint at 0 errors and 0
 warnings, three type-checks, both production builds and three rendered negative controls, with the
 fragment kept inside Angular's sanitizer. The follow-up removed a dead `FormsModule` declaration from
@@ -2354,6 +2359,55 @@ this policy, not only CLI probes.
 `licences-electron.json`, `default-user.json`, `published-asset.json`, `e2e.log` with the copied
 reports, every gate log and the harness.
 
+<a id="kl44-verification"></a>
+### KL44 series horizon and VTIMEZONE coverage — decided 2026-12-04
+
+The gate answered *"Cap at 2080 and cover it"*. RFC 5545 §3.2.19's naming rules were already met —
+every named value carries `TZID`, one `VTIMEZONE` per `TZID`, and never on `DATE` or UTC values. §3.6.5
+was not: a series with no end was written as an unbounded `RRULE` while its `VTIMEZONE` covered a window
+of about five days. Such a series now carries `UNTIL 2080-12-31`, read as the last included day in the
+event's zone, and the table reaches that instant.
+
+| Measured 2026-12-04 | Before | After |
+| --- | --- | --- |
+| Weekly `Europe/Berlin`, no end | 1 observance, window 29 Nov – 4 Dec 2026, **31/60** starts disagree with ICU | 109 observances, window to 3 Jan 2081, **0/214** |
+| Weekly `America/Santiago`, no end | 1 observance, **22/60** | 109 observances, **0/214** |
+| Weekly Berlin, `UNTIL` 2027-12-31 | 3 observances, 0/60 | 3 observances, 0/57 |
+| Weekly Berlin, `COUNT` 40 | 2 observances, 0/40 | 2 observances, 0/40 |
+| One-off | 1 observance, 0/1 | 1 observance, 0/1 |
+| One zone's table | 8 lines / 143 B / 0.3 ms | 548 lines / 10,187 B / 35 ms |
+| Control: cutoff removed | — | 1 observance, **31/60**, first 2027-03-30 |
+
+Each start is resolved twice — through the emitted table (§3.6.5 reading) and through ICU's earliest
+instant whose zoned clock equals the written digits (§3.3.5) — so "0 mismatches" means the file and the
+zone agree, not that a fixture agrees with itself. The control rebuilds the old window from the same
+prepared event and still finds the defect, which is what keeps a green run honest.
+
+Gates: **466 units / 31 files** on `TZ=UTC` and `TZ=Europe/Berlin` (460 + 6), `eslint .` 0 problems,
+four `tsc` projects 0 errors, `build:prod` 0, browser **109 passed / 7 skipped** (58 `server`, 51 `dev`).
+The browser gate is the one that does not always finish green: of four full-suite runs on this tree
+three failed one or two cases — the picker's end field receiving its value twice
+(`07.11.2032, 01:45:4507.11.2032, 01:45:45`, at the repeated fall-back hour), the KL36 compact download
+once not arriving within 20 s, the KL26 round trip's download twice not firing. None of them enters the
+export plan (a default appointment is `frequency: 'NEVER'`), and the same rate appears on a pre-KL44
+`client/` snapshot mounted identically: the picker case failed 2 of 3 runs here against 1 of 3 there,
+the KL26 download 1 of 6 on each. Re-run before reading a single browser failure as a regression.
+
+**Reproduce** (Docker only): `sh .git/duely-batch-20261204/kl44-tzid/gates.sh "$PWD" "$PWD/.git/duely-batch-20261204/kl44-tzid"`
+runs every gate. The coverage probe needs a bundle of the tree first: pipe `export { prepareExport }`
+from `export-plan` and `exportTables` from `zone-table` into the image's esbuild (`--bundle --format=esm`,
+`--outfile=bundle.mjs`), then run `probe-capped.mjs` and `measure-size.mjs` in `node:26-slim`. The
+mounting matters — the image's `/app/e2e` is an older snapshot — so `e2e/` and `playwright.config.ts`
+are mounted beside `client/`. For a flake control, `git archive 4a00fa7 client | tar -x` unpacks the
+pre-change client into `pre44-client/`, which is mounted in place of `client/` and run with the same
+line selector.
+
+**Evidence:** `.git/duely-batch-20261204/kl44-tzid/` — `probe-never.{mjs,log}` (before),
+`probe-capped.{mjs,log}` and `measure-size.{mjs,log}` (after), `gates.sh` with one log per gate,
+`e2e-run{1,2,3}.log`, `e2e-pristine.log`, `e2e-harness-fixed.log`, the isolated flake runs
+(`flake-picker-{isolated,pre44}.log`, `flake-kl26-{isolated,pre44}.log`) and `pre44-client/`, the
+archived `4a00fa7` client they ran against.
+
 ## 5. The baseline contract (must not move without authorization)
 
 The last full-suite migration run reported the partition below. Commit `74a271d` subsequently changed
@@ -2470,6 +2524,12 @@ recorded with reasons (DST-gap end, old local formatting).
 The declined trimmed Moment build stays declined (Known Limitations (h.3)); adding an UNTIL cap to make
 it viable would be an unauthorised behaviour change. Luxon, dayjs and Temporal remain historical
 alternatives, not current standards-status claims.
+
+**Later note (KL44, 2026-12-04).** An UNTIL cap now exists, and it was authorised: a series with no end
+is published through 2080-12-31 so that its finite `VTIMEZONE` covers every instance (§3.6.5) — see
+[KL44](2026_KNOWN_LIMITATIONS.md#kl44-impl) and the section above. That is not a licence to reinstate
+the trimmed Moment build, which stays declined, nor a change to this oracle: every offset in the table
+above remains as measured.
 
 ---
 

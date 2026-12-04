@@ -239,13 +239,25 @@ ranges, and the root `overrides` keep `glob` and `tar` on a single hoisted versi
 
 ## Notice about standard conformity
 
-The timezone export does not conform to "RFC 5545 3.2.19. Time Zone Identifier". `ical-generator`
-carries no timezone database and emits a `VTIMEZONE` component only when an external generator such
-as `@touch4it/ical-timezones` is configured; Duely configures none. A named-zone export therefore
-references `DTSTART;TZID=Europe/Berlin:…` without defining that zone and adds the non-standard
-`TIMEZONE-ID` and `X-WR-TIMEZONE` properties instead. Re-verified against `ical-generator` 11.1.3
-with the output recorded by E1 (Testing Guide §4). This is accepted residual behaviour: changing it
-needs that extra generator and new export coverage, not a documentation edit.
+The timezone export follows RFC 5545 §3.2.19 (Time Zone Identifier) and §3.6.5 (Time Zone Component).
+Every named `DATE-TIME` carries `TZID`, that parameter equals the `TZID` property of a `VTIMEZONE` in
+the same file, each distinct zone is defined once, and `DATE` values and UTC (`…Z`) values never carry
+the parameter. `client/app/creator/zone-table.ts` measures the zone's observances from the runtime's own
+rules and writes one `STANDARD` or `DAYLIGHT` block per change, with `TZOFFSETFROM` set to the offset
+before the change.
+
+Two limits are stated rather than implied. The table is measured, not rule-based: it contains no
+`RRULE`, `RDATE` or `TZNAME`, so it is valid for exactly the interval it covers — which is why a series
+with no end is published through 2080-12-31, with an `UNTIL` and a visible notice, instead of as an
+unbounded rule whose table would stop at the first daylight-saving change. And Duely still adds the
+`X-WR-TIMEZONE` extension property as a calendar-level hint; RFC 5545 permits such properties but does
+not define them, and nothing in the file depends on it. `ical-generator` itself carries no timezone
+database — it emits the `VTIMEZONE` only through the generator Duely supplies, and without one the same
+library would add a `TIMEZONE-ID` property and leave `TZID` unresolvable.
+
+Verified against `ical-generator` 11.1.3; the measured output and the coverage probe are recorded in
+[Testing Guide §4](docs/TESTING_GUIDE.md#kl44-verification) and the
+[KL44 delivery record](docs/2026_KNOWN_LIMITATIONS.md#kl44-impl).
 
 ## License
 
