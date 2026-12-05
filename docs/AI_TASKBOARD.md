@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T3–T5, T7 and KL51 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T3–T5, T7.1, T7.2 and KL51 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -30,7 +30,8 @@ closed task is deleted from this file and its record is the commit; nothing resu
 | T3 | Re-evaluate the declined-modernisation set against the current tree | PROPOSED | block below; successor of (c) |
 | T4 | Revise the Electron desktop-storage record after KL33 | PROPOSED | block below; successor of (f) |
 | T5 | Audit coverage and dead code, and restate the verification-gap section | PROPOSED | block below; successor of (k) |
-| T7 | Retire the deprecated packaging dependencies `boolean` and `rimraf@2` | PROPOSED | block below; raised by the build-stage install warnings |
+| T7.1 | Retire the deprecated `boolean@3.2.0` from the packaging toolchain | PROPOSED | block below; split from the former T7 |
+| T7.2 | Retire the `rimraf@2.6.3` copy pinned by `temp` | PROPOSED | block below; split from the former T7 |
 | KL51 | Stop the adapter writing `picker.value` under the caret during a UI5 render | PROPOSED | block below; opened by KL49, no product code changed |
 
 Sections cited as (a)–(n) by T3–T5 are sections of the register T2 deleted; the deletion commit
@@ -113,42 +114,58 @@ evidence or states the residue and its trigger; `docs-check` green.
 
 ---
 
-### T7 — Retire the deprecated packaging dependencies — PROPOSED
+**Shared context for T7.1 and T7.2.** Two install-time warnings from one package tree, one task each.
+`electron-builder` is a devDependency and the runtime stage installs `npm ci --omit=dev`, so neither
+package ships; both are transitive to `app-builder-lib@26.18.1`, so no application change retires them.
+Neither block is approved by the other.
+
+### T7.1 — Retire the deprecated `boolean@3.2.0` — PROPOSED
 
 **Owner:** coordinator · **Needs:** the user's approval.
 
-**Scope.** A production build (`Dockerfile:33`, `RUN npm ci && node -e "require('electron')"`) prints
-deprecation warnings for `boolean@3.2.0` (`Package no longer supported.`) and `rimraf@2.6.3`. Both are
-transitive to the packaging toolchain and neither is used by the application:
+**Scope.** `boolean@3.2.0` arrives through
+`app-builder-lib@26.18.1 -> @electron/get@3.1.0 -> global-agent@3.0.0 -> boolean@3.2.0`, and 3.2.0 is the
+last release of a package deprecated at source (`Package no longer supported.`), so there is no version
+to move to. The chain closes above it: `global-agent` 4.1.8 no longer depends on `boolean`, and
+`@electron/get` 5.1.0 no longer depends on `global-agent`, while app-builder-lib pins
+`@electron/get ^3.0.0`. Two override candidates, narrowest first: `global-agent` to `^4.1.8` (drops
+`boolean`, keeps `@electron/get` 3), then `@electron/get` to `^5.1.0` if the first leaves warnings or
+the API shifted. Neither is assumed: `@electron/get` performs the Electron download that
+`node -e "require('electron')"` and the packaging build depend on.
 
-```
-electron-builder@26.18.1 -> app-builder-lib@26.18.1
-  -> @electron/get@3.1.0 -> global-agent@3.0.0 -> boolean@3.2.0
-electron-builder@26.18.1 -> app-builder-lib@26.18.1
-  -> electron-builder-squirrel-windows@26.18.1 -> electron-winstaller@5.4.0
-    -> temp@0.9.4 -> rimraf@2.6.3
-```
+Out of scope: removing `electron-builder`, changing any packaging target, and any application dependency.
 
-`electron-builder` is a devDependency and the runtime stage installs `npm ci --omit=dev`, so nothing
-ships; this is build noise, not a runtime exposure. Measured on the registry: `boolean` 3.2.0 is the
-newest version and is itself deprecated, but the chain closes one level up — `global-agent` 4.1.8 dropped
-`boolean`, and `@electron/get` 5.1.0 dropped `global-agent` entirely, while app-builder-lib pins
-`@electron/get ^3.0.0`. `rimraf` 6.1.4 is already a direct devDependency; the 2.6.3 copy is pinned by
-`temp`, which is current at 0.9.4 and calls the rimraf 2 callback API, so a blanket override to 6 breaks
-it — only a nested `"temp": { "rimraf": "^3" }` override stays in the API's range. app-builder-lib
-lists `electron-builder-squirrel-windows` as a regular dependency, so `--omit=optional` cannot drop the
-Squirrel.Windows path that Duely never builds.
+**Exit.** Exactly one outcome with its evidence: an override under which a clean `npm ci` no longer warns
+about `boolean`, `node -e "require('electron')"` still exits 0, `build:electron:prod` exits 0 and the deb
+carries every licence artefact; or a [LIMITATIONS](LIMITATIONS.md) row naming the upstream release
+(`@electron/get` 5 in an app-builder-lib release) that would close it. The lockfile delta is explained
+file by file and `docs-check` is green.
 
-Decide per package, by measurement rather than by argument: (a) `@electron/get` or nested-`rimraf`
-overrides, each proven by `npm ci`, `build:electron:prod` and a deb package that still carries every
-licence artefact; (b) a pin bump, only if a released `electron-builder` moves the chain itself; (c)
-accept and record a row with an upstream trigger. Out of scope: removing `electron-builder`, changing the
-packaging targets or platforms, and any application dependency.
+---
 
-**Exit.** Each of the two packages has exactly one outcome with its evidence — an override whose clean
-`npm ci` no longer warns and whose deb is byte-comparable in contents to the current one, or a
-[LIMITATIONS](LIMITATIONS.md) row naming the upstream release that would close it; the lockfile delta is
-explained file by file; `docs-check` green and the packaging gate re-run.
+### T7.2 — Retire the `rimraf@2.6.3` copy pinned by `temp` — PROPOSED
+
+**Owner:** coordinator · **Needs:** the user's approval.
+
+**Scope.** `rimraf@2.6.3` arrives through
+`app-builder-lib@26.18.1 -> electron-builder-squirrel-windows@26.18.1 -> electron-winstaller@5.4.0 ->
+temp@0.9.4 -> rimraf@2.6.3`. `rimraf` 6.1.4 is already a direct devDependency; the old copy is pinned by
+`temp`, which is itself the newest release (0.9.4) and calls `rimraf(path, { maxBusyTries: 6 }, callback)`
+and `rimraf.sync(path)`. rimraf 4 dropped the callback form, so a blanket override to 6 breaks `temp`;
+`^3` is the only range that keeps the call signature. The candidate is the nested override
+`"overrides": { "temp": { "rimraf": "^3.0.2" } }`. Dropping the branch is not available either:
+app-builder-lib lists `electron-builder-squirrel-windows` as a regular dependency, so `--omit=optional`
+does not reach it, and Duely builds deb, NSIS and dmg only — `electron-winstaller` is installed, never
+run.
+
+Out of scope: removing `electron-builder`, replacing app-builder-lib, changing any packaging target, and
+any application dependency.
+
+**Exit.** Exactly one outcome with its evidence: the nested override applied with `npm ls rimraf` reduced
+to 6.1.4 plus the `^3` copy, a clean `npm ci` silent about `rimraf@2.6.3`, `temp`'s delete path exercised
+once to prove the call signature still works, and the packaging gate re-run; or a
+[LIMITATIONS](LIMITATIONS.md) row naming the `temp` or `electron-winstaller` release that would close it.
+The lockfile delta is explained file by file and `docs-check` is green.
 
 ---
 
@@ -175,8 +192,9 @@ the race and names the upstream release as its trigger.
 
 ## 3. Adding a task
 
-Tasks are numbered `T1`, `T2`, … in creation order. Parallel candidates take a letter suffix under
-one batch ID (`T<n>a`, `T<n>b`), and the batch is integrated by its own task. The block repeats
+Tasks are numbered `T1`, `T2`, … in creation order. Independent siblings take a sub-ID under one task
+(`T7.1`, `T7.2`) or a letter suffix under one batch ID (`T<n>a`, `T<n>b`), and a batch is integrated by
+its own task. The block repeats
 the four fields the closed board used, because they worked:
 
 ```text
