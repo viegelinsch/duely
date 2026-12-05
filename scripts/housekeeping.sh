@@ -14,13 +14,15 @@
 #   5. The contents of `playwright-report/` and `test-results/`, kept by the task
 #      that produced them until that task is committed. Pruning the results also
 #      removes `.last-run.json`, so `--last-failed` forgets until the next run.
-#   6. `dist/` with --build-output (a preview serving it would break).
-#   7. Stopped containers and dangling images of this compose project with --docker,
-#      then `docker system df` for the record. The build cache is daemon-global and
-#      is deliberately not pruned.
+#   6. `dist/` with --build-output, when nothing is serving it.
+#   7. This compose project's containers and dangling images with --docker: running
+#      ones are stopped, then removed, then `docker system df` for the record. The
+#      build cache is daemon-global and is deliberately not pruned. A preview runs
+#      when the user or a development step starts one; housekeeping does not keep
+#      one alive.
 #
 # Never touched: `.git/duely-batch-*` evidence, tracked sources, `node_modules`,
-# `TODO-notes-he.md`, or a running container and the image it uses.
+# `TODO-notes-he.md`, or containers and images of another project.
 set -u
 
 usage() {
@@ -184,6 +186,21 @@ if [ "$do_docker" -eq 1 ]; then
     fail=$((fail + 1)); say docker "-" "not installed"
   else
     project=$(basename "$root")  # compose names the project after its directory
+    # A preview is started on request or by a development step. --docker stops this
+    # project's containers and removes them; nothing keeps one alive between runs.
+    running=$(docker ps -q --filter "label=com.docker.compose.project=$project" 2>/dev/null)
+    if [ -z "$running" ]; then
+      say docker containers "none running"
+    elif [ "$dry_run" -eq 1 ]; then
+      say docker containers "would stop $(printf '%s\n' "$running" | wc -l | tr -d ' ')"
+    else
+      # shellcheck disable=SC2086 # one id per word, by design
+      if docker stop $running >/dev/null; then
+        say docker containers "stopped $(printf '%s\n' "$running" | wc -l | tr -d ' ')"
+      else
+        fail=$((fail + 1)); say docker containers "FAILED to stop"
+      fi
+    fi
     stopped=$(docker ps -aq --filter "label=com.docker.compose.project=$project" --filter "status=exited" 2>/dev/null)
     if [ -z "$stopped" ]; then
       say docker "stopped containers" "none"
@@ -202,17 +219,10 @@ if [ "$do_docker" -eq 1 ]; then
       # shellcheck disable=SC2086 # one id per word, by design
       docker rmi $dangling >/dev/null && say docker "dangling images" "removed $(printf '%s\n' "$dangling" | wc -l | tr -d ' ')"
     fi
-    running=$(docker ps --filter "label=com.docker.compose.project=$project" --format '{{.Names}}' 2>/dev/null | tr '\n' ' ')
-    say docker "running, kept" "${running:-none}"
     docker system df 2>/dev/null | sed 's/^/    /'
   fi
 else
   say docker "-" "skipped (--docker not given)"
-  if command -v docker >/dev/null 2>&1; then
-    # Read-only: the run reports the preview it preserved, and removes nothing.
-    running=$(docker ps --filter "label=com.docker.compose.project=$(basename "$root")" --format '{{.Names}}' 2>/dev/null | tr '\n' ' ')
-    say docker "preview kept" "${running:-none running}"
-  fi
 fi
 
 echo
