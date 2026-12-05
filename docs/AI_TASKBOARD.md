@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T7.1, T7.2 and KL51 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T7.1, T7.2, T8 and KL51 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -29,6 +29,7 @@ closed task is deleted from this file and its record is the commit; nothing resu
 |---|---|---|---|
 | T7.1 | Retire the deprecated `boolean@3.2.0` from the packaging toolchain | PROPOSED | block below; split from the former T7 |
 | T7.2 | Retire the `rimraf@2.6.3` copy pinned by `temp` | PROPOSED | block below; split from the former T7 |
+| T8 | Put the e2e infrastructure and the vitest setup under a type gate | PROPOSED | block below; measured while closing T5 |
 | KL51 | Stop the adapter writing `picker.value` under the caret during a UI5 render | PROPOSED | block below; opened by KL49, no product code changed |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
@@ -99,6 +100,35 @@ to 6.1.4 plus the `^3` copy, a clean `npm ci` silent about `rimraf@2.6.3`, `temp
 once to prove the call signature still works, and the packaging gate re-run; or a
 [LIMITATIONS](LIMITATIONS.md) row naming the `temp` or `electron-winstaller` release that would close it.
 The lockfile delta is explained file by file and `docs-check` is green.
+
+---
+
+### T8 — Put the e2e infrastructure and the vitest setup under a type gate — PROPOSED
+
+**Owner:** coordinator · **Needs:** the user's approval.
+
+**Scope.** Measured while closing T5 (`37837df`): `tsc --listFiles` across the four project configs lists 90
+tracked files and `git ls-files '*.ts'` lists 94, and the difference is `e2e/app.e2e.spec.ts`,
+`e2e/visual-matrix.spec.ts`, `playwright.config.ts` and `vitest.setup.ts` — no project compiles them.
+Playwright strips types through esbuild and vitest transpiles, so a type error in either spec, in the
+configuration that decides both e2e projects, or in the `setupFiles` entry that runs before every unit
+test fails nothing. The claim is older than the files: §4 below and the A1 record both name `e2e-types`
+as part of the battery, while the config that once served it, `e2e/tsconfig.e2e.json`, was correctly
+deleted as Protractor-era (es5/commonjs/jasmine) in `13f91ae`, and the check did not move with it. A
+probe config extending the base with `types: ["node"]` over exactly those four files measured **0
+diagnostics**, so this is an addition, not a repair. The root `tsconfig.json` compounds it: it is a base
+with no `include` and no `files`, so a bare `npx tsc --noEmit` sweeps the whole tree with options that
+lack `vitest/globals` and reports `Cannot find name 'expect'` on every spec — a type command that fails
+for reasons unrelated to the code, and one an agent will reach for. In scope: `e2e/tsconfig.e2e.json`
+carrying the base options and `types: ["node"]` over those four files, admitted to the gate list, and a
+root config that does not double as a project; the Angular builder is verified unaffected, since both
+client configs carry their own `include`. Out of scope: type-checking `scripts/*.mjs` (plain ESM), adding
+the e2e suite to CI, and any refactor of the e2e code.
+
+**Exit.** The untyped set shown by a `--listFiles` difference rather than asserted; the new gate green at 0
+diagnostics and red-proved by one deliberate type error inside `e2e/`, reverted; `npm run build:prod`,
+`npm test` and a bare `npx tsc --noEmit` each behaving as the updated text says; TESTING_GUIDE §2 and §5,
+AGENTS.md's command block and §4 below naming the same five TypeScript configs; `docs-check` green.
 
 ---
 
