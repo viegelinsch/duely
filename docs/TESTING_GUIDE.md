@@ -71,7 +71,7 @@ build configuration.
 > its jsdom allowlist, jsdom's working storage is installed before setup files run and `vitest.setup.ts`
 > takes its already-installed branch; it is retained as a capability guard and proved non-load-bearing
 > (see §9). Vitest 5 rejects `vi.mock`/`vi.hoisted` files that contain an async arrow under this builder;
-> put awaited assertions in an `async function` — Known Limitations (b.14).
+> put awaited assertions in an `async function` — see L-TEST-02 in [LIMITATIONS](LIMITATIONS.md).
 
 ### Karma, `karma.conf.js` and `client/test.ts` are GONE — do not go looking for them
 
@@ -232,6 +232,9 @@ The E2E file-list type-check in the battery uses
 (`TS5112`). The historical rows below still show the pre-TS 6 `--module commonjs --moduleResolution node`
 form as the record of those runs.
 
+The `KLxx` delivery records cited below are commits, not a file: `git log --grep=KLxx` returns the
+record, its gates and its hash. What is still true of them is in [LIMITATIONS](LIMITATIONS.md).
+
 | Gate | Command | Historical migration/P0 baseline (latest B0 results below) |
 |---|---|---|
 | **G1** — app type-check | `docker compose run --rm duely-dev npx tsc --noEmit -p client/tsconfig.app.json` | **0 errors**, exit 0 |
@@ -273,7 +276,7 @@ The acceptance rules below survived the cycle and bind any later task:
 - Allowed changes require evidence: an actually repaired scenario, an approved semantic expectation,
   new coverage exposing existing debt, or an attributable runner/rendering change. Never drop or skip
   red tests, retune budgets, silence warnings or widen assertions merely to match output. The
-  `saveText` option C stays separately gated (Known Limitations (a.3)).
+  `saveText` option C stays separately gated.
 - Required repair regressions must be green, while separately deferred failures stay explicitly named
   and red. Every unexplained difference stops acceptance, even if totals happen to match.
 - Compare harness noise by dependency specifier, not by unstable counts: icon messages are
@@ -308,17 +311,17 @@ The production distribution build recorded these initial assets:
 `index.html` was 10,840 B. Budgets were **2.55mb warning / 5mb error** for initial raw size and
 **6kb / 10kb** for component styles, with 0 budget warnings. Compare new measurements against this
 snapshot, not superseded Webpack figures. Three secondary routes are lazy, but the holiday catalogue
-remains in the eager graph (Known Limitations (h.4)); a smaller app-entry file is not a comparable
+remains in the eager graph; a smaller app-entry file is not a comparable
 reduction of the whole initial payload. CommonJS warnings are identified by dependency, not a
-stable count (Known Limitations (b.3)).
+stable count.
 
 The user-approved reduced final visual pass captured **10 full-page PNGs** (five routes × two themes
 at **1440×900**) under `.git/duely-p13-shots/`. Every route had 0 console/page errors; Creator had
 one dual-binding deprecation warning. Body background remained `rgb(221, 221, 221)` in both themes,
 confirming the accepted hardcoded-shell defect — which KL27 repaired on 2026-12-01, so those PNGs are
 the Phase 13 record of that state, not a description of today's shell. This was not a full 72-state
-interaction check or an Electron launch. Coverage gaps are recorded in Known Limitations (k.1)–(k.2),
-with desktop runtime separately in (f).
+interaction check or an Electron launch. Coverage gaps are the subject of T5 (L-COVERAGE-01),
+with desktop storage separately in L-STORAGE-01.
 
 ### Pre-upgrade baseline — P0, 2026-11-09
 
@@ -330,7 +333,7 @@ The historical migration snapshot above and `.git/duely-failing-names-baseline.t
 **Attribution and isolation:**
 
 - Branch/HEAD: `dev-v2` / `1546c4ff41056de41c4dd2b8c9c3b23899cc26d8`. Input included existing user
-  edits to `docs/TODO_UPGRADES.md` and Known Limitations; unrelated `.DS_Store` was preserved.
+  edits to `docs/TODO_UPGRADES.md` and the limitations register; unrelated `.DS_Store` was preserved.
   `TODO-notes-he.md` was excluded without reading/copying/editing it.
 - Source snapshot: 130 copied files; SHA-256
   `efef55fafca1eef116866c1bdb579c7d6c1f53c494bedada14d80d034051ba98` (sorted path/size/mode/content-hash
@@ -351,7 +354,7 @@ The historical migration snapshot above and `.git/duely-failing-names-baseline.t
   both Playwright servers ran with the runner in the same container.
 - Source/lock/version identities were checked before gates. 11,145 protected files had identical
   before/after hashes, including existing `dist/`, `.angular/`, screenshot/report/result artifacts,
-  the historical failing-name list, `.DS_Store` and Known Limitations. Documentation recording is the
+  the historical failing-name list, `.DS_Store` and the limitations register. Documentation recording is the
   only tracked change made by P0, in this guide and the existing upgrade board.
 
 **Fresh gate results (actual child-process exits retained, not parser/pipeline exits):**
@@ -568,7 +571,7 @@ a contract. No unresolved policy was made green by changing Dates into strings o
 
 **Preservation/handoff:** all 130 frozen main input files and 11,145 protected artifacts were unchanged
 before these completion records. Candidate changes are confined to five leased test files; main tests,
-production source/manifests/lockfile, existing dist/cache/reports/screenshots/baseline, Known Limitations
+production source/manifests/lockfile, existing dist/cache/reports/screenshots/baseline, the limitations register
 and `.DS_Store` remain untouched. `TODO-notes-he.md` was not read/copied/edited/staged. Each normalized
 `candidate.patch` was inspected and `git apply --check` exited 0 without application. `identity.json`,
 per-candidate `candidate.json`/`commands.json`, raw final logs, negative copies/logs, `attribution.json`,
@@ -645,7 +648,7 @@ audits/registry metadata and Electron extraction/launch/packaging were not rerun
 remain, with clean-install/runtime bootstrap reserved for separately approved B0.
 
 **Preservation and handoff:** only these five tests and this guide/upgrade-board completion record
-changed during I1. All 11,145 protected artifacts, unrelated Known Limitations/`.DS_Store`, production
+changed during I1. All 11,145 protected artifacts, unrelated documentation/`.DS_Store`, production
 source, manifests/lockfile and historical/P0/P1 evidence are preserved. `TODO-notes-he.md` was excluded
 without reading/copying/editing/staging it. `identity.json`, `input/`, `input.diff`, `integrated.json`,
 `source/`, actual-exit `commands.json`, raw gate logs, `attribution.json`, `quality.json`, browser
@@ -749,7 +752,7 @@ no blanket script approval or speculative native-toolchain repair was made. Inst
 were full **76 (5 low/41 moderate/24 high/6 critical)** and production **16 (3/5/7/1)**; these are not
 complete reviewed audit deltas, security clearance, an image scan or A1 completion.
 
-**Preservation/handoff:** all 11,145 protected artifacts and unrelated Known Limitations/`.DS_Store`
+**Preservation/handoff:** all 11,145 protected artifacts and unrelated documentation/`.DS_Store`
 are unchanged; host dependencies and existing distributions/caches/screenshots/reports were not used
 or mutated. Finalization rechecks 5,009 retained P0/P1/I1 evidence entries. Prohibited notes were not
 read/copied/edited/staged. Only six bootstrap files and this guide/upgrade board changed during B0.
@@ -941,7 +944,7 @@ escape; the resolved file must also survive `realpath` containment, so a symlink
 be served. A missing file **with** an extension is `404`; a path without one is the SPA route fallback
 and returns the same document as `/`. `angular.json` sets `baseHref: "/"`, so the emitted document
 carries `<base href="/">` before every script and link for **both** targets — this is what closes
-Known Limitations (i.9) without the old `file://` hazard.
+the old `file://` hazard.
 
 The whole acceptance is scripted and Docker-only; nothing runs on the host:
 
@@ -985,9 +988,9 @@ explained deltas and **0** unexplained. macOS/Windows packages remain unverified
 
 **Scope update (user, 2026-11-10).** The project does not need AppImage packaging: the `deb` is the
 artifact to keep and ship, the AppImage above stays as measured evidence for this record, and a later
-batch does not build one without an explicit request. macOS packaging is the deferred task **M1** in
-`docs/2026_KNOWN_LIMITATIONS.md` (l); it needs a macOS host, runs interactively with the user, and no
-current approval authorizes it.
+batch does not build one without an explicit request. macOS packaging is the deferred task **M1**,
+row **L-PLATFORM-01** in [LIMITATIONS](LIMITATIONS.md); it needs a macOS host, runs interactively with
+the user, and no current approval authorizes it.
 
 ### Combined-snapshot verification (I4) — DONE, 2026-11-10
 
@@ -1013,8 +1016,8 @@ snapshot E1 must review; nothing ran on the host and nothing was committed.
 - **Packaging is deb-only, per the scope update above:** 17 checks. `duely_2.0.0_arm64.deb` is
   **97,278,628 B**, 12 B under B12's archive while the payload, control block and 2,855 B `postinst`
   are identical field for field (archive metadata); the unpacked tree launches
-  `app://duely/settings` under Electron 45.2.3. No AppImage is built; macOS/Windows stay with M1 in
-  Known Limitations (l).
+  `app://duely/settings` under Electron 45.2.3. No AppImage is built; macOS/Windows stay with M1
+  (L-PLATFORM-01 and L-PLATFORM-02).
 - **Attribution:** 31 deltas and **0 unexplained** — 20 calendars that differ only in generated
   `UID`/`DTSTAMP`, 7 capture-noise PNGs and the 4 documents; 0 payload, unit, web or build-warning
   deltas. Three PNGs are fresh control-run noise; the other four already differed between B12's own
@@ -1079,8 +1082,8 @@ documents I4 wrote after its own finalize as the only drift. Nothing was committ
   the expected status — units **2F/131P** over the same `2F/16P` files, Berlin 1F/23P, E2E **22/0**, lint
   **0E/7W** — with the three failing attempts kept beside the passing run (an `any` in the new spec, a
   wrong expected file count in the runner, a one-shot write collision).
-- **Platforms and evidence:** Linux arm64 in the container images is tested; macOS (Known Limitations
-  (l)) and Windows stay unverified. Evidence in `.git/duely-batch-20261110/e1/` (`identity.json`,
+- **Platforms and evidence:** Linux arm64 in the container images is tested; macOS (L-PLATFORM-01)
+  and Windows (L-PLATFORM-02) stay unverified. Evidence in `.git/duely-batch-20261110/e1/` (`identity.json`,
   `identity-gates-image.json`, `image-rebuild.json`, `protected-before.json`, `measured.json`,
   `manifests.json`, 16 gate logs with `commands.json`/`gate-status.json`, `dist-electron.json`, both E2E
   runs with reports and `e2e-results/`, `desktop.json` + `desktop-shots/`, `review-findings.json`,
@@ -1146,7 +1149,7 @@ tree pruning.
 - **Audits:** full tree **24 → 18** (0C/4H/17M/3L → 0C/**0**H/15M/3L); production `--omit=dev`
   **4 → 3** (0C/0H/1M/3L → 0C/0H/**0**M/3L); the deployed server image likewise **4 → 3**. The
   remaining moderates are the dev-only ESLint/typescript-eslint/electron-builder chain, all offering
-  only a downgrade; the three lows are the `date-holidays` chain of Known Limitations (d.5).
+  only a downgrade; the three lows are the `date-holidays` chain (L-DEPS-01, L-ADVISORY-01).
 - **Gates 16/16 at E2's exact status:** units **2F/131P (133)**, Europe/Berlin **1F/23P (24)**, E2E
   **22/0** twice, lint **0E/7W**, every type, build and dependency gate 0, negative control 2.
 - **No CSS risk taken:** the production stylesheet is byte-identical (`styles-TLKQQXXL.css`,
@@ -1155,9 +1158,9 @@ tree pruning.
   consecutive rebuild is byte-identical, and `dist/electron`/`dist/server` each grew 2,164 B.
 - **Packaging and runtime:** `duely_2.0.0_arm64.deb` **97,279,596 B**, payload read back and verified;
   the rebuilt production container answered **HTTP 200**; production layers 1–5 are byte-identical to
-  E2's image, so no container re-scan was due (Known Limitations (d.6)).
+  E2's image, so no container re-scan was due (L-ADVISORY-01).
 - **Left deliberately:** `electron` 45.3.0, `sass` 1.108.2, TypeScript 6.0.3 and the downgrade-only
-  advisories — see Known Limitations (m).
+  advisories — the surviving holds are L-DEPS-03 and L-ADVISORY-01.
 - **Evidence:** `.git/duely-batch-20261110/dependency-refresh/` (`manifests-before.sha256`,
   `manifests-after-fix.sha256`, `lock.diff`, `gates.sh` with `gate-codes.txt` and the 16 gate logs,
   `css-before.txt`, the `dist-*` listings, `audit-fix.json`, the three `audit-after-*.json` files,
@@ -1170,9 +1173,10 @@ After individually authorizing KL01, the user accepted its execution and recorde
 "I approve KL01." This is a **fresh factual baseline**, not a remediation, all-green claim or new
 security risk waiver. No application, dependency, manifest or build/test configuration changed.
 The user subsequently stated, "Please commit the current status." This documentation checkpoint
-includes this guide and Known Limitations, closing KL01's separately approved Git step. Local `.git`
+includes this guide and the limitations register, closing KL01's separately approved Git step. Local `.git`
 evidence remains preserved outside the commit. No push or successor is approved; work remains paused.
-[KL01's register](2026_KNOWN_LIMITATIONS.md#kl01) holds the classifications and accepted outcome.
+KL01's baseline commit holds the classifications and accepted outcome; the revision below is the
+measured one.
 
 **Identity and isolation.** Source revision `d47b59e2ac059d0c96250d07d491ba519677703d`, Docker 29.9.3,
 Linux arm64, Node 26.13.0 / npm 11.20.0. The development image is
@@ -1259,8 +1263,8 @@ changed; no gate rerun or subsequent task starts automatically.
 <a id="kl20-verification"></a>
 ### KL20 legacy animation removal — verified and accepted 2026-12-01
 
-The approved removal and interaction contract are recorded in
-[Known Limitations](2026_KNOWN_LIMITATIONS.md#kl20-impl). The source starts at `137d86f`; final image
+The approved removal and interaction contract are KL20's record. The source starts at `137d86f`; final
+image
 `duely-kl20:final` is `sha256:822fc8217fda3580cf3c806c6c835e424ed0681f6d41662a63a059cd29b32f82`.
 It derives from the retained UI5 image with approved source/manifests and one-package offline prune,
 not a fresh `npm ci`. All execution is isolated in Docker with `--network none`, private dependencies
@@ -1300,7 +1304,7 @@ assessment; this changes no executable gate inputs and grants no staging, commit
 <a id="kl21-verification"></a>
 ### KL21 real-provider/router harness — verified and accepted 2026-12-01
 
-[KL21's delivery record](2026_KNOWN_LIMITATIONS.md#kl21-impl) distinguishes the accepted KL20 checkpoint
+KL21's delivery record distinguishes the accepted KL20 checkpoint
 from this test-only result, now accepted and committed in combined checkpoint `76be4a6`.
 Docker image `duely-kl21:implementation`
 (`sha256:e29f6e7a3728c3f988ea5ec26d27153a32c528470fa462f13168d6ece604f7a0`) retains KL20's installed
@@ -1331,7 +1335,7 @@ after this verified checkpoint, together with KL22.
 <a id="kl22-verification"></a>
 ### KL22 build lifecycle — verified and accepted 2026-12-01
 
-[KL22's delivery record](2026_KNOWN_LIMITATIONS.md#kl22-impl) specifies the selected graceful-then-force
+KL22's delivery record specifies the selected graceful-then-force
 exit contract. Run the portable regression source inside Docker:
 `node --test scripts/build.spec.mjs`. It runs actual build-orchestrator subprocesses with test-only
 backend injection, real OS signals and real Angular-fixture child PIDs; no VM-only proof is counted.
@@ -1371,7 +1375,7 @@ with KL20 as `76be4a6`; the user's request also authorizes the push, with no suc
 <a id="kl23-verification"></a>
 ### KL23 calendar metadata — verified and accepted 2026-12-02
 
-[KL23's delivery record](2026_KNOWN_LIMITATIONS.md#kl23) records the four approved decisions:
+KL23's delivery record gives the four approved decisions:
 neutral defaults, required Name/Product ID with a matching export guard, no migration of stored
 values, and an optional blank URL. The guards are ordinary product code, so they are exercised by the
 normal gate set; only the negative control is KL23-specific. Image `duely-kl23:implementation`
@@ -1411,7 +1415,7 @@ made before KL32 finishes, and no successor task starts without its own approval
 <a id="kl24-verification"></a>
 ### KL24 approved copy — verified and accepted 2026-12-02
 
-[KL24's delivery record](2026_KNOWN_LIMITATIONS.md#kl24-impl) records the four approved answers: keep
+KL24's delivery record gives the four approved answers: keep
 the six Settings labels, name the shipped locale files and the key in the legal hint, propose a
 separate operator override, and keep the About strings. Only two locale values and one spec change, so
 the ordinary gates carry the result; image `duely-kl24:implementation`
@@ -1448,14 +1452,13 @@ Local evidence under `.git/duely-batch-20261202/kl24/` includes the Dockerfile, 
 Playwright configs, the browser spec, run-1/run-2 logs and the final `run-3/` preflight, gate JSON,
 every log, both browser result trees and the screenshots. No locale key, route, storage key, dependency
 or export format changed; no Settings label was reworded; no operator override exists yet — that is
-the proposed [KL41](2026_KNOWN_LIMITATIONS.md#kl41), implemented on 2026-12-04
-([record](2026_KNOWN_LIMITATIONS.md#kl41-impl)). KL24 is accepted and committed as `e8485b5`; no
+the proposed KL41, implemented on 2026-12-04. KL24 is accepted and committed as `e8485b5`; no
 push happens before KL32.
 
 <a id="kl25-verification"></a>
 ### KL25 runtime route titles — verified and accepted 2026-12-02
 
-[KL25's delivery record](2026_KNOWN_LIMITATIONS.md#kl25-impl) records the four approved answers: runtime
+KL25's delivery record gives the four approved answers: runtime
 translation instead of static English, an en dash in both locales, per-route titles included, and
 brand-first copy that keeps the approved page nouns. The feature touches the shell, the route table,
 both locale files and the browser suite, so the ordinary gates plus a title-specific cold-load check
@@ -1502,7 +1505,7 @@ happens before KL32.
 <a id="kl26-verification"></a>
 ### KL26 language-switch draft reset — verified and accepted 2026-12-02
 
-[KL26's delivery record](2026_KNOWN_LIMITATIONS.md#kl26-impl) records the three approved answers: reset
+KL26's delivery record gives the three approved answers: reset
 from the model, reach proven at component level plus a Settings round trip, and no discard notice. The
 change lives in one component, so the ordinary gates plus a draft-specific negative control carry the
 result; image `duely-kl26:implementation`
@@ -1550,7 +1553,7 @@ picker; that boundary is recorded rather than papered over. KL26 is accepted and
 <a id="kl28-verification"></a>
 ### KL28 template accessibility — verified and accepted 2026-12-02
 
-[KL28's delivery record](2026_KNOWN_LIMITATIONS.md#kl28-impl) records the four approved answers: all
+KL28's delivery record gives the four approved answers: all
 11 preset rules, the chevron owning each section toggle, translated names, and evidence from the
 computed accessibility tree plus keyboard operation (no screen reader driven). Image
 `duely-kl28:implementation`
@@ -1606,7 +1609,7 @@ KL32.
 <a id="kl29-verification"></a>
 ### KL29 removal of one appointment — verified and accepted 2026-12-03
 
-[KL29's delivery record](2026_KNOWN_LIMITATIONS.md#kl29-impl) records the single approved answer: every
+KL29's delivery record gives the single approved answer: every
 survivor keeps its own expansion and its own model, and focus moves to the chevron of the card that took
 the freed position, or to the previous card when the last one was removed. Image
 `duely-kl29:implementation`
@@ -1654,7 +1657,7 @@ committed as `c5c7a0d`; no push happens before KL32.
 <a id="kl30-verification"></a>
 ### KL30 retained time picker — verified and accepted 2026-12-03
 
-[KL30's delivery record](2026_KNOWN_LIMITATIONS.md#kl30-impl) records the single approved answer:
+KL30's delivery record gives the single approved answer:
 retain the approved UI5 control, correct the stale (i.10) citation and prove the retained control. No
 product file and no dependency moved; the change is one spec plus documentation corrections. Image
 `duely-kl30:implementation`
@@ -1706,7 +1709,7 @@ KL30 is accepted and committed as `be080e3`; no push happens before KL32.
 <a id="kl32-verification"></a>
 ### KL32 invalid-input feedback — verified and accepted 2026-12-03
 
-[KL32's delivery record](2026_KNOWN_LIMITATIONS.md#kl32-impl) records the single approved answer:
+KL32's delivery record gives the single approved answer:
 report a refused Save inline in the same card shape as a blocked export, move focus to the control
 that has to be fixed, and keep no native alert. Image `duely-kl32:implementation`
 (`sha256:8c7ec07df6bb0ce1d332ad4a6a50fb43e14fb45a994f54d6f9f6e52aabe01225`) derives `FROM
@@ -1765,7 +1768,7 @@ product task of the batch at that point, and no push happens before the batch sh
 <a id="kl31-verification"></a>
 ### KL31 download boundary — verified and accepted 2026-12-03
 
-[KL31's delivery record](2026_KNOWN_LIMITATIONS.md#kl31-impl) records the single approved answer: replace
+KL31's delivery record gives the single approved answer: replace
 `file-saver` rather than repair its deprecated argument. Image `duely-kl31:implementation`
 (`sha256:8535d73e6e039c7f6485945c1725b0cd61fa865e22caf1648bb0712b766bf2a9`) derives `FROM
 duely-kl32:implementation`, copies the manifests, `client` and `e2e`, and deletes the two `file-saver`
@@ -1828,7 +1831,7 @@ and committed as `efbc5b4`, KL33 opens next, and no push happens before KL35 is 
 <a id="kl33-verification"></a>
 ### KL33 desktop saving — verified and accepted 2026-12-04
 
-[KL33's delivery record](2026_KNOWN_LIMITATIONS.md#kl33-impl) records the two approved answers: save
+KL33's delivery record gives the two approved answers: save
 through a **capability bridge** — one preload function into the main process, detected at call time
 rather than through `environment.isElectron` — and report a refused write in the **inline export card**.
 Two images carry the evidence. `duely-kl33:implementation`
@@ -1928,9 +1931,9 @@ and committed as `5a20ea8`; no push happens before KL35 is accepted.
 <a id="kl34-verification"></a>
 ### KL34 dead artifacts and source guidance — verified and accepted 2026-12-04
 
-[KL34's delivery record](2026_KNOWN_LIMITATIONS.md#kl34-impl) records the two gate answers: **delete all
-four** unreachable environment variants, and keep week numbers **as a separate task**
-([KL42](2026_KNOWN_LIMITATIONS.md#kl42) in the limitations register). Deletion was approved only after
+KL34's delivery record gives the two gate answers: **delete all four** unreachable environment
+variants, and keep week numbers **as a separate task** (KL42, since declined). Deletion was approved
+only after
 two independent proofs on the unchanged tree — a zero-import scan over `client`, `e2e`, `electron` and
 `scripts`, and both `--stats-json` build metafiles, which list **1,248** development and **1,251**
 production inputs with `client/environments/environment.ts` as the only environments input. The layout
@@ -1994,8 +1997,8 @@ ESLint's absent summary (`null !== 0`) after two stops where the harness matched
 No dependency, route, storage key, export format, server file, packaging manifest or design token moved,
 and the type-only imports change no emitted byte. Chromium is still the only verified browser engine; the
 native window was not launched, so desktop saving remains KL33's evidence. The week-number measurement
-is a fact about the retained UI5 picker, not a feature: that feature was opened as
-[KL42](2026_KNOWN_LIMITATIONS.md#kl42) on the same day and declined, so the picker still reports no
+is a fact about the retained UI5 picker, not a feature: that feature was opened as KL42 on the same
+day and declined, so the picker still reports no
 week number for the date in the field. Screen-reader judgement stays KL36's. KL34 is accepted and
 committed as `39c9f5d`; no push happens before KL35 is accepted.
 
@@ -2004,7 +2007,7 @@ committed as `39c9f5d`; no push happens before KL35 is accepted.
 <a id="kl43-verification"></a>
 ### KL43 one caption per date row — verified and accepted 2026-12-04
 
-[KL43's delivery record](2026_KNOWN_LIMITATIONS.md#kl43-impl) records the request verbatim: the date
+KL43's delivery record quotes the request verbatim: the date
 rows showed two names for one field, `From` in front of the control and `From: Select date and time`
 above it. The inline caption is removed and the surviving one is set 1.3x its size. The size is pinned
 by measurement, not by reading the stylesheet:
@@ -2060,7 +2063,7 @@ in the desktop window. KL43 is accepted and committed as `84602ff`; the push hol
 <a id="kl35-verification"></a>
 ### KL35 modernization and rejected alternatives — accepted 2026-12-04
 
-[KL35's decision record](2026_KNOWN_LIMITATIONS.md#kl35-impl) carries the 18-row matrix. This section
+KL35's decision record, in `git log`, carries the 18-row matrix. This section
 adds how the sizes were produced and how to reproduce them, because the task's own rule is that the
 planning-era KB estimates are not measurements.
 
@@ -2453,8 +2456,8 @@ is retained **as historical evidence**, not the current main-tree gate target:
 
 > **Final target after the cycle (E1a, reproduced by R2, 2026-11-11).** E1a added one alias-list spec,
 > so the suite ends at **2 failed / 131 passed (133)** over **2 failed / 16 passed files (18)** with the
-> same two names — the 2032 holiday oracle (Known Limitations (a.2)) and `CreatorComponent.saveText`
-> under option C ((a.3)) — focused Europe/Berlin **1F/23P (24)**, E2E **22/0** twice, lint **0E/7W**.
+> same two names — the 2032 holiday oracle and `CreatorComponent.saveText` under option C — focused
+> Europe/Berlin **1F/23P (24)**, E2E **22/0** twice, lint **0E/7W**.
 > R2 reproduced every count unchanged after a lockfile-only refresh. This is the live target; the
 > notes above are its history.
 
@@ -2472,7 +2475,7 @@ is retained **as historical evidence**, not the current main-tree gate target:
 The **44 icon messages** are cosmetic: `provideDuelyIcons()` runs from `app.config.ts`, which spec
 TestBeds do not load, so each `<mat-icon svgIcon="duely:...">` logs a lookup warning per render.
 Every affected spec still passes. **D19 supersedes decision 12:** this is test-harness-only, not
-user-facing (Known Limitations (b.2)); browser registration uses bundled literal SVGs.
+user-facing (L-ICON-01); browser registration uses bundled literal SVGs.
 
 The deferred failing-name partition must **neither improve nor regress** without the user-initiated
 test/date or coverage phase. Do not silently fix, drop, skip or rebaseline a deferred test. If the
@@ -2524,13 +2527,13 @@ UNTIL emitted as the date-only `2126-11-10`; leap-day projections `2025-02-28` (
 (+100 y); and the four alarm offsets identical between libraries. Two deliberate non-equalities are
 recorded with reasons (DST-gap end, old local formatting).
 
-The declined trimmed Moment build stays declined (Known Limitations (h.3)); adding an UNTIL cap to make
+The declined trimmed Moment build stays declined; adding an UNTIL cap to make
 it viable would be an unauthorised behaviour change. Luxon, dayjs and Temporal remain historical
 alternatives, not current standards-status claims.
 
 **Later note (KL44, 2026-12-04).** An UNTIL cap now exists, and it was authorised: a series with no end
 is published through 2080-12-31 so that its finite `VTIMEZONE` covers every instance (§3.6.5) — see
-[KL44](2026_KNOWN_LIMITATIONS.md#kl44-impl) and the section above. That is not a licence to reinstate
+[ADR-0002](adr/0002-endless-series-horizon.md) and the section above. That is not a licence to reinstate
 the trimmed Moment build, which stays declined, nor a change to this oracle: every offset in the table
 above remains as measured.
 
@@ -2544,7 +2547,8 @@ At that historical checkpoint all original 24 failed names remained loud, classi
 the subsequent A3/D1/D2 repairs supersede that status. Phase 6's `TranslateStore` repair unmasked the 19
 appointments-service failures. Later commit `be16352` fixed the null-repeating crash, exposing
 residual assertions in two of the same tests; their names and the partition stayed unchanged.
-Known Limitations (a.1)–(a.3), (a.6)–(a.7) are the current diagnosis/disposition.
+The diagnosis and disposition of these failures are in the commits that repaired them; what is still
+true is in [LIMITATIONS](LIMITATIONS.md).
 
 | Group | Count | Current failure |
 |---|---|---|
@@ -2573,8 +2577,9 @@ These failures were **deferred by user decision** to a future test-and-date phas
 only the holiday collision assertion and positive Creator test remain red in KL01. Realistic positive
 coverage is now the planning direction, not authorization to delete the test. Do not fix, drop or
 skip the remaining failures under unrelated work.
-`docs/2026_KNOWN_LIMITATIONS.md` (a) holds the full diagnosis and disposition, including production
-recurrence/collision defects that test-only expectation changes would not repair.
+The full diagnosis and disposition, including the production recurrence/collision defects that
+test-only expectation changes would not repair, are in the commits that repaired them; what is still
+true is in [LIMITATIONS](LIMITATIONS.md).
 
 ---
 
@@ -2820,7 +2825,7 @@ because that is the state it renders). The five seeded route states are captured
 - **Labels are measured, not assumed.** Each cell reads `data-theme`, `data-color` and
   `scrollWidth - clientWidth` from the document and aborts the run when they disagree with the filename
   or when the page overflows sideways. The historical script's redirect branch varied theme and accent
-  in the filename but never applied them — four names for one state (Known Limitations (k.1)). The
+  in the filename but never applied them — four names for one state (T5, L-COVERAGE-01). The
   manifest's `measured` block is what makes that impossible to repeat.
 - **Context:** a fresh `browserContext` per cell, `deviceScaleFactor: 1`, `locale: 'en-US'`,
   `timezoneId: 'Europe/Berlin'`.
@@ -2841,8 +2846,8 @@ the wait indefinitely.
 **Historical note.** The git-excluded `capture-after-shots.cjs` produced the stored 72-PNG `after` set
 (6 route states × 2 themes × 2 accents × 3 widths, fixed height 900). Its redirect branch varied
 theme/accent in the filename without applying them, and matching Electron's 800 px width never tested
-its actual 800×600 window or expanded-form density (Known Limitations (k.1)). Both gaps are what KL36
-closed; the stored PNGs stay as history and keep their (k.4) Material icon-rasterisation caveat.
+its actual 800×600 window or expanded-form density (T5, L-COVERAGE-01). Both gaps are what KL36
+closed; the stored PNGs stay as history and keep their L-ICON-01 caveat.
 
 **What the 800×600 interaction suite does and does not claim.** `e2e/visual-matrix.spec.ts` runs six
 cases × four shells against the production build: expand every creator section and add a second
@@ -2952,8 +2957,8 @@ within one session and treat the other hashes as the durable record.
   validation false-positives under the Angular builder when the same spec file also contains an **async
   arrow function**. Do not move or disable the mocks: move the awaited assertions into a module-level
   `async function` and let the `it` callback return it (both `storage/*.service.spec.ts` files do this).
-  Async function declarations and expressions pass; async arrows fail. See Known Limitations (b.14) for
-  the measured matrix and the release check that would retire the workaround.
+  Async function declarations and expressions pass; async arrows fail. L-TEST-02 carries the measured
+  matrix and the release check that would retire the workaround.
 - **A container is still listed by `docker ps` after a run.** Identify ownership first; stop only
   a container created for this verification. Never stop unrelated containers or use blanket shutdown.
 
@@ -2961,9 +2966,10 @@ within one session and treat the other hashes as the durable record.
 
 ## 10. Related documents
 
-- [Known Limitations](2026_KNOWN_LIMITATIONS.md) — diagnosis/disposition of the repaired test/date
-  family (a) and its two accepted red tests, harness-only icon warnings (b.2), other accepted/deferred
-  work (b)–(l), verification gaps (k) and what the 2026-11-11 cycle deliberately left held (m).
+- [AGENTS](AGENTS.md) — the operating contract this guide assumes.
+- [LIMITATIONS](LIMITATIONS.md) — every limitation that is still true, with its owner and trigger.
+- [Architecture](architecture/OVERVIEW.md) and [decisions](adr/README.md) — module map, the date/export
+  and UI contracts, and the accepted decisions.
 - [README](../README.md) — current standalone, layout/theme/icon and Settings development guidance.
 - [Installation](../INSTALL.md) — Docker setup, build-output/runtime paths and licence artefact distribution.
 - [AI task board](AI_TASKBOARD.md) — the open ledger for future tasks, their completion records and the
@@ -2971,7 +2977,8 @@ within one session and treat the other hashes as the durable record.
 
 The dependency-upgrade cycle and its `docs/TODO_UPGRADES.md` board closed and were retired on
 2026-11-11; its plan and per-task records remain in Git history, its gate results are preserved in §4
-of this guide, and the items it deliberately left held are recorded in Known Limitations (m). The
+of this guide, and the items it deliberately left held are in `docs/LIMITATIONS.md`. The
 completed migration task board and local STATE handoff were consolidated and retired on 2026-11-09;
-their remaining issues live in Known Limitations. Tracked implementation history remains in Git, but
+their remaining issues live in [LIMITATIONS](LIMITATIONS.md). Tracked implementation history remains
+in Git, but
 the git-excluded session records were never tracked and cannot be recovered from Git.

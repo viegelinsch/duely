@@ -41,6 +41,7 @@
     "build:electron:prod": "node scripts/build.mjs --mode production --target electron",
     "serve": "ng serve",
     "lint": "eslint .",
+    "docs:check": "node scripts/docs-check.mjs",
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "test:coverage": "ng test --coverage --watch=false",

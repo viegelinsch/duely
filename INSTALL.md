@@ -62,7 +62,7 @@ Angular writes `3rdpartylicenses.txt` (production only) and `prerendered-routes.
 only `browser/` can omit licence notices. The production Docker image copies the **entire** server
 distribution, including these files. Express does not serve the licence text: since KL40
 `/3rdpartylicenses.txt` is a 404 like any other missing asset, and the notice is retained in the
-distribution rather than exposed (Known Limitations (b.5)).
+distribution rather than exposed (see the build facts in [the overview](docs/architecture/OVERVIEW.md)).
 
 ## Production container
 
@@ -78,9 +78,8 @@ built server entry. Only a browser navigation receives the application document:
 `Accept` that negotiates to `text/html`, a last path segment without a dot and nothing below
 `/assets`. A missing asset, a dotted path and every other method are 404, so an unknown extensionless
 route still answers 200 with the app's own not-found view (KL40; [Testing
-Guide](docs/TESTING_GUIDE.md#kl40-verification)). Deep multi-segment URLs have a separate
-relative-asset/base-href limitation (Known Limitations (i.9)); a green root-page probe does not
-establish all routing behaviour.
+Guide](docs/TESTING_GUIDE.md#kl40-verification)). Deep multi-segment URLs depend on the root
+`<base href="/">`, so a green root-page probe does not establish all routing behaviour.
 
 ## Publishing a legal notice
 
@@ -198,10 +197,13 @@ server {
 The repository defines no npm packaging script for platform installers/binaries.
 `docker compose run --rm duely-dev npm run build:electron:prod` emits `dist/electron/`, not an
 installable application. Existing electron-builder configuration does not prove working packaging.
-Desktop launch, save-dialog/storage wiring and `file://` lazy chunks remain unresolved in Known
-Limitations (f); a successful build/path assertion is not a desktop-runtime verification.
+Desktop launch and the save dialogue are verified on Linux only; desktop storage stays inactive by
+design (`isElectron` is `false`, [ADR-0005](docs/adr/0005-one-save-boundary.md)), and macOS/Windows
+remain unverified ([ADR-0003](docs/adr/0003-browser-and-platform-scope.md)). A successful build or
+path assertion is not a desktop-runtime verification.
 
 ## Full command overview
 
 See `README.md` for npm scripts and current UI development guidance; `docs/TESTING_GUIDE.md` for Docker
-verification, and `docs/2026_KNOWN_LIMITATIONS.md` for deferred/accepted work.
+verification, `docs/LIMITATIONS.md` for deferred/accepted work and `docs/adr/` for the decisions
+behind it.

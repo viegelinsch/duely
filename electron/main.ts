@@ -4,7 +4,7 @@
  * The window loads the built client through the privileged `app://duely`
  * protocol instead of `file://`. A fixed, secure origin is what the bundle
  * needs: the Angular build emits a root-absolute `<base href="/">`, which the
- * `file://` scheme cannot resolve (Known Limitations i.9), and storage as well
+ * `file://` scheme cannot resolve, and storage as well
  * as fetch() require a real origin. Every response is read from the local
  * `static/browser` directory; the protocol never opens a network connection.
  *

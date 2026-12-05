@@ -268,7 +268,7 @@
     }
   },
   "localCitations": {
-    "docs/2026_KNOWN_LIMITATIONS.md": [
+    "docs/architecture/DATE-TIME-EXPORT.md": [
       "3.3.5 local-time ambiguity resolution",
       "3.3.10 invalid and nonexistent instances are not part of the recurrence set",
       "3.8.5.3 exact duration of a repeating component"

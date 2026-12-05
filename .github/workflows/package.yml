@@ -4,8 +4,9 @@
 # What it proves: the packages BUILD on the runner's own architecture. What it
 # does not prove: that any artifact launches, installs into a supported desktop,
 # serves the routes, or exports through a native dialogue. macOS launch
-# acceptance stays deferred in Known Limitations (l) / M1, Windows in (f) / KL37,
-# and "an unlaunched installer is not platform evidence" still holds.
+# acceptance stays deferred in docs/LIMITATIONS.md (L-PLATFORM-01 / M1), Windows
+# in L-PLATFORM-02 / KL37, and "an unlaunched installer is not platform evidence"
+# still holds.
 #
 # Decisions recorded for T1: fork only (no upstream PR); Linux x64, Linux arm64,
 # Windows x64, macOS arm64, macOS x64 and macOS universal (no Windows arm64);
@@ -136,7 +137,7 @@ jobs:
       - name: Pin npm
         run: npm install --global npm@${{ env.NPM_VERSION }}
 
-      # Measured, not assumed (Known Limitations (f) / KL37): the lockfile was
+      # Measured, not assumed (L-PLATFORM-02 / KL37): the lockfile was
       # resolved on Linux and once pruned Windows-only optional nodes. If this
       # install needs one of them back, the failure is recorded and the lockfile
       # is not hand-edited.

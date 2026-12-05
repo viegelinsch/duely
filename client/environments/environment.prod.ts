@@ -21,7 +21,7 @@
  * used to sit beside this file were deleted by KL34 (2026-12-04). They were
  * unreachable — no import site, no build configuration, and neither build
  * metafile listed them as an input — so they only described configurations that
- * do not exist. See `docs/2026_KNOWN_LIMITATIONS.md` (b.4).
+ * do not exist; KL34 deleted them in `39c9f5d`.
  */
 export const environment = {
   production: true,

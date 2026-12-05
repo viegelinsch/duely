@@ -4,9 +4,9 @@ Duely creates recurring appointments, filters national holidays and exports iCal
 files for calendar applications. The web application uses Angular 22 standalone components and
 Angular Material 3 design tokens. The Electron desktop build serves its bundle from the privileged
 `app://duely` origin and was launched and exercised on Linux arm64, development and packaged, in the
-Testing Guide §4 runs (B12, E1); desktop storage and the save dialog are still unimplemented
-([Known Limitations](docs/2026_KNOWN_LIMITATIONS.md#f-electron-desktop-storage--unresolved-deliberately-deferred)).
-macOS and Windows are outside the verified platform scope (Known Limitations (d.6)).
+Testing Guide §4 runs (B12, E1); desktop storage stays inactive by design, while saving goes
+through one bridge that is detected at call time ([ADR-0005](docs/adr/0005-one-save-boundary.md)).
+macOS and Windows are outside the verified platform scope ([ADR-0003](docs/adr/0003-browser-and-platform-scope.md)).
 
 ## Getting started
 
@@ -30,8 +30,8 @@ docker compose run --rm --service-ports duely-dev \
 Open `http://localhost:4200`. Stop the foreground server with Ctrl+C. If Docker is unavailable,
 stop rather than falling back to host execution. See [Installation](INSTALL.md) for production
 containers and build outputs, and [Testing Guide](docs/TESTING_GUIDE.md) for verification commands.
-There is no verified browser/desktop OS support matrix: the missing browser-target policy is
-recorded in Known Limitations (b.6), the measured platform scope — Linux arm64 only — in (d.6).
+There is no verified browser/desktop OS support matrix: Chromium is the only verified engine and the
+platform scope is [ADR-0003](docs/adr/0003-browser-and-platform-scope.md).
 
 ## Commands overview
 
@@ -113,8 +113,7 @@ already cover. The navbar is in document flow; routed pages do not need fixed-na
 - `ThemeService.apply()` copies persisted `settings.color` / `settings.themeMode` to `<html>`
   `data-color` / `data-theme`. The inline head script in `client/index.html` sets the same attributes
   before bundle parsing to avoid a wrong-theme flash. Component SCSS should consume `--mat-sys-*`
-  tokens; the pre-KL27 hardcoded-colour and contrast defects and their measured outcomes are in
-  Known Limitations (i).
+  tokens; KL27 repaired the pre-existing hardcoded-colour and contrast defects.
 - Styles use Sass `@use`, not `@import`. Material components supply their structural CSS; the theme
   does not call `all-component-themes()`. Fonts use the system stack, with no external font download.
   Do not run `ng add @angular/material` over this setup: its schematic can rewrite the custom theme,
@@ -145,10 +144,9 @@ Preserve strict compiler, template and injection checks. Do not suppress diagnos
 optional chaining, or widen fields merely to dodge initialization errors. Holiday `getStates()` /
 `getRegions()` results legitimately allow `undefined`; preserve that distinction.
 
-The creator forms still use load-bearing reactive-form/`ngModel` dual bindings. Do not remove them
-without explicit model/form synchronization and exported-ICS coverage (Known Limitations (a.9)).
-The recorded UNTIL OnPush update relies on `NgModel._updateValue()` marking the view, not on
-`FormControlName`; removing that binding also requires explicit change-detection notification.
+The creator forms project the model one way. KL12 replaced the `[(ngModel)]` mirrors with explicit
+control sync inside the components, so the form is not a second writable copy and a form defect is
+not fixed by reintroducing one ([UI contract](docs/architecture/UI-I18N-STORAGE.md)).
 Keep explicit recurrence-view notifications after parent-driven `updateRepeatsBy()` calls, not
 inside that method: `ngAfterViewChecked()` also calls it, so an unconditional mark there would
 repeatedly dirty the view during change detection.
@@ -197,18 +195,20 @@ The artifacts land in `dist/`, because the manifest's `directories.output` is `.
 package to ship; AppImage is not a project requirement. The `deb` target needs `xz-utils` and
 `binutils`, which the development stage installs. The packaged application starts on `app://duely`
 with the Chromium sandbox enabled, reads both locales from the bundled dictionaries and runs offline;
-the acceptance procedure and its measured results are in Testing Guide §4 (B12). Desktop storage and
-the save dialog are still unimplemented: Known Limitations (f).
+the acceptance procedure and its measured results are in Testing Guide §4 (B12). Desktop storage is
+still inactive: `isElectron` is `false` in every build, so saving crosses the preload bridge
+([ADR-0005](docs/adr/0005-one-save-boundary.md)).
 
 macOS packaging is unverified and cannot be produced in the Linux container; it is a separate,
-user-started task (M1 in [the known limitations](docs/2026_KNOWN_LIMITATIONS.md)). Windows is unverified
+user-started task (L-PLATFORM-01 in [the limitations](docs/LIMITATIONS.md)). Windows is unverified
 as well.
 
 Keep the complete third-party licence artefacts when distributing builds. The measured `deb`
 installs the repository `LICENSE` inside `resources/app`, the Angular build's generated
 `resources/app/static/3rdpartylicenses.txt`, and the runtime notices `LICENSE.electron.txt` and
 `LICENSES.chromium.html` at the package root. A package that copied only `static/browser/` would
-drop the generated notices, which sit one level above the served root (Known Limitations (b.5));
+drop the generated notices, which sit one level above the served root (see the build facts in
+[the overview](docs/architecture/OVERVIEW.md));
 the production container copies all of `dist/server` and keeps them. It does not serve them: since
 KL40 `/3rdpartylicenses.txt` is a 404 like any other missing asset, not the application page.
 
@@ -218,9 +218,9 @@ This repository has no contribution guide. The working rules are the [Testing Gu
 (§2 keeps every install, build, lint, type-check and test command in Docker; §3 the test layout) and
 the standing constraints in [the AI task board](docs/AI_TASKBOARD.md), which is also the ledger for
 future tasks. Git history and tags preserve completed migration records; open or accepted items live
-in [Known Limitations](docs/2026_KNOWN_LIMITATIONS.md), not a separate migration plan/reference. The
+in [LIMITATIONS](docs/LIMITATIONS.md), not a separate migration plan/reference. The
 dependency-upgrade cycle closed on 2026-11-11; its gate results are preserved in the Testing Guide §4
-and what it deliberately left held is recorded in Known Limitations (m).
+and what it deliberately left held is in `docs/LIMITATIONS.md` and `git log`.
 
 ## Versioning
 
@@ -259,8 +259,7 @@ database — it emits the `VTIMEZONE` only through the generator Duely supplies,
 library would add a `TIMEZONE-ID` property and leave `TZID` unresolvable.
 
 Verified against `ical-generator` 11.1.3; the measured output and the coverage probe are recorded in
-[Testing Guide §4](docs/TESTING_GUIDE.md#kl44-verification) and the
-[KL44 delivery record](docs/2026_KNOWN_LIMITATIONS.md#kl44-impl).
+[Testing Guide §4](docs/TESTING_GUIDE.md#kl44-verification), and the delivery is `f25af07`.
 
 ## License
 
