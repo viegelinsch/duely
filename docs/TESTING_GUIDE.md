@@ -177,7 +177,7 @@ shows. Fourteen symbols are exported without a consumer outside their own file �
 `DEFAULT_SAVE_NAME`, `DEFAULT_SAVE_TITLE`, `normalizeSaveName` and `parseSaveRequest` in
 `electron/save-ics.ts`. Dropping each `export` keyword is the whole change; it is listed rather than
 executed, because deleting anything is its own approval. The one genuinely unreachable module,
-`ElectronStorageService`, was removed in T4 rather than listed.
+`ElectronStorageService`, was deleted in `dac83e0` rather than listed.
 
 ---
 
@@ -354,8 +354,8 @@ at **1440×900**) under `.git/duely-p13-shots/`. Every route had 0 console/page 
 one dual-binding deprecation warning. Body background remained `rgb(221, 221, 221)` in both themes,
 confirming the accepted hardcoded-shell defect — which KL27 repaired on 2026-12-01, so those PNGs are
 the Phase 13 record of that state, not a description of today's shell. This was not a full 72-state
-interaction check or an Electron launch. Coverage gaps are the subject of T5 (L-COVERAGE-01),
-with desktop storage separately in L-STORAGE-01.
+interaction check or an Electron launch. Coverage gaps were audited by T5 in `37837df`, and the
+desktop storage seam this paragraph once deferred was deleted by T4 in `dac83e0`.
 
 ### Pre-upgrade baseline — P0, 2026-11-09
 
@@ -2859,7 +2859,7 @@ because that is the state it renders). The five seeded route states are captured
 - **Labels are measured, not assumed.** Each cell reads `data-theme`, `data-color` and
   `scrollWidth - clientWidth` from the document and aborts the run when they disagree with the filename
   or when the page overflows sideways. The historical script's redirect branch varied theme and accent
-  in the filename but never applied them — four names for one state (T5, L-COVERAGE-01). The
+  in the filename but never applied them — four names for one state (T5, `37837df`). The
   manifest's `measured` block is what makes that impossible to repeat.
 - **Context:** a fresh `browserContext` per cell, `deviceScaleFactor: 1`, `locale: 'en-US'`,
   `timezoneId: 'Europe/Berlin'`.
@@ -2880,7 +2880,7 @@ the wait indefinitely.
 **Historical note.** The git-excluded `capture-after-shots.cjs` produced the stored 72-PNG `after` set
 (6 route states × 2 themes × 2 accents × 3 widths, fixed height 900). Its redirect branch varied
 theme/accent in the filename without applying them, and matching Electron's 800 px width never tested
-its actual 800×600 window or expanded-form density (T5, L-COVERAGE-01). Both gaps are what KL36
+its actual 800×600 window or expanded-form density (T5, `37837df`). Both gaps are what KL36
 closed; the stored PNGs stay as history and keep their L-ICON-01 caveat.
 
 **What the 800×600 interaction suite does and does not claim.** `e2e/visual-matrix.spec.ts` runs six
