@@ -145,6 +145,14 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
               |
               v
 NOW ------ empty: no task is decided but unaccepted (2026-12-05)
+         --- KL49 was accepted the same day on "I accept KL49, please commit and push": the answer
+             "I approve A now, C filed from this evidence, B left for its own approved product task,
+             D refused" had already adopted A (test-side synchronisation) — one helper and thirteen
+             calls in e2e/app.e2e.spec.ts, no assertion touched and no product code moved; five type
+             projects and lint clean, the twelve wall-clock cases 5 of 5 isolated runs green against
+             3 of 5 red before, KL26's round trip 80 of 80 against 1 of 80 refused before, and two
+             full suites exit 0 at 109 passed and 7 skipped of 116; the upstream report is drafted in
+             the evidence directory for filing, B is KL51 and D is refused
          --- KL50 was accepted the same day on "I accept KL50. Please commit and push": the four base
              digests left docker-compose.yml, the Dockerfile keeps its two ARG defaults as tags, and all
              three targets rebuilt with identical layers while the tags still resolved to the digests the
@@ -186,14 +194,14 @@ NOW ------ empty: no task is decided but unaccepted (2026-12-05)
               |
               v
 AHEAD ---- export      closed: KL44 was the last export task (accepted 2026-12-04)
-(1 task)   gates       KL49: diagnose the browser gate's red case — the UI5 picker's doubled value
-                       and the download wait beside it — before any tolerance is written down
+(1 task)   gates       closed: KL49 was the last gate task (accepted 2026-12-05)
            currency    closed: KL48 carried KL45's four dev-scope advisories (accepted 2026-12-05)
            build       closed: KL48 carried KL47's base refresh too (accepted 2026-12-05)
-           product     closed: KL31 was the last product task (accepted 2026-12-03)
+           product     KL51: the product can still rewrite a picker under a user's caret; opened by
+                       KL49's decision gate and waiting for its own product approval
            hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
            closing     closed: KL39 was the last closing task (accepted 2026-12-04)
-              KL49 is proposed and not started; the retained M1 macOS identifier is outside this lane
+              KL51 is proposed and unapproved; the retained M1 macOS identifier is outside this lane
               and still needs its own interactive approval
 ```
 
@@ -325,10 +333,15 @@ proposed IDs, [KL45](#kl45) and [KL47](#kl47). On 2026-12-05 the user merged the
 one tree, base first — because the base refresh changes the npm that would otherwise validate the
 overrides; both IDs are superseded. KL48 then moved the pinned base to node 26.14.0, measured the
 overrides through four cases to zero findings, proved the `tar` 8 override by building and driving the
-deb on it, and was accepted the same day, so NOW is empty and AHEAD holds **1** proposed task,
-[KL49](#kl49), which investigates the one red gate it left — the UI5 picker flake, measured on this tree
-and on a pre-change baseline rather than assumed — before any tolerance is written down. Nothing starts
-without its own approval.
+deb on it, and was accepted the same day, so NOW was empty and AHEAD held **1** open task,
+[KL49](#kl49), which took the one red gate KL48 left and diagnosed it on 2026-12-05 — the picker's
+doubled value, the text it replaces and the export it refuses, all one race, measured on this tree and
+on a pre-change baseline rather than assumed. Its decision gate was answered the same day — *"I approve
+A now, C filed from this evidence, B left for its own approved product task, D refused"* — so
+`e2e/app.e2e.spec.ts` now waits out a pending picker rewrite before it types, the twelve wall-clock
+cases came out 5 of 5 isolated runs green against 3 of 5 red, and [KL49](#kl49) was accepted the same day
+on *"I accept KL49, please commit and push"*, so NOW is empty again while [KL51](#kl51), the wrapper-side
+remedy, is the **1** task AHEAD holds.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -2434,8 +2447,15 @@ remains `PROPOSED`. [KL39](#kl39-impl) ran the final battery on 2026-12-04 and w
 day; [KL46](#kl46-impl) was implemented and accepted on 2026-12-05. The two tasks it left `PROPOSED` —
 [KL45](#kl45), the audit delta, and [KL47](#kl47), the base refresh — were merged into [KL48](#kl48) by
 the user's instruction of 2026-12-05 and are superseded by it; [KL48](#kl48-impl) was implemented,
-measured and accepted the same day. One task is `PROPOSED` again: [KL49](#kl49), which investigates the
-browser gate's red case before anyone decides what to do about it. [KL50](#kl50) followed the same day
+measured and accepted the same day. [KL49](#kl49) was diagnosed and implemented the same day: it traced
+the browser gate's red case to a single race between the product's rewrite of a picker and the test's
+bulk insert, and the gate answer — test-side synchronisation adopted, the upstream report drafted from
+the same evidence, the wrapper remedy left as [KL51](#kl51), the dated tolerance refused — put one
+helper and thirteen calls into `e2e/app.e2e.spec.ts`, against which the twelve wall-clock cases came
+out 5 of 5 isolated runs green where the baseline lost 3, KL26's round trip 80 of 80 where it lost 1,
+and two full suites exit 0; it was accepted the same day on *"I accept KL49, please commit and push"*.
+[KL51](#kl51) is the one task AHEAD holds.
+[KL50](#kl50) followed the same day
 on *"Please implement Option D"* and was accepted on *"I accept KL50. Please commit and push"*: the base
 digests left `docker-compose.yml` and the Dockerfile's tag defaults are now the bases.
 The existing macOS acceptance remains deferred until separately approved.
@@ -10912,13 +10932,19 @@ hash recorded in the evidence directory instead, because a commit cannot contain
 and no automatic successor.
 
 <a id="kl49"></a>
-#### KL49 — Diagnose the browser gate's red case instead of tolerating it (PROPOSED)
-- **Status:** PROPOSED 2026-12-05 on the instruction *"Please create a task to investigate the red gates
-  closer"*; **not started**, with no measurement of its own yet. **Owner:** coordinator. **Needs:** the
-  evidence [KL39](#kl39-impl), [KL44](#kl44-impl) and [KL48](#kl48-impl) already hold; nothing else.
+#### KL49 — Diagnose the browser gate's red case instead of tolerating it (ACCEPTED 2026-12-05)
+- **Status:** diagnosed, implemented and accepted 2026-12-05 — *"Please work on KL49"*, then the
+  decision gate *"I approve A now, C filed from this evidence, B left for its own approved product
+  task, D refused"*, then *"I accept KL49, please commit and push"*. The gate answer put option A into
+  the tree: one helper and thirteen calls in `e2e/app.e2e.spec.ts`, measured in [the record](#kl49-impl).
+  C is drafted in the evidence directory for filing, B is [KL51](#kl51) and waits for its own product
+  approval, D is refused. **Owner:** coordinator. **Needs:** the evidence [KL39](#kl39-impl),
+  [KL44](#kl44-impl) and [KL48](#kl48-impl) already hold; nothing else.
 - **Sources:** `e2e/app.e2e.spec.ts:168` — the twelve `UI5 wall clocks` cases, three host zones × two
   languages × two projects, over the US spring gap (2032-03-14, 02:xx), the EU spring gap (2032-03-28,
-  02:xx) and the repeated fall hour (2032-11-07, 01:xx), all three Sundays; the wrapper
+  02:xx) and the repeated fall hour (2032-11-07, 01:xx), all three Sundays (line numbers in this
+  definition are the tree's before A's barrier, which moves this one to 203 and `downloadICS`'s wait to
+  56); the wrapper
   `client/app/shared/ui5-date-picker/ui5-date-picker.component.ts` with `syncPicker`, `commit` and
   `writeValue`, against the pinned `@ui5/webcomponents` 2.29.0; the `downloadICS` helper's ten-second
   `waitForEvent('download')` at `e2e/app.e2e.spec.ts:26` — the wait the case that guards
@@ -10928,13 +10954,15 @@ and no automatic successor.
   1 of 3 isolated), [KL44](#kl44-impl)'s isolation (2 of 3 on its tree against 1 of 3 on a pre-change
   client), and [KL48](#kl48-impl)'s `flake-run1…5` against `flake-base-run1…5` (3 of 5 against 2 of 5;
   four failing cases of 60 against three).
-- **Gates, to answer before starting:** whether the diagnosis is reproduction-and-measurement only or may
-  also prototype a fix without adopting it; whether the user-visible question must be settled by a
-  captured interaction in a real browser or may rest on DOM evidence; and whether the [KL26](#kl26-impl)
-  download wait is in this scope or stays a separate item.
-- **Decision gate:** after the diagnosis, choose between test-side synchronisation, a wrapper change, an
-  upstream report, or a dated tolerance — each with its measured effect on the twelve cases. A prototype
-  is reverted before the record unless this gate adopts it; no product change enters on the way.
+- **Gates, answered 2026-12-05:** *prototype allowed* — a candidate fix may be drafted to prove the
+  mechanism and is reverted before the record unless the decision gate adopts it; *captured interaction*
+  — the user-visible claim must be settled by a recorded browser interaction in a real browser, not by
+  DOM evidence alone; and *both cases, picker first* — the doubled value is diagnosed first and the
+  download wait follows inside the same record rather than staying a separate item.
+- **Decision gate, answered 2026-12-05:** *"I approve A now, C filed from this evidence, B left for its
+  own approved product task, D refused"* — test-side synchronisation adopted and implemented, the upstream
+  report drafted from the record's evidence for filing, the wrapper change opened as [KL51](#kl51) and the
+  dated tolerance refused, each with its measured effect in [the record](#kl49-impl).
 - **Scope:** the two failure modes that can redden the browser gate — the `end` field's doubled value and
   the download wait — and the code paths that produce them in `client/app/shared/ui5-date-picker/` and
   `e2e/app.e2e.spec.ts`. No assertion may be weakened and no expectation rewritten to the observed
@@ -10950,8 +10978,201 @@ and no automatic successor.
   Evidence under `.git/duely-batch-<date>/kl49/`.
 - **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` at the pre-start gates and at the
   post-diagnosis decision; state which option the answer selects and what it leaves open.
-- **Commit:** After approval and acceptance, the record and the probe scripts; a product change only if
-  the decision gate adopts one. No push and no automatic successor.
+- **Commit:** accepted 2026-12-05; the commit that carries this record also carries A's barrier in
+  `e2e/app.e2e.spec.ts`, and the instruction pushed it. The probe scripts, the gate scripts and their
+  logs stay in `.git/duely-batch-20261205/kl49/`, which a commit cannot carry. No automatic successor.
+
+<a id="kl49-impl"></a>
+#### KL49 — One race, three symptoms: the doubled value, the text that vanishes, the export that is refused (ACCEPTED 2026-12-05)
+- **Status:** DIAGNOSED, IMPLEMENTED and ACCEPTED 2026-12-05; the decision gate at the end of this record
+  was answered the same day and adopted A, so `e2e/app.e2e.spec.ts` carries one helper and thirteen
+  calls. No product file changed, no assertion was weakened. The commit that carries this record
+  carries the barrier; the evidence stays in `.git/`, which a commit cannot carry.
+  **Owner:** coordinator. **Same defect as:**
+  [KL39](#kl39-impl), [KL44](#kl44-impl) and [KL48](#kl48-impl) each recorded a symptom of it;
+  [KL26](#kl26-impl)'s missing download is the third symptom, not a second defect.
+
+**The mechanism, in the order the browser performed it.** A page-side instrument — own `value` accessors
+on the UI5 element and on its inner input, capture-phase listeners on every input event, and wrappers
+around the adapter's `writeValue`, `syncPicker` and `commit` — recorded one failure end to end: the `end`
+field of the 2032-03-28 case, Europe/Berlin, German, headed Chromium under Xvfb, times in milliseconds
+after load.
+
+| t (ms) | what happened | who wrote it |
+|---|---|---|
+| 416.8 | `focus` on the end field | the test |
+| 421.9 | `select`, the whole 20-character text selected | `fill`, which selects in the page first |
+| 423.7 | the element's `value` re-set to the text it already held, `28.03.2032, 02:45:45` | UI5 `DateTimePicker.onBeforeRendering` → `_render` → `RenderQueue.process` |
+| 424.8 | the inner input's `value` written `14.03.2032, 02:45:45` → `28.03.2032, 02:45:45`; the assignment collapses the selection from `[0,20]` to `[20,20]` | the same render pass |
+| 441.1 | `beforeinput` `insertText` of `28.03.2032, 02:45:45` at `[20,20]` | `fill`: one CDP `Input.insertText` after a 19 ms round trip |
+| 441.3 | `input`, text `28.03.2032, 02:45:4528.03.2032, 02:45:45`, caret `[40,40]` | the browser, appending |
+| 448.3 | `change` with `detail.valid` **false** | UI5 `_onInputChange` → `_updateValueAndFireEvents` |
+| 449.0 | the element's `value` set to the doubled text | the same UI5 path, carrying it out |
+
+The adapter's `commit` then sets `invalid = true`, so `validate()` returns `{ui5DateParse: true}` and the
+field shows its error line, and it does **not** call `onChange`: the model keeps the previous instant and
+`endValidation()` publishes `appointment.valid[0] = false`.
+
+**Three symptoms, one race.** The write and the insert land in either order, and the value waiting to be
+applied can be the text the user is typing or the end the product computed from the start:
+- insert after the write → `X` + `X`, the doubled text every earlier record shows;
+- insert before the write → the typed text is replaced by the waiting value, with nothing on screen to
+  explain it (`03/14/2032, 02:45:45 AM` read back as `03/14/2032, 03:30:15 AM`);
+- a waiting value produced by the start edit — the default one-hour duration — → two different halves in
+  one text (`03/14/2032, 03:30:15 AM03/14/2032, 02:45:45 AM`).
+
+All three appeared in the gate's own five isolated runs and in the probe.
+
+**The instants.** Named for a gap hour and for the repeated hour, in both locales. The DST properties are
+not the cause — the digits are typed, the product never converts them, and the same doubling appears at
+`03:30:15`, which is no DST hour at all; these are the instants the gate's cases sit on, so these are
+the ones it catches.
+
+| instant | locale | what the field ended up holding | recorded in |
+|---|---|---|---|
+| `14.03.2032, 02:45:45` (US spring gap) | de | `14.03.2032, 03:30:1514.03.2032, 02:45:45` | isolated run 2, `[server] America/New_York de` |
+| `14.03.2032, 02:45:45` (US spring gap) | de | `14.03.2032, 03:30:15` — the typed text gone | probe, `fill-tab` attempt 36 |
+| `03/14/2032, 02:45:45 AM` (US spring gap) | en | `03/14/2032, 03:30:15 AM` — the typed text gone | isolated run 3, `[server] Europe/Berlin en` |
+| `03/14/2032, 02:45:45 AM` (US spring gap) | en | `03/14/2032, 03:30:15 AM03/14/2032, 02:45:45 AM` | probe `en-gap`, attempt 20 |
+| `28.03.2032, 02:45:45` (EU spring gap) | de | `28.03.2032, 02:45:4528.03.2032, 02:45:45` | [KL48](#kl48-impl)'s `flake-run1`, probe `repro-fill-tab` attempt 2 |
+| `07.11.2032, 01:45:45` (repeated hour) | de | `07.11.2032, 01:45:4507.11.2032, 01:45:45` | isolated run 3, `[dev] UTC de`; probe attempt 14 |
+| `11/07/2032, 01:45:45 AM` (repeated hour) | en | `11/07/2032, 01:45:45 AM11/07/2032, 01:45:45 AM` | [KL48](#kl48-impl)'s `flake-run4`; probe `en-gap` attempts 27 and 38 |
+
+**Attribution, with the experiment that settles each claim.**
+
+| suspect | verdict | decisive experiment |
+|---|---|---|
+| the Angular adapter | supplies the value, never writes the field | `ui5-focused-set`: `picker.value` set while the input has focus, no `fill` — the field shows the new text and stays valid, **0 of 2** |
+| UI5 2.29.0 | applies it at render time, inside its own render queue, and owns the caret collapse and the rejection | the stack above: the inner write comes from `onBeforeRendering` → `_render` → `RenderQueue.process`, 2.9 ms after the select-all and 16 ms before the insert |
+| the test's input method | turns the race into an append | `type-tab`, the same text key by key: **0 of 15**; `fill` is select-in-page + CDP `Input.insertText`, whose 19 ms separation is the vulnerable window |
+| the Angular round trip alone | insufficient | `synthetic-change`: a hand-made `change` drives `commit`, `writeValue` and `syncPicker` with no `fill` — **0 of 2** |
+| the blur | unnecessary | `fill-no-tab`: **1 of 15** |
+
+**A deterministic reproduction exists.** `forced-race` forces the order instead of waiting for it: select
+all, write the element's `value` out of band, wait two frames for the render, then `insertText` the way
+`fill` does — `28.03.2032, 02:45:4528.03.2032, 02:45:45`; the same two inputs in the safe order (write
+first, select second) read back clean. One run, both orders. What stays probabilistic is whether a given
+run of the gate loses the race, not what happens when it does.
+
+**The export half is the same race, measured.** KL26's missing download is not a download the browser
+dropped: `generateAndSaveICAL()` returns early at `creator.component.ts:80-98` when any `valid[i]` is
+false, so no download is ever requested and the ten-second wait in `downloadICS`
+(`e2e/app.e2e.spec.ts:26`) expires with nothing to hear. Replaying the EN → DE → EN round trip with both
+pickers instrumented: without a barrier, **1 of 8** attempts refused the German export — the start field
+read `05.12.2026, 09:00:0005.04.2032, 09:00:00`, `invalid` was `true`, `appointment.valid` was
+`[false,true,true,true]` and `appointmentForm.valid` was false at the click. Two hundred milliseconds
+later the field read `05.12.2026, 09:00:00` with `invalid` cleared, while the blocked card stayed on
+screen. With the barrier the same replay ran 40 attempts: **0 refused, 120 of 120 exports downloaded,
+120 of 120 fills exact**.
+
+**What a user sees, separately from what the test asserts.** A start edit legitimately rewrites the end to
+keep the duration, and the language switch rebuilds the form; UI5 applies those values on a later render.
+A user typing in the end field at that moment has their digits appended to the value the product computed
+or silently replaced by it. The field turns red — `valueState` `Negative`, `aria-invalid="true"`, the
+"INVALID DATE AND TIME" line underneath — and Export answers with the "some entries are invalid" card
+even if the text has already corrected itself; a second press, after touching the field, succeeds. The
+test's assertion is narrower: it expects the text it typed and receives the doubled string at
+`app.e2e.spec.ts:194`. In every captured run the wrong text was **rejected, not exported**: no calendar
+was written with a wrong instant.
+
+**Rates.** One tree — the tree in `HEAD`; the two earlier trees are measured in [KL48](#kl48-impl) (3 of
+5 and 2 of 5 isolated runs red).
+
+| measurement | result |
+|---|---|
+| the gate's twelve wall-clock cases, five isolated runs, before A | **3 of 5 runs red**, 3 of 60 case runs |
+| the gate, two full suites, before A | 109 passed / 7 skipped of 116, exit 0 both |
+| KL26 round trip, `--repeat-each=12` | 24 of 24 passed |
+| KL26 round trip, `--repeat-each=40` | **1 of 80** case runs refused the export |
+| probe `fill` + Tab, Europe/Berlin de, 40 attempts | 2 mismatches (5 %) |
+| probe `fill` + Tab, America/New_York en, 40 attempts | 3 mismatches (7.5 %) |
+| probe `fill` + Tab with the barrier, 40 attempts | **0** |
+| export replay, no barrier | 1 of 8 attempts refused |
+| export replay with the barrier | **0 of 40** refused |
+| `type-tab` / `fill-no-tab` | 0 of 15 / 1 of 15 |
+| `ui5-focused-set` / `synthetic-change` | 0 of 2 / 0 of 2 |
+
+**The decision gate, answered 2026-12-05.** On *"I approve A now, C filed from this evidence, B left
+for its own approved product task, D refused"*: A was adopted and implemented in this task, C's report
+is drafted from the evidence below for filing, B is opened as [KL51](#kl51) and does not start without
+its own product approval, and D is refused. The four options as they were weighed, each with the effect
+measured on this tree and what it costs:
+- **A — test-side synchronisation.** Before a `fill`, wait until the inner input holds the value the
+  element already reports, so no pending rewrite sits under the caret. Measured before adoption: the
+  probe's 2 of 40 (de) falls to 0 of 40, and the export replay's 1 of 8 to 0 of 40; the 3 of 40 (en) was
+  not re-run with the barrier. Cost: one helper in `e2e/app.e2e.spec.ts` and a call before every picker
+  fill; no product change; no assertion weakened. What it does not do: the product race remains, and a
+  user can still be corrected under the caret.
+- **B — a wrapper change.** The adapter could stop writing `picker.value` while the inner input holds
+focus, or restore the selection after the write. Cost: product code, the full battery (five type
+projects, lint, 466 units on three zones, three builds, the browser suite, the deb), and a fresh
+measurement of every rate above. It can only avoid triggering UI5's render, not remove it; and a write
+that is skipped leaves stale text visible until the next render, which is its own hazard.
+- **C — an upstream report.** UI5 2.29.0 applies `value` to the inner input during its render queue and
+loses the selection; the stack in this record is enough to file it. Cost: nothing local, the gate stays
+red until a release, and the twelve cases still need A or D in the meantime.
+- **D — record the rate and retry.** Cost, measured: 3 of 5 isolated runs red here, 3 of 5 and 2 of 5 on
+KL48's trees; a retry policy contradicts this file's own rule and hides a refusal a user meets as a dead
+Export button.
+
+**What A changed.** One helper in `e2e/app.e2e.spec.ts` — `settlePicker(host)` descends the picker's
+shadow tree to its inner input and polls until the two values agree, five seconds, so nothing is pending
+under the caret when the typing starts — and thirteen calls in seven places: both appointment helpers,
+the UI5-modes test's three, the wall-clock test's four, the exclusion-only test, the popup test and
+KL29's card helper. Two fills that follow a field holding the test's own invalid draft are deliberately
+left unguarded — the model never took that text, so the two values differ by design and the poll would
+expire — and each says so at the call site. No assertion changed, no expectation rewritten, no product
+code touched. The line numbers elsewhere in this record are the tree's before A, which moves
+`downloadICS` from 26 to 56 and the wall-clock expectation from 194 to 233.
+
+**After A, on this tree.** Five type projects and `eslint e2e/app.e2e.spec.ts` clean; the twelve
+wall-clock cases **5 of 5 isolated runs green** where the baseline lost 3 of 5, 60 of 60 case runs; the
+KL26 round trip at `--repeat-each=40` **80 of 80 green** where it lost 1 of 80; and two full suites exit
+0, 109 passed and 7 skipped of 116 in each. The gate is green because the test's window onto the race is
+closed, not because the race is gone.
+
+**C, the upstream report, drafted from this evidence.** UI5 Web Components 2.29.0's `DateTimePicker`
+applies a programmatic `value` inside its own render queue (`onBeforeRendering` → `_render` →
+`RenderQueue.process`), and the write to the inner `<input>` collapses the field's selection — `[0,20]`
+became `[20,20]` in the run above — so text composed against the old selection lands at the wrong offset,
+and the change handler then reports the result as invalid. The minimal case is `forced-race`: select the
+field's text, set the element's `value` to a different string, wait two frames, insert text — the insert
+appends instead of replacing, while the same two inputs in the safe order read back clean. It is drafted
+as `.git/duely-batch-20261205/kl49/upstream-report.md`, with the stack, the ordering table and the
+reproduction. This workspace has no upstream channel, so filing it is a separate step: nothing local
+changes when it is filed, and the gate stays green through A.
+
+**B, left for its own approval.** [KL51](#kl51) is the wrapper-side remedy — do not write `picker.value`
+while the inner input holds focus, or restore the selection after the write — and it is `PROPOSED`, not
+started: product code, the full battery and a fresh measurement of every rate above, and it can only
+avoid triggering UI5's render, not remove it. **D is refused** for the reason the option gives.
+
+**Not claimed.** Windows and macOS were not exercised, and the gate itself was not run on them. The UI5
+version was not changed, so the render-time behaviour is 2.29.0's, not a claim about other versions. The
+rates are per attempt under the dev server on this machine; the earlier failure logs and these runs
+agree in shape, not in percentage points. No assertion was weakened: the only `e2e/` change is A's
+barrier, and every expectation still reads what it read before.
+
+**Evidence:** `.git/duely-batch-20261205/kl49/` — `picker.probe.spec.ts` and `download.probe.spec.ts`
+with `playwright.probe.config.ts`; `captures/` holding `repro-fill-tab/` (the ordered log and the video),
+`rates/{unguarded,barrier,type-tab,fill-no-tab}/`, `en-gap/`, `forced-race/`, `ui5-focused-set/`,
+`synthetic-change/`, `download/` and `download-barrier/` — each attempt with its video, its `result.json`
+carrying both picker states, and a `summary.json`; `e2e-run1.log` and `e2e-run2.log` (the two full
+suites), `isolated-5.log` (the five isolated runs), `kl26-repeat.log`, `kl26-repeat40.log` and
+`en-gap.log`; and `gate-after/` with `types.log`, `gates.log` (its five isolated runs and its KL26
+repeat-40), `full-suite-1.log` and `full-suite-2.log`, run by `gate-after.sh` and `gate-after-types.sh`.
+`upstream-report.md` in the same directory is C's draft, not filed.
+**Reproduce:** inside `duely-dev` under `xvfb-run -a`, `npx playwright test -c
+.git/duely-batch-20261205/kl49/playwright.probe.config.ts .git/duely-batch-20261205/kl49/picker.probe.spec.ts`
+with `KL49_MODES`, `KL49_ZONE`, `KL49_LANGUAGE`, `KL49_ATTEMPTS` and `KL49_STOP_ON_MISMATCH`; the export
+replay is the second spec in the same directory (`KL49_ATTEMPTS`, `KL49_DOWNLOAD_TIMEOUT`); the five
+isolated runs were `npx playwright test --grep "UI5 wall clocks"` against the running dev server.
+
+**Commit:** accepted 2026-12-05 on *"I accept KL49, please commit and push"*: the commit carries this
+record, [KL51](#kl51)'s definition and A's barrier in `e2e/app.e2e.spec.ts`, and the instruction pushed
+it; the hash goes into the evidence directory because a commit cannot contain its own hash. The probe
+scripts, the gate scripts and their logs stay under `.git/`, which a commit cannot carry. No automatic
+successor.
 
 <a id="kl50"></a>
 #### KL50 — Let the Node bases track their tags and drop the digests (ACCEPTED 2026-12-05)
@@ -10991,6 +11212,39 @@ and no automatic successor.
   scan instead of a hash edit.
 - **Commit:** accepted 2026-12-05; the commit that carries this record also carries `docker-compose.yml`,
   `Dockerfile`, `README.md` and `INSTALL.md`, and the instruction pushed it; no automatic successor.
+
+<a id="kl51"></a>
+#### KL51 — Stop the picker's rewrite from landing under the caret (PROPOSED 2026-12-05)
+- **Status:** PROPOSED 2026-12-05, opened by [KL49](#kl49-impl)'s decision gate on *"B left for its own
+  approved product task"*. Not started, no gate answered, nothing built. **Owner:** coordinator (product
+  lane). **Needs:** KL49's record and its `captures/` as the reproduction; nothing else.
+- **Sources:** `client/app/shared/ui5-date-picker/ui5-date-picker.component.ts` — `syncPicker` (184-196)
+  sets `picker.value` unconditionally, `writeValue` (227-231) calls it after clearing `invalid`, and
+  `commit` (208-223) is an arrow-function property bound by `addEventListener` at initialization, so no
+  later patch sees it; `@ui5/webcomponents` 2.29.0 applies that value inside `onBeforeRendering` →
+  `_render` → `RenderQueue.process` and collapses the inner input's selection to the caret; the product
+  callers that write at an awkward moment are `rac-appointment-form`'s duration-preserving rewrite of the
+  end field (`appointment-form.component.ts:156-167`) and the language switch that rebuilds the form.
+- **The two candidate shapes:** skip the `picker.value` write while the inner input holds focus and flush
+  it on blur, or write and then restore the selection and the caret afterwards. Both avoid triggering
+  UI5's render under the user; neither removes the render.
+- **Gates, to be answered before any code:** is a product change wanted at all, given that [KL49](#kl49)'s
+  barrier already takes the gate to green and the user-visible symptom needs a user typing in a field the
+  product is rewriting; which shape, since a skipped write shows stale text until the next render and a
+  restored selection can fight the user's own typing; and whether the duration-preserving rewrite should
+  move the end field under the caret at all.
+- **Scope:** the wrapper and the callers around it. No test expectation may be weakened, and
+  [KL49](#kl49-impl)'s barrier stays — it guards the test's input method, which is a different defect from
+  the product's timing. All execution in Docker.
+- **Exit/evidence:** both shapes measured against KL49's probe and its `forced-race` case, the full
+  battery (five type projects, lint, 466 units on three zones, three builds, the browser suite, the deb),
+  and a recorded interaction showing the before and after a user meets; evidence under
+  `.git/duely-batch-<date>/kl51/`. If the gate concludes that no product change is worth it, the outcome is
+  a written refusal that cites KL49's rates, and nothing is built.
+- **Attention:** this changes a form the user fills every day and it does not start from this register
+  edit; it needs its own approval, its own gates and its own task.
+- **Commit:** after approval and acceptance, the wrapper change with its record. No push and no automatic
+  successor.
 
 <a id="issue-coverage"></a>
 ### Complete original-issue coverage ledger
