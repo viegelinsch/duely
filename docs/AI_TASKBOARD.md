@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T8, T9 and KL51 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T8, T9, T10 and KL51 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -29,6 +29,7 @@ closed task is deleted from this file and its record is the commit; nothing resu
 |---|---|---|---|
 | T8 | Put the e2e infrastructure and the vitest setup under a type gate | PROPOSED | block below; measured while closing T5 |
 | T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
+| T10 | Make the packaged runtime match the declared Electron | PROPOSED | block below; found while probing T9 |
 | KL51 | Stop the adapter writing `picker.value` under the caret during a UI5 render | PROPOSED | block below; opened by KL49, no product code changed |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
@@ -79,7 +80,9 @@ AGENTS.md's command block and §4 below naming the same five TypeScript configs;
 ### T9 — Move to `electron-builder` 27 and carry no packaging override — PROPOSED
 
 **Owner:** coordinator · **Needs:** the user's approval and a stable `electron-builder` 27;
-`27.0.0-alpha.16` is the current `next`, and no range in `package.json` can select a prerelease.
+`27.0.0-alpha.16` is the current `next` and no range in `package.json` can select a prerelease. Probed green
+against that alpha on 2026-12-05 for the one path this project verifies, so the work waits on the release and
+not on an unknown.
 
 **Scope.** Two workarounds meet in one package and one upstream release retires both, so they are one task
 and not two. `electron-builder` is pinned at `26.18.1` (the `v26` tag; `latest` is 26.18.0), and its
@@ -87,24 +90,68 @@ and not two. `electron-builder` is pinned at `26.18.1` (the `v26` tag; `latest` 
 `"@electron/get": "^5.1.0"` to drop the deprecated `boolean@3.2.0`. `27.0.0-alpha.16` declares
 `@electron/get ^5.1.0` itself, so that override becomes inert and must be deleted **with** the bump: an
 override outlives its parent's range silently and would pin the old major at the next one. Independently,
-`26.18.1` reaches `rimraf@2.6.3` through a peer declaration
-(`peerDependencies: dmg-builder 26.18.1, electron-builder-squirrel-windows 26.18.1`) that npm installs
-automatically, so `electron-winstaller@5.4.0 -> temp@0.9.4 -> rimraf@2.6.3` arrives although Duely builds
-only deb, NSIS and dmg; `27.0.0-alpha.16` declares no squirrel dependency at all, and
-`electron-builder-squirrel-windows@27.0.0-alpha.16` no longer depends on `electron-winstaller`, so that
-branch goes with the same bump. The bump is not one line: 27 moves `builder-util-runtime` to
-`10.0.0-alpha.15` and `dmg-builder` to 27 with it. In scope: the version change, the override deletion, the
-lockfile, and every packaging artefact 26.18.1 builds today. Out of scope: removing `electron-builder`,
-changing a packaging target, and any application dependency.
+`26.18.1` reaches `rimraf@2.6.3` through a peer declaration (`dmg-builder`,
+`electron-builder-squirrel-windows`) that npm installs automatically, so
+`electron-winstaller@5.4.0 -> temp@0.9.4 -> rimraf@2.6.3` arrives although the deb is the only artefact this
+project builds and verifies. `27.0.0-alpha.16` keeps that peer, but
+`electron-builder-squirrel-windows@27.0.0-alpha.16` no longer depends on `electron-winstaller`, so
+`electron-winstaller`, `temp` and the `rimraf@2.6.3` copy all leave with the same bump.
+
+The bump is not one line. 27 moves `builder-util-runtime` to `10.0.0-alpha.15` and `dmg-builder` to 27, and it
+adds a migration item this project has no policy for: v27 warns that update manifests are unsigned and that
+publishing (or `forceCodeSigning`) fails until a signing key exists or the build opts out with
+`updateManifest: false`, and the probe's deb carried a generated `app-update.yml`. Duely ships no auto-update,
+so the opt-out is the likely answer, but it is a configuration decision, not a silent one.
+
+In scope: the version change, the override deletion, the lockfile, the `updateManifest` decision, and the
+artefact the 26 line builds today. Out of scope: removing `electron-builder`, changing a packaging target,
+packaging on macOS or Windows, and any application dependency.
+
+**Probed — `27.0.0-alpha.16`, 2026-12-05.** In a scratch copy with the override deleted, the lock re-resolved
+905 -> 903 packages (26 in, 28 out); `npm ci` exited 0 with **no deprecation line**, `npm ls boolean
+global-agent electron-winstaller temp` returned nothing, `@electron/get@5.1.0` appeared once, deduped between
+`electron` and `app-builder-lib`, and `rimraf` was 6.1.4 only. `node -e "require('electron')"`,
+`build:electron:prod` and `electron-builder --linux deb --arm64` all exited 0, producing a 97,146,192-byte
+deb whose four licence artefacts (`resources/app/LICENSE`, `static/3rdpartylicenses.txt`,
+`LICENSE.electron.txt`, `LICENSES.chromium.html`) and `License: MPL-2.0` match the 26 line. The 26 added
+packages are mostly `@aws-sdk/*` and `@smithy/*` for `electron-publish`'s S3 path; the bump drops
+`@electron/windows-sign`, `@malept/flatpak-bundler`, `postject`, `jake` and `tmp`.
 
 **Exit.** A stable `electron-builder` 27, the `@electron/get` override deleted in the same change, and a
 clean `npm ci` silent about `boolean` and `rimraf`; `npm ls @electron/get` showing one 5.x while `npm ls
 boolean` and `npm ls electron-winstaller` are empty; `node -e "require('electron')"` and
-`build:electron:prod` exit 0; deb, NSIS and dmg each built once with their licence artefacts intact — on
-the CI matrix for the platforms that cannot build locally — with that evidence recorded; the lockfile delta
-explained package by package and `docs-check` green. If 27 stable regresses a target, the outcome is a
-[LIMITATIONS](LIMITATIONS.md) row naming the regression and the version that still works; a workaround is
-not reinstated silently.
+`build:electron:prod` exit 0; the arm64 deb built once with its four licence artefacts and `License:
+MPL-2.0` matching the 26 line, and its `app-update.yml` and manifest warning accounted for by the recorded
+`updateManifest` decision. NSIS and dmg are **not** claimed: macOS packaging is L-PLATFORM-01 and Windows is
+unverified, so this task does not pretend to prove them. Lockfile delta explained package by package and
+`docs-check` green. If 27 stable regresses the deb, the outcome is a limitation row naming the regression and
+the version that still works; a workaround is not reinstated silently.
+
+---
+
+### T10 — Make the packaged runtime match the declared Electron — PROPOSED
+
+**Owner:** coordinator · **Needs:** the user's approval. Found on 2026-12-05 while probing T9.
+
+**Scope.** The deb does not carry the Electron this repository declares. `package.json` and the root
+`node_modules/electron` both say **45.5.0**, but `electron-builder` packages **45.2.3**: app-builder-lib's
+`getElectronVersion()` prefers `node_modules/electron/package.json` under the project directory over the
+declared dependency, and `dist/electron/node_modules/electron` still holds a 45.2.3 install from an earlier
+era. `dist/` is ignored by git, so that directory survives every rebuild, and `scripts/build.mjs` neither
+creates nor removes it. Both 26.18.1 and 27.0.0-alpha.16 log `electron=45.2.3`; the extracted package reports
+45.2.3 under `ELECTRON_RUN_AS_NODE=1`; moving the stale directory aside resolves 45.5.0 instead. Two
+consequences: the shipped runtime is decided by untracked local state rather than by the lockfile, and the
+packaged-app acceptance evidence in §4 (B12) was measured against 45.2.3 while the project declares 45.5.0.
+In scope: stop the stale tree from deciding the version — remove `dist/electron/node_modules` when staging or
+pass the declared version explicitly — then rebuild, extract, and assert
+`process.versions.electron === devDependencies.electron`; re-run B12's packaged-app checks and correct the
+four passages where the guide records 45.2.3 (the upgrade record, the runtime measurement, the `app://duely`
+result and the embedded-Node note). Out of scope: changing the declared Electron version, packaging on macOS
+or Windows, and any application code.
+
+**Exit.** A deb whose `ELECTRON_RUN_AS_NODE=1` output equals the version in `package.json`, reproduced from a
+clean `dist/` and again from a `dist/` deliberately polluted with a mismatched nested `node_modules`; the
+four guide passages and the README deployment note agreeing with the measured value; `docs-check` green.
 
 ---
 
