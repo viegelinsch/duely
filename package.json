@@ -108,7 +108,8 @@
     "cross-spawn": "^7.1.2",
     "minimatch": "11.0.10",
     "tar": "^8.1.2",
-    "@electron/universal": "3.0.6"
+    "@electron/universal": "3.0.6",
+    "@electron/get": "^5.1.0"
   },
   "browserslist": [
     "baseline widely available on 2026-05-07"

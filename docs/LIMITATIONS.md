@@ -38,7 +38,6 @@ downgrade.
 | ID | Limitation | Status | Owner | Why retained | Revisit when | Record |
 |---|---|---|---|---|---|---|
 | L-DEPS-01 | `moment` and `moment-timezone` stay in the lock through `date-holidays` → `caldate` | upstream | upstream | no application file imports them; the chain does | the chain drops Moment | KL13, KL14 |
-| L-DEPS-02 | `boolean@3.2.0` is npm-deprecated in the development tree | upstream | upstream | transitive optional tooling with no direct upgrade path | `@electron/get` drops it | KL05 |
 | L-DEPS-03 | TypeScript stays on 6.x | accepted | us | `@angular/build` and typescript-eslint both cap below 7; an override is refused | either peer range widens | KL19 |
 | L-ADVISORY-01 | npm audit and image scans still report findings in tool-only packages and the base image | accepted | upstream | none is reachable from shipped application code; the base rows move only with a newer image tag | an audit or scan changes shape, or a security pass is authorised | KL03–KL05, KL17 |
 | L-TEST-02 | `vi.mock`/`vi.hoisted` must be top-level | upstream | upstream | the Angular unit builder rejects the async-arrow form and the top-level probe still fails | runner or builder changes | KL21 |

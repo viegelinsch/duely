@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T7.1, T7.2, T8 and KL51 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T7.2, T8 and KL51 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -27,7 +27,6 @@ closed task is deleted from this file and its record is the commit; nothing resu
 
 | ID | Task | Status | Record |
 |---|---|---|---|
-| T7.1 | Retire the deprecated `boolean@3.2.0` from the packaging toolchain | PROPOSED | block below; split from the former T7 |
 | T7.2 | Retire the `rimraf@2.6.3` copy pinned by `temp` | PROPOSED | block below; split from the former T7 |
 | T8 | Put the e2e infrastructure and the vitest setup under a type gate | PROPOSED | block below; measured while closing T5 |
 | KL51 | Stop the adapter writing `picker.value` under the caret during a UI5 render | PROPOSED | block below; opened by KL49, no product code changed |
@@ -48,34 +47,10 @@ contract stops for a decision. Nothing starts it.
 
 ---
 
-**Shared context for T7.1 and T7.2.** Two install-time warnings from one package tree, one task each.
-`electron-builder` is a devDependency and the runtime stage installs `npm ci --omit=dev`, so neither
-package ships; both are transitive to `app-builder-lib@26.18.1`, so no application change retires them.
-Neither block is approved by the other.
-
-### T7.1 — Retire the deprecated `boolean@3.2.0` — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval.
-
-**Scope.** `boolean@3.2.0` arrives through
-`app-builder-lib@26.18.1 -> @electron/get@3.1.0 -> global-agent@3.0.0 -> boolean@3.2.0`, and 3.2.0 is the
-last release of a package deprecated at source (`Package no longer supported.`), so there is no version
-to move to. The chain closes above it: `global-agent` 4.1.8 no longer depends on `boolean`, and
-`@electron/get` 5.1.0 no longer depends on `global-agent`, while app-builder-lib pins
-`@electron/get ^3.0.0`. Two override candidates, narrowest first: `global-agent` to `^4.1.8` (drops
-`boolean`, keeps `@electron/get` 3), then `@electron/get` to `^5.1.0` if the first leaves warnings or
-the API shifted. Neither is assumed: `@electron/get` performs the Electron download that
-`node -e "require('electron')"` and the packaging build depend on.
-
-Out of scope: removing `electron-builder`, changing any packaging target, and any application dependency.
-
-**Exit.** Exactly one outcome with its evidence: an override under which a clean `npm ci` no longer warns
-about `boolean`, `node -e "require('electron')"` still exits 0, `build:electron:prod` exits 0 and the deb
-carries every licence artefact; or a [LIMITATIONS](LIMITATIONS.md) row naming the upstream release
-(`@electron/get` 5 in an app-builder-lib release) that would close it. The lockfile delta is explained
-file by file and `docs-check` is green.
-
----
+**Context for T7.2.** One install-time warning is left in the packaging tree. `electron-builder` is a
+devDependency and the runtime stage installs `npm ci --omit=dev`, so the package does not ship; it is
+transitive to `app-builder-lib@26.18.1`, so no application change retires it. The sibling
+`boolean@3.2.0` warning left with T7.1, which redirected `@electron/get` to `^5.1.0`.
 
 ### T7.2 — Retire the `rimraf@2.6.3` copy pinned by `temp` — PROPOSED
 
