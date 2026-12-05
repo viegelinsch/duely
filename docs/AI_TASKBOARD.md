@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T7.2, T8 and KL51 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T8, T9 and KL51 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -27,8 +27,8 @@ closed task is deleted from this file and its record is the commit; nothing resu
 
 | ID | Task | Status | Record |
 |---|---|---|---|
-| T7.2 | Retire the `rimraf@2.6.3` copy pinned by `temp` | PROPOSED | block below; split from the former T7 |
 | T8 | Put the e2e infrastructure and the vitest setup under a type gate | PROPOSED | block below; measured while closing T5 |
+| T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
 | KL51 | Stop the adapter writing `picker.value` under the caret during a UI5 render | PROPOSED | block below; opened by KL49, no product code changed |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
@@ -44,37 +44,6 @@ row cites the limitation ID.
 **Deferred, unowned.** The `TESTING_GUIDE` slimming keeps its own approval checkpoint: §1–3, §5, §8–10
 and §4's commands stay, the per-cycle result blocks go, and any deletion that would weaken §5's baseline
 contract stops for a decision. Nothing starts it.
-
----
-
-**Context for T7.2.** One install-time warning is left in the packaging tree. `electron-builder` is a
-devDependency and the runtime stage installs `npm ci --omit=dev`, so the package does not ship; it is
-transitive to `app-builder-lib@26.18.1`, so no application change retires it. The sibling
-`boolean@3.2.0` warning left with T7.1, which redirected `@electron/get` to `^5.1.0`.
-
-### T7.2 — Retire the `rimraf@2.6.3` copy pinned by `temp` — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval.
-
-**Scope.** `rimraf@2.6.3` arrives through
-`app-builder-lib@26.18.1 -> electron-builder-squirrel-windows@26.18.1 -> electron-winstaller@5.4.0 ->
-temp@0.9.4 -> rimraf@2.6.3`. `rimraf` 6.1.4 is already a direct devDependency; the old copy is pinned by
-`temp`, which is itself the newest release (0.9.4) and calls `rimraf(path, { maxBusyTries: 6 }, callback)`
-and `rimraf.sync(path)`. rimraf 4 dropped the callback form, so a blanket override to 6 breaks `temp`;
-`^3` is the only range that keeps the call signature. The candidate is the nested override
-`"overrides": { "temp": { "rimraf": "^3.0.2" } }`. Dropping the branch is not available either:
-app-builder-lib lists `electron-builder-squirrel-windows` as a regular dependency, so `--omit=optional`
-does not reach it, and Duely builds deb, NSIS and dmg only — `electron-winstaller` is installed, never
-run.
-
-Out of scope: removing `electron-builder`, replacing app-builder-lib, changing any packaging target, and
-any application dependency.
-
-**Exit.** Exactly one outcome with its evidence: the nested override applied with `npm ls rimraf` reduced
-to 6.1.4 plus the `^3` copy, a clean `npm ci` silent about `rimraf@2.6.3`, `temp`'s delete path exercised
-once to prove the call signature still works, and the packaging gate re-run; or a
-[LIMITATIONS](LIMITATIONS.md) row naming the `temp` or `electron-winstaller` release that would close it.
-The lockfile delta is explained file by file and `docs-check` is green.
 
 ---
 
@@ -107,6 +76,38 @@ AGENTS.md's command block and §4 below naming the same five TypeScript configs;
 
 ---
 
+### T9 — Move to `electron-builder` 27 and carry no packaging override — PROPOSED
+
+**Owner:** coordinator · **Needs:** the user's approval and a stable `electron-builder` 27;
+`27.0.0-alpha.16` is the current `next`, and no range in `package.json` can select a prerelease.
+
+**Scope.** Two workarounds meet in one package and one upstream release retires both, so they are one task
+and not two. `electron-builder` is pinned at `26.18.1` (the `v26` tag; `latest` is 26.18.0), and its
+`app-builder-lib@26.18.1` declares `@electron/get ^3.0.0`, which is why `b88a915` added
+`"@electron/get": "^5.1.0"` to drop the deprecated `boolean@3.2.0`. `27.0.0-alpha.16` declares
+`@electron/get ^5.1.0` itself, so that override becomes inert and must be deleted **with** the bump: an
+override outlives its parent's range silently and would pin the old major at the next one. Independently,
+`26.18.1` reaches `rimraf@2.6.3` through a peer declaration
+(`peerDependencies: dmg-builder 26.18.1, electron-builder-squirrel-windows 26.18.1`) that npm installs
+automatically, so `electron-winstaller@5.4.0 -> temp@0.9.4 -> rimraf@2.6.3` arrives although Duely builds
+only deb, NSIS and dmg; `27.0.0-alpha.16` declares no squirrel dependency at all, and
+`electron-builder-squirrel-windows@27.0.0-alpha.16` no longer depends on `electron-winstaller`, so that
+branch goes with the same bump. The bump is not one line: 27 moves `builder-util-runtime` to
+`10.0.0-alpha.15` and `dmg-builder` to 27 with it. In scope: the version change, the override deletion, the
+lockfile, and every packaging artefact 26.18.1 builds today. Out of scope: removing `electron-builder`,
+changing a packaging target, and any application dependency.
+
+**Exit.** A stable `electron-builder` 27, the `@electron/get` override deleted in the same change, and a
+clean `npm ci` silent about `boolean` and `rimraf`; `npm ls @electron/get` showing one 5.x while `npm ls
+boolean` and `npm ls electron-winstaller` are empty; `node -e "require('electron')"` and
+`build:electron:prod` exit 0; deb, NSIS and dmg each built once with their licence artefacts intact — on
+the CI matrix for the platforms that cannot build locally — with that evidence recorded; the lockfile delta
+explained package by package and `docs-check` green. If 27 stable regresses a target, the outcome is a
+[LIMITATIONS](LIMITATIONS.md) row naming the regression and the version that still works; a workaround is
+not reinstated silently.
+
+---
+
 ### KL51 — Stop the adapter writing `picker.value` under the caret during a UI5 render — PROPOSED
 
 **Owner:** coordinator · **Needs:** the user's approval. KL49 is closed and changed no product file.
@@ -131,7 +132,7 @@ the race and names the upstream release as its trigger.
 ## 3. Adding a task
 
 Tasks are numbered `T1`, `T2`, … in creation order. Independent siblings take a sub-ID under one task
-(`T7.1`, `T7.2`) or a letter suffix under one batch ID (`T<n>a`, `T<n>b`), and a batch is integrated by
+(`T<n>.1`, `T<n>.2`) or a letter suffix under one batch ID (`T<n>a`, `T<n>b`), and a batch is integrated by
 its own task. The block repeats
 the four fields the closed board used, because they worked:
 
