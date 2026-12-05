@@ -177,12 +177,14 @@ NOW ------ empty: no task is decided but unaccepted (2026-12-05)
               |
               v
 AHEAD ---- export      closed: KL44 was the last export task (accepted 2026-12-04)
-(0 tasks)  currency    closed: KL48 carried KL45's four dev-scope advisories (accepted 2026-12-05)
+(1 task)   gates       KL49: diagnose the browser gate's red case — the UI5 picker's doubled value
+                       and the download wait beside it — before any tolerance is written down
+           currency    closed: KL48 carried KL45's four dev-scope advisories (accepted 2026-12-05)
            build       closed: KL48 carried KL47's base refresh too (accepted 2026-12-05)
            product     closed: KL31 was the last product task (accepted 2026-12-03)
            hoster      closed: KL41's override was the last hoster task (accepted 2026-12-04)
            closing     closed: KL39 was the last closing task (accepted 2026-12-04)
-              nothing is proposed and unapproved; the retained M1 macOS identifier is outside this lane
+              KL49 is proposed and not started; the retained M1 macOS identifier is outside this lane
               and still needs its own interactive approval
 ```
 
@@ -313,9 +315,10 @@ proposed IDs, [KL45](#kl45) and [KL47](#kl47). On 2026-12-05 the user merged the
 one tree, base first — because the base refresh changes the npm that would otherwise validate the
 overrides; both IDs are superseded. KL48 then moved the pinned base to node 26.14.0, measured the
 overrides through four cases to zero findings, proved the `tar` 8 override by building and driving the
-deb on it, and was accepted the same day, so NOW is empty and AHEAD holds **0** tasks. Its one red gate
-is the UI5 picker flake, measured on this tree and on a pre-change baseline rather than assumed. Nothing
-starts without its own approval.
+deb on it, and was accepted the same day, so NOW is empty and AHEAD holds **1** proposed task,
+[KL49](#kl49), which investigates the one red gate it left — the UI5 picker flake, measured on this tree
+and on a pre-change baseline rather than assumed — before any tolerance is written down. Nothing starts
+without its own approval.
 
 **Status:** living record of accepted, deferred and upstream-owned limitations, with an approved
 remediation plan in [section (n)](#remediation-plan). KL01 and KL03's assessment are complete and
@@ -2416,7 +2419,8 @@ remains `PROPOSED`. [KL39](#kl39-impl) ran the final battery on 2026-12-04 and w
 day; [KL46](#kl46-impl) was implemented and accepted on 2026-12-05. The two tasks it left `PROPOSED` —
 [KL45](#kl45), the audit delta, and [KL47](#kl47), the base refresh — were merged into [KL48](#kl48) by
 the user's instruction of 2026-12-05 and are superseded by it; [KL48](#kl48-impl) was implemented,
-measured and accepted the same day.
+measured and accepted the same day. One task is `PROPOSED` again: [KL49](#kl49), which investigates the
+browser gate's red case before anyone decides what to do about it.
 The existing macOS acceptance remains deferred until separately approved.
 The separately approved [KL03-L1](#kl03-l1) config repair is `DONE`: implemented, verified and accepted
 on 2026-11-20, with six diagnostics OPEN at that checkpoint and no dependency or repair Git authority.
@@ -10887,6 +10891,46 @@ build|package|launch`.
 **Commit:** two commits — the base refresh, then the overrides, the lock and this record — with the
 hash recorded in the evidence directory instead, because a commit cannot contain its own hash. No push
 and no automatic successor.
+
+<a id="kl49"></a>
+#### KL49 — Diagnose the browser gate's red case instead of tolerating it (PROPOSED)
+- **Status:** PROPOSED 2026-12-05 on the instruction *"Please create a task to investigate the red gates
+  closer"*; **not started**, with no measurement of its own yet. **Owner:** coordinator. **Needs:** the
+  evidence [KL39](#kl39-impl), [KL44](#kl44-impl) and [KL48](#kl48-impl) already hold; nothing else.
+- **Sources:** `e2e/app.e2e.spec.ts:168` — the twelve `UI5 wall clocks` cases, three host zones × two
+  languages × two projects, over the US spring gap (2032-03-14, 02:xx), the EU spring gap (2032-03-28,
+  02:xx) and the repeated fall hour (2032-11-07, 01:xx), all three Sundays; the wrapper
+  `client/app/shared/ui5-date-picker/ui5-date-picker.component.ts` with `syncPicker`, `commit` and
+  `writeValue`, against the pinned `@ui5/webcomponents` 2.29.0; the `downloadICS` helper's ten-second
+  `waitForEvent('download')` at `e2e/app.e2e.spec.ts:26`, which is [KL26](#kl26-impl)'s failure mode;
+  and the three measurements already on record — [KL39](#kl39-impl)'s `flake-picker.log` (1 of 2 runs,
+  1 of 3 isolated), [KL44](#kl44-impl)'s isolation (2 of 3 on its tree against 1 of 3 on a pre-change
+  client), and [KL48](#kl48-impl)'s `flake-run1…5` against `flake-base-run1…5` (3 of 5 against 2 of 5;
+  four failing cases of 60 against three).
+- **Gates, to answer before starting:** whether the diagnosis is reproduction-and-measurement only or may
+  also prototype a fix without adopting it; whether the user-visible question must be settled by a
+  captured interaction in a real browser or may rest on DOM evidence; and whether the [KL26](#kl26-impl)
+  download wait is in this scope or stays a separate item.
+- **Decision gate:** after the diagnosis, choose between test-side synchronisation, a wrapper change, an
+  upstream report, or a dated tolerance — each with its measured effect on the twelve cases. A prototype
+  is reverted before the record unless this gate adopts it; no product change enters on the way.
+- **Scope:** the two failure modes that can redden the browser gate — the `end` field's doubled value and
+  the download wait — and the code paths that produce them in `client/app/shared/ui5-date-picker/` and
+  `e2e/app.e2e.spec.ts`. No assertion may be weakened and no expectation rewritten to the observed
+  value. The other suites and the product's exported output are not in scope unless the gate says so.
+  All execution in Docker.
+- **Exit/evidence:** a record that names the mechanism rather than its correlation — the ordering of
+  `input`, `change`, `writeValue` and `picker.value = …` proven by an instrumented run; the failing wall
+  clock instant named for a gap hour and for the repeated hour, in both locales; the attribution between
+  wrapper, UI5 2.29.0 and the test's input method, each with the decisive experiment that settles it;
+  whether a deterministic reproduction exists, or why not; the user-visible impact stated separately from
+  the test's own assertion; rates over at least five isolated runs and two full suite runs per tree; and
+  a recommendation with the cost of every option, including "leave it and keep recording the rate".
+  Evidence under `.git/duely-batch-<date>/kl49/`.
+- **Attention:** Play `afplay /Users/heg20/Downloads/icq-message.wav` at the pre-start gates and at the
+  post-diagnosis decision; state which option the answer selects and what it leaves open.
+- **Commit:** After approval and acceptance, the record and the probe scripts; a product change only if
+  the decision gate adopts one. No push and no automatic successor.
 
 <a id="issue-coverage"></a>
 ### Complete original-issue coverage ledger
