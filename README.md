@@ -85,7 +85,7 @@ declared ranges, not the resolved versions in `package-lock.json`.
 | Class | Purpose |
 |---|---|
 | `.page` | Centred container, `width: min(100% - 2rem, 960px)` |
-| `.card` | Padded content surface; its hardcoded white background is a known dark-mode limitation |
+| `.card` | Padded content surface on `--mat-sys-surface-container-lowest` |
 | `.field-row` | Label/control row, stacked below the 599.98px breakpoint |
 | `.field-cluster` | Wrapping sibling controls |
 | `.pattern-grid` | Intrinsic grid, `repeat(auto-fill, minmax(8rem, 1fr))` |
@@ -132,7 +132,7 @@ without per-accent tuning. Do not add a raw hex or a swatch class: verify the ge
 
 ### Standalone components and model invariants
 
-All ten components are standalone. Import Material modules from their subpath entry points (for
+All eleven components are standalone. Import Material modules from their subpath entry points (for
 example `@angular/material/button`), and list the directives/pipes/modules used by the template in
 its component `imports`. Router symbols come from `@angular/router`, forms from `@angular/forms`,
 and translation from `@ngx-translate/core`. Shared application providers belong in `app.config.ts`;
@@ -144,9 +144,15 @@ Preserve strict compiler, template and injection checks. Do not suppress diagnos
 optional chaining, or widen fields merely to dodge initialization errors. Holiday `getStates()` /
 `getRegions()` results legitimately allow `undefined`; preserve that distinction.
 
-The creator forms project the model one way. KL12 replaced the `[(ngModel)]` mirrors with explicit
-control sync inside the components, so the form is not a second writable copy and a form defect is
-not fixed by reintroducing one ([UI contract](docs/architecture/UI-I18N-STORAGE.md)).
+The creator forms project one way, control to model: a form subscribes to `valueChanges` and writes
+the model, and hydrates its controls when it loads or a card is rebuilt, because the model is all
+that survives a collapse. KL12 removed the `[(ngModel)]` mirrors and `FormsModule`, so the form is not
+a second writable copy and reinstating one restores the defect it fixed
+([UI contract](docs/architecture/UI-I18N-STORAGE.md)). Keep `rebuildControls()` hydrating rows and
+scalars behind its `hydrating` flag, or the first emission writes defaults back over saved settings;
+keep the date and time controls' own listeners, or the projection skips the wall-clock conversion;
+and leave `untilDate` and exclusion dates unprojected, since the model holds `YYYY-MM-DD` there and
+the control a picker day.
 Keep explicit recurrence-view notifications after parent-driven `updateRepeatsBy()` calls, not
 inside that method: `ngAfterViewChecked()` also calls it, so an unconditional mark there would
 repeatedly dirty the view during change detection.
@@ -228,8 +234,9 @@ and what it deliberately left held is in `docs/LIMITATIONS.md` and `git log`.
 document repeats no version table. Most direct dependencies are pinned to exact versions. `esbuild`
 is one of them and must stay exact: `scripts/build.mjs` uses its `context()` / `watch()` /
 `rebuild()` API, whose watch behaviour differs between releases, so review that script when changing
-the pin. Only `rxjs`, `zone.js`, `file-saver`, `ts-node` and the `@types/*` packages use `^` or `~`
-ranges, and the root `overrides` keep `glob` and `tar` on a single hoisted version each.
+the pin. Only `rxjs`, `zone.js`, `ts-node` and the `@types/*` packages use `^` or `~` ranges, and the root
+`overrides` hold `glob`, `cross-spawn`, `minimatch`, `tar` and `@electron/universal` at one resolved
+version each.
 
 ## Authors
 

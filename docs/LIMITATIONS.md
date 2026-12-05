@@ -10,6 +10,9 @@ blocked outside this repository · `open`: a task owns it.
 Every row needs a non-empty **revisit when**. A limitation with no trigger is either a decision
 (belongs in [`docs/adr/`](adr/)) or dead (delete the row).
 
+IDs are stable, and an existing `KL<n>` number is reused rather than renumbered. `docs-check` enforces
+the seven columns and the row ceiling; a row that needs an argument belongs in an ADR.
+
 ## Open verifications
 
 | ID | Limitation | Status | Owner | Why retained | Revisit when | Record |

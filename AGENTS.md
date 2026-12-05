@@ -59,8 +59,8 @@ The gate set and its acceptance rules are in [TESTING_GUIDE](docs/TESTING_GUIDE.
 
 - A task exists once it is written in [AI_TASKBOARD](docs/AI_TASKBOARD.md); writing it does not
   authorise it.
-- A closed task leaves one line in the ledger. Its record — commands, exit codes, counts, hashes and
-  what was deliberately not done — belongs in the commit message.
+- A closed task is deleted from the ledger in the commit that closes it. Its record — commands, exit
+  codes, counts, hashes and what was deliberately not done — is that commit message.
 - Commit messages state what changed, why, and the evidence that proves it.
 
 ## Documentation rules
