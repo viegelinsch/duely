@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T3–T5 and KL51 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T3–T5, T7 and KL51 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -30,6 +30,7 @@ closed task is deleted from this file and its record is the commit; nothing resu
 | T3 | Re-evaluate the declined-modernisation set against the current tree | PROPOSED | block below; successor of (c) |
 | T4 | Revise the Electron desktop-storage record after KL33 | PROPOSED | block below; successor of (f) |
 | T5 | Audit coverage and dead code, and restate the verification-gap section | PROPOSED | block below; successor of (k) |
+| T7 | Retire the deprecated packaging dependencies `boolean` and `rimraf@2` | PROPOSED | block below; raised by the build-stage install warnings |
 | KL51 | Stop the adapter writing `picker.value` under the caret during a UI5 render | PROPOSED | block below; opened by KL49, no product code changed |
 
 Sections cited as (a)–(n) by T3–T5 are sections of the register T2 deleted; the deletion commit
@@ -109,6 +110,45 @@ positive evidence of unreachability, not an absence of references; deletion cand
 separately approvable list, **not executed**; the baseline moves only through an explicitly approved
 change and never by dropping or skipping a failing test; (k.1)'s row either closes against KL36/KL39
 evidence or states the residue and its trigger; `docs-check` green.
+
+---
+
+### T7 — Retire the deprecated packaging dependencies — PROPOSED
+
+**Owner:** coordinator · **Needs:** the user's approval.
+
+**Scope.** A production build (`Dockerfile:33`, `RUN npm ci && node -e "require('electron')"`) prints
+deprecation warnings for `boolean@3.2.0` (`Package no longer supported.`) and `rimraf@2.6.3`. Both are
+transitive to the packaging toolchain and neither is used by the application:
+
+```
+electron-builder@26.18.1 -> app-builder-lib@26.18.1
+  -> @electron/get@3.1.0 -> global-agent@3.0.0 -> boolean@3.2.0
+electron-builder@26.18.1 -> app-builder-lib@26.18.1
+  -> electron-builder-squirrel-windows@26.18.1 -> electron-winstaller@5.4.0
+    -> temp@0.9.4 -> rimraf@2.6.3
+```
+
+`electron-builder` is a devDependency and the runtime stage installs `npm ci --omit=dev`, so nothing
+ships; this is build noise, not a runtime exposure. Measured on the registry: `boolean` 3.2.0 is the
+newest version and is itself deprecated, but the chain closes one level up — `global-agent` 4.1.8 dropped
+`boolean`, and `@electron/get` 5.1.0 dropped `global-agent` entirely, while app-builder-lib pins
+`@electron/get ^3.0.0`. `rimraf` 6.1.4 is already a direct devDependency; the 2.6.3 copy is pinned by
+`temp`, which is current at 0.9.4 and calls the rimraf 2 callback API, so a blanket override to 6 breaks
+it — only a nested `"temp": { "rimraf": "^3" }` override stays in the API's range. app-builder-lib
+lists `electron-builder-squirrel-windows` as a regular dependency, so `--omit=optional` cannot drop the
+Squirrel.Windows path that Duely never builds.
+
+Decide per package, by measurement rather than by argument: (a) `@electron/get` or nested-`rimraf`
+overrides, each proven by `npm ci`, `build:electron:prod` and a deb package that still carries every
+licence artefact; (b) a pin bump, only if a released `electron-builder` moves the chain itself; (c)
+accept and record a row with an upstream trigger. Out of scope: removing `electron-builder`, changing the
+packaging targets or platforms, and any application dependency.
+
+**Exit.** Each of the two packages has exactly one outcome with its evidence — an override whose clean
+`npm ci` no longer warns and whose deb is byte-comparable in contents to the current one, or a
+[LIMITATIONS](LIMITATIONS.md) row naming the upstream release that would close it; the lockfile delta is
+explained file by file; `docs-check` green and the packaging gate re-run.
 
 ---
 
