@@ -131,6 +131,10 @@ The Compose commands below remain normal development conveniences, **not clean-i
 writes distributions/cache/reports into the main tree. Use isolated copies for upgrade gates to
 preserve existing artifacts. One-shot Compose runs do not publish service ports by default.
 
+Five TypeScript projects carry the type gates (§4): `client/tsconfig.app.json`, `client/tsconfig.spec.json`,
+`server/tsconfig.json`, `electron/tsconfig.json` and `e2e/tsconfig.e2e.json`. Their union covers every
+tracked `.ts` file; the root `tsconfig.json` is a base and is not one of them.
+
 - Re-check `docker ps` at session end. Stop only containers created for your verification; never use
   blanket Compose shutdown or pruning. No staging, commit or push is implied by verification.
 - `.git/` evidence is invisible to Git status and is not committed/portable. Keep each dated capture;
@@ -260,11 +264,22 @@ it.** After changing these configs, verify G1b/G1c with a deliberate type error 
 temporary copy of the source/configuration tree inside Docker, preserving relative paths. Confirm
 diagnostics plus a nonzero exit before trusting the positive run.
 
-The E2E file-list type-check in the battery uses
-`tsc --noEmit --ignoreConfig --strict --skipLibCheck --target ES2022 --module node16 --moduleResolution node16 e2e/app.e2e.spec.ts`;
-`--ignoreConfig` is required because TS 6 rejects a file list when a `tsconfig.json` sits beside it
-(`TS5112`). The historical rows below still show the pre-TS 6 `--module commonjs --moduleResolution node`
-form as the record of those runs.
+The e2e and test-harness files are a **fifth** TypeScript project, `e2e/tsconfig.e2e.json`: it extends
+the base, names exactly the four files no other config compiles — `e2e/app.e2e.spec.ts`,
+`e2e/visual-matrix.spec.ts`, `playwright.config.ts`, `vitest.setup.ts` — and sets `types: ["node"]`.
+Measured 2026-12-05 (T8): `git ls-files '*.ts'` lists 92 files, the four older configs cover 88 of them
+through `--listFiles`, and the difference is exactly those four. Keep the `include` explicit: a newly
+added untyped file must appear as a difference before it is named.
+
+The root `tsconfig.json` is a base, not a project. Its `files` is empty, so a bare `npx tsc --noEmit`
+stops at once with TS18002 ("The 'files' list in config file … is empty", exit 2) instead of sweeping the
+tree with options that lack `vitest/globals` and reporting `Cannot find name 'expect'` on every spec.
+Name one of the five configs. `files` and `include` are not inherited, so the client configs keep their
+own.
+
+The historical rows below still show the E2E gate in its file-list form — `--module commonjs
+--moduleResolution node`, then the TS 6 form with `--ignoreConfig` that TS5112 required. T8 retired that
+command; the project above replaced it.
 
 The `KLxx` delivery records cited below are commits, not a file: `git log --grep=KLxx` returns the
 record, its gates and its hash. What is still true of them is in [LIMITATIONS](LIMITATIONS.md).
@@ -274,6 +289,7 @@ record, its gates and its hash. What is still true of them is in [LIMITATIONS](L
 | **G1** — app type-check | `docker compose run --rm duely-dev npx tsc --noEmit -p client/tsconfig.app.json` | **0 errors**, exit 0 |
 | **G1b** — server type-check | `docker compose run --rm duely-dev npx tsc --noEmit -p server/tsconfig.json` | **0 errors**, exit 0 |
 | **G1c** — Electron type-check | `docker compose run --rm duely-dev npx tsc --noEmit -p electron/tsconfig.json` | **0 errors**, exit 0 |
+| **G1d** — e2e and test-harness type-check | `docker compose run --rm duely-dev npx tsc --noEmit -p e2e/tsconfig.e2e.json` | **0 errors**, exit 0 |
 | **G2** — spec type-check | `docker compose run --rm duely-dev npx tsc --noEmit -p client/tsconfig.spec.json` | **0 errors**, exit 0 |
 | **G3** — strict-null invariant | count `error (TS2322\|TS2531)` matches in G1/G2 output | literally **0** on both |
 | Dev probe build | `docker compose run --rm duely-dev npx ng build --configuration development --output-path /tmp/probe-dist-dev` | exit 0 |
@@ -292,8 +308,8 @@ stopping only containers created for the verification. No commit is implied by r
 
 Every upgrade batch ran the same battery inside its own image and recorded each child-process exit,
 not the pipeline's. The sixteen gates are, in this order: `dependency-tree` (`npm ls --all`,
-0 problems), the four `tsc` projects (G1 app, G1b server, G1c Electron, G2 spec), `e2e-types`, a
-deliberate negative control (exit 2), lint, units under `TZ=UTC`, the focused `Europe/Berlin` run,
+0 problems), the five `tsc` projects (G1 app, G1b server, G1c Electron, G1d e2e and test harness, G2
+spec), a deliberate negative control (exit 2), lint, units under `TZ=UTC`, the focused `Europe/Berlin` run,
 the development and production probe builds, the two distribution builds (`dist/server` and
 `dist/electron`), the E2E run and a repeat control E2E run. A task records the subset it actually ran,
 with exit codes, and explains every gate it skipped.
@@ -2587,6 +2603,9 @@ is retained **as historical evidence**, not the current main-tree gate target:
 | G1 / G2 tsc | **0 / 0 errors** |
 | G3 `TS2322\|TS2531` | **0** |
 | i18n key parity | **127 EN / 127 DE** |
+
+That closure ran the two client projects as `G1 / G2`. The gate set is now five TypeScript projects (§4);
+the row above remains the record of that run.
 
 The **44 icon messages** are cosmetic: `provideDuelyIcons()` runs from `app.config.ts`, which spec
 TestBeds do not load, so each `<mat-icon svgIcon="duely:...">` logs a lookup warning per render.

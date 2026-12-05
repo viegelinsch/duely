@@ -1,6 +1,7 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T8 and T9 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9 and T11 `PROPOSED`, none approved;
+nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -27,8 +28,8 @@ closed task is deleted from this file and its record is the commit; nothing resu
 
 | ID | Task | Status | Record |
 |---|---|---|---|
-| T8 | Put the e2e infrastructure and the vitest setup under a type gate | PROPOSED | block below; measured while closing T5 |
 | T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
+| T11 | Correct the stale `node10` claim in the ESLint config | PROPOSED | block below; found while reading `server/tsconfig.json` on 2026-12-05 |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
 running. `DONE` — verified, recorded in its commit, and deleted from this file. `BLOCKED` — waiting on
@@ -43,35 +44,6 @@ row cites the limitation ID.
 **Deferred, unowned.** The `TESTING_GUIDE` slimming keeps its own approval checkpoint: §1–3, §5, §8–10
 and §4's commands stay, the per-cycle result blocks go, and any deletion that would weaken §5's baseline
 contract stops for a decision. Nothing starts it.
-
----
-
-### T8 — Put the e2e infrastructure and the vitest setup under a type gate — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval.
-
-**Scope.** Measured while closing T5 (`37837df`): `tsc --listFiles` across the four project configs lists 90
-tracked files and `git ls-files '*.ts'` lists 94, and the difference is `e2e/app.e2e.spec.ts`,
-`e2e/visual-matrix.spec.ts`, `playwright.config.ts` and `vitest.setup.ts` — no project compiles them.
-Playwright strips types through esbuild and vitest transpiles, so a type error in either spec, in the
-configuration that decides both e2e projects, or in the `setupFiles` entry that runs before every unit
-test fails nothing. The claim is older than the files: §4 below and the A1 record both name `e2e-types`
-as part of the battery, while the config that once served it, `e2e/tsconfig.e2e.json`, was correctly
-deleted as Protractor-era (es5/commonjs/jasmine) in `13f91ae`, and the check did not move with it. A
-probe config extending the base with `types: ["node"]` over exactly those four files measured **0
-diagnostics**, so this is an addition, not a repair. The root `tsconfig.json` compounds it: it is a base
-with no `include` and no `files`, so a bare `npx tsc --noEmit` sweeps the whole tree with options that
-lack `vitest/globals` and reports `Cannot find name 'expect'` on every spec — a type command that fails
-for reasons unrelated to the code, and one an agent will reach for. In scope: `e2e/tsconfig.e2e.json`
-carrying the base options and `types: ["node"]` over those four files, admitted to the gate list, and a
-root config that does not double as a project; the Angular builder is verified unaffected, since both
-client configs carry their own `include`. Out of scope: type-checking `scripts/*.mjs` (plain ESM), adding
-the e2e suite to CI, and any refactor of the e2e code.
-
-**Exit.** The untyped set shown by a `--listFiles` difference rather than asserted; the new gate green at 0
-diagnostics and red-proved by one deliberate type error inside `e2e/`, reverted; `npm run build:prod`,
-`npm test` and a bare `npx tsc --noEmit` each behaving as the updated text says; TESTING_GUIDE §2 and §5,
-AGENTS.md's command block and §4 below naming the same five TypeScript configs; `docs-check` green.
 
 ---
 
@@ -127,6 +99,27 @@ the version that still works; a workaround is not reinstated silently.
 
 ---
 
+### T11 — Correct the stale `node10` claim in the ESLint config — PROPOSED
+
+**Owner:** coordinator · **Needs:** the user's approval.
+
+**Scope.** The type-aware-linting block of `eslint.config.js` ("TYPE-AWARE LINTING SCOPE") justifies
+keeping `server/**` and `electron/**` out of a type-aware program by saying those two configs "pin
+`moduleResolution: "node10"`, which is load-bearing (it prevents a TS5095 abort)". Both halves are
+wrong since A4: the files pin `node16`/`node16`, and it is the root's `bundler` resolution that aborts
+(TS5095) when paired with these CommonJS projects. `node10` no longer exists at all — TypeScript 6
+removed it and emits TS5107, as TESTING_GUIDE §4 records. The conclusion stands (lint the Node-side
+projects without type information), so no rule, parser or gate changes; only the stated reason. In
+scope: that comment, corrected to name `node16` and to cite the removal of `node10`, so the next
+reader is not sent to a resolver that cannot be restored. Out of scope: the lint scope itself, any
+tier change, and any edit to the four tsconfigs.
+
+**Exit.** The comment names `node16` and the TS 6 removal, and no longer claims `node10`; `npm run lint`
+exit 0 with the same error and warning counts as before the edit; `docs-check` green. `git log` carries
+the record.
+
+---
+
 ## 3. Adding a task
 
 Tasks are numbered `T1`, `T2`, … in creation order. Independent siblings take a sub-ID under one task
@@ -159,7 +152,7 @@ this file is open work only, and `git log` is where closed work is read.
 ## 4. Gates and evidence
 
 [`docs/TESTING_GUIDE.md`](TESTING_GUIDE.md) §4 holds the battery a task starts from: the dependency
-tree, the four `tsc` projects, `e2e-types`, a deliberate negative control, lint, the unit runs, the
+tree, the five `tsc` projects, a deliberate negative control, lint, the unit runs, the
 focused runs, the probe and distribution builds, and E2E with a repeat control — with the
 acceptance rules that govern changes to the baseline. §2 and §3 of the same guide hold the container
 commands and the test layout. A task records the subset it actually ran with exit codes, and explains

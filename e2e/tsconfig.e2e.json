@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "rootDir": ".."
+  },
+  "include": [
+    "./app.e2e.spec.ts",
+    "./visual-matrix.spec.ts",
+    "../playwright.config.ts",
+    "../vitest.setup.ts"
+  ]
+}

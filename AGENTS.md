@@ -52,6 +52,7 @@ docker compose run --rm duely-dev npm ci
 docker compose run --rm duely-dev npm test              # ng test --watch=false
 docker compose run --rm duely-dev npm run lint
 docker compose run --rm duely-dev npx tsc -p client/tsconfig.app.json --noEmit
+docker compose run --rm duely-dev npx tsc -p e2e/tsconfig.e2e.json --noEmit   # specs, playwright config, vitest setup
 docker compose run --rm duely-dev npm run build:prod    # scripts/build.mjs, both Angular bundles
 docker compose run --rm duely-dev npx playwright test
 sh scripts/housekeeping.sh                       # host shell: the post-commit cycle

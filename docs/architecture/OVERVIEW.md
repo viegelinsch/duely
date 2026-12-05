@@ -66,8 +66,10 @@ restated here.
 - `scripts/build.mjs` is the only build entry; `npm run build` (development) and `npm run build:prod`
   both go through it. `ng build` is delegated, not called directly by the scripts.
 - The Node-side TypeScript projects (`server/tsconfig.json`, `electron/tsconfig.json`) use
-  `module`/`moduleResolution: node16`; TypeScript 6 removed `node10`. The E2E type gate passes
-  `--ignoreConfig`. Do not reintroduce `baseUrl`, `ignoreDeprecations` or `@ts-ignore`.
+  `module`/`moduleResolution: node16`; TypeScript 6 removed `node10`. The e2e specs, `playwright.config.ts`
+  and `vitest.setup.ts` are a fifth project, `e2e/tsconfig.e2e.json`; the root config is a base with an
+  empty `files`, so a bare `tsc --noEmit` stops with TS18002 instead of sweeping the tree. Do not
+  reintroduce `baseUrl`, `ignoreDeprecations` or `@ts-ignore`.
 - The browser target lives in `package.json` (`browserslist`), deliberately not in `.browserslistrc`;
   Chromium is the only verified engine (ADR-0003).
 - Lint presets come from the `angular-eslint` umbrella package; the four packages move in lockstep and
