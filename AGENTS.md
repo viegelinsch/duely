@@ -25,6 +25,11 @@ This file is the operating contract. Everything else is one hop from the table b
    is local and not portable; the durable conclusion belongs in these documents.
 8. **Sound only when the user is needed** — an approval checkpoint, a decision or a blocker — and the
    message says which answer is required.
+9. **Housekeeping follows every commit and includes `.git`.** It runs on the host —
+   `sh scripts/housekeeping.sh`, with `--docker` and `--build-output` for the wider cycle — and deletes
+   only what is outdated or reproducible from committed sources. Test artefacts go with the task that
+   made them, so the contents of `playwright-report/` and `test-results/` are pruned once that task is
+   committed.
 
 ## Read before you edit
 
@@ -49,6 +54,7 @@ docker compose run --rm duely-dev npm run lint
 docker compose run --rm duely-dev npx tsc -p client/tsconfig.app.json --noEmit
 docker compose run --rm duely-dev npm run build:prod    # scripts/build.mjs, both Angular bundles
 docker compose run --rm duely-dev npx playwright test
+sh scripts/housekeeping.sh                       # host shell: the post-commit cycle
 ```
 
 Compose bind-mounts `.:/app` over an anonymous `node_modules` volume, writes build output into the
