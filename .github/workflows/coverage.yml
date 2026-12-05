@@ -1,0 +1,60 @@
+# Coverage report for pull requests, and only for pull requests.
+#
+# The numbers are enforced twice: `coverageThresholds` in angular.json fails
+# `npm run test:coverage` when a regression crosses the floor recorded there, and
+# this job posts the per-file delta as a pull-request comment so a reviewer sees
+# what moved. It is not a release gate: .github/workflows/package.yml keeps its
+# workflow_dispatch and v* triggers, and nothing here can block a tag build.
+#
+# A pull request opened from a fork receives a read-only token, so
+# `pull-requests: write` is not granted and the comment step reports the same
+# numbers in the job log instead. That is expected, not a failure.
+
+name: coverage
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '26.13.0'
+  NPM_VERSION: '11.20.0'
+
+jobs:
+  report:
+    name: coverage-report
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Exits non-zero on a threshold breach; the summary is still written, so
+      # the report step below runs either way.
+      - name: Unit tests with coverage
+        run: npm run test:coverage
+
+      - name: Report the coverage delta
+        if: always()
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          json-summary-path: ./coverage/duely/coverage-summary.json

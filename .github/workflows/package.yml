@@ -1,6 +1,7 @@
 # Desktop packaging for the three platforms, on standard GitHub-hosted runners.
 #
-# Task T1 in docs/AI_TASKBOARD.md owns this file's scope and evidence rules.
+# Closed by commit 33cb4a8, whose message owns this file's scope and evidence
+# rules (the task board keeps open work only).
 # What it proves: the packages BUILD on the runner's own architecture. What it
 # does not prove: that any artifact launches, installs into a supported desktop,
 # serves the routes, or exports through a native dialogue. macOS launch

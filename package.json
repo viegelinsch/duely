@@ -88,6 +88,7 @@
     "@types/compression": "^1.8.1",
     "@types/express": "^5.0.0",
     "@types/node": "26.6.6",
+    "@vitest/coverage-v8": "5.1.0",
     "angular-eslint": "22.6.0",
     "concurrently": "10.0.7",
     "electron": "45.5.0",

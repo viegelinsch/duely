@@ -13,12 +13,6 @@ Every row needs a non-empty **revisit when**. A limitation with no trigger is ei
 IDs are stable, and an existing `KL<n>` number is reused rather than renumbered. `docs-check` enforces
 the seven columns and the row ceiling; a row that needs an argument belongs in an ADR.
 
-## Open verifications
-
-| ID | Limitation | Status | Owner | Why retained | Revisit when | Record |
-|---|---|---|---|---|---|---|
-| L-COVERAGE-01 | No general coverage/dead-code audit; the visual gap needs restating | open | us | the audit was parked, and KL36/KL39 changed what the gap is | T5 closes | T5 |
-
 ## Accepted behaviour
 
 Rows here look like defects and are not. Read the ADR before "fixing" one.

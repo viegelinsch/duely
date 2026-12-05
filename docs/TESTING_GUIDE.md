@@ -145,6 +145,40 @@ The npm scripts (from `package.json`) and their Docker form:
 | `npm run test:coverage` | `ng test --coverage --watch=false` | `docker compose run --rm duely-dev npm run test:coverage` |
 | `npm run test:e2e` | `playwright test` | `docker compose run --rm duely-dev npx playwright test` — browsers pre-installed, see §8 |
 
+### Coverage baseline (2026-12-05, `dac83e0`)
+
+`npm run test:coverage` runs the same suite under v8 coverage and exits non-zero when a total falls below
+the `coverageThresholds` in `angular.json` (statements 87, branches 84, functions 89, lines 88).
+Measured: 463 tests in 30 files, client only.
+
+| Scope | Stmts | Branch | Funcs | Lines |
+|---|---|---|---|---|
+| `client/`, all instrumented files | 87.30 | 84.76 | 89.74 | 88.43 |
+| `DatesAndCollisions/Recurrence` | 46.59 | 44.09 | 62.50 | 45.58 |
+| `shared/ui5-date-picker` | 77.11 | 87.89 | 66.17 | 79.89 |
+| `creator` | 95.15 | 87.60 | 98.96 | 95.23 |
+| the remaining app folders | 96–100 | 90–100 | 92–100 | 97–100 |
+
+`server/`, `electron/` and `scripts/` are not instrumented: the e2e suite and the packaging gates
+exercise them. The thinnest code is the `Recurrence/*Pattern.ts` family (one file at 4.68 %) and
+`ui5-runtime.ts` at 0 % — reached only through a dynamic import, so the unit suite never executes it.
+The visual gap this section once carried is closed by KL36's 63-cell matrix and KL39's battery; no
+browser-side coverage tool is claimed. The pull-request report is `.github/workflows/coverage.yml`
+(`davelosert/vitest-coverage-report-action`), which comments the per-file delta and nothing else.
+
+### Dead code (2026-12-05)
+
+A compiler-backed scan (knip 5, entries restricted to the three entry points, `scripts/`, the e2e specs
+and the unit specs) finds **no orphan file** and **no export consumed nowhere**: the single file it reports
+as unused, `electron/preload.ts`, is loaded by path at `electron/main.ts:239`, which no import graph
+shows. Fourteen symbols are exported without a consumer outside their own file — `subtractAlarmOffset`,
+`DEFAULT_TITLE_KEY`, `withWallTime`, `parseWallTime`, `clampWallHour`, `clampWallMinute` and
+`DEFAULT_CALENDAR_URL` in `client/`, and `MAX_SAVE_BYTES`, `MAX_NAME_LENGTH`, `MAX_TITLE_LENGTH`,
+`DEFAULT_SAVE_NAME`, `DEFAULT_SAVE_TITLE`, `normalizeSaveName` and `parseSaveRequest` in
+`electron/save-ics.ts`. Dropping each `export` keyword is the whole change; it is listed rather than
+executed, because deleting anything is its own approval. The one genuinely unreachable module,
+`ElectronStorageService`, was removed in T4 rather than listed.
+
 ---
 
 ## 3. Test layout
