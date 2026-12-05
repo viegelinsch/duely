@@ -10921,7 +10921,9 @@ and no automatic successor.
   02:xx) and the repeated fall hour (2032-11-07, 01:xx), all three Sundays; the wrapper
   `client/app/shared/ui5-date-picker/ui5-date-picker.component.ts` with `syncPicker`, `commit` and
   `writeValue`, against the pinned `@ui5/webcomponents` 2.29.0; the `downloadICS` helper's ten-second
-  `waitForEvent('download')` at `e2e/app.e2e.spec.ts:26`, which is [KL26](#kl26-impl)'s failure mode;
+  `waitForEvent('download')` at `e2e/app.e2e.spec.ts:26` — the wait the case that guards
+  [KL26](#kl26-impl) uses three times, and the one [KL44](#kl44-impl) measured at 1 of 6 runs on both
+  trees;
   and the three measurements already on record — [KL39](#kl39-impl)'s `flake-picker.log` (1 of 2 runs,
   1 of 3 isolated), [KL44](#kl44-impl)'s isolation (2 of 3 on its tree against 1 of 3 on a pre-change
   client), and [KL48](#kl48-impl)'s `flake-run1…5` against `flake-base-run1…5` (3 of 5 against 2 of 5;
