@@ -41,7 +41,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
 import { StorageService } from './storage/storage.service';
-import { selectStorageService } from './storage/storage.factory';
+import { WebStorageService } from './storage/web-storage.service';
 import { AutoRedirectGuard } from './auto-redirect.guard';
 import { provideDuelyIcons } from './shared/icons/icon.provider';
 
@@ -57,10 +57,14 @@ export const appConfig: ApplicationConfig = {
     provideTranslateService({
       loader: provideTranslateHttpLoader({prefix: './assets/i18n/', suffix: '.json'})
     }),
-    {
-      provide: StorageService,
-      useFactory: selectStorageService
-    },
+    // KL33 moved the desktop choice into `save-file.ts`, at call time, so one
+    // implementation is left and the factory that picked between two is gone.
+    { provide: StorageService, useClass: WebStorageService },
+    // `isElectron` is `false` by design and cannot be flipped: the same flag
+    // selects the strategy and the base href that make `app://duely` work
+    // (ADR-0005). These two branches never execute in a shipped build; they are
+    // kept because this is the only place in code that states the contract, and
+    // a flip would need a new protocol decision first.
     {
       provide: LocationStrategy,
       useClass: environment.isElectron ? HashLocationStrategy : PathLocationStrategy

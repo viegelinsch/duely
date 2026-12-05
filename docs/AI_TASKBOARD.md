@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T3–T5, T7.1, T7.2 and KL51 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T3, T5, T7.1, T7.2 and KL51 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -28,7 +28,6 @@ closed task is deleted from this file and its record is the commit; nothing resu
 | ID | Task | Status | Record |
 |---|---|---|---|
 | T3 | Re-evaluate the declined-modernisation set against the current tree | PROPOSED | block below; successor of (c) |
-| T4 | Revise the Electron desktop-storage record after KL33 | PROPOSED | block below; successor of (f) |
 | T5 | Audit coverage and dead code, and restate the verification-gap section | PROPOSED | block below; successor of (k) |
 | T7.1 | Retire the deprecated `boolean@3.2.0` from the packaging toolchain | PROPOSED | block below; split from the former T7 |
 | T7.2 | Retire the `rimraf@2.6.3` copy pinned by `temp` | PROPOSED | block below; split from the former T7 |
@@ -69,28 +68,6 @@ implementation that needs its own approval) or **DROP** (nothing retained, the r
 **Exit.** Eight outcomes recorded, each with the file and line that decides it; no item left as
 "declined" without a trigger that would reopen it; ADR `no-signals-and-component-library-scope` written
 only if the retained set genuinely prevents re-proposal; `docs-check` green.
-
----
-
-### T4 — Revise the Electron desktop-storage record after KL33 — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval.
-
-**Scope.** Section (f) is factually stale and says so in its own words: "no native save bridge exists"
-and "`openSaveDialog` remains pong-only at `electron/main.ts:271–273`". KL33 (`5a20ea8`) replaced that
-stub with one preload function (`electron/preload.ts` → `invoke(SAVE_ICS_CHANNEL)`), a main-process
-handler and a renderer-side choice made at call time (`client/app/storage/save-file.ts`), and the real
-GTK dialogue was driven under Xvfb. What actually remains: `environment.isElectron` is `false` **by
-design** (it also selects the router strategy and base href, so flipping it would break `app://duely`),
-which leaves the `environment.isElectron` branches in `client/app/app.config.ts` and
-`client/app/storage/storage.factory.ts` unreachable in the packaged app, and `ElectronStorageService`
-likely dead. Measure each of those three claims, correct the record, then decide per branch: keep with a
-written reason, or delete.
-
-**Exit.** The row states what is true today and cites the file that proves it; the unreachable branch and
-`ElectronStorageService` are each resolved — retained with a trigger, or removed behind a full Docker
-gate run with the suite delta explained; the macOS launch of the bridge stays a separate row (M1) and is
-not claimed as verified; `docs-check` green.
 
 ---
 

@@ -49,8 +49,10 @@ reasoning is in the [ADRs](../adr/), the affected tests, or the commit that intr
 
 ## Storage
 
-- `StorageService` is an abstract seam with two implementations (web, Electron) chosen by
-  `selectStorageService()`. Application code injects the abstract class, never `localStorage` directly.
+- `StorageService` is an abstract seam with one implementation, `WebStorageService`, bound with
+  `useClass`; the second implementation and the factory that chose between them were deleted in T4,
+  because the desktop difference moved into `save-file.ts` (ADR-0005). Application code injects the
+  abstract class, never `localStorage` directly.
 - Stored settings are read defensively: a missing or blank value resolves to Duely's own identity at
   export, and a stored value is never rewritten in place. Legacy values that name an institution keep
   emitting it by decision (ADR-0006).

@@ -12,7 +12,7 @@ import { Observable, Subject, firstValueFrom } from 'rxjs';
 import { routes } from '../app.routes';
 import { AutoRedirectGuard } from '../auto-redirect.guard';
 import { StorageService } from '../storage/storage.service';
-import { selectStorageService } from '../storage/storage.factory';
+import { WebStorageService } from '../storage/web-storage.service';
 import { provideDuelyIcons } from '../shared/icons/icon.provider';
 import en from '../../assets/i18n/en.json';
 import de from '../../assets/i18n/de.json';
@@ -74,7 +74,7 @@ describe('AboutComponent rendered OnPush', () => {
         provideNativeDateAdapter(),
         provideDuelyIcons(),
         provideTranslateService({ loader: { provide: TranslateLoader, useValue: loader } }),
-        { provide: StorageService, useFactory: selectStorageService },
+        { provide: StorageService, useClass: WebStorageService },
         AutoRedirectGuard
       ]
     });

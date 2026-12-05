@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed, inject } from '@angular/core/testing';
 import { CreatorComponent } from './creator.component';
 import { StorageService } from '../storage/storage.service';
-import { selectStorageService } from '../storage/storage.factory';
 import { AppointmentsService } from './appointments.service';
 import { TranslateLoader, TranslateService, provideTranslateService } from '@ngx-translate/core';
 import { AppointmentFormComponent } from './appointment-form/appointment-form.component';
@@ -69,7 +68,7 @@ describe('CreatorComponent', () => {
                 RecurringSettingsComponent],
             providers: [provideTestUi5Runtime(), provideZoneChangeDetection(), provideHttpClient(),
                 provideDuelyIcons(), provideTranslateService(), AppointmentsService,
-                { provide: StorageService, useFactory: selectStorageService }]
+                { provide: StorageService, useClass: WebStorageService }]
         }).compileComponents();
         const translate = TestBed.inject(TranslateService);
         translate.setTranslation('en', en);
@@ -660,7 +659,7 @@ describe('CreatorComponent routed startup', () => {
             providers: [provideTestUi5Runtime(), provideZoneChangeDetection(), provideRouter(routes), provideHttpClient(),
                 provideDuelyIcons(), AutoRedirectGuard,
                 provideTranslateService({ loader: { provide: TranslateLoader, useValue: loader } }),
-                { provide: StorageService, useFactory: selectStorageService }]
+                { provide: StorageService, useClass: WebStorageService }]
         });
     });
 

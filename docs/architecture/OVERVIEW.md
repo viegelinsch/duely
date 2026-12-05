@@ -29,7 +29,7 @@ single provider list:
   creator and `404`, `holidayCatalogueGuard` on the two routes that build holiday dropdowns, and a
   `titleKey` per route.
 - `provideTranslateService` + `provideTranslateHttpLoader` reading `./assets/i18n/<lang>.json`.
-- `StorageService` from `selectStorageService()`, `provideDuelyIcons()`, and `AutoRedirectGuard`.
+- `StorageService` bound to `WebStorageService`, `provideDuelyIcons()`, and `AutoRedirectGuard`.
 
 ## Module map
 
@@ -38,7 +38,7 @@ single provider list:
 | `client/app/creator/` | the root route: the appointment list, `creator.component.*`, the `appointment-form/` tree (advanced, alarm and recurring settings), `appointments.service.ts` (generation + collision wiring), `export-plan.ts` (pure validation/normalisation at the export boundary), `zone-table.ts` (the finite VTIMEZONE of one TZID) |
 | `client/app/DatesAndCollisions/` | `occurrence-plan.ts` (the recurrence/collision plan), `CollisionDetector.ts` (holiday and user-date collisions), `HolidayCatalogService.ts` (the only owner of `date-holidays` instances), `holiday-catalogue.ts` (shared types), `Recurrence/` (pattern intervals), `holiday-catalogue.guard.ts` (awaits the lazy catalogue chunk) |
 | `client/app/shared/` | `wall-clock.ts` (the only wall-clock ⇄ instant converter), `date-boundary.ts` (typed date/instant/zone model), `time-zone-names.ts`, `document-title.service.ts`, `icons/`, `ui5-date-picker/` (the Angular value-accessor boundary over UI5) |
-| `client/app/storage/` | `storage.service.ts` (abstract seam), `web-storage.service.ts`, `electron-storage.service.ts`, `storage.factory.ts`, `save-file.ts` (the one save boundary), `browser-download.ts` |
+| `client/app/storage/` | `storage.service.ts` (abstract seam), `web-storage.service.ts` (its only implementation), `save-file.ts` (the one save boundary), `browser-download.ts` |
 | `client/app/settings/`, `about/`, `legal/`, `notFound/` | secondary routes, all lazy except `notFound` |
 | `client/app/theme/` | `theme.service.ts`, the light/dark and accent switch |
 | `client/app/validation/` | `custom-validators.ts`, consumed by the appointment form |

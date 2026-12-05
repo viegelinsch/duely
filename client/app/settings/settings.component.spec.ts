@@ -4,7 +4,7 @@ import { TranslateLoader, TranslateService, provideTranslateService } from '@ngx
 import { RouterTestingHarness } from '@angular/router/testing';
 import { SettingsComponent } from './settings.component';
 import { StorageService } from '../storage/storage.service';
-import { selectStorageService } from '../storage/storage.factory';
+import { WebStorageService } from '../storage/web-storage.service';
 import { NgZone, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { Router, provideRouter } from '@angular/router';
@@ -24,7 +24,7 @@ describe('SettingsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ SettingsComponent, ReactiveFormsModule ],
-      providers: [ provideRouter([]), provideTranslateService(), { provide: StorageService, useFactory: selectStorageService } ]
+      providers: [ provideRouter([]), provideTranslateService(), { provide: StorageService, useClass: WebStorageService } ]
     })
     .compileComponents();
   });
@@ -102,7 +102,7 @@ describe('SettingsComponent rendered safety', () => {
         provideZoneChangeDetection(), provideRouter(routes), provideHttpClient(),
         provideDuelyIcons(), provideTestUi5Runtime(),
         provideTranslateService({ loader: { provide: TranslateLoader, useValue: loader } }),
-        { provide: StorageService, useFactory: selectStorageService }, AutoRedirectGuard
+        { provide: StorageService, useClass: WebStorageService }, AutoRedirectGuard
       ]
     });
   });
@@ -356,7 +356,7 @@ describe('SettingsComponent rendered safety', () => {
     expect(JSON.parse(localStorage.getItem('settings') as string)).toEqual(editedSettings);
     expect(TestBed.inject(StorageService).settings).toEqual(editedSettings);
     expect(TestBed.inject(StorageService).settingsLoaded).toBe(true);
-    expect(selectStorageService().settings).toEqual(editedSettings);
+    expect(new WebStorageService().settings).toEqual(editedSettings);
     expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('de');
     expect(document.documentElement.getAttribute('data-color')).toBe('blue');
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');

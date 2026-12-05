@@ -17,8 +17,7 @@ the seven columns and the row ceiling; a row that needs an argument belongs in a
 
 | ID | Limitation | Status | Owner | Why retained | Revisit when | Record |
 |---|---|---|---|---|---|---|
-| L-DECLARED-01 | The declined-modernisation set is under re-evaluation | open | us | its own header says "closed and exhaustive" while at least two items no longer match the tree | T3 closes | T3 |
-| L-STORAGE-01 | The desktop-storage record predates the shipped save bridge | open | us | the record still says no bridge exists and cites a pong-only handler that KL33 removed | T4 closes | T4 |
+| L-DECLARED-01 | The declined-modernisation set is under re-evaluation | open | us | its own header said "closed and exhaustive" while at least two items no longer matched the tree | T3 closes | T3 |
 | L-COVERAGE-01 | No general coverage/dead-code audit; the visual gap needs restating | open | us | the audit was parked, and KL36/KL39 changed what the gap is | T5 closes | T5 |
 
 ## Accepted behaviour

@@ -16,8 +16,8 @@ export const environment = {
    * the packaged desktop app compiles environment.prod.ts, which does the same.
    * It must therefore never gate a desktop capability — the native save path is
    * detected at call time (`storage/save-file.ts`, KL33). Kept because
-   * app.config.ts picks the location strategy from it and storage.factory.ts
-   * branches on it, and because no build sets it to true.
+   * app.config.ts picks the location strategy and the base href from it, and
+   * because no build sets it to true.
    */
   isElectron: false
 };

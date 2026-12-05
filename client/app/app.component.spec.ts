@@ -15,7 +15,7 @@ import { TranslateLoader, TranslateService, provideTranslateService } from '@ngx
 import { AppComponent } from './app.component';
 import { SettingsComponent } from './settings/settings.component';
 import { StorageService } from './storage/storage.service';
-import { selectStorageService } from './storage/storage.factory';
+import { WebStorageService } from './storage/web-storage.service';
 import { Router, RouterOutlet, provideRouter } from '@angular/router';
 import { ANIMATION_MODULE_TYPE, NgZone } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -46,7 +46,7 @@ describe('AppComponent', () => {
                 provideRouter([]),
                 provideDuelyIcons(),
                 provideTranslateService(),
-                { provide: StorageService, useFactory: selectStorageService }
+                { provide: StorageService, useClass: WebStorageService }
             ]
         }).compileComponents();
     });
@@ -352,7 +352,7 @@ describe('AppComponent rendered shell', () => {
         expectTheme('blue', 'dark');
         const saved = localStorage.getItem('settings');
         expect(JSON.parse(saved ?? 'null')).toMatchObject({ language: 'de', color: 'blue', themeMode: 'dark' });
-        expect(selectStorageService().settings).toEqual(TestBed.inject(StorageService).settings);
+        expect(new WebStorageService().settings).toEqual(TestBed.inject(StorageService).settings);
         await click('mat-toolbar [data-identifier="settings-link"]');
         expect(TestBed.inject(Router).url).toBe('/settings');
         const reopened = expectSettings();
