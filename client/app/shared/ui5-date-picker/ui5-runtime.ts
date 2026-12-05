@@ -6,6 +6,8 @@ import { setLanguage } from '@ui5/webcomponents-base/dist/config/Language.js';
 import { setTheme } from '@ui5/webcomponents-base/dist/config/Theme.js';
 import { setTimezone } from '@ui5/webcomponents-base/dist/config/Timezone.js';
 import { boot } from '@ui5/webcomponents-base/dist/Boot.js';
+import { renderImmediately } from '@ui5/webcomponents-base/dist/Render.js';
+import type { Ui5PickerElement } from './ui5-date-picker-runtime.service';
 
 // Only Duely's two languages and Horizon themes, bundled locally. Importing
 // UI5's catch-all Assets.js would emit every supported language and theme.
@@ -46,6 +48,33 @@ setTimezone('UTC');
 
 export { default as DatePicker } from '@ui5/webcomponents/dist/DatePicker.js';
 export { default as DateTimePicker } from '@ui5/webcomponents/dist/DateTimePicker.js';
+
+/**
+ * KL51: UI5 applies a programmatic `value` in its own render pass — a frame
+ * after the assignment — and that write to the inner <input> collapses the caret
+ * selection, so text composed against the old selection lands at the wrong
+ * offset (KL49 measured the doubled value and the refused export). Rendering
+ * here, in the assignment's own task, leaves nothing pending for a later focus
+ * or keystroke to collide with. `renderImmediately` is UI5's own per-component
+ * callback for its render queue; the walk below replays the queue's pass for the
+ * element's shadow subtree, because a child's render is queued separately and a
+ * single call on the host would leave the inner input a frame behind.
+ */
+export function settle(picker: Ui5PickerElement): void {
+  const element = picker as unknown as Parameters<typeof renderImmediately>[0];
+  renderImmediately(element);
+  const collect = (root: Element | ShadowRoot, out: Element[] = []): Element[] => {
+    const scope = (root as Element).shadowRoot || root;
+    for (const child of scope.querySelectorAll('*')) {
+      if (typeof (child as unknown as { _render?: unknown })._render === 'function') out.push(child);
+      if (child.shadowRoot) collect(child.shadowRoot, out);
+    }
+    return out;
+  };
+  for (const child of collect(picker)) {
+    renderImmediately(child as unknown as Parameters<typeof renderImmediately>[0]);
+  }
+}
 
 export async function configure(language: string, dark: boolean): Promise<void> {
   // Boot applies its initial theme asynchronously. Wait so that initial light

@@ -43,6 +43,31 @@ describe('UI5 date-picker Angular boundary', () => {
     fixture.detectChanges();
   }
 
+  /** Records every write to the element's `value`, the way UI5 sees them. */
+  function recordValueWrites(): string[] {
+    const writes: string[] = [];
+    let text = picker.value;
+    Object.defineProperty(picker, 'value', {
+      configurable: true,
+      get: (): string => text,
+      set: (next: string): void => { writes.push(next); text = next; }
+    });
+    return writes;
+  }
+
+  /** Makes the field look focused to the wrapper, without a real focus event. */
+  function focusField(): () => void {
+    const own = Object.getOwnPropertyDescriptor(document, 'activeElement');
+    Object.defineProperty(document, 'activeElement', {
+      configurable: true,
+      get: (): Element | null => picker
+    });
+    return (): void => {
+      if (own) Object.defineProperty(document, 'activeElement', own);
+      else delete (document as unknown as Record<string, unknown>).activeElement;
+    };
+  }
+
   it('hydrates a host-local all-day date without UTC shifts', () => {
     expect(picker.value).toBe('03/27/2032');
     expect(picker.valueFormat).toBe('MM/dd/yyyy');
@@ -146,6 +171,55 @@ describe('UI5 date-picker Angular boundary', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
     await new Promise<void>(resolve => queueMicrotask(resolve));
     expect(configure).toHaveBeenCalledWith('en', true);
+  });
+
+  // KL51: UI5 applies a programmatic `value` on a later render, and that write
+  // collapses the caret selection, so text composed against the old selection
+  // lands at the wrong offset (KL49). The wrapper writes once and settles the
+  // render in the same task; it never rewrites the field the user is in.
+  it('writes a changed model value once and settles the render in that task', () => {
+    const settle = vi.spyOn(TestBed.inject(Ui5DatePickerRuntime), 'settle');
+    const writes = recordValueWrites();
+    fixture.componentInstance.date.setValue(new Date(2032, 9, 31));
+    expect(writes).toEqual(['10/31/2032']);
+    expect(settle).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips a model write that repeats the text the field already holds', () => {
+    const settle = vi.spyOn(TestBed.inject(Ui5DatePickerRuntime), 'settle');
+    const writes = recordValueWrites();
+    fixture.componentInstance.date.setValue(new Date(2032, 2, 27));
+    expect(writes).toEqual([]);
+    expect(settle).not.toHaveBeenCalled();
+  });
+
+  it('holds a rewrite back while the field holds focus and applies it on blur', () => {
+    const settle = vi.spyOn(TestBed.inject(Ui5DatePickerRuntime), 'settle');
+    const writes = recordValueWrites();
+    const restore = focusField();
+    try {
+      fixture.componentInstance.date.setValue(new Date(2032, 9, 31));
+      expect(writes).toEqual([]);
+      expect(settle).not.toHaveBeenCalled();
+    } finally { restore(); }
+    picker.dispatchEvent(new Event('focusout'));
+    expect(writes).toEqual(['10/31/2032']);
+    expect(settle).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps an invalid draft when a held-back rewrite is dropped at blur', () => {
+    const writes = recordValueWrites();
+    const restore = focusField();
+    try {
+      fixture.componentInstance.date.setValue(new Date(2032, 9, 31));
+      change('2032-02-31', false);
+      expect(writes.at(-1)).toBe('02/31/2032');
+      expect(picker.valueState).toBe('Negative');
+    } finally { restore(); }
+    picker.dispatchEvent(new Event('focusout'));
+    // The draft the user typed stays; only the next model write replaces it.
+    expect(picker.value).toBe('02/31/2032');
+    expect(fixture.componentInstance.date.hasError('ui5DateParse')).toBe(true);
   });
 
   it('disconnects listeners and observers when the field is destroyed', async () => {

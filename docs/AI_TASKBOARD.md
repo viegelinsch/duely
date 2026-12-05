@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T8, T9 and KL51 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T8 and T9 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -29,7 +29,6 @@ closed task is deleted from this file and its record is the commit; nothing resu
 |---|---|---|---|
 | T8 | Put the e2e infrastructure and the vitest setup under a type gate | PROPOSED | block below; measured while closing T5 |
 | T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
-| KL51 | Stop the adapter writing `picker.value` under the caret during a UI5 render | PROPOSED | block below; opened by KL49, no product code changed |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
 running. `DONE` — verified, recorded in its commit, and deleted from this file. `BLOCKED` — waiting on
@@ -125,27 +124,6 @@ MPL-2.0` matching the 26 line, and its `app-update.yml` and manifest warning acc
 unverified, so this task does not pretend to prove them. Lockfile delta explained package by package and
 `docs-check` green. If 27 stable regresses the deb, the outcome is a limitation row naming the regression and
 the version that still works; a workaround is not reinstated silently.
-
----
-
-### KL51 — Stop the adapter writing `picker.value` under the caret during a UI5 render — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval. KL49 is closed and changed no product file.
-
-**Scope.** KL49 measured a product-visible race: UI5 2.29.0's `DateTimePicker` applies a programmatic
-`value` inside its own render queue (`onBeforeRendering` → `_render` → `RenderQueue.process`), and the
-write to the inner `<input>` collapses the selection, so text composed against the old selection lands
-at the wrong offset and the change handler then rejects it. The browser suite waits the race out
-(`settlePicker`), which closes the test's window onto it, not the user's. KL51 is the wrapper-side
-remedy: stop writing `picker.value` while the inner input holds focus, or restore the selection after
-the write. Product code, the full battery and a fresh measurement of every rate in KL49's record are in
-scope; removing UI5, changing its version, weakening an assertion and the test-side barrier are not.
-
-**Exit.** The chosen guard lives in `client/app/shared/ui5-date-picker/` with its reason in a comment;
-the KL49 probe matrix is re-run and every rate is reported before and after; the twelve wall-clock cases
-and the KL26 round trip are green in one run **with the barrier removed**, which is the only evidence
-that the product race is gone rather than hidden; if the guard cannot close it, the limitation row keeps
-the race and names the upstream release as its trigger.
 
 ---
 

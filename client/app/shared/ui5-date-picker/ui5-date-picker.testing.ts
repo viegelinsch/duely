@@ -12,7 +12,8 @@ export function provideTestUi5Runtime(): Provider {
         value: '', valueFormat: '', displayFormat: '', disabled: false,
         valueState: 'None' as const, accessibleName: '', hideWeekNumbers: false
       })),
-      configure: async (): Promise<void> => {}
+      configure: async (): Promise<void> => {},
+      settle: (): void => {}
     }
   };
 }

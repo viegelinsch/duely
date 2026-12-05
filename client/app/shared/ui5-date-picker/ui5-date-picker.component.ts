@@ -105,6 +105,8 @@ export class Ui5DatePickerComponent implements ControlValueAccessor, Validator, 
   loadFailed = false;
   private picker?: Ui5PickerElement;
   private value: Date | null = null;
+  /** A model value the wrapper held back because the field holds focus (KL51). */
+  private pendingText?: string;
   private disabled = false;
   private destroyed = false;
   private observer?: MutationObserver;
@@ -192,7 +194,44 @@ export class Ui5DatePickerComponent implements ControlValueAccessor, Validator, 
     this.picker.valueFormat = this.picker.displayFormat;
     this.picker.disabled = this.disabled;
     this.picker.valueState = this.invalid ? 'Negative' : 'None';
-    this.picker.value = ui5DateTimeText(this.value, this.language(), this.dateOnly);
+    this.applyText(ui5DateTimeText(this.value, this.language(), this.dateOnly));
+  }
+
+  /**
+   * KL51: the model may only write the field it is not standing in. UI5 applies
+   * a programmatic `value` in its own render pass, a frame after the assignment,
+   * and that write to the inner <input> collapses the caret selection — so text
+   * composed against the old selection (a browser-level insert) lands at the
+   * wrong offset and the change handler then rejects it (KL49). Three rules close
+   * that window from this side: a write equal to the text already shown clears a
+   * held write and touches nothing (UI5 compares the string, so the assignment
+   * itself would be a no-op); a write that would change the text waits for
+   * `focusout` while the user is in the field, so their draft is never rewritten
+   * underneath them; and away from focus the write is settled by rendering it in
+   * this same task.
+   */
+  private applyText(text: string): void {
+    if (!this.picker) return;
+    if (this.picker.value === text) {
+      this.pendingText = undefined;
+      return;
+    }
+    if (this.document.activeElement === this.picker) {
+      this.pendingText = text;
+      return;
+    }
+    this.pendingText = undefined;
+    this.picker.value = text;
+    // An element not yet in the document is rendered by UI5 when it connects.
+    if (this.picker.isConnected) this.runtime.settle(this.picker);
+  }
+
+  /** Applies a write held back while the field held focus; an invalid draft stays. */
+  private flushPending(): void {
+    const text = this.pendingText;
+    this.pendingText = undefined;
+    if (text === undefined || this.invalid) return;
+    this.applyText(text);
   }
 
   private fail(error: unknown): void {
@@ -222,7 +261,12 @@ export class Ui5DatePickerComponent implements ControlValueAccessor, Validator, 
     });
   };
 
-  private touch = (): void => { this.zone.run(() => this.onTouched()); };
+  private touch = (): void => {
+    this.zone.run(() => {
+      this.onTouched();
+      this.flushPending();
+    });
+  };
 
   writeValue(value: Date | null): void {
     this.value = value;

@@ -2467,6 +2467,69 @@ packaged 45.5.0, and the next `build:electron:prod` removed it.
 The dated records above (§4's B0, B12, E2 and R2 entries) measured 45.2.3 and stay as evidence of the
 state before this change; they are not the runtime the current build ships.
 
+### KL51 the picker race under a UI5 render — verified and accepted 2026-12-05
+
+KL49 left this race to the browser suite. UI5 2.29.0's `DateTimePicker` applies a programmatic `value`
+inside its own render queue (`onBeforeRendering` → `_render` → `RenderQueue.process`), and that write to
+the inner `<input>` collapses the selection, so text composed against the old selection lands at the
+wrong offset and the change handler rejects it. Its capture shows the adapter was not writing under the
+caret: the form wrote both fields at 410.6 ms while they were blurred, UI5 rendered at 422.5 and 423.7 ms
+— after the test had focused (416.8) and selected all (421.9) — the inner write at 424.8 ms collapsed
+`[0,20]` to `[20,20]`, and the insert at 441.1 ms appended.
+
+The remedy is in the adapter. `applyText()` skips a value that repeats the text the element already
+holds (UI5 compares the string, so the assignment would be a no-op; the skip also clears a stale held
+write; measured: reassigning the same text leaves the selection at `[0,20]`),
+defers a differing value while the host is `document.activeElement` (measured: the `ui5-date-time-picker`
+host, not the shadow input, is the document's active element), and otherwise assigns and settles the
+render in that same task through UI5's exported `renderImmediately`, called on the host and on every
+shadow-subtree element that carries `_render`. The walk is not defensive: with the same-task read of the
+inner input, the host-only call leaves the old text in place (`14.03.2032, 03:30:15`) while the subtree
+pass leaves the new text (`28.03.2032, 02:45:45`), and no flush at all leaves it old too. A write held
+back by focus is applied by the next `blur`; an invalid draft keeps it dropped. Restoring the selection
+after the write was KL49's other acceptable remedy, but the wrapper cannot observe the
+assignment-to-render window reliably, and removing the window is testable.
+
+| Probe matrix, 2026-12-05 | Before (unguarded) | After |
+| --- | --- | --- |
+| `fill-tab` Europe/Berlin de | **1/40** | **0/40** |
+| `fill-tab` America/New_York en | **6/40** | **0/40** |
+| `type-tab` Europe/Berlin de | 0/15 | 0/15 |
+| `fill-no-tab` Europe/Berlin de | **1/15** | **0/15** |
+| `barrier-fill` Europe/Berlin de | 0/40 | 0/40 |
+| `ui5-focused-set` de | 0/2 | 0/2 |
+| `synthetic-change` de | 0/2 | 0/2 |
+| control `forced-race`, `observations.doubled` | **2/2** | **2/2** |
+
+The control still doubles, by design: it assigns the element's `value` from the page, out of band from
+the adapter, so it measures the probe rather than the guard and proves the matrix can still see KL49's
+failure. The `fill-tab` rates are timing-dependent — KL49 recorded 2/40 de and 3/40 en; this tree
+measured 1/40 and 6/40 unguarded — so the deterministic evidence is the control plus the barrier-free
+suite below, not a single rate.
+
+KL49's test-side barrier is gone: the `settlePicker` helper and its 13 call sites were deleted from
+`e2e/app.e2e.spec.ts` (−41 lines). Without it, the twelve wall-clock cases ran five times on the
+unguarded tree: **4 green, run 4 red** on `[server] UI5 wall clocks: Europe/Berlin en` with
+`Expected: "11/07/2032, 01:45:45 AM"` and `Received: "11/07/2032, 01:45:45 AM11/07/2032, 01:45:45 AM"`,
+the doubled value at the repeated fall-back hour. On the guarded tree all five runs are **12/12 green**,
+and the KL26 round trip with `--repeat-each=12` is **24/24** before and after. That is the exit evidence:
+the race is gone from the product, not waited out by the test.
+
+Gates: **467 units / 30 files** in `TZ=UTC` and `TZ=Europe/Berlin` (463 + the four new adapter tests),
+`eslint .` 0 problems, five type projects 0 errors, `build:prod` 0, `docs:check` 0, browser
+**109 passed / 7 skipped** in one run.
+
+**Reproduce** (Docker only, inside `duely-development`, from `/app`):
+`sh .git/duely-batch-20261205/kl51/kl51-matrix.sh before|after` runs the probe matrix;
+`sh .../kl51-suite.sh before|after` runs the barrier-free wall clocks five times and the KL26 repeat;
+`sh .../gates.sh types|runtime` runs the battery.
+
+**Evidence:** `.git/duely-batch-20261205/kl51/` — `feasibility.json` (active element, the control, single
+and tree same-task reads, the 300 ms selection survival, the same-value reassignment), `before/` and
+`after/` with one directory per mode plus `matrix.log`, `suite.log`, five wall-clock logs and `kl26.log`
+per phase, `gates/` with one log per gate, and `fix-backup/` (the five adapter files and the pre-change
+e2e spec).
+
 ## 5. The baseline contract (must not move without authorization)
 
 The last full-suite migration run reported the partition below. Commit `74a271d` subsequently changed

@@ -8,46 +8,16 @@ async function creator(page: Page, language = 'en'): Promise<void> {
   await expect(page.locator('rac-creator')).toBeVisible();
 }
 
-/**
- * KL49: a picker applies a programmatic `value` on a later render, and that
- * write replaces the text — and the caret selection — in its inner input.
- * `fill` selects the text in the page and inserts after a round trip, so a
- * rewrite that lands in between appends instead of replacing. Wait until the
- * element's own value and its inner input agree, so nothing is pending when the
- * typing starts.
- */
-async function settlePicker(host: Locator): Promise<void> {
-  await expect.poll(() => host.evaluate(element => {
-    const find = (node: Element | ShadowRoot): HTMLInputElement | null => {
-      const root = (node as Element).shadowRoot || node;
-      for (const child of root.querySelectorAll('*')) {
-        if (child.tagName === 'INPUT') return child as HTMLInputElement;
-        if (child.shadowRoot) {
-          const found = find(child.shadowRoot);
-          if (found) return found;
-        }
-      }
-      return null;
-    };
-    const input = find(element);
-    if (!input) return 'no-input';
-    return input.value === (element as HTMLElement & {value: string}).value ? 'settled' : 'stale';
-  }), {message: 'the picker had a rewrite pending under the caret', timeout: 5000, intervals: [5, 10, 20, 50]})
-    .toBe('settled');
-}
-
 async function fillAppointment(page: Page, summary: string): Promise<void> {
   await page.locator('input[formControlName="summary"]').fill(summary);
   const picker = page.locator('[formGroupName="start"] ui5-datetime-picker');
   const german = await picker.evaluate(element =>
     (element as HTMLElement & { displayFormat: string }).displayFormat.startsWith('dd.MM.yyyy'));
   const start = picker.locator('input');
-  await settlePicker(picker);
   await start.fill(german ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
   await start.press('Tab');
   await expect(start).toHaveValue(german ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
   const endHost = page.locator('[formGroupName="end"] ui5-datetime-picker');
-  await settlePicker(endHost);
   const end = endHost.locator('input');
   await end.fill(german ? '05.04.2032, 10:00:00' : '04/05/2032, 10:00:00 AM');
   await end.press('Tab');
@@ -141,7 +111,6 @@ for (const language of ['en', 'de'] as const) for (const theme of ['light', 'dar
         await selectPickerDay(page, end, language, 6, true);
         await expect(end.locator('input')).toHaveValue(language === 'de' ? '06.04.2032, 11:00:00' : '04/06/2032, 11:00:00 AM');
         await expect(page.locator('[formGroupName="start"] ui5-datetime-picker input')).toHaveValue(language === 'de' ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
-        await settlePicker(end);
         await end.locator('input').click();
         await end.locator('input').fill('invalid');
         await end.locator('input').press('Tab');
@@ -151,20 +120,18 @@ for (const language of ['en', 'de'] as const) for (const theme of ['light', 'dar
         const blockedCard = page.locator('[data-identifier="validation-blocked"]');
         await expect(blockedCard).toBeVisible();
         await expect(blockedCard).toContainText(language === 'de' ? 'fehlerhaft' : 'invalid');
-        // KL49: the invalid draft left the model untouched, so no rewrite is pending.
+        // The refused draft never reached the model, so there is no held write to flush (KL51).
         await end.locator('input').fill(language === 'de' ? '05.04.2032, 10:00:00' : '04/05/2032, 10:00:00 AM');
         await end.locator('input').press('Tab');
         await daily(page);
         await page.locator('mat-radio-button[value="UNTIL"] input').check();
         const until = page.locator('rac-ui5-date-picker[formControlName="untilDate"] ui5-date-picker');
-        await settlePicker(until);
         await until.locator('input').fill(language === 'de' ? '07.04.2032' : '04/07/2032');
         await until.locator('input').press('Tab');
         await selectPickerDay(page, until, language, 7);
         await page.locator('[data-identifier="add-exclusion-button"]').click();
         await page.locator('[formArrayName="exclusions"] select[formControlName="type"]').selectOption('date');
         const exclusion = page.locator('[formArrayName="exclusions"] ui5-date-picker');
-        await settlePicker(exclusion);
         await exclusion.locator('input').fill(language === 'de' ? '06.04.2032' : '04/06/2032');
         await exclusion.locator('input').press('Tab');
         await selectPickerDay(page, exclusion, language, 6);
@@ -223,10 +190,8 @@ for (const hostZone of ['UTC', 'Europe/Berlin', 'America/New_York']) {
         const end = endHost.locator('input');
         // Both spring gaps and the repeated fall hour remain wall-clock digits.
         for (const [month, day, hour] of [[3, 14, 2], [3, 28, 2], [11, 7, 1]]) {
-          await settlePicker(startHost);
           await start.fill(text(month, day, hour, 30, 15));
           await start.press('Tab');
-          await settlePicker(endHost);
           await end.fill(text(month, day, hour, 45, 45));
           await end.press('Tab');
           await expect(start).toHaveValue(text(month, day, hour, 30, 15));
@@ -236,10 +201,8 @@ for (const hostZone of ['UTC', 'Europe/Berlin', 'America/New_York']) {
           expect(lines).toContain(`DTSTART:${dayText}T0${hour}3015`);
           expect(lines).toContain(`DTEND:${dayText}T0${hour}4545`);
         }
-        await settlePicker(startHost);
         await start.fill(text(3, 27, 2, 30, 15));
         await start.press('Tab');
-        await settlePicker(endHost);
         await end.fill(text(3, 27, 2, 45, 45));
         await end.press('Tab');
         for (const field of ['start', 'end']) {
@@ -514,7 +477,6 @@ test.describe('Duely Application', () => {
       await page.locator('select[formControlName="type"]').selectOption('date');
       const exclusion = page.locator('[formArrayName="exclusions"] ui5-date-picker input');
       await expect(exclusion).toBeVisible();
-      await settlePicker(page.locator('[formArrayName="exclusions"] ui5-date-picker'));
       await exclusion.fill(language === 'de' ? '06.04.2032' : '04/06/2032');
       await exclusion.press('Tab');
       await page.screenshot({path: info.outputPath(`exclusion-${language}.png`), fullPage: true});
@@ -606,7 +568,6 @@ test.describe('Duely Application', () => {
         await expect(calendar).not.toBeVisible();
 
         // Real typing must invalidate export while preserving the last valid model.
-        await settlePicker(picker);
         await input.click();
         await input.fill(language === 'de' ? '31.02.2032, 09:00:00' : '02/31/2032, 09:00:00 AM');
         await input.press('Tab');
@@ -617,7 +578,7 @@ test.describe('Duely Application', () => {
         const blockedCard = page.locator('[data-identifier="validation-blocked"]');
         await expect(blockedCard).toBeVisible();
         await expect(blockedCard).toContainText(language === 'de' ? 'fehlerhaft' : 'invalid');
-        // KL49: the invalid draft left the model untouched, so no rewrite is pending.
+        // The refused draft never reached the model, so there is no held write to flush (KL51).
         await input.fill(language === 'de' ? '07.04.2032, 09:00:00' : '04/07/2032, 09:00:00 AM');
         await input.press('Tab');
         await expect(page.locator('rac-ui5-date-picker [role="alert"]')).toHaveCount(0);
@@ -852,12 +813,10 @@ test.describe('KL29 removal of one appointment', () => {
     const german = await picker.evaluate(element =>
       (element as HTMLElement & {displayFormat: string}).displayFormat.startsWith('dd.MM.yyyy'));
     const start = picker.locator('input');
-    await settlePicker(picker);
     await start.fill(german ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
     await start.press('Tab');
     await expect(start).toHaveValue(german ? '05.04.2032, 09:00:00' : '04/05/2032, 09:00:00 AM');
     const endHost = card.locator('[formGroupName="end"] ui5-datetime-picker');
-    await settlePicker(endHost);
     const end = endHost.locator('input');
     await end.fill(german ? '05.04.2032, 10:00:00' : '04/05/2032, 10:00:00 AM');
     await end.press('Tab');

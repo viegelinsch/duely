@@ -7,6 +7,8 @@ export type Ui5PickerElement = HTMLElement & Pick<DatePicker | DateTimePicker,
 
 interface Ui5RuntimeModule {
   configure(language: string, dark: boolean): Promise<void>;
+  /** Renders a pending `value` into the picker in the calling task (KL51). */
+  settle(picker: Ui5PickerElement): void;
   DatePicker: new () => Ui5PickerElement;
   DateTimePicker: new () => Ui5PickerElement;
 }
@@ -21,6 +23,7 @@ export const UI5_RUNTIME_LOADER = new InjectionToken<() => Promise<Ui5RuntimeMod
 export class Ui5DatePickerRuntime {
   private loadRuntime = inject(UI5_RUNTIME_LOADER);
   private runtime?: Promise<Ui5RuntimeModule>;
+  private loaded?: Ui5RuntimeModule;
   private configuration: Promise<void> = Promise.resolve();
 
   async create(language: string, dark: boolean, dateOnly = false): Promise<Ui5PickerElement> {
@@ -40,7 +43,19 @@ export class Ui5DatePickerRuntime {
     return configured;
   }
 
+  /**
+   * Applies a value the wrapper just assigned before returning, so UI5 cannot
+   * apply it later under a caret the user has since moved (KL51). The module is
+   * already loaded whenever a picker exists to be settled.
+   */
+  settle(picker: Ui5PickerElement): void {
+    this.loaded?.settle(picker);
+  }
+
   private load(): Promise<Ui5RuntimeModule> {
-    return this.runtime ??= this.loadRuntime();
+    return this.runtime ??= this.loadRuntime().then((module) => {
+      this.loaded = module;
+      return module;
+    });
   }
 }
