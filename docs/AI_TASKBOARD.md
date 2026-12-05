@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T8, T9, T10 and KL51 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T8, T9 and KL51 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -29,7 +29,6 @@ closed task is deleted from this file and its record is the commit; nothing resu
 |---|---|---|---|
 | T8 | Put the e2e infrastructure and the vitest setup under a type gate | PROPOSED | block below; measured while closing T5 |
 | T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
-| T10 | Make the packaged runtime match the declared Electron | PROPOSED | block below; found while probing T9 |
 | KL51 | Stop the adapter writing `picker.value` under the caret during a UI5 render | PROPOSED | block below; opened by KL49, no product code changed |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
@@ -126,32 +125,6 @@ MPL-2.0` matching the 26 line, and its `app-update.yml` and manifest warning acc
 unverified, so this task does not pretend to prove them. Lockfile delta explained package by package and
 `docs-check` green. If 27 stable regresses the deb, the outcome is a limitation row naming the regression and
 the version that still works; a workaround is not reinstated silently.
-
----
-
-### T10 — Make the packaged runtime match the declared Electron — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval. Found on 2026-12-05 while probing T9.
-
-**Scope.** The deb does not carry the Electron this repository declares. `package.json` and the root
-`node_modules/electron` both say **45.5.0**, but `electron-builder` packages **45.2.3**: app-builder-lib's
-`getElectronVersion()` prefers `node_modules/electron/package.json` under the project directory over the
-declared dependency, and `dist/electron/node_modules/electron` still holds a 45.2.3 install from an earlier
-era. `dist/` is ignored by git, so that directory survives every rebuild, and `scripts/build.mjs` neither
-creates nor removes it. Both 26.18.1 and 27.0.0-alpha.16 log `electron=45.2.3`; the extracted package reports
-45.2.3 under `ELECTRON_RUN_AS_NODE=1`; moving the stale directory aside resolves 45.5.0 instead. Two
-consequences: the shipped runtime is decided by untracked local state rather than by the lockfile, and the
-packaged-app acceptance evidence in §4 (B12) was measured against 45.2.3 while the project declares 45.5.0.
-In scope: stop the stale tree from deciding the version — remove `dist/electron/node_modules` when staging or
-pass the declared version explicitly — then rebuild, extract, and assert
-`process.versions.electron === devDependencies.electron`; re-run B12's packaged-app checks and correct the
-four passages where the guide records 45.2.3 (the upgrade record, the runtime measurement, the `app://duely`
-result and the embedded-Node note). Out of scope: changing the declared Electron version, packaging on macOS
-or Windows, and any application code.
-
-**Exit.** A deb whose `ELECTRON_RUN_AS_NODE=1` output equals the version in `package.json`, reproduced from a
-clean `dist/` and again from a `dist/` deliberately polluted with a mismatched nested `node_modules`; the
-four guide passages and the README deployment note agreeing with the measured value; `docs-check` green.
 
 ---
 

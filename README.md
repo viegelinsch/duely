@@ -197,6 +197,12 @@ docker compose run --rm duely-dev npx electron-builder --projectDir dist/electro
   --linux deb --arm64 --publish never
 ```
 
+The staged `dist/electron/package.json` carries `build.electronVersion` from the root `electron` pin, and
+staging drops any dependency residue (`node_modules`, lockfiles) from that directory. Both exist because
+`electron-builder` resolves the runtime from a nested `node_modules/electron` before it reads a manifest:
+without the guard, whatever install happened to sit in the ignored `dist/electron` decided what the deb
+shipped. The application has no runtime dependencies, so nothing there was ever needed.
+
 The artifacts land in `dist/`, because the manifest's `directories.output` is `../`. The `deb` is the
 package to ship; AppImage is not a project requirement. The `deb` target needs `xz-utils` and
 `binutils`, which the development stage installs. The packaged application starts on `app://duely`

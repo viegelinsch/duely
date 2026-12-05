@@ -114,11 +114,14 @@ function alive(pid) {
   }
 }
 
-function launch(t, {fault = {}, mode = 'development', target = 'all', watch = true, args} = {}) {
+function launch(t, {fault = {}, mode = 'development', target = 'all', watch = true, args, seed} = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'duely-kl22-'));
   const events = path.join(root, 'events.jsonl');
   mkdirSync(path.join(root, 'scripts'));
   copyFileSync(path.join(sourceRoot, 'scripts/build.mjs'), path.join(root, 'scripts/build.mjs'));
+  // T10: staging derives the electron manifest's `build.electronVersion` from
+  // this pin, so the fixture root needs the manifest the repository has.
+  copyFileSync(path.join(sourceRoot, 'package.json'), path.join(root, 'package.json'));
   for (const name of ['electron', 'server']) {
     mkdirSync(path.join(root, name));
     copyFileSync(path.join(sourceRoot, name, 'package.json'), path.join(root, name, 'package.json'));
@@ -132,6 +135,7 @@ function launch(t, {fault = {}, mode = 'development', target = 'all', watch = tr
   writeFileSync(path.join(root, 'esbuild-fixture.mjs'), esbuildFixture);
   writeFileSync(path.join(root, 'child-fixture.mjs'), childFixture);
   writeFileSync(path.join(root, 'preload.mjs'), preloadFixture);
+  if (seed) seed(root);
   const child = spawn(process.execPath, ['--import=' + path.join(root, 'preload.mjs'), 'scripts/build.mjs',
     ...(args || ['--mode=' + mode, '--target=' + target, ...(watch ? ['--watch'] : [])])], {
     cwd: root, env: {...process.env, KL22_FAULT: JSON.stringify(fault), KL22_EVENTS: events},
@@ -349,14 +353,44 @@ for (const mode of ['development', 'production']) {
       assert.equal(emitted('electron/static/browser/index.html'), electronStatic);
       if (target !== 'electron') assert.equal(readFileSync(path.join(run.root, 'dist/server/package.json'), 'utf8'), readFileSync(path.join(sourceRoot, 'server/package.json'), 'utf8'));
       if (electronStatic) {
-        for (const file of ['package.json', 'manifest.json', 'LICENSE']) {
-          const original = file === 'LICENSE' ? file : 'electron/' + file;
-          assert.equal(readFileSync(path.join(run.root, 'dist/electron', file), 'utf8'), readFileSync(path.join(sourceRoot, original), 'utf8'));
-        }
+        assert.equal(readFileSync(path.join(run.root, 'dist/electron/manifest.json'), 'utf8'), readFileSync(path.join(sourceRoot, 'electron/manifest.json'), 'utf8'));
+        assert.equal(readFileSync(path.join(run.root, 'dist/electron/LICENSE'), 'utf8'), readFileSync(path.join(sourceRoot, 'LICENSE'), 'utf8'));
+        // T10: the staged manifest is derived, not copied - it carries the root pin, so
+        // electron-builder cannot resolve a runtime from stray node_modules.
+        const staged = JSON.parse(readFileSync(path.join(run.root, 'dist/electron/package.json'), 'utf8'));
+        const source = JSON.parse(readFileSync(path.join(sourceRoot, 'electron/package.json'), 'utf8'));
+        const pin = JSON.parse(readFileSync(path.join(sourceRoot, 'package.json'), 'utf8')).devDependencies.electron;
+        assert.deepEqual(staged, {...source, build: {...source.build, electronVersion: pin}});
       }
     });
   }
 }
+
+test('staging drops electron dependency residue and keeps the declared runtime', {timeout: 15000}, async t => {
+  const run = launch(t, {mode: 'production', target: 'electron', watch: false, seed: root => {
+    const stray = path.join(root, 'dist/electron/node_modules/electron');
+    mkdirSync(stray, {recursive: true});
+    writeFileSync(path.join(stray, 'package.json'), JSON.stringify({name: 'electron', version: '45.2.3'}));
+    writeFileSync(path.join(root, 'dist/electron/package-lock.json'), '{}');
+  }});
+  await run.finish(0, {success: true});
+  assert.equal(existsSync(path.join(run.root, 'dist/electron/node_modules')), false, 'stale node_modules survived staging');
+  assert.equal(existsSync(path.join(run.root, 'dist/electron/package-lock.json')), false, 'stale lockfile survived staging');
+  const staged = JSON.parse(readFileSync(path.join(run.root, 'dist/electron/package.json'), 'utf8'));
+  const pin = JSON.parse(readFileSync(path.join(sourceRoot, 'package.json'), 'utf8')).devDependencies.electron;
+  assert.equal(staged.build.electronVersion, pin);
+  assert.match(run.output(), /removed stale dist\/electron\/node_modules/);
+});
+
+test('a pin that disagrees between the manifests fails the build', {timeout: 15000}, async t => {
+  const run = launch(t, {mode: 'production', target: 'electron', watch: false, seed: root => {
+    const manifest = JSON.parse(readFileSync(path.join(root, 'electron/package.json'), 'utf8'));
+    manifest.devDependencies = {...manifest.devDependencies, electron: '45.2.3'};
+    writeFileSync(path.join(root, 'electron/package.json'), JSON.stringify(manifest, null, 2));
+  }});
+  await run.finish(1);
+  assert.match(run.errors(), /electron\/package\.json pins electron/);
+});
 
 test('help remains successful and invalid arguments remain failures', {timeout: 15000}, async t => {
   const help = launch(t, {args: ['--help']});

@@ -2448,6 +2448,25 @@ line selector.
 (`flake-picker-{isolated,pre44}.log`, `flake-kl26-{isolated,pre44}.log`) and `pre44-client/`, the
 archived `4a00fa7` client they ran against.
 
+### The packaged runtime's source of truth (T10, 2026-12-05)
+
+`build:electron:prod` stages `dist/electron/package.json` itself, writes `build.electronVersion` into it
+from the root `electron` pin, and removes `node_modules`, `package-lock.json` and `npm-shrinkwrap.json`
+from `dist/electron` before staging. The reason is the resolver, not tidiness: `app-builder-lib`'s
+`getElectronVersion()` reads `<projectDir>/node_modules/electron/package.json` **before** it looks at any
+manifest, so an `npm install` left in `dist/electron` on 2026-11-11 — when the pin was still 45.2.3 —
+decided what the deb carried. Local builds packaged 45.2.3 while CI, which starts from a clean checkout,
+packaged the declared 45.5.0: one commit, two different products.
+
+Measured here on 2026-12-05: the staged manifest carries `electronVersion: "45.5.0"`; the arm64 deb is
+97,137,640 B, `License: MPL-2.0`, the same four licence artefacts; `ELECTRON_RUN_AS_NODE=1` on the
+unpacked binary reports **Electron 45.5.0 / Node 24.22.3 / Chromium 156.0.8078.109**. As a control, a
+fake `dist/electron/node_modules/electron` pinned at 45.2.3 was planted after staging: the build still
+packaged 45.5.0, and the next `build:electron:prod` removed it.
+
+The dated records above (§4's B0, B12, E2 and R2 entries) measured 45.2.3 and stay as evidence of the
+state before this change; they are not the runtime the current build ships.
+
 ## 5. The baseline contract (must not move without authorization)
 
 The last full-suite migration run reported the partition below. Commit `74a271d` subsequently changed

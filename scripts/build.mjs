@@ -31,7 +31,14 @@
  *
  *   dist/electron/{package.json,manifest.json,LICENSE}
  *   dist/server/package.json
- *       Replace the CopyWebpackPlugin patterns.
+ *       Replace the CopyWebpackPlugin patterns. The staged electron manifest is
+ *       not a byte copy: it carries `build.electronVersion` (`T10`), because
+ *       electron-builder resolves the runtime from `node_modules/electron` inside
+ *       the project directory before it reads any manifest, and a stray install
+ *       left in `dist/electron` once decided what the deb carried. Staging also
+ *       removes that residue (`node_modules`, lockfiles): the app has no runtime
+ *       dependencies, every import is bundled, and electron-builder leaves the
+ *       directory out of the package.
  *
  * Deliberately dropped, with reasons:
  *   - postcss.config.js / autoprefixer: the Angular esbuild builder runs its own
@@ -69,7 +76,7 @@
  */
 
 import { spawn } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -445,7 +452,6 @@ async function buildStatic(outputPath, mode) {
 
 const copySpecs = {
   electron: [
-    { from: 'electron/package.json', to: 'dist/electron/package.json' },
     { from: 'electron/manifest.json', to: 'dist/electron/manifest.json' },
     { from: 'LICENSE', to: 'dist/electron/LICENSE' },
   ],
@@ -475,6 +481,54 @@ function copyManifests(target) {
     chmodSync(destination, 0o644);
     process.stdout.write(`  copied ${from} -> ${to}\n`);
   }
+}
+
+/**
+ * T10: `app-builder-lib`'s `getElectronVersion()` reads
+ * `<projectDir>/node_modules/electron/package.json` before it looks at any
+ * manifest, so an `npm install` once run inside `dist/electron` silently decided
+ * that the deb carried Electron 45.2.3 while this repository pinned 45.5.0. The
+ * staged app has no runtime dependencies - `electron/package.json` declares none
+ * and every import is bundled - so dependency residue is removed rather than
+ * kept in step, and the version is written into the manifest below so the
+ * resolver's first branch is explicit.
+ */
+function purgeStagedDependencies(appDir) {
+  for (const residue of ['node_modules', 'package-lock.json', 'npm-shrinkwrap.json']) {
+    const absolute = path.join(repoRoot, appDir, residue);
+    if (!existsSync(absolute)) continue;
+    rmSync(absolute, { recursive: true, force: true });
+    process.stdout.write(`  removed stale ${appDir}/${residue}\n`);
+  }
+}
+
+function declaredElectronVersion() {
+  const manifest = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+  const version = manifest.devDependencies?.electron;
+  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) {
+    fail(`package.json must pin an exact electron version, got ${JSON.stringify(version)}.`);
+  }
+  return version;
+}
+
+function stageElectronManifest() {
+  const staged = JSON.parse(readFileSync(path.join(repoRoot, 'electron/package.json'), 'utf8'));
+  const declared = declaredElectronVersion();
+  const own = staged.devDependencies?.electron;
+  if (own !== declared) {
+    fail(
+      `electron/package.json pins electron ${JSON.stringify(own)} but the root pins ` +
+        `${JSON.stringify(declared)}; the packaged runtime would differ from the one the ` +
+        'application is built against.',
+    );
+  }
+  staged.build = { ...staged.build, electronVersion: declared };
+  const destination = path.join(repoRoot, 'dist/electron/package.json');
+  mkdirSync(path.dirname(destination), { recursive: true });
+  rmSync(destination, { force: true });
+  writeFileSync(destination, `${JSON.stringify(staged, null, 2)}\n`);
+  chmodSync(destination, 0o644);
+  process.stdout.write(`  staged dist/electron/package.json with electronVersion ${declared}\n`);
 }
 
 /* ------------------------------------------------------------------------ *
@@ -524,8 +578,10 @@ async function main() {
 
   if (electronStatic) {
     await buildStatic('dist/electron/static', mode);
-    step('copy electron manifests');
+    step('stage electron app directory');
+    purgeStagedDependencies('dist/electron');
     copyManifests('electron');
+    stageElectronManifest();
 
     // The leg that the flat Webpack layout used to get wrong: electron/main.ts
     // resolves `static/browser`, so assert the nested path really exists.
