@@ -1,7 +1,7 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9 and T11 `PROPOSED`, none approved;
-nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9 `PROPOSED`, none approved; nothing is
+running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -29,7 +29,6 @@ closed task is deleted from this file and its record is the commit; nothing resu
 | ID | Task | Status | Record |
 |---|---|---|---|
 | T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
-| T11 | Correct the stale `node10` claim in the ESLint config | PROPOSED | block below; found while reading `server/tsconfig.json` on 2026-12-05 |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
 running. `DONE` — verified, recorded in its commit, and deleted from this file. `BLOCKED` — waiting on
@@ -96,27 +95,6 @@ MPL-2.0` matching the 26 line, and its `app-update.yml` and manifest warning acc
 unverified, so this task does not pretend to prove them. Lockfile delta explained package by package and
 `docs-check` green. If 27 stable regresses the deb, the outcome is a limitation row naming the regression and
 the version that still works; a workaround is not reinstated silently.
-
----
-
-### T11 — Correct the stale `node10` claim in the ESLint config — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval.
-
-**Scope.** The type-aware-linting block of `eslint.config.js` ("TYPE-AWARE LINTING SCOPE") justifies
-keeping `server/**` and `electron/**` out of a type-aware program by saying those two configs "pin
-`moduleResolution: "node10"`, which is load-bearing (it prevents a TS5095 abort)". Both halves are
-wrong since A4: the files pin `node16`/`node16`, and it is the root's `bundler` resolution that aborts
-(TS5095) when paired with these CommonJS projects. `node10` no longer exists at all — TypeScript 6
-removed it and emits TS5107, as TESTING_GUIDE §4 records. The conclusion stands (lint the Node-side
-projects without type information), so no rule, parser or gate changes; only the stated reason. In
-scope: that comment, corrected to name `node16` and to cite the removal of `node10`, so the next
-reader is not sent to a resolver that cannot be restored. Out of scope: the lint scope itself, any
-tier change, and any edit to the four tsconfigs.
-
-**Exit.** The comment names `node16` and the TS 6 removal, and no longer claims `node10`; `npm run lint`
-exit 0 with the same error and warning counts as before the edit; `docs-check` green. `git log` carries
-the record.
 
 ---
 

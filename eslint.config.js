@@ -40,17 +40,20 @@
  * because this repository has no `client/tsconfig.json` - the TypeScript project
  * service discovers projects by walking up for a file literally named
  * `tsconfig.json`, so it would resolve every client file to the ROOT
- * `tsconfig.json`, whose absent `include` defaults to `**\/*` and which does not
- * declare `vitest/globals`. Naming the two real projects directly reproduces
- * exactly the pair that gates G1 and G2 already type-check, and gives the 16
- * spec files their Vitest globals.
+ * `tsconfig.json`, which is a base with an empty `files` list since T8 and would
+ * serve no client file at all. That root base also never declared
+ * `vitest/globals`. Naming the two real projects directly reproduces exactly the
+ * pair that gates G1 and G2 already type-check, and gives the spec files their
+ * Vitest globals.
  *
  * Everything else TypeScript (`server/`, `electron/`, `e2e/`, root
  * `playwright.config.ts`) is linted NON-type-aware. That is deliberate:
- * `server/tsconfig.json` and `electron/tsconfig.json` pin
- * `moduleResolution: "node10"`, which is load-bearing (it prevents a TS5095
- * abort), and forcing them through a type-aware ESLint program would put that
- * invariant at risk for no diagnostic gain. `server/` must still be linted -
+ * `server/tsconfig.json` and `electron/tsconfig.json` pin `module` and
+ * `moduleResolution` to `node16` - CommonJS emit, because neither package
+ * declares `"type": "module"` - and forcing them through a type-aware ESLint
+ * program would put that pairing at risk for no diagnostic gain. The resolver
+ * this comment used to name, `node10`, no longer exists: TypeScript 6 removed it
+ * and aborts with TS5107 (measured 2026-12-05). `server/` must still be linted -
  * the spec names `console.info` at `server/app.ts:73,76` as an expected
  * finding - so it is in scope, just without type information.
  *
