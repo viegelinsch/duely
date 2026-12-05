@@ -1,17 +1,19 @@
 # Duely v2.0 - Modern Development & Production Container
 # Multi-stage build for optimized production image
 #
-# The Node base is a build argument, not a literal, so this file reads as names.
-# The digest pin lives where deployments are configured: docker-compose.yml passes
-# node:26-slim@sha256:... for the build and development stages and
-# node:26-alpine@sha256:... for the runtime. A bare `docker build` without those
-# arguments therefore builds unpinned - the documented cost of keeping the hash out
-# of this file (KL46 evidence, .git/duely-batch-20261205/kl46/).
+# The Node bases are arguments with tag defaults, not literals, so this file reads as
+# names: `node:26-slim` for the build and development stages and `node:26-alpine` for
+# the runtime. No digest is pinned in this file or in docker-compose.yml - KL50
+# removed the pins on 2026-12-05, reversing the pinning half of KL46 - so a build
+# takes each tag as the registry resolves it, and `--pull` forces that check. A base
+# refresh is a rebuild followed by a rescan (KL48 is the last one, measured before and
+# after), not a hash edit. `--build-arg NODE_BASE=...` still overrides a single build.
 #
 # The build and development stages stay on Debian slim: development installs the
 # apt packages, Xvfb and GTK stack the deb packaging needs. The runtime stage runs
 # on Alpine: the same recipe there ships zero scan rows against 51 on slim, and
-# 117 MB less (KL46; KL04 holds the slim baseline, base-13.8-trivy-summary.txt).
+# 117 MB less (KL46, measured 2026-12-04; KL04 holds the slim baseline,
+# base-13.8-trivy-summary.txt).
 
 ARG NODE_BASE=node:26-slim
 ARG NODE_RUNTIME_BASE=node:26-alpine

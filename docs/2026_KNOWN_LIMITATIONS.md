@@ -137,9 +137,18 @@ SHIPPED --- KL01 baseline | KL03 audit + L1/D1/I1-I5 | KL06 export coverage | KL
              four development advisories closed at zero in both scopes (cross-spawn 7.1.2, glob 14.0.7,
              minimatch 11.0.10, tar 8.1.3); the deb built and driven on the tar 8 tree carries KL38's
              payload hash, and the picker flake the browser gate still shows is measured on both trees
+         --- KL50 base pinning reversed 2026-12-05, committed and pushed in the commit that carries this
+             record: the four digests left docker-compose.yml and the Dockerfile's tag defaults are the
+             bases, so the three targets rebuilt with identical layers while the tags still resolved to
+             the very digests the file had pinned; the first build after a tag moves is the first that
+             can differ, and KL48's base-swap measurements describe the moment they were taken
               |
               v
 NOW ------ empty: no task is decided but unaccepted (2026-12-05)
+         --- KL50 was accepted the same day on "I accept KL50. Please commit and push": the four base
+             digests left docker-compose.yml, the Dockerfile keeps its two ARG defaults as tags, and all
+             three targets rebuilt with identical layers while the tags still resolved to the digests the
+             file had pinned — so the cost starts at the first build after a tag moves
          --- KL48 was accepted the same day on "I accept KL48": the base moved to node 26.14.0 and npm
              11.21.3 first, then the four advisories measured 4 → 2 → 1 → 0 findings, and the tar 8
              packaging run came out clean, so the major override stands and candidate C was not taken;
@@ -307,9 +316,10 @@ one gate whose input is not in the tree, the registry audit, reported four devel
 against package versions that have not changed since [KL05](#kl05)'s zero, and the gate answer after
 that measurement was *"Fix nothing, open a task"*. It was accepted the same day, so the NOW slot was
 empty again and AHEAD listed **1** proposed ID, [KL45](#kl45), which stays stopped. [KL46](#kl46-impl)
-then took the two build-base decisions the user asked about on 2026-12-05: the digest moves out of the
-Dockerfile into `docker-compose.yml`, and the production stage moves to `node:26-alpine`, so the same
-recipe that scans 51 rows on Debian slim scans none. The base refresh it deferred became [KL47](#kl47).
+then took the two build-base decisions the user asked about on 2026-12-05: the digest moved out of the
+Dockerfile into `docker-compose.yml` — a placement [KL50](#kl50) reversed the same day by removing the
+pins — and the production stage moved to `node:26-alpine`, so the same recipe that scans 51 rows on
+Debian slim scans none. The base refresh it deferred became [KL47](#kl47).
 KL46 was accepted later the same day, so the NOW slot was empty again with AHEAD listing **2**
 proposed IDs, [KL45](#kl45) and [KL47](#kl47). On 2026-12-05 the user merged them into [KL48](#kl48) —
 one tree, base first — because the base refresh changes the npm that would otherwise validate the
@@ -437,16 +447,21 @@ tree, and it is recorded rather than repaired: four development-scope advisories
 KL05's own overrides hold, `npm audit fix` was measured to make the count worse, and the remedy is
 [proposed](#kl45) rather than applied and stays stopped. The production scope is still zero.
 [KL46](#kl46-impl) changes the one thing [KL04](#kl04-impl) had decided the other way: the base is now a
-build argument, both digests live in `docker-compose.yml`, and the production runtime is Alpine rather
-than Debian slim, measured at zero scan rows in the shipped shape against 51. The build and development
-stages stay where KL04 put them, and nothing about the served bundle changed — the 47-file `dist/server`
-tree hashes identically on both bases. It is accepted on 2026-12-05, so the NOW slot is empty again.
+build argument that names a tag, and since [KL50](#kl50) no digest lives in the tree at all; the
+production runtime is Alpine rather than Debian slim, measured at zero scan rows in the shipped shape
+against 51. The build and development stages stay where KL04 put them, and nothing about the served bundle
+changed — the 47-file `dist/server` tree hashes identically on both bases. It is accepted on 2026-12-05,
+so the NOW slot is empty again.
 [KL48](#kl48-impl) then finished what [KL47](#kl47) deferred and [KL45](#kl45) proposed: the pinned builder
 and development base moved to node 26.14.0 with npm 11.21.3, the four development advisories were measured
 through four override cases to zero findings in both scopes, and the `tar` 8 override was proved by
 building, installing and driving the deb on it — the payload hash is KL38's. It changed no source, test
 or workflow, its production image still scans empty, and the browser gate's UI5 clock flake is measured
 at 3 of 5 runs against 2 of 5 on a baseline image, recorded rather than normalized.
+[KL50](#kl50) then removed the pins themselves on the instruction that had kept them out of the
+`Dockerfile`: the four digests left `docker-compose.yml`, the `Dockerfile`'s tag defaults became the
+bases, and the three targets rebuilt with identical layers while the tags still resolved to the very
+digests the file had pinned. It is accepted and pushed the same day, so the NOW slot is empty again.
 **Branch:** `dev-v2`. **Authored:** 2026-11-09 by Phase 13 (task #38), the closing phase of the
 Bootstrap-to-Material migration.
 
@@ -2420,7 +2435,9 @@ day; [KL46](#kl46-impl) was implemented and accepted on 2026-12-05. The two task
 [KL45](#kl45), the audit delta, and [KL47](#kl47), the base refresh — were merged into [KL48](#kl48) by
 the user's instruction of 2026-12-05 and are superseded by it; [KL48](#kl48-impl) was implemented,
 measured and accepted the same day. One task is `PROPOSED` again: [KL49](#kl49), which investigates the
-browser gate's red case before anyone decides what to do about it.
+browser gate's red case before anyone decides what to do about it. [KL50](#kl50) followed the same day
+on *"Please implement Option D"* and was accepted on *"I accept KL50. Please commit and push"*: the base
+digests left `docker-compose.yml` and the Dockerfile's tag defaults are now the bases.
 The existing macOS acceptance remains deferred until separately approved.
 The separately approved [KL03-L1](#kl03-l1) config repair is `DONE`: implemented, verified and accepted
 on 2026-11-20, with six diagnostics OPEN at that checkpoint and no dependency or repair Git authority.
@@ -10636,7 +10653,9 @@ the definition's status line are the documentation commit that follows it, which
 <a id="kl46"></a>
 #### KL46 — Names in the Dockerfile, digests in Compose, Alpine runtime (ACCEPTED 2026-12-05)
 - **Status:** ACCEPTED 2026-12-05, implemented and verified the same day; see the
-  [record](#kl46-impl).
+  [record](#kl46-impl). The naming half — a pin supplied by the caller — was reversed on 2026-12-05 by
+  [KL50](#kl50), which removed the digests from the tree; the Alpine runtime decision and the measurement
+  behind it stand.
   **Owner:** coordinator. **Needs:** the measurement in `.git/duely-batch-20261204/base-probe/` and the
   committed tree at `aca5ed5`.
 - **Sources:** [KL04](#kl04-impl)'s base decision and the trigger it wrote; the `Dockerfile`'s digest pin;
@@ -10931,6 +10950,45 @@ and no automatic successor.
   post-diagnosis decision; state which option the answer selects and what it leaves open.
 - **Commit:** After approval and acceptance, the record and the probe scripts; a product change only if
   the decision gate adopts one. No push and no automatic successor.
+
+<a id="kl50"></a>
+#### KL50 — Let the Node bases track their tags and drop the digests (ACCEPTED 2026-12-05)
+- **Status:** ACCEPTED 2026-12-05 on the instruction *"I accept KL50. Please commit and push"*, after
+  being implemented the same day on *"Please implement Option D"* — one of the four options offered when
+  the user asked why `docker-compose.yml` carried the base digests, on the stated priority that
+  *"Production is for me security and being up-to-date over reproducability"*. It reverses the pinning
+  half of [KL46](#kl46-impl); that task's Alpine runtime decision and the measurement behind it stand.
+- **What changed:** the three `args:` blocks in `docker-compose.yml` are gone — four digest values and
+  twelve comment lines — leaving one note that no digest is pinned; the `Dockerfile` keeps both `ARG`
+  declarations as tag defaults (`node:26-slim`, `node:26-alpine`) and its header states what a build now
+  resolves; `README.md` and `INSTALL.md` no longer claim a pin; the register's present-tense statements
+  follow, and no completed record was rewritten.
+- **What it costs, stated plainly:** no build is bound to a digest any more. On the day of the change the
+  tags resolved to exactly the digests the file had pinned — `node:26-slim` `0266f6c9…` (Debian 13.8,
+  node 26.14.0, npm 11.21.3) and `node:26-alpine` `454d0b04…` — so the images are the same ones. The
+  difference appears at the first build after a tag moves, silently and without a record. Every scan,
+  SBOM and row count in this register describes the base at its own moment; `docker compose build --pull`
+  forces the registry check, and a refresh still owes a before/after scan the way [KL48](#kl48-impl) paid
+  it.
+- **Measured:** `docker compose config` exits 0 with no build args and the three targets intact; four
+  consecutive `docker compose build` runs exited 0, the first in 8 s, with `apt-get`, `npm ci` and the
+  Playwright provisioning reported `CACHED` and only `COPY . .` and `npm run build:prod` re-running,
+  because the edited files are copied into the image; BuildKit loaded metadata for the tags themselves
+  (`load metadata for docker.io/library/node:26-slim` and `… node:26-alpine`) and landed on the digests
+  above; two consecutive builds produced identical `RootFS.Layers` — 29 digests across the three images,
+  9 builder, 11 development, 9 production-server, `diff` empty — while their image IDs changed
+  (`2eaf3566a8fa` → `eec18feb993d`), because the config carries a fresh timestamp: the ID is not the
+  identity, the layers are. Sizes unchanged at 2.22 GB, 4.25 GB and 276 MB.
+- **Not claimed:** that the images are byte-identical to those built under the pin beyond identical layers
+  and the same resolved base; no scan was rerun, because no layer changed; and nothing here measures what
+  a moved tag does to the next build — that is the risk this task accepts.
+- **Evidence:** `.git/duely-batch-20261205/kl50/` — `compose-config.txt`, `build.log` (first run, with the
+  tag metadata), `build-again.log`, `build-third.log`, `build-fourth.log`, `images-after.txt`,
+  `layers-a.txt` and `layers-b.txt`.
+- **Attention:** acceptance, then every later base refresh, which now begins with `--pull` and ends with a
+  scan instead of a hash edit.
+- **Commit:** accepted 2026-12-05; the commit that carries this record also carries `docker-compose.yml`,
+  `Dockerfile`, `README.md` and `INSTALL.md`, and the instruction pushed it; no automatic successor.
 
 <a id="issue-coverage"></a>
 ### Complete original-issue coverage ledger

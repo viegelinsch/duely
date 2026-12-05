@@ -1,3 +1,8 @@
+# The Node bases are the Dockerfile's ARG defaults, `node:26-slim` for the build and
+# development stages and `node:26-alpine` for the runtime. No digest is pinned here or
+# there: a build takes each tag as the registry resolves it (add `--pull` to force the
+# check). A base refresh is therefore a rebuild plus a rescan, not a hash edit. KL50
+# removed the pinning half of KL46; KL48 is the last base swap it measured.
 services:
   # Development server with hot reload
   duely-dev:
@@ -5,15 +10,6 @@ services:
       context: .
       dockerfile: Dockerfile
       target: development
-      # The base digest is supplied here, not in the Dockerfile, so that file reads as
-      # names. This digest is Debian 13.8 with node 26.14.0 and npm 11.21.3, published
-      # 2026-12-01 and adopted 2026-12-05 under KL48 after the before/after scan; the
-      # 26.13.1 image it replaced carried 17 more rows in npm's own bundled tree, six of
-      # them high (brace-expansion and undici), with the Debian rows identical. A refresh
-      # is an explicit change, adopted only with a fresh scan. KL48 evidence:
-      # .git/duely-batch-20261205/kl48/
-      args:
-        NODE_BASE: node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
     container_name: duely-development
     ports:
       - "8000:8000"
@@ -33,14 +29,6 @@ services:
       context: .
       dockerfile: Dockerfile
       target: production-server
-      args:
-        # The builder stage still needs the pinned slim base as well, or the bundle
-        # would be built on whatever the tag resolves to.
-        NODE_BASE: node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
-        # Runtime family is Alpine: measured 2026-12-04, the same recipe ships zero
-        # scan rows on this base against 51 on slim, and 117 MB less. KL46 evidence:
-        # .git/duely-batch-20261205/kl46/
-        NODE_RUNTIME_BASE: node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
     container_name: duely-production
     ports:
       - "8000:8000"
@@ -68,8 +56,6 @@ services:
       context: .
       dockerfile: Dockerfile
       target: builder
-      args:
-        NODE_BASE: node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
     container_name: duely-builder
     volumes:
       - ./dist:/app/dist
