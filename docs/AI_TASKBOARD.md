@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T3, T5, T7.1, T7.2 and KL51 `PROPOSED`, none approved; nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T5, T7.1, T7.2 and KL51 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -27,7 +27,6 @@ closed task is deleted from this file and its record is the commit; nothing resu
 
 | ID | Task | Status | Record |
 |---|---|---|---|
-| T3 | Re-evaluate the declined-modernisation set against the current tree | PROPOSED | block below; successor of (c) |
 | T5 | Audit coverage and dead code, and restate the verification-gap section | PROPOSED | block below; successor of (k) |
 | T7.1 | Retire the deprecated `boolean@3.2.0` from the packaging toolchain | PROPOSED | block below; split from the former T7 |
 | T7.2 | Retire the `rimraf@2.6.3` copy pinned by `temp` | PROPOSED | block below; split from the former T7 |
@@ -50,24 +49,6 @@ row cites the limitation ID.
 **Deferred, unowned.** The `TESTING_GUIDE` slimming keeps its own approval checkpoint: §1–3, §5, §8–10
 and §4's commands stay, the per-cycle result blocks go, and any deletion that would weaken §5's baseline
 contract stops for a decision. Nothing starts it.
-
----
-
-### T3 — Re-evaluate the declined-modernisation set against the current tree — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval; the row schema is the one in `docs/LIMITATIONS.md`.
-
-**Scope.** Section (c) declares its eight items "closed and exhaustive" (2026-11-11) and was partially
-re-decided by KL35 on 2026-12-04 without the header following: (c.1) retained, (c.2) corrected to 11 of
-11 components, (c.5) resolved, (c.6) `prefer-inject` turned **off**, (c.7) none remaining, (c.8)'s eleven
-template-accessibility rules **enabled** by KL28 while the section still describes them as disabled. So
-the section contradicts the tree in at least two rows. Re-verify all eight against the current sources
-and produce exactly one outcome per item: **KEEP** (one row with a trigger), **CHANGE** (a described
-implementation that needs its own approval) or **DROP** (nothing retained, the row is deleted).
-
-**Exit.** Eight outcomes recorded, each with the file and line that decides it; no item left as
-"declined" without a trigger that would reopen it; ADR `no-signals-and-component-library-scope` written
-only if the retained set genuinely prevents re-proposal; `docs-check` green.
 
 ---
 

@@ -23,3 +23,4 @@ Everything else is an execution record and belongs to `git log`.
 | [0004](0004-node-base-and-runtime-family.md) | Bases are named tags: slim for building, Alpine for running |
 | [0005](0005-one-save-boundary.md) | One save boundary, detected at call time |
 | [0006](0006-legacy-values-resolve-at-export.md) | Stored identity is never rewritten; blanks resolve at export |
+| [0007](0007-declined-modernisations.md) | Signals, `inject()` and the guard rewrite stay declined |
