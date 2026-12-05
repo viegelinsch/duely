@@ -106,11 +106,39 @@ stay retained rows. The audit measures statement and branch coverage over the fo
 enumerates dead exports, files and style rules with the search that proves each one unreachable, and
 keeps the independent holiday-data oracle untouched.
 
-**Exit.** A coverage ledger with the raw numbers and their command; every dead-code candidate has
-positive evidence of unreachability, not an absence of references; deletion candidates are written as a
-separately approvable list, **not executed**; the baseline moves only through an explicitly approved
-change and never by dropping or skipping a failing test; (k.1)'s row either closes against KL36/KL39
-evidence or states the residue and its trigger; `docs-check` green.
+**Measured on 2026-12-05, before the audit starts.** `npm run test:coverage` does not run at all: the
+script exists and TESTING_GUIDE §4 documents it, but neither `@vitest/coverage-v8` nor
+`@vitest/coverage-istanbul` is installed, so the builder aborts with "Code coverage requires either …".
+With the v8 provider installed in a throwaway container, the client measures **88.38 stmts / 85.31
+branch / 93.22 funcs / 89.47 lines** — `creator` 95.15, `storage` 96.93, `shared` 96.09, `legal` 98.33,
+`ui5-date-picker` 77.11 (its `ui5-runtime.ts` 0 %, reached only through a lazy `import()`). That number
+covers the client alone: `server/app.ts` (138), `electron/` (515), `scripts/` (1,144) and `e2e/` (1,554)
+are never instrumented, and no threshold exists, so nothing fails when coverage drops.
+
+**Dead code, measured.** `ElectronStorageService` and both `environment.isElectron` branch sites
+(`storage.factory.ts:20`, `app.config.ts:66,70`) are unreachable in every build, because `isElectron` is
+`false` in `environment.ts` and `environment.prod.ts` alike; its only instantiation is a spec. **T4 owns
+that decision** — the audit records the evidence and does not re-open it. Of 168 exported symbols, 61
+appear only in their defining file, and every one spot-checked is used there (`zoneTable`,
+`ui5DateTimeValue`, `subtractAlarmOffset`, `parseLegalNotice`, `DEFAULT_CALENDAR_URL`): over-exported,
+not dead. Still unmeasured and named so the audit does not overclaim: unused files, unused CSS rules, and
+the 165 i18n keys, whose parity spec proves equal EN/DE sets, not use. A grep scan cannot settle those;
+the audit uses a compiler-backed tool (knip or ts-prune) and proves each candidate positively.
+
+**Exit.** A coverage ledger with the raw numbers and their command, taken with the provider installed;
+`npm run test:coverage` exits 0 and a coverage threshold is written into the test configuration so a
+regression is a red gate locally before any service is involved; every dead-code candidate has positive
+evidence of unreachability, not an absence of references; deletion candidates, including a decision on
+instrumenting `server`/`electron`/`scripts`, are written as a separately approvable list, **not
+executed**; the coverage report reaches GitHub the way the owner chose on 2026-12-05:
+`davelosert/vitest-coverage-report-action` on pull requests, fed by a `json-summary` reporter and granted
+`contents: read` with `pull-requests: write` — Codecov and Coveralls were read and are not adopted, and
+SonarQube Cloud stays a candidate only if duplication or code-smell analysis is wanted later. That job
+is PR-scoped, its own file, and leaves the packaging workflow, its `workflow_dispatch` and `v*` triggers
+untouched; it reports and fails on the recorded threshold, and never gates a release; the baseline moves
+only through an explicitly approved change and never by
+dropping or skipping a failing test; (k.1)'s row either closes against KL36/KL39 evidence or states the
+residue and its trigger; `docs-check` green.
 
 ---
 
