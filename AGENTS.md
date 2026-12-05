@@ -70,10 +70,14 @@ The gate set and its acceptance rules are in [TESTING_GUIDE](docs/TESTING_GUIDE.
   codes, counts, hashes and what was deliberately not done — is that commit message.
 - Commit messages state what changed, why, and the evidence that proves it.
 
-## Documentation rules
+## Writing rules
 
 1. One fact, one home: numbers live in evidence or the manifests; prose may cite a commit.
 2. Every limitation carries a status, an owner, why it is retained and a revisit trigger.
 3. Supersede, do not append. No "now", no accumulating correction blocks.
 4. Closed records and changelogs are deleted, not archived.
 5. The files have line budgets, enforced by `node scripts/docs-check.mjs`.
+6. Prose follows ASD-STE100 Simplified Technical English: 20 words at most in a procedure sentence,
+   25 in a descriptive one, active voice, one term for one concept. This covers documents, commit
+   messages and source comments, not identifiers or quotations
+   ([ADR-0008](docs/adr/0008-simplified-technical-english.md)).

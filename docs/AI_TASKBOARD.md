@@ -1,7 +1,7 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9 `PROPOSED`, none approved; nothing is
-running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9 and T12 `PROPOSED`, none approved;
+nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -29,6 +29,7 @@ closed task is deleted from this file and its record is the commit; nothing resu
 | ID | Task | Status | Record |
 |---|---|---|---|
 | T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
+| T12 | Revise every human-facing document into Simplified Technical English | PROPOSED | block below; cites ADR-0008 |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
 running. `DONE` — verified, recorded in its commit, and deleted from this file. `BLOCKED` — waiting on
@@ -95,6 +96,36 @@ MPL-2.0` matching the 26 line, and its `app-update.yml` and manifest warning acc
 unverified, so this task does not pretend to prove them. Lockfile delta explained package by package and
 `docs-check` green. If 27 stable regresses the deb, the outcome is a limitation row naming the regression and
 the version that still works; a workaround is not reinstated silently.
+
+---
+
+### T12 — Revise every human-facing document into ASD-STE100 — PROPOSED
+
+**Owner:** coordinator · **Needs:** the user's approval and
+[ADR-0008](adr/0008-simplified-technical-english.md).
+
+**Scope.** Rewrite the prose of `AGENTS.md`, `README.md`, `INSTALL.md`, `docs/architecture/OVERVIEW.md`,
+`docs/architecture/DATE-TIME-EXPORT.md`, `docs/architecture/UI-I18N-STORAGE.md`, `docs/LIMITATIONS.md`,
+`docs/TESTING_GUIDE.md` and this board to the six rules in ADR-0008. Change words and sentence order
+only. Every fact, number, identifier, command, link target and table cell keeps its meaning. Clarify a
+sentence that hides two facts by splitting it, and do not drop a fact to reach a word count.
+
+Out of scope: the bodies of accepted ADRs (immutable), `docs/rfc/`, `docs/migration-shots/`, the
+translation JSON, licence text, third-party notices, and every source file except its comments.
+
+Also in scope: the measure. Add a sentence-length check to `scripts/docs-check.mjs` for the files it
+already names, and report it as a gate. The check has no exemption list at the start. If a sentence
+cannot pass without a loss of meaning, the task stops for a decision and does not add an exemption.
+
+**Exit.** For each file in scope, a before/after count of the sentences that break the 20-word and
+25-word limits, and zero such sentences at the end unless the commit names the sentence and its
+reason. `npm run docs:check` exits 0 with every budget met, every link intact and the new sentence
+check reported. A fact check proves that no content was lost: the set of link targets, numbers and
+identifiers is equal before and after, and every difference is named in the commit. The translation
+JSON is untouched, so i18n parity cannot move. A commit that touches a source comment also reports
+lint and the unit suite, because the file is executable.
+
+**Record.** The commit message names every file, its before/after counts and its line delta.
 
 ---
 

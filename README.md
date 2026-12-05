@@ -234,6 +234,11 @@ in [LIMITATIONS](docs/LIMITATIONS.md), not a separate migration plan/reference. 
 dependency-upgrade cycle closed on 2026-11-11; its gate results are preserved in the Testing Guide §4
 and what it deliberately left held is in `docs/LIMITATIONS.md` and `git log`.
 
+All prose in this repository follows ASD-STE100 Simplified Technical English. This covers the
+human-facing documents, the commit messages and the source comments
+([ADR-0008](docs/adr/0008-simplified-technical-english.md)). Write one instruction per sentence, use
+20 words at most in a procedure and 25 in a description, and use one term for one concept.
+
 ## Versioning
 
 `package.json` and `package-lock.json` are authoritative for declared and resolved versions; this

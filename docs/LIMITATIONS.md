@@ -2,6 +2,7 @@
 
 One row per limitation that is still true. A row is deleted when the limitation stops being true; the
 row that replaced it, and the reasoning behind it, are in Git. This file is a register, not a history.
+Prose here follows [ADR-0008](adr/0008-simplified-technical-english.md).
 
 **Status** — `accepted`: won't be fixed, by decision · `deferred`: waiting for a trigger · `upstream`:
 blocked outside this repository · `open`: a task owns it.
@@ -52,6 +53,14 @@ Configuration is not support. See [ADR-0003](adr/0003-browser-and-platform-scope
 | L-PLATFORM-02 | The Windows artifact has never been built, installed or launched | deferred | user | no Windows host exists here, and the CI legs have never run | a Windows host or a build-only request | KL37 |
 | L-PLATFORM-03 | Linux x64 is verified only under emulation; arm64 is native | deferred | user | no native x64 host here | an x64 host is available | KL02 |
 | L-PLATFORM-04 | Chromium is the only verified engine | accepted | us | every browser case runs in it; other engines are untested, not broken | a second engine is authorised | ADR-0003 |
+
+## Writing standard
+
+See [ADR-0008](adr/0008-simplified-technical-english.md).
+
+| ID | Limitation | Status | Owner | Why retained | Revisit when | Record |
+|---|---|---|---|---|---|---|
+| L-PROSE-01 | Full ASD-STE100 dictionary conformance is not verified; only the writing rules and this project's term list are applied | accepted | us | the approved-word dictionary is a separate controlled list, and no copy is held here | a reviewer needs conformance evidence | ADR-0008 |
 
 ## Adding or closing a row
 
