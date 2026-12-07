@@ -145,11 +145,11 @@ lint and the unit suite, because the file is executable.
 The canonical upstream is `tubraunschweig/duely`, so a run in the fork publishes under the fork's
 owner.
 
-**Measured, 2026-12-07.** `docker compose config --images` reports `duely-duely-prod`; Compose names
-the image after the checkout directory. The Dockerfile's last stage is `development`, so a bare
-`docker build` produces the toolchain image and not the runtime. The `production-server` stage
-declares no `HEALTHCHECK`, so the probe in `docker-compose.yml` is lost under `docker run`. No file
-in the tree names a registry.
+**Measured, 2026-12-07.** Compose names a built image after the checkout directory, so every service
+reported a `duely-duely-*` tag until `docker-compose.yml` named all three images. The Dockerfile's
+last stage is `development`, so a bare `docker build` produces the toolchain image and not the
+runtime. The `production-server` stage declares no `HEALTHCHECK`, so the probe in `docker-compose.yml`
+is lost under `docker run`. No file in the tree names a registry.
 
 **Scope.** Add `.github/workflows/docker.yml`, triggered by `workflow_dispatch` and `v*` tags, with
 `contents: read` and `packages: write`. Build the stage `production-server`; the target is explicit
@@ -161,11 +161,12 @@ join the digests into one manifest with `docker buildx imagetools create`. Take 
 keeps no owner. Use `type=gha` for the build cache. Do not run `npm ci` on the runner; the Dockerfile
 installs and builds inside the image.
 
-Also in scope: an `image:` key on `duely-prod`, so the local tag stays the same. One decision to
-record: whether `production-server` gains a `HEALTHCHECK` that repeats the Compose probe. Add
-ADR-0009 with the registry, the triggers, the tag scheme, the two legs, that decision and the scan
-position for L-ADVISORY-01. Add the pull command to the production section of `INSTALL.md`;
-`README.md` points there and repeats no command.
+The local name is in place: `docker-compose.yml` sets `image: duely-prod`. The workflow retags at
+push, so a registry name never enters the Compose file. One decision to record: whether
+`production-server` gains a `HEALTHCHECK` that repeats the Compose probe. Add ADR-0009 with the
+registry, the triggers, the tag scheme, the two legs, that decision and the scan position for
+L-ADVISORY-01. Add the pull command to the production section of `INSTALL.md`; `README.md` points
+there and repeats no command.
 
 Out of scope: Docker Hub; signing, attestation and provenance; base digest pinning, which KL50
 removed; the gate set on the runner; and any change to `package.yml`.

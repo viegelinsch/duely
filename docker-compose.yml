@@ -3,6 +3,10 @@
 # there: a build takes each tag as the registry resolves it (add `--pull` to force the
 # check). A base refresh is therefore a rebuild plus a rescan, not a hash edit. KL50
 # removed the pinning half of KL46; KL48 is the last base swap it measured.
+#
+# Each service names its image, so the tag does not follow the checkout directory.
+# Without the key Compose prefixed that directory (`duely-duely-prod`). A container
+# name is separate and does not change here.
 services:
   # Development server with hot reload
   duely-dev:
@@ -10,6 +14,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: development
+    image: duely-dev
     container_name: duely-development
     ports:
       - "8000:8000"
@@ -29,6 +34,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: production-server
+    image: duely-prod
     container_name: duely-production
     ports:
       - "8000:8000"
@@ -56,6 +62,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: builder
+    image: duely-build
     container_name: duely-builder
     volumes:
       - ./dist:/app/dist
