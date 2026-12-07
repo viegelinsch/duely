@@ -87,6 +87,15 @@ deb whose four licence artefacts (`resources/app/LICENSE`, `static/3rdpartylicen
 packages are mostly `@aws-sdk/*` and `@smithy/*` for `electron-publish`'s S3 path; the bump drops
 `@electron/windows-sign`, `@malept/flatpak-bundler`, `postject`, `jake` and `tmp`.
 
+**Probed — an override instead of the bump, 2026-12-07.** The bump is the fix; an override is not.
+`"temp": { "rimraf": "^6.1.4" }` removes the deprecation line and the deb still packages (exit 0,
+102,300,688 bytes), because nothing in a deb or NSIS build loads `electron-winstaller`. Two facts block
+it. npm 11 ignores an overrides-only change. Both `npm install` and `--package-lock-only` report "up to
+date" and leave the lock untouched, so the stale entry must be deleted by hand. A from-scratch lock is
+worse; it re-resolves about 20 unrelated upgrades (`vite` 7.3.7 -> 8.4.1, `yargs` 17.7.2 -> 18.1.0,
+`tar` 8.1.3 -> 8.1.4). `rimraf` 6 also exports an object, not a function, so temp's
+`rimraf(path, { maxBusyTries: 6 }, callback)` throws `TypeError`; only `rimraf.sync` still works.
+
 **Exit.** A stable `electron-builder` 27, the `@electron/get` override deleted in the same change, and a
 clean `npm ci` silent about `boolean` and `rimraf`; `npm ls @electron/get` showing one 5.x while `npm ls
 boolean` and `npm ls electron-winstaller` are empty; `node -e "require('electron')"` and
