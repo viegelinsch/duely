@@ -17,6 +17,10 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+            "allowedCommonJsDependencies": [
+              "deepmerge",
+              "moment-timezone"
+            ],
             "outputPath": "dist/server/static",
             "index": "client/index.html",
             "browser": "client/main.ts",
