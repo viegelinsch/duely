@@ -12,12 +12,23 @@
 # Decisions recorded for T1: fork only (no upstream PR); Linux x64, Linux arm64,
 # Windows x64, macOS arm64, macOS x64 and macOS universal (no Windows arm64);
 # unsigned artifacts, no secrets, --publish never; triggered by workflow_dispatch
-# and v* tags only, never by every push.
+# and v* tags only, never by every push. A manual dispatch selects one platform
+# with the target input; a tag build runs all of them.
 
 name: package
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Platform to package
+        type: choice
+        options:
+          - all
+          - macos
+          - linux
+          - windows
+        default: all
   push:
     tags:
       - 'v*'
@@ -39,6 +50,7 @@ env:
 jobs:
   linux:
     name: linux-${{ matrix.arch }}
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'linux'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
@@ -123,6 +135,7 @@ jobs:
 
   windows:
     name: windows-x64
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'windows'
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -190,6 +203,7 @@ jobs:
 
   macos:
     name: macos-${{ matrix.arch }}
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'macos'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
