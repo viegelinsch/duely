@@ -1,7 +1,7 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9 and T12 `PROPOSED`, none approved;
-nothing is running.
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9, T12 and T13 `PROPOSED`, none
+approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
 [the limitations register](LIMITATIONS.md) (L-PLATFORM-01).
@@ -30,6 +30,7 @@ closed task is deleted from this file and its record is the commit; nothing resu
 |---|---|---|---|
 | T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
 | T12 | Revise every human-facing document into Simplified Technical English | PROPOSED | block below; cites ADR-0008 |
+| T13 | Publish the production image to GitHub Container Registry | PROPOSED | block below; adds ADR-0009 |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
 running. `DONE` — verified, recorded in its commit, and deleted from this file. `BLOCKED` — waiting on
@@ -135,6 +136,46 @@ JSON is untouched, so i18n parity cannot move. A commit that touches a source co
 lint and the unit suite, because the file is executable.
 
 **Record.** The commit message names every file, its before/after counts and its line delta.
+
+---
+
+### T13 — Publish the production image to GitHub Container Registry — PROPOSED
+
+**Owner:** coordinator · **Needs:** the user's approval, and a namespace with `packages: write`.
+The canonical upstream is `tubraunschweig/duely`, so a run in the fork publishes under the fork's
+owner.
+
+**Measured, 2026-12-07.** `docker compose config --images` reports `duely-duely-prod`; Compose names
+the image after the checkout directory. The Dockerfile's last stage is `development`, so a bare
+`docker build` produces the toolchain image and not the runtime. The `production-server` stage
+declares no `HEALTHCHECK`, so the probe in `docker-compose.yml` is lost under `docker run`. No file
+in the tree names a registry.
+
+**Scope.** Add `.github/workflows/docker.yml`, triggered by `workflow_dispatch` and `v*` tags, with
+`contents: read` and `packages: write`. Build the stage `production-server`; the target is explicit
+because the default is the last stage. Build two native legs: `ubuntu-latest` for `linux/amd64` and
+`ubuntu-24.04-arm` for `linux/arm64`. Push each leg by digest with `docker/build-push-action`, then
+join the digests into one manifest with `docker buildx imagetools create`. Take the tags from
+`docker/metadata-action`: version and major.minor on a `v*` tag, `sha-<short>` on every run, and
+`latest` on a tag only. Set `org.opencontainers.image.source` to the repository URL, or the package
+keeps no owner. Use `type=gha` for the build cache. Do not run `npm ci` on the runner; the Dockerfile
+installs and builds inside the image.
+
+Also in scope: an `image:` key on `duely-prod`, so the local tag stays the same. One decision to
+record: whether `production-server` gains a `HEALTHCHECK` that repeats the Compose probe. Add
+ADR-0009 with the registry, the triggers, the tag scheme, the two legs, that decision and the scan
+position for L-ADVISORY-01. Add the pull command to the production section of `INSTALL.md`;
+`README.md` points there and repeats no command.
+
+Out of scope: Docker Hub; signing, attestation and provenance; base digest pinning, which KL50
+removed; the gate set on the runner; and any change to `package.yml`.
+
+**Exit.** A `v*` run exits 0 on both legs. `docker manifest inspect` lists both platforms for the
+merged tag, and the record carries that digest and the resolved base digest. The probe exits 0
+against the pulled image: `docker run -d -p 8000:8000`, then the Compose `node -e fetch(...)` command.
+The record names the package visibility setting. `npm run docs:check` exits 0. A run before the tag
+is a manual dispatch, and the record names the tags it produced. If `ubuntu-24.04-arm` is not
+available, the outcome is an `amd64`-only image and a limitation row, not a multi-arch claim.
 
 ---
 
