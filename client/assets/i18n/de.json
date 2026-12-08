@@ -101,6 +101,8 @@
   "ACTIVATED": "Aktiviert",
   "DEACTIVATED": "Deaktiviert",
   "DEBUG MODE": "Debug Modus",
+  "REDIRECT AFTER 404": "Weiterleitung nach 404",
+  "SECONDS ZERO KEEPS THE PAGE": "Sekunden bis zur Startseite; 0 behält diese Seite",
   "DEBUG OUTPUT": "Debug Ausgabe",
   "EVERY": "Jeden",
   "LAST DAY": "letzten Tag",

@@ -12,6 +12,8 @@ import express, { type Application, type Request } from 'express';
 import os from 'os';
 import path from 'path';
 
+import appPaths from '../client/app/app-paths.json';
+
 /**
  * retrieves network ip addresses to show to the administrator
  * @return An array of the used network addresses
@@ -69,6 +71,13 @@ const indexFile: string = path.join(files, 'index.html');
 const assetsPrefix = '/assets';
 
 /**
+ * The page paths the client router serves. Express reads them from one file
+ * because no other source exists: the Angular build emits no route manifest,
+ * and a second list inside this server would drift from the router (T14).
+ */
+const pagePaths = new Set<string>(appPaths);
+
+/**
  * Decodes a request path once
  * @param urlPath The path as Express parsed it, still percent-encoded
  * @return The decoded path, or null when the escape sequence is invalid
@@ -82,30 +91,40 @@ function decodePath(urlPath: string): string | null {
 }
 
 /**
- * Whether the Angular router owns this request (KL40): GET or HEAD, an Accept
- * header that negotiates to text/html (an absent header or the wildcard media
- * range accepts it), a last segment without a dot and nothing below the assets
- * prefix. Every other unmatched request is a real 404, as the dev server and the
- * desktop app:// protocol already answer.
+ * The decoded path of a request the Angular router owns (KL40), or null. A
+ * navigation is GET or HEAD, an Accept header that negotiates to text/html (an
+ * absent header or the wildcard media range accepts it), a last segment without
+ * a dot and nothing below the assets prefix. Every other unmatched request is a
+ * real 404, as the dev server and the desktop app:// protocol already answer.
  * @param req The incoming request
- * @return True when the request is a browser navigation
+ * @return The decoded path, or null when the request is not a navigation
  */
-function isNavigation(req: Request): boolean {
+function navigationPath(req: Request): string | null {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
-    return false;
+    return null;
   }
   const decoded = decodePath(req.path);
   if (decoded === null) {
-    return false;
+    return null;
   }
   if (decoded === assetsPrefix || decoded.startsWith(`${assetsPrefix}/`)) {
-    return false;
+    return null;
   }
   const lastSegment = decoded.slice(decoded.lastIndexOf('/') + 1);
   if (lastSegment.includes('.')) {
-    return false;
+    return null;
   }
-  return req.accepts('html') === 'html';
+  return req.accepts('html') === 'html' ? decoded : null;
+}
+
+/**
+ * Reduces a navigation path to the key the page list holds, so `/` is the empty
+ * path and a trailing slash names the same page.
+ * @param path The decoded request path
+ * @return The key to compare against the page list
+ */
+function pageKey(path: string): string {
+  return path.replace(/^\//, '').replace(/\/$/, '');
 }
 
 if (mode === 'production') {
@@ -115,15 +134,18 @@ if (mode === 'production') {
 app.use(express.static(files));
 
 /**
- * Let the angular router handle navigations and answer everything else with a
- * genuine 404, so a missing asset can no longer return the page
+ * Answer a page the router serves, and every other path with 404. T14: an
+ * unlisted path still receives the application document, so the not-found view
+ * boots and takes the visitor home after a delay. KL40 kept the status at 200
+ * only because this server held no route list.
  */
 app.use((req, res) => {
-  if (isNavigation(req)) {
-    res.sendFile(indexFile);
+  const path = navigationPath(req);
+  if (path === null) {
+    res.status(404).type('text/plain').send('Not Found\n');
     return;
   }
-  res.status(404).type('text/plain').send('Not Found\n');
+  res.status(pagePaths.has(pageKey(path)) ? 200 : 404).sendFile(indexFile);
 });
 
 /**

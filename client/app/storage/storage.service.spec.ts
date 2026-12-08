@@ -50,4 +50,27 @@ describe('StorageService', () => {
         sessionStorage.removeItem('__duely_round_trip__');
     }));
 
+    it('defaults the 404 redirect delay to 10 seconds', inject([StorageService], (service: StorageService) => {
+        localStorage.removeItem('settings');
+        service.loadSettings();
+        expect(service.settings.redirectAfter404).toBe('10');
+    }));
+
+    it('keeps the stored 404 redirect delay inside 0 to 3600 whole seconds',
+        inject([StorageService], (service: StorageService) => {
+        const stored = (value: unknown): string => {
+            localStorage.setItem('settings', JSON.stringify({ redirectAfter404: value }));
+            service.loadSettings();
+            return service.settings.redirectAfter404;
+        };
+        expect(stored('0')).toBe('0');
+        expect(stored('25')).toBe('25');
+        expect(stored('99999')).toBe('3600');
+        // Not a whole number of seconds: fall back instead of scheduling it.
+        expect(stored('-5')).toBe('10');
+        expect(stored('2.5')).toBe('10');
+        expect(stored(20)).toBe('10');
+        localStorage.removeItem('settings');
+    }));
+
 });

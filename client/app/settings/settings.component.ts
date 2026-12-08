@@ -17,7 +17,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { StorageService } from '../storage/storage.service';
+import { StorageService, DEFAULT_REDIRECT_AFTER_404, MAX_REDIRECT_AFTER_404 } from '../storage/storage.service';
 import { ThemeService } from '../theme/theme.service';
 import { CustomValidators } from '../validation/custom-validators';
 
@@ -95,6 +95,8 @@ export class SettingsComponent implements OnInit {
         // mat-slide-toggle is boolean; the persisted setting is 'light' | 'dark'.
         // Convert at the storage boundary so the reactive control stays boolean.
         themeMode: this.storage.settings.themeMode === 'dark',
+        // T14: whole seconds before the not-found view returns home; 0 keeps it.
+        redirectAfter404: Number(this.storage.settings.redirectAfter404),
       });
   }
 
@@ -222,11 +224,28 @@ export class SettingsComponent implements OnInit {
       calendarProdId: (this.settingsForm.controls['calendarProdId'].value as string).trim(),
       calendarUrl: (this.settingsForm.controls['calendarUrl'].value as string).trim(),
       themeMode: this.settingsForm.controls['themeMode'].value ? 'dark' : 'light',
+      redirectAfter404: this.redirectAfter404(),
     };
     this.storage.saveSettings(settings);
     this.translate.use(settings.language);
     this.theme.apply();
     this.goHome();
+  }
+
+  /**
+   * Reads the redirect delay from the form.
+   * @return Whole seconds from 0 to MAX_REDIRECT_AFTER_404, as stored text
+   */
+  private redirectAfter404(): string {
+    const raw = this.settingsForm.controls['redirectAfter404'].value as unknown;
+    if (raw === null || raw === '') {
+      return DEFAULT_REDIRECT_AFTER_404;
+    }
+    const seconds = Math.trunc(Number(raw));
+    if (!Number.isFinite(seconds) || seconds < 0) {
+      return DEFAULT_REDIRECT_AFTER_404;
+    }
+    return String(Math.min(MAX_REDIRECT_AFTER_404, seconds));
   }
 
   /**

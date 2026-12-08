@@ -64,14 +64,14 @@ const persistedSettings: SettingsValues = {
   color: 'red', themeMode: 'light', country: 'DE', state: 'BY', region: 'A',
   timeZone: 'Europe/Berlin', language: 'en', debug: 'DEACTIVATED',
   calendarName: 'Existing calendar', calendarProdId: '//Existing//Calendar//EN',
-  calendarUrl: 'https://example.test/existing'
+  calendarUrl: 'https://example.test/existing', redirectAfter404: '20'
 };
 
 const editedSettings: SettingsValues = {
   color: 'blue', themeMode: 'dark', country: 'DE', state: 'BY', region: 'A',
   timeZone: 'America/New_York', language: 'de', debug: 'ACTIVATED',
   calendarName: 'Edited calendar', calendarProdId: '//Edited//Calendar//DE',
-  calendarUrl: 'https://example.test/edited'
+  calendarUrl: 'https://example.test/edited', redirectAfter404: '30'
 };
 
 function formValues(settings: SettingsValues): Record<string, unknown> {
@@ -79,7 +79,7 @@ function formValues(settings: SettingsValues): Record<string, unknown> {
     location: { location_countries: settings.country, location_states: settings.state, location_regions: settings.region },
     timezone: settings.timeZone, language: settings.language, color: settings.color, debug: settings.debug,
     calendarName: settings.calendarName, calendarProdId: settings.calendarProdId, calendarUrl: settings.calendarUrl,
-    themeMode: settings.themeMode === 'dark'
+    themeMode: settings.themeMode === 'dark', redirectAfter404: Number(settings.redirectAfter404)
   };
 }
 
@@ -191,6 +191,11 @@ describe('SettingsComponent rendered safety', () => {
       await harness.fixture.whenStable();
       expect(component.settingsForm.get(name)?.value).toBe(editedSettings[name]);
     }
+    const delay = input('redirectAfter404');
+    delay.value = editedSettings.redirectAfter404;
+    TestBed.inject(NgZone).run(() => delay.dispatchEvent(new Event('input', { bubbles: true })));
+    await harness.fixture.whenStable();
+    expect(component.settingsForm.get('redirectAfter404')?.value).toBe(Number(editedSettings.redirectAfter404));
   }
 
   async function clickAction(type: 'button' | 'submit'): Promise<void> {

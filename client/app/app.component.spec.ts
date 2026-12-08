@@ -90,7 +90,9 @@ type ShellSettings = StorageService['settings'];
 const shellSettings: ShellSettings = {
     color: 'blue', themeMode: 'dark', language: 'en', timeZone: 'floating',
     country: '', state: '', region: '', debug: 'DEACTIVATED', calendarName: 'Shell calendar',
-    calendarProdId: '//Shell//Calendar//EN', calendarUrl: 'https://example.test/shell'
+    calendarProdId: '//Shell//Calendar//EN', calendarUrl: 'https://example.test/shell',
+    // T14: this suite stays on the not-found view; 0 disables the timed return.
+    redirectAfter404: '0'
 };
 
 // Render App's own RouterOutlet, not a second harness outlet that could mask root scheduling.

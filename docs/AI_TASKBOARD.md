@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9, T12, T13, T14, T15 and T16
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9, T12, T13, T15 and T16
 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
@@ -31,7 +31,6 @@ closed task is deleted from this file and its record is the commit; nothing resu
 | T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
 | T12 | Revise every human-facing document into Simplified Technical English | PROPOSED | block below; cites ADR-0008 |
 | T13 | Publish the production image to GitHub Container Registry | PROPOSED | block below; adds ADR-0009 |
-| T14 | Answer an unknown route with 404 and leave it after a delay | PROPOSED | block below; reverses the KL40 200 decision |
 | T15 | Serve a health endpoint and move the probe into the image | PROPOSED | block below; answers T13's open decision |
 | T16 | Pin deployment identity in a hosted build | PROPOSED | block below; design decided 2026-12-07 |
 
@@ -183,48 +182,6 @@ available, the outcome is an `amd64`-only image and a limitation row, not a mult
 
 ---
 
-### T14 — Answer an unknown route with 404 and leave it after a delay — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval. It reverses a KL40 decision, so the approval
-covers that reversal.
-
-**Measured, 2026-12-08.** `server/app.ts` answers every extensionless navigation with `index.html` and
-status 200, so `/no-such-page` is a soft 404. The KL40 verification in
-[the Testing Guide](TESTING_GUIDE.md#kl40-verification) records that 200 as a decision: "the server
-keeps no route list". `client/app/app.routes.ts` declares four page paths, `''`, `about`, `legal` and
-`settings`, a fifth route `404`, and a `**` route that redirects to `404`. `NotFoundComponent` holds
-no timer and no `Router`. A production build of the server leaves no `prerendered-routes.json` in
-`dist/server`, so no build artefact can supply the list. Every stored setting is a string, and
-`loadSettings()` copies only the keys it names.
-
-**Scope.** One list of page paths feeds the router and the server. The recommended home is
-`client/app/app-paths.json`, imported by `server/app.ts`; a client spec proves the list and the route
-table agree. The server answers 200 only for the listed paths. For every other navigation it answers
-404 with the same application document, so the app still boots and can redirect. `/404` answers 404
-too: it is the not-found answer, and the wildcard sends unknown paths there. Assets, dotted paths and
-non-GET requests keep the KL40 answers.
-
-On the client, `NotFoundComponent` reads a new persisted setting `redirectAfter404`: a string of whole
-seconds, default `'10'`, and `'0'` disables the redirect. It navigates to `''` after that delay and
-clears the timer on destroy. Add the field through the procedure in README "Adding a Settings field":
-a default, a normalizer that clamps 0 to 3600, the control in `createForm()`, the key in `save()`, and
-a label in both locale files. Home can still bounce to settings when no settings are loaded; that is
-`AutoRedirectGuard` behaviour and stays.
-
-Out of scope: server-side rendering, a second route table inside Express, a change to the wildcard
-redirect, and any new dependency.
-
-**Exit.** A Playwright case asserts the status codes: 200 for `/`, `/about` and `/settings`; 404 with
-the application document for `/no-such-page` and `/404`; 404 for `/assets/missing.css`. A client spec
-proves the path list and the routes agree in both directions. Unit specs with fake timers prove three
-cases for the not-found view: navigation after the delay, no navigation at `'0'`, and a cleared timer
-on destroy. A settings spec proves the default and the clamp. The KL40 paragraph in the Testing Guide
-and the `INSTALL.md` sentence that says an unknown route "still answers 200" are replaced, not
-appended. Gates: unit suite, the five `tsc` projects, lint, both Playwright projects, `build:prod` and
-`docs:check`.
-
----
-
 ### T15 — Serve a health endpoint and move the probe into the image — PROPOSED
 
 **Owner:** coordinator · **Needs:** the user's approval. It runs before T13, whose open decision it
@@ -237,13 +194,13 @@ the block at `docker-compose.yml` lines 44-53, a 110-character `node -e` line. T
 
 **Scope.** Add `GET /health.json` to `server/app.ts`, before `express.static`, answering 200 with
 `{"status":"ok","mode":...}` and `Cache-Control: no-store`. The dotted name is deliberate:
-`isNavigation` rejects a last segment that holds a dot, so a missing route fails closed instead of
+`navigationPath` rejects a last segment that holds a dot, so a missing route fails closed instead of
 returning the application page. Add `HEALTHCHECK` to the `production-server` stage: one `node -e`
 command, the port from `process.env.PORT ?? 8000`, and `console.error` before a non-zero exit. Delete
 the Compose block. Compose inherits the image probe, so the timings move to the instruction.
 
-Rejected paths: `/health` fails closed only after T14. `/healthz` carries a Google and Kubernetes
-convention that no consumer here reads.
+Rejected paths: `/health` is an extensionless navigation, so a missing route returns the application
+document with 404. `/healthz` carries a Google and Kubernetes convention that no consumer here reads.
 
 Out of scope: a readiness and liveness split, a metrics endpoint, and a probe in the development
 stage.

@@ -24,6 +24,15 @@ export const DEFAULT_CALENDAR_PROD_ID = '//Duely//EN';
 export const DEFAULT_CALENDAR_URL = 'https://duely.example.org';
 
 /**
+ * Seconds the not-found view waits before it returns home (T14). `'0'` keeps
+ * the page, which is the only way to read the notice at leisure.
+ */
+export const DEFAULT_REDIRECT_AFTER_404 = '10';
+
+/** Upper bound for that delay, in whole seconds. */
+export const MAX_REDIRECT_AFTER_404 = 3600;
+
+/**
  * This service offers methods to store data
  * @since 0.4.0
  */
@@ -42,6 +51,8 @@ export abstract class StorageService {
     timeZone: 'floating',
     language: 'en',
     debug: 'DEACTIVATED',
+    // Stored as a string like every other setting; seconds, not milliseconds.
+    redirectAfter404: DEFAULT_REDIRECT_AFTER_404,
     // iCal product metadata; the defaults are shared with the export boundary
     // so a blank stored value resolves to the same application identity.
     calendarName: DEFAULT_CALENDAR_NAME,
@@ -75,13 +86,17 @@ export abstract class StorageService {
       const stringKeys: (keyof typeof this.settings)[] = [
         'color', 'themeMode', 'language', 'timeZone',
         'country', 'region', 'state', 'debug',
-        'calendarName', 'calendarProdId', 'calendarUrl'
+        'calendarName', 'calendarProdId', 'calendarUrl',
+        'redirectAfter404'
       ];
       for (const key of stringKeys) {
         if (Object.prototype.hasOwnProperty.call(persisted, key)) {
           this.settings[key] = this.normalizeString(persisted[key], this.settings[key]);
         }
       }
+      // T14: a hand-edited blob must not put a fraction or an absurd delay in
+      // front of setTimeout.
+      this.settings.redirectAfter404 = this.normalizeSeconds(this.settings.redirectAfter404);
     }
   }
 
@@ -93,6 +108,19 @@ export abstract class StorageService {
    */
   private normalizeString(persisted: unknown, fallback: string): string {
     return typeof persisted === 'string' ? persisted : fallback;
+  }
+
+  /**
+   * Keeps a stored delay inside 0 to MAX_REDIRECT_AFTER_404 whole seconds.
+   * @param persisted The stored value, already known to be a string
+   * @return The clamped value, or the default when it is not a whole number
+   */
+  private normalizeSeconds(persisted: string): string {
+    const text = persisted.trim();
+    if (!/^\d+$/.test(text)) {
+      return DEFAULT_REDIRECT_AFTER_404;
+    }
+    return String(Math.min(MAX_REDIRECT_AFTER_404, Number(text)));
   }
 
   /** get settings and saved them in JSON */

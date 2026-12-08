@@ -1124,3 +1124,40 @@ test.describe('KL41 published legal notice', () => {
     await expect(card).toContainText('assets/legal-notice.json');
   });
 });
+
+/**
+ * T14: an unknown route answers 404 and still receives the application document,
+ * so the not-found view boots and returns the visitor home. Only the production
+ * server decides a status code: the Angular dev server answers every
+ * extensionless path with the document and status 200.
+ */
+test.describe('T14 page status and the not-found redirect', () => {
+  test('answers a listed page with 200 and an unknown path with 404', async ({page}, info) => {
+    test.skip(info.project.name !== 'server', 'needs the served production tree');
+    const pages: [string, number][] = [
+      ['/', 200],
+      ['/about', 200],
+      ['/legal', 200],
+      ['/settings', 200],
+      ['/404', 404],
+      ['/no-such-page', 404]
+    ];
+    for (const [path, status] of pages) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(status);
+      await expect(page.locator('rac-root'), path).toBeVisible();
+    }
+    const asset = await page.goto('/assets/missing.css');
+    expect(asset?.status(), '/assets/missing.css').toBe(404);
+  });
+
+  test('leaves the not-found view for the start page after the stored delay', async ({page}) => {
+    await page.goto('/404');
+    await page.evaluate(() => localStorage.setItem('settings',
+      JSON.stringify({language: 'en', timeZone: 'floating', redirectAfter404: '3'})));
+    await page.goto('/no-such-page');
+    await expect(page.locator('rac-not-found')).toBeVisible();
+    await expect(page).toHaveURL(/\/$/, {timeout: 8_000});
+    await expect(page.locator('rac-creator')).toBeVisible();
+  });
+});

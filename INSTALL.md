@@ -76,8 +76,9 @@ Open `http://localhost:8000`. The production stage installs runtime dependencies
 `server/app.ts` uses `Number(process.env.PORT ?? 8000)` and serves `static/browser` relative to the
 built server entry. Only a browser navigation receives the application document: GET or HEAD, an
 `Accept` that negotiates to `text/html`, a last path segment without a dot and nothing below
-`/assets`. A missing asset, a dotted path and every other method are 404, so an unknown extensionless
-route still answers 200 with the app's own not-found view (KL40; [Testing
+`/assets`. A missing asset, a dotted path and every other method are 404. A listed page answers 200;
+an unknown extensionless route answers 404 with the same application document, so the not-found view
+starts and returns home after a delay (T14 supersedes the KL40 200 decision; [Testing
 Guide](docs/TESTING_GUIDE.md#kl40-verification)). Deep multi-segment URLs depend on the root
 `<base href="/">`, so a green root-page probe does not establish all routing behaviour.
 

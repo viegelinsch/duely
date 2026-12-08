@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed, inject } from '@angular/core/testing';
 import { TranslateService, provideTranslateService } from '@ngx-translate/core';
+import type { MockInstance } from 'vitest';
 
 import { NotFoundComponent } from './notFound.component';
 import { NgZone, provideZoneChangeDetection } from '@angular/core';
@@ -24,7 +25,13 @@ describe('AboutComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ NotFoundComponent ],
-      providers: [ provideRouter([]), provideTranslateService() ]
+      providers: [
+        provideRouter([]),
+        provideTranslateService(),
+        // T14: the delay is 0 here, so this suite proves creation and nothing
+        // schedules a navigation 10 seconds after the test has finished.
+        { provide: StorageService, useValue: { settings: { redirectAfter404: '0' } } }
+      ]
     })
     .compileComponents();
   });
@@ -39,6 +46,52 @@ describe('AboutComponent', () => {
       () => {
     expect(component).toBeTruthy();
   }));
+});
+
+describe('NotFoundComponent redirect delay', () => {
+  async function mount(delay: string): Promise<{ fixture: ComponentFixture<NotFoundComponent>, navigate: MockInstance }> {
+    await TestBed.configureTestingModule({
+      imports: [ NotFoundComponent ],
+      providers: [
+        provideRouter([]),
+        provideTranslateService(),
+        { provide: StorageService, useValue: { settings: { redirectAfter404: delay } } }
+      ]
+    })
+    .compileComponents();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const fixture = TestBed.createComponent(NotFoundComponent);
+    fixture.detectChanges();
+    return { fixture, navigate };
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('navigates home after the stored delay', async () => {
+    const { navigate } = await mount('10');
+    vi.advanceTimersByTime(9_999);
+    expect(navigate).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(navigate).toHaveBeenCalledWith('/');
+  });
+
+  it('keeps the page when the delay is 0', async () => {
+    const { navigate } = await mount('0');
+    vi.advanceTimersByTime(3_600_001);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('drops the pending redirect when the page is destroyed', async () => {
+    const { fixture, navigate } = await mount('10');
+    vi.advanceTimersByTime(5_000);
+    fixture.destroy();
+    vi.advanceTimersByTime(5_000);
+    expect(navigate).not.toHaveBeenCalled();
+  });
 });
 
 class DelayedNotFoundTranslations implements TranslateLoader {

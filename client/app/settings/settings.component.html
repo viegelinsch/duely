@@ -96,6 +96,13 @@
         <mat-slide-toggle formControlName="themeMode">{{ 'THEME MODE' | translate }}</mat-slide-toggle>
       </div>
 
+      <!-- T14: the not-found view returns home after this delay; 0 keeps it. -->
+      <mat-form-field>
+        <mat-label>{{ 'REDIRECT AFTER 404' | translate }}</mat-label>
+        <input matInput formControlName="redirectAfter404" type="number" min="0" max="3600" step="1">
+        <mat-hint>{{ 'SECONDS ZERO KEEPS THE PAGE' | translate }}</mat-hint>
+      </mat-form-field>
+
       <!-- iCal metadata: text inputs → matInput. Name and Product ID are
            required (KL23); the URL is optional and a blank value omits the
            property on export. -->

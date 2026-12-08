@@ -2384,12 +2384,16 @@ the first. And "retained" did not mean "unchanged": the deb that had been sittin
 `control-old-deb/`, which installs the superseded artifact and records where the driver rejects it.
 
 <a id="kl40-verification"></a>
-### KL40 server fallback policy — corrected 2026-12-04
+### KL40 server fallback policy — corrected 2026-12-04, unknown routes reversed by T14
 
 The gate fixed the policy: a navigation is GET or HEAD, an `Accept` that negotiates to `text/html`, a
-last path segment without a dot and nothing below `/assets`; an unknown extensionless route stays 200
-with the client's not-found view; the licence notices stay retained and are not exposed.
-`server/app.ts` tests exactly that and answers every other unmatched request `404 text/plain`.
+last path segment without a dot and nothing below `/assets`; `server/app.ts` tests exactly that. KL40
+answered an unknown extensionless route with 200 because the server kept no route list. T14 removes
+that: `client/app/app-paths.json` lists the pages, a listed path answers 200, and every other
+navigation answers 404 with the same application document. `404` is not listed, so it answers 404
+too. Every other unmatched request stays `404 text/plain`.
+
+The KL40 measurements follow as the record of the decision that T14 reversed for unknown routes.
 
 | Measured 2026-12-04 | Value |
 | --- | --- |
@@ -2402,10 +2406,10 @@ with the client's not-found view; the licence notices stay retained and are not 
 | Gates | four `tsc` projects 0 errors, lint 0, **460 units / 31 files** in UTC and Berlin, E2E **109 passed / 7 skipped** (58 `server`, 51 `dev`), both images built |
 
 What a green root-page probe no longer hides: a missing asset, a dotted path and any non-GET request
-are genuine 404s. An unknown extensionless route is still 200 by decision, because the server keeps
-no route list; a monitoring check that needs a 404 must use a dotted or `/assets/` path. The E2E
-`server` project exercises the real Express process, so its 58 passing cases are browser evidence for
-this policy, not only CLI probes.
+are genuine 404s. Since T14 an unknown extensionless route is one too, and it still carries the
+application document, so the client's not-found view starts and returns home after a delay. The E2E
+`server` project exercises the real Express process and asserts these status codes, so its passing
+cases are browser evidence for this policy, not only CLI probes.
 
 **Reproduce** (Docker only): `sh .git/duely-batch-20261202/kl40/run.sh all`, then
 `docker run --rm --ipc=host duely-kl40:dev npx playwright test` for the browser half.
@@ -2842,11 +2846,11 @@ The `server` project's `webServer.timeout` is **300 s** to cover the production 
 `:8000` while `npm run serve` published `:4200` — the port mismatch meant Playwright's readiness
 wait never resolved, so `npm run test:e2e` hung indefinitely.
 
-> **Express fallback (KL40).** Since 2026-12-04 the server answers only real navigations with
-> `index.html`; a dotted path, anything below `/assets/` and every non-GET/HEAD request is a 404
-> ([KL40 verification](#kl40-verification)). No Playwright case asserts those status codes: the
-> `server` project drives the real Express process with the shared suite, and the HTTP matrix above
-> is the direct status evidence.
+> **Express fallback (KL40, unknown routes reversed by T14).** The server answers a listed page with
+> `index.html` and 200; an unknown extensionless navigation receives the same document with 404; a
+> dotted path, anything below `/assets/` and every non-GET/HEAD request is a plain 404
+> ([KL40 verification](#kl40-verification)). The `server` project now asserts those status codes;
+> the HTTP matrix above is the direct KL40 evidence.
 
 ### How the container and ports work
 
