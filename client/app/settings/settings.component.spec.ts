@@ -116,9 +116,11 @@ describe('SettingsComponent rendered safety', () => {
     }
   });
 
-  async function mount(settings?: SettingsValues, url = '/settings'): Promise<void> {
+  async function mount(settings?: SettingsValues, url = '/settings', pin?: Record<string, string>): Promise<void> {
     if (settings) localStorage.setItem('settings', JSON.stringify(settings));
     const storage = TestBed.inject(StorageService);
+    // T16: a deployment pins a field before the first component exists.
+    if (pin) storage.pinSettings(pin);
     TestBed.inject(ThemeService).apply();
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', en);
@@ -243,6 +245,33 @@ describe('SettingsComponent rendered safety', () => {
     expect(input('calendarProdId').value).toBe(settings.calendarProdId);
     expect(input('calendarUrl').value).toBe(settings.calendarUrl);
     expect(harness.routeNativeElement?.querySelector('[role="switch"]')?.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('shows a pinned field as text and keeps the visitor blob unchanged', async () => {
+    await mount(persistedSettings, '/settings', {
+      calendarProdId: '//Pinned//EN', timeZone: 'America/New_York', debug: 'ACTIVATED'
+    });
+    const storage = TestBed.inject(StorageService);
+    const blob = localStorage.getItem('settings');
+    expect(storage.settings.calendarProdId).toBe('//Pinned//EN');
+    expect(blob).toBe(JSON.stringify(persistedSettings));
+    // Each pinned control is replaced by text and a translated note.
+    expect(harness.routeNativeElement?.querySelector('input[formControlName="calendarProdId"]')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('select[formControlName="timezone"]')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('mat-select[formControlName="debug"]')).toBeNull();
+    const rows = [...(harness.routeNativeElement?.querySelectorAll('.pinned') ?? [])]
+      .map(row => (row.textContent ?? '').replace(/\s+/g, ' ').trim());
+    expect(rows.some(row => row.includes('//Pinned//EN') && row.includes(en['PINNED BY THE OPERATOR']))).toBe(true);
+    expect(rows.some(row => row.includes('America/New_York'))).toBe(true);
+    expect(rows.some(row => row.includes(en.ACTIVATED))).toBe(true);
+    // A free field keeps its control and its stored value.
+    expect(input('calendarName').value).toBe(persistedSettings.calendarName);
+    expect(nativeSelect('location_countries').value).toBe('DE');
+    // A save keeps the blob's own product id and the pin still wins.
+    await clickAction('submit');
+    const stored = JSON.parse(localStorage.getItem('settings') as string) as SettingsValues;
+    expect(stored.calendarProdId).toBe(persistedSettings.calendarProdId);
+    expect(TestBed.inject(StorageService).settings.calendarProdId).toBe('//Pinned//EN');
   });
 
   it('blocks a blank calendar name or product id and keeps the stored blob', async () => {

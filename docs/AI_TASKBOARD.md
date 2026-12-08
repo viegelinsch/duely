@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9, T12, T13 and T16
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9, T12 and T13
 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
@@ -30,8 +30,7 @@ closed task is deleted from this file and its record is the commit; nothing resu
 |---|---|---|---|
 | T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
 | T12 | Revise every human-facing document into Simplified Technical English | PROPOSED | block below; cites ADR-0008 |
-| T13 | Publish the production image to GitHub Container Registry | PROPOSED | block below; adds ADR-0009 |
-| T16 | Pin deployment identity in a hosted build | PROPOSED | block below; design decided 2026-12-07 |
+| T13 | Publish the production image to GitHub Container Registry | PROPOSED | block below; adds ADR-0010 |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
 running. `DONE` — verified, recorded in its commit, and deleted from this file. `BLOCKED` — waiting on
@@ -164,7 +163,7 @@ installs and builds inside the image.
 
 The local name is in place: `docker-compose.yml` sets `image: duely-prod`. The workflow retags at
 push, so a registry name never enters the Compose file. T15 answered the probe decision: the image
-owns the `HEALTHCHECK` and `docker-compose.yml` holds none. Add ADR-0009 with the registry, the
+owns the `HEALTHCHECK` and `docker-compose.yml` holds none. Add ADR-0010 with the registry, the
 triggers, the tag scheme, the two legs, that answer and the scan position for L-ADVISORY-01. Add the
 pull command to the production section of `INSTALL.md`; `README.md` points there and repeats no
 command.
@@ -179,60 +178,6 @@ from `docker inspect`.
 The record names the package visibility setting. `npm run docs:check` exits 0. A run before the tag
 is a manual dispatch, and the record names the tags it produced. If `ubuntu-24.04-arm` is not
 available, the outcome is an `amd64`-only image and a limitation row, not a multi-arch claim.
-
----
-
-### T16 — Pin deployment identity in a hosted build — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval and the design decided on 2026-12-07:
-environment variables as the source, a read-only row for each pinned field, and colour, language
-and theme mode left free.
-
-**Measured, 2026-12-07.** No setting lives on the host. `StorageService` reads and writes
-`localStorage['settings']`, and `server/app.ts` serves the bundle and answers unmatched requests.
-A browser without a stored blob is redirected to `settings` by `AutoRedirectGuard`.
-`environment.production` is `true` in the packaged desktop app too, so a build-time branch would
-strip the form from Electron.
-
-**Decision.** A deployment pins a field by setting one environment variable. The host publishes
-the map at `GET /config.json`. The client treats each published value as authoritative.
-
-| Variable | Field |
-|---|---|
-| `DUELY_CALENDAR_NAME` | `calendarName` |
-| `DUELY_CALENDAR_PRODID` | `calendarProdId` |
-| `DUELY_CALENDAR_URL` | `calendarUrl` |
-| `DUELY_TIMEZONE` | `timeZone` |
-| `DUELY_COUNTRY` | `country` |
-| `DUELY_STATE` | `state` |
-| `DUELY_REGION` | `region` |
-| `DUELY_DEBUG` | `debug` (`ACTIVATED` or `DEACTIVATED`) |
-
-`color`, `language` and `themeMode` are never read from the environment.
-
-**Scope.** Server: a route before `express.static`, the dotted-name convention that `/health.json`
-set, `no-store`, always `200` with `{}` when nothing is set, blank and control-character values
-refused, and the served map logged at start-up.
-Client: one initializer that fetches `config.json` with a timeout and treats any failure as empty;
-the precedence and the merge in `StorageService` (pinned over stored over `DEFAULT_*`), with the
-stored blob never rewritten; a read-only row with a translated note in place of each pinned
-control; a pinned `timeZone` refused unless it is `floating` or a member of `timeZoneNames()`; the
-new keys in both locale files. `docker-compose.yml` gains a commented example on `duely-prod`,
-`INSTALL.md` an operator section, `UI-I18N-STORAGE.md` one storage bullet, and one ADR follows at
-the next free number (T13 claims 0009 if it runs first).
-
-Out of scope: a server-side export, any authentication, a build per deployment, and
-`AutoRedirectGuard`. A first-time browser still lands on the settings page. It shows the pinned
-values and three editable controls, and the user still chooses a language.
-
-**Exit.** `GET /config.json` returns `{}` without variables and the served map with them. The
-settings page renders each pinned field as text and colour, language and theme mode as live
-controls. A pinned PRODID still reaches the exported file after a hand-written `localStorage` blob
-names another one. Unit, lint, both `tsc` runs, `build:prod`, Playwright with the variables and
-without them, and `docs:check` exit 0. The desktop scheme answers the fetch without an error and
-without serving a config document.
-
-**Record.** The commit names the variable list, the ADR number and the two Playwright runs.
 
 ---
 

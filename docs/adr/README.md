@@ -25,3 +25,4 @@ Everything else is an execution record and belongs to `git log`.
 | [0006](0006-legacy-values-resolve-at-export.md) | Stored identity is never rewritten; blanks resolve at export |
 | [0007](0007-declined-modernisations.md) | Signals, `inject()` and the guard rewrite stay declined |
 | [0008](0008-simplified-technical-english.md) | Prose is written in Simplified Technical English |
+| [0009](0009-pinned-deployment-identity.md) | A deployment pins identity; the browser keeps presentation |

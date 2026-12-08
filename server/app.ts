@@ -127,9 +127,76 @@ function pageKey(path: string): string {
   return path.replace(/^\//, '').replace(/\/$/, '');
 }
 
+/**
+ * The settings a deployment pins through the environment (T16). Colour,
+ * language and theme mode are absent on purpose: a deployment sets identity,
+ * and the browser keeps its own presentation.
+ */
+const pinnedVariables: Readonly<Record<string, string>> = {
+  calendarName: 'DUELY_CALENDAR_NAME',
+  calendarProdId: 'DUELY_CALENDAR_PRODID',
+  calendarUrl: 'DUELY_CALENDAR_URL',
+  timeZone: 'DUELY_TIMEZONE',
+  country: 'DUELY_COUNTRY',
+  state: 'DUELY_STATE',
+  region: 'DUELY_REGION',
+  debug: 'DUELY_DEBUG'
+};
+
+/**
+ * @param text A candidate value
+ * @return True when the text holds a control character
+ */
+function hasControlCharacter(text: string): boolean {
+  for (const character of text) {
+    const code = character.codePointAt(0) ?? 0;
+    if (code < 0x20 || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Reads the pinned map from the environment. A blank value, a control
+ * character or an unknown debug word is refused, so a malformed variable never
+ * reaches a calendar field. Values are trimmed here, once.
+ * @param env The process environment
+ * @return The settings this deployment pins, in declaration order
+ */
+function pinnedSettings(env: Readonly<Record<string, string | undefined>>): Record<string, string> {
+  const pinned: Record<string, string> = {};
+  for (const [key, variable] of Object.entries(pinnedVariables)) {
+    const raw = env[variable];
+    if (raw === undefined) {
+      continue;
+    }
+    const value = raw.trim();
+    if (value === '' || hasControlCharacter(raw)) {
+      continue;
+    }
+    if (key === 'debug' && value !== 'ACTIVATED' && value !== 'DEACTIVATED') {
+      continue;
+    }
+    pinned[key] = value;
+  }
+  return pinned;
+}
+
+const pinned = pinnedSettings(process.env);
+
 if (mode === 'production') {
   app.use(compression());
 }
+
+/**
+ * The pinned map (T16). It answers `{}` when the deployment pins nothing, so a
+ * browser can always read the document. The dotted name keeps it outside the
+ * navigation contract, like `/health.json`.
+ */
+app.get('/config.json', (_req, res) => {
+  res.status(200).set('Cache-Control', 'no-store').json(pinned);
+});
 
 /**
  * The health answer (T15). The dotted name keeps it outside the navigation
@@ -163,6 +230,8 @@ app.use((req, res) => {
  */
 app.listen(port, () => {
   console.info('Server running in %s mode', mode);
+  console.info('Pinned settings: %s',
+    Object.keys(pinned).length === 0 ? 'none' : JSON.stringify(pinned));
   const addresses = getIPAddresses();
   addresses.forEach((address) => {
     console.info('Access server on http://%s:%d', address, port);

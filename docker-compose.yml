@@ -40,6 +40,18 @@ services:
       - "8000:8000"
     environment:
       - NODE_ENV=production
+      # A deployment pins identity here (T16). Each variable outranks the value a
+      # visitor stored, and the settings page shows it as read-only text. Colour,
+      # language and theme mode stay free. Remove a line to release its field.
+      # State and region are holiday-catalogue codes, not display names.
+      #   - DUELY_CALENDAR_NAME=Example Calendar
+      #   - DUELY_CALENDAR_PRODID=//Example//Calendar//EN
+      #   - DUELY_CALENDAR_URL=https://example.org
+      #   - DUELY_TIMEZONE=Europe/Berlin
+      #   - DUELY_COUNTRY=DE
+      #   - DUELY_STATE=NI                # Niedersachsen
+      #   - DUELY_REGION=A                # Bavaria only: A is the city of Augsburg
+      #   - DUELY_DEBUG=DEACTIVATED
     restart: unless-stopped
 
   # Build service (one-shot)

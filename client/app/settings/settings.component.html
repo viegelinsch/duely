@@ -13,16 +13,24 @@
   <div class="card">
     <form (submit)="save()" [formGroup]="settingsForm" class="stack">
 
-      <!-- Timezone: long list → native select -->
-      <mat-form-field>
-        <mat-label>{{ 'TIMEZONE' | translate }}</mat-label>
-        <select matNativeControl formControlName="timezone">
-          <option value="floating">{{ 'FLOATING' | translate }}</option>
-          @for (tz of timeZoneNames; track tz) {
-            <option [value]="tz">{{ tz }}</option>
-          }
-        </select>
-      </mat-form-field>
+      <!-- Timezone: long list → native select. T16: a pinned zone is text. -->
+      @if (isPinned('timeZone')) {
+        <div class="field-row pinned">
+          <span class="pinned-label">{{ 'TIMEZONE' | translate }}</span>
+          <span class="pinned-value">{{ pinnedValue('timeZone') === 'floating' ? ('FLOATING' | translate) : pinnedValue('timeZone') }}</span>
+          <span class="pinned-note">{{ 'PINNED BY THE OPERATOR' | translate }}</span>
+        </div>
+      } @else {
+        <mat-form-field>
+          <mat-label>{{ 'TIMEZONE' | translate }}</mat-label>
+          <select matNativeControl formControlName="timezone">
+            <option value="floating">{{ 'FLOATING' | translate }}</option>
+            @for (tz of timeZoneNames; track tz) {
+              <option [value]="tz">{{ tz }}</option>
+            }
+          </select>
+        </mat-form-field>
+      }
 
       <!-- Language: short enumeration → mat-select -->
       <mat-form-field>
@@ -38,31 +46,55 @@
            A single LOCATION label heads the group (as the Bootstrap original did). -->
       <div formGroupName="location">
         <div class="field-cluster">
-          <mat-form-field>
-            <mat-label>{{ 'LOCATION' | translate }}</mat-label>
-            <select matNativeControl formControlName="location_countries" (change)="showStates()">
-              @for (country of countries; track country[0]) {
-                <option [value]="country[0]">{{ country[1] }}</option>
-              }
-            </select>
-          </mat-form-field>
-          @if (statesVisible) {
+          @if (isPinned('country')) {
+            <div class="field-row pinned">
+              <span class="pinned-label">{{ 'LOCATION' | translate }}</span>
+              <span class="pinned-value">{{ pinnedValue('country') }}</span>
+              <span class="pinned-note">{{ 'PINNED BY THE OPERATOR' | translate }}</span>
+            </div>
+          } @else {
             <mat-form-field>
-              <select matNativeControl formControlName="location_states" (change)="showRegions()">
-                @for (state of states; track state[0]) {
-                  <option [value]="state[0]">{{ state[1] }}</option>
+              <mat-label>{{ 'LOCATION' | translate }}</mat-label>
+              <select matNativeControl formControlName="location_countries" (change)="showStates()">
+                @for (country of countries; track country[0]) {
+                  <option [value]="country[0]">{{ country[1] }}</option>
                 }
               </select>
             </mat-form-field>
           }
+          @if (statesVisible) {
+            @if (isPinned('state')) {
+              <div class="field-row pinned">
+                <span class="pinned-label">{{ 'STATE' | translate }}</span>
+                <span class="pinned-value">{{ pinnedValue('state') }}</span>
+                <span class="pinned-note">{{ 'PINNED BY THE OPERATOR' | translate }}</span>
+              </div>
+            } @else {
+              <mat-form-field>
+                <select matNativeControl formControlName="location_states" (change)="showRegions()">
+                  @for (state of states; track state[0]) {
+                    <option [value]="state[0]">{{ state[1] }}</option>
+                  }
+                </select>
+              </mat-form-field>
+            }
+          }
           @if (regionsVisible) {
-            <mat-form-field>
-              <select matNativeControl formControlName="location_regions">
-                @for (region of regions; track region[0]) {
-                  <option [value]="region[0]">{{ region[1] }}</option>
-                }
-              </select>
-            </mat-form-field>
+            @if (isPinned('region')) {
+              <div class="field-row pinned">
+                <span class="pinned-label">{{ 'REGION' | translate }}</span>
+                <span class="pinned-value">{{ pinnedValue('region') }}</span>
+                <span class="pinned-note">{{ 'PINNED BY THE OPERATOR' | translate }}</span>
+              </div>
+            } @else {
+              <mat-form-field>
+                <select matNativeControl formControlName="location_regions">
+                  @for (region of regions; track region[0]) {
+                    <option [value]="region[0]">{{ region[1] }}</option>
+                  }
+                </select>
+              </mat-form-field>
+            }
           }
         </div>
       </div>
@@ -82,14 +114,22 @@
         </mat-select>
       </mat-form-field>
 
-      <!-- Debug: on/off → mat-select -->
-      <mat-form-field>
-        <mat-label>{{ 'DEBUG MODE' | translate }}</mat-label>
-        <mat-select formControlName="debug">
-          <mat-option value="ACTIVATED">{{ 'ACTIVATED' | translate }}</mat-option>
-          <mat-option value="DEACTIVATED">{{ 'DEACTIVATED' | translate }}</mat-option>
-        </mat-select>
-      </mat-form-field>
+      <!-- Debug: on/off → mat-select. T16: a pinned word is text. -->
+      @if (isPinned('debug')) {
+        <div class="field-row pinned">
+          <span class="pinned-label">{{ 'DEBUG MODE' | translate }}</span>
+          <span class="pinned-value">{{ pinnedValue('debug') === 'ACTIVATED' ? ('ACTIVATED' | translate) : ('DEACTIVATED' | translate) }}</span>
+          <span class="pinned-note">{{ 'PINNED BY THE OPERATOR' | translate }}</span>
+        </div>
+      } @else {
+        <mat-form-field>
+          <mat-label>{{ 'DEBUG MODE' | translate }}</mat-label>
+          <mat-select formControlName="debug">
+            <mat-option value="ACTIVATED">{{ 'ACTIVATED' | translate }}</mat-option>
+            <mat-option value="DEACTIVATED">{{ 'DEACTIVATED' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      }
 
       <!-- Theme mode: new dark-mode control → mat-slide-toggle (boolean control) -->
       <div class="field-row">
@@ -105,21 +145,45 @@
 
       <!-- iCal metadata: text inputs → matInput. Name and Product ID are
            required (KL23); the URL is optional and a blank value omits the
-           property on export. -->
-      <mat-form-field>
-        <mat-label>{{ 'CALENDAR NAME' | translate }}</mat-label>
-        <input matInput formControlName="calendarName" type="text">
-        <mat-error>{{ 'REQUIRED' | translate }}</mat-error>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ 'CALENDAR PRODUCT ID' | translate }}</mat-label>
-        <input matInput formControlName="calendarProdId" type="text">
-        <mat-error>{{ 'REQUIRED' | translate }}</mat-error>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ 'CALENDAR URL' | translate }}</mat-label>
-        <input matInput formControlName="calendarUrl" type="text">
-      </mat-form-field>
+           property on export. T16: a pinned value is text. -->
+      @if (isPinned('calendarName')) {
+        <div class="field-row pinned">
+          <span class="pinned-label">{{ 'CALENDAR NAME' | translate }}</span>
+          <span class="pinned-value">{{ pinnedValue('calendarName') }}</span>
+          <span class="pinned-note">{{ 'PINNED BY THE OPERATOR' | translate }}</span>
+        </div>
+      } @else {
+        <mat-form-field>
+          <mat-label>{{ 'CALENDAR NAME' | translate }}</mat-label>
+          <input matInput formControlName="calendarName" type="text">
+          <mat-error>{{ 'REQUIRED' | translate }}</mat-error>
+        </mat-form-field>
+      }
+      @if (isPinned('calendarProdId')) {
+        <div class="field-row pinned">
+          <span class="pinned-label">{{ 'CALENDAR PRODUCT ID' | translate }}</span>
+          <span class="pinned-value">{{ pinnedValue('calendarProdId') }}</span>
+          <span class="pinned-note">{{ 'PINNED BY THE OPERATOR' | translate }}</span>
+        </div>
+      } @else {
+        <mat-form-field>
+          <mat-label>{{ 'CALENDAR PRODUCT ID' | translate }}</mat-label>
+          <input matInput formControlName="calendarProdId" type="text">
+          <mat-error>{{ 'REQUIRED' | translate }}</mat-error>
+        </mat-form-field>
+      }
+      @if (isPinned('calendarUrl')) {
+        <div class="field-row pinned">
+          <span class="pinned-label">{{ 'CALENDAR URL' | translate }}</span>
+          <span class="pinned-value">{{ pinnedValue('calendarUrl') }}</span>
+          <span class="pinned-note">{{ 'PINNED BY THE OPERATOR' | translate }}</span>
+        </div>
+      } @else {
+        <mat-form-field>
+          <mat-label>{{ 'CALENDAR URL' | translate }}</mat-label>
+          <input matInput formControlName="calendarUrl" type="text">
+        </mat-form-field>
+      }
 
       <!-- Actions: stroked (cancel) + flat (submit) -->
       <div class="actions">

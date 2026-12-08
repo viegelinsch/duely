@@ -86,6 +86,44 @@ The image owns its probe (T15). `HEALTHCHECK` runs `node -e` against `GET /healt
 from `PORT` with the same 8000 default, and prints `health check:` with the reason before it exits
 non-zero. `docker run` and Compose both report that status, so no Compose block is needed.
 
+## Pinned deployment settings
+
+A deployment sets its calendar identity with environment variables. The host publishes them at
+`GET /config.json`, and the browser treats each value as authoritative (T16,
+[ADR-0009](docs/adr/0009-pinned-deployment-identity.md)).
+
+| Variable | Setting |
+|---|---|
+| `DUELY_CALENDAR_NAME` | Calendar name |
+| `DUELY_CALENDAR_PRODID` | Product ID |
+| `DUELY_CALENDAR_URL` | Calendar URL |
+| `DUELY_TIMEZONE` | Time zone: `floating` or an `Intl` name |
+| `DUELY_COUNTRY` | Country code, e.g. `DE` |
+| `DUELY_STATE` | State code, e.g. `NI` (Niedersachsen) |
+| `DUELY_REGION` | Region code, e.g. `A` (Stadt Augsburg) |
+| `DUELY_DEBUG` | `ACTIVATED` or `DEACTIVATED` |
+
+```bash
+docker run -d -p 8000:8000 -e NODE_ENV=production \
+  -e DUELY_CALENDAR_NAME="Example Calendar" \
+  -e DUELY_CALENDAR_PRODID="//Example//Calendar//EN" duely-prod
+curl -s http://localhost:8000/config.json
+```
+
+The location values are holiday-catalogue codes, not names. The settings dropdowns store the same
+codes and show their names. Only some states have a region: for `DE` only Bavaria does, and `A` is the
+city of Augsburg. Niedersachsen has none. An unknown code does not fail: the catalogue then returns
+country-wide holidays.
+
+The settings page shows a pinned field as text, with the note `Set by the operator`. The other fields
+stay editable. A pinned value outranks the value a visitor stored. The stored blob is not rewritten, so
+removing the variable restores the visitor's own choice. `color`, `language` and `theme mode` are never
+pinned.
+
+A blank value, a control character and an unknown `DUELY_DEBUG` word are refused and omitted. The server
+prints the served map at start-up. The desktop app never reads the document. Its scheme answers 404 for
+`config.json`, so a packaged app keeps its own settings.
+
 ## Publishing a legal notice
 
 `/legal` ships a placeholder. An operator replaces it with their own notice by publishing one

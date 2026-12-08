@@ -56,6 +56,9 @@ reasoning is in the [ADRs](../adr/), the affected tests, or the commit that intr
 - Stored settings are read defensively: a missing or blank value resolves to Duely's own identity at
   export, and a stored value is never rewritten in place. Legacy values that name an institution keep
   emitting it by decision (ADR-0006).
+- A deployment pins identity through `GET /config.json` (T16, ADR-0009). A pinned value outranks the
+  stored blob, the blob keeps its own value, and the settings page shows a pinned field as text.
+  `color`, `language` and `themeMode` are never pinned.
 - `AppointmentsService` is component-scoped: an unsaved appointment does not survive a navigation. That
   is the existing behaviour, not a defect to "fix" by promoting the provider.
 

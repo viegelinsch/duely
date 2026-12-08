@@ -73,4 +73,46 @@ describe('StorageService', () => {
         localStorage.removeItem('settings');
     }));
 
+    it('lets the pinned map outrank the stored blob and leaves the blob as it is',
+        inject([StorageService], (service: StorageService) => {
+        const blob = JSON.stringify({ calendarProdId: '//Stored//EN', timeZone: 'Europe/Berlin' });
+        localStorage.setItem('settings', blob);
+        service.loadSettings();
+        service.pinSettings({ calendarProdId: '//Pinned//EN' });
+        expect(service.settings.calendarProdId).toBe('//Pinned//EN');
+        // A free field keeps the value the visitor stored.
+        expect(service.settings.timeZone).toBe('Europe/Berlin');
+        expect(localStorage.getItem('settings')).toBe(blob);
+        expect(service.isPinned('calendarProdId')).toBe(true);
+        expect(service.isPinned('calendarName')).toBe(false);
+        expect(service.pinnedValue('calendarProdId')).toBe('//Pinned//EN');
+        localStorage.removeItem('settings');
+    }));
+
+    it('keeps the blob value for a pinned field when the visitor saves',
+        inject([StorageService], (service: StorageService) => {
+        localStorage.setItem('settings', JSON.stringify({ calendarProdId: '//Stored//EN', language: 'en' }));
+        service.loadSettings();
+        service.pinSettings({ calendarProdId: '//Pinned//EN' });
+        service.saveSettings({ ...service.settings, color: 'blue' });
+        const persisted = JSON.parse(localStorage.getItem('settings') as string) as Record<string, unknown>;
+        // The pin is not the visitor's value, so the blob keeps its own.
+        expect(persisted.calendarProdId).toBe('//Stored//EN');
+        expect(persisted.color).toBe('blue');
+        // The pin still wins for the running application.
+        expect(service.settings.calendarProdId).toBe('//Pinned//EN');
+        localStorage.removeItem('settings');
+    }));
+
+    it('writes the field default for a pinned field when no blob exists',
+        inject([StorageService], (service: StorageService) => {
+        localStorage.removeItem('settings');
+        service.loadSettings();
+        service.pinSettings({ calendarProdId: '//Pinned//EN' });
+        service.saveSettings(service.settings);
+        const persisted = JSON.parse(localStorage.getItem('settings') as string) as Record<string, unknown>;
+        expect(persisted.calendarProdId).toBe('//Duely//EN');
+        localStorage.removeItem('settings');
+    }));
+
 });

@@ -20,3 +20,26 @@ mat-form-field {
   flex: 1 1 10rem;
   width: auto;
 }
+
+// T16: a pinned field replaces its control with text. The row stacks, so a long
+// identifier wraps above its note instead of pushing the note off the row.
+.pinned {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+
+.pinned-label {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+}
+
+.pinned-value {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.pinned-note {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+}

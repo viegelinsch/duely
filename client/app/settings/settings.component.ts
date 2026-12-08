@@ -18,6 +18,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { StorageService, DEFAULT_REDIRECT_AFTER_404, MAX_REDIRECT_AFTER_404 } from '../storage/storage.service';
+import type { PinnedSetting } from '../storage/pinned-settings';
 import { ThemeService } from '../theme/theme.service';
 import { CustomValidators } from '../validation/custom-validators';
 
@@ -98,6 +99,23 @@ export class SettingsComponent implements OnInit {
         // T14: whole seconds before the not-found view returns home; 0 keeps it.
         redirectAfter404: Number(this.storage.settings.redirectAfter404),
       });
+  }
+
+  /**
+   * Shows a pinned field as text instead of its control (T16).
+   * @param key A settings key
+   * @return True when the deployment pinned this field
+   */
+  public isPinned(key: PinnedSetting): boolean {
+    return this.storage.isPinned(key);
+  }
+
+  /**
+   * @param key A pinned settings key
+   * @return The value the deployment pinned
+   */
+  public pinnedValue(key: PinnedSetting): string {
+    return this.storage.pinnedValue(key);
   }
 
   /** gets the language stringe

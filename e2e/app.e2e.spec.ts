@@ -1179,3 +1179,119 @@ test.describe('T15 health endpoint', () => {
     expect(typeof body.mode).toBe('string');
   });
 });
+
+/**
+ * T16: a deployment pins identity through the environment, the host publishes
+ * the map at `/config.json`, and a pinned field is text on the settings page.
+ *
+ * The suite runs twice. Without variables, the map is empty and every control
+ * stays live. With `DUELY_CALENDAR_PRODID` and `DUELY_TIMEZONE` set, the map
+ * carries them and the page replaces those two controls.
+ */
+const PINNED_VARIABLES: [string, string][] = [
+  ['calendarName', 'DUELY_CALENDAR_NAME'],
+  ['calendarProdId', 'DUELY_CALENDAR_PRODID'],
+  ['calendarUrl', 'DUELY_CALENDAR_URL'],
+  ['timeZone', 'DUELY_TIMEZONE'],
+  ['country', 'DUELY_COUNTRY'],
+  ['state', 'DUELY_STATE'],
+  ['region', 'DUELY_REGION'],
+  ['debug', 'DUELY_DEBUG']
+];
+
+/** @return True when the text holds a control character. */
+function hasControlCharacter(text: string): boolean {
+  for (const character of text) {
+    const code = character.codePointAt(0) ?? 0;
+    if (code < 0x20 || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** The map this run should serve, read from the runner's own environment. */
+function pinnedFromEnvironment(): Record<string, string> {
+  const pinned: Record<string, string> = {};
+  for (const [key, variable] of PINNED_VARIABLES) {
+    const raw = process.env[variable];
+    if (raw === undefined) {
+      continue;
+    }
+    const value = raw.trim();
+    if (value === '' || hasControlCharacter(raw)) {
+      continue;
+    }
+    if (key === 'debug' && value !== 'ACTIVATED' && value !== 'DEACTIVATED') {
+      continue;
+    }
+    pinned[key] = value;
+  }
+  return pinned;
+}
+
+test.describe('T16 pinned deployment settings', () => {
+  test('answers config.json with the map the environment pins', async ({request}, info) => {
+    test.skip(info.project.name !== 'server', 'needs the served production tree');
+    const response = await request.get('/config.json');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+    expect(response.headers()['cache-control']).toBe('no-store');
+    expect(await response.json()).toEqual(pinnedFromEnvironment());
+  });
+
+  test('shows a pinned field as text and keeps the free controls live', async ({page}, info) => {
+    test.skip(info.project.name !== 'server', 'needs the served production tree');
+    test.skip(!process.env.DUELY_CALENDAR_PRODID, 'this run pins no product id');
+    const pinned = (process.env.DUELY_CALENDAR_PRODID as string).trim();
+    await page.goto('/settings');
+    await expect(page.locator('input[formControlName="calendarProdId"]')).toHaveCount(0);
+    await expect(page.locator('select[formControlName="timezone"]')).toHaveCount(0);
+    const row = page.locator('.pinned', {hasText: pinned});
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText('Set by the operator');
+    // Colour, language, the name and the location trio stay editable.
+    await expect(page.locator('input[formControlName="calendarName"]')).toBeVisible();
+    await expect(page.locator('mat-select[formControlName="color"]')).toBeVisible();
+    await expect(page.locator('select[formControlName="location_countries"]')).toBeVisible();
+  });
+
+  test('keeps the pinned product id in the exported file', async ({page}, info) => {
+    test.skip(info.project.name !== 'server', 'needs the served production tree');
+    const pinned = process.env.DUELY_CALENDAR_PRODID;
+    test.skip(!pinned, 'this run pins no product id');
+    await page.goto('/settings');
+    // A blob that names another identity: the pin still has to win.
+    await page.evaluate(() => localStorage.setItem('settings', JSON.stringify({
+      language: 'en', timeZone: 'floating', calendarName: 'Stored calendar',
+      calendarProdId: '//Stored//EN', calendarUrl: 'https://stored.example.test'
+    })));
+    await page.goto('/');
+    await expect(page.locator('rac-creator')).toBeVisible();
+    await fillAppointment(page, 'T16 pinned identity');
+    // A local download, because the shared helper asserts Duely's own identity.
+    const pending = page.waitForEvent('download', {timeout: 10_000});
+    await page.locator('#generate-ical-btn').click();
+    const download = await pending;
+    const file = info.outputPath('t16-pinned.ics');
+    await download.saveAs(file);
+    await info.attach('t16-pinned.ics', {path: file, contentType: 'text/calendar'});
+    const lines = (await readFile(file, 'utf8')).replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+    expect(lines).toContain('BEGIN:VCALENDAR');
+    expect(lines.filter(line => line === 'BEGIN:VEVENT')).toHaveLength(1);
+    const prodId = lines.find(line => line.startsWith('PRODID:'));
+    expect(prodId, 'the export carries the pinned identity').toContain((pinned as string).trim());
+    expect(prodId).not.toContain('//Stored//EN');
+    // The name is not pinned, so the blob still supplies it.
+    expect(lines.find(line => line.startsWith('X-WR-CALNAME:'))).toContain('Stored calendar');
+  });
+
+  test('leaves every field editable when the deployment pins nothing', async ({page}, info) => {
+    test.skip(info.project.name !== 'server', 'needs the served production tree');
+    test.skip(Object.keys(pinnedFromEnvironment()).length > 0, 'this run pins a deployment');
+    await page.goto('/settings');
+    await expect(page.locator('.pinned')).toHaveCount(0);
+    await expect(page.locator('input[formControlName="calendarProdId"]')).toBeVisible();
+    await expect(page.locator('select[formControlName="timezone"]')).toBeVisible();
+  });
+});

@@ -33,7 +33,7 @@
 
 import { APP_BASE_HREF, HashLocationStrategy, LocationStrategy, PathLocationStrategy } from '@angular/common';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
@@ -41,6 +41,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
 import { StorageService } from './storage/storage.service';
+import { fetchPinnedSettings } from './storage/pinned-settings';
 import { WebStorageService } from './storage/web-storage.service';
 import { AutoRedirectGuard } from './auto-redirect.guard';
 import { provideDuelyIcons } from './shared/icons/icon.provider';
@@ -60,6 +61,12 @@ export const appConfig: ApplicationConfig = {
     // KL33 moved the desktop choice into `save-file.ts`, at call time, so one
     // implementation is left and the factory that picked between two is gone.
     { provide: StorageService, useClass: WebStorageService },
+    // T16: the deployment's pinned map is read before the first component, so
+    // the settings page and the export never see an unpinned value. A failed
+    // fetch is an empty map and delays the start by at most the timeout.
+    provideAppInitializer(async () => {
+      inject(StorageService).pinSettings(await fetchPinnedSettings());
+    }),
     // `isElectron` is `false` by design and cannot be flipped: the same flag
     // selects the strategy and the base href that make `app://duely` work
     // (ADR-0005). These two branches never execute in a shipped build; they are

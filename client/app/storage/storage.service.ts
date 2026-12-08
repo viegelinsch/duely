@@ -9,6 +9,8 @@
 
 import { Injectable } from '@angular/core';
 
+import { PINNED_SETTINGS, readPinnedSettings, type PinnedSetting, type PinnedSettings } from './pinned-settings';
+
 /**
  * Default iCal product metadata (KL23).
  *
@@ -62,6 +64,15 @@ export abstract class StorageService {
 
   public settingsLoaded = false;
 
+  /** The values a fresh install holds, kept apart from `settings`. */
+  private readonly defaults = { ...this.settings };
+
+  /**
+   * The map a deployment pinned (T16). It wins over every stored value and is
+   * never written to storage.
+   */
+  private pinned: PinnedSettings = {};
+
   constructor() {
     this.loadSettings();
   }
@@ -98,6 +109,40 @@ export abstract class StorageService {
       // front of setTimeout.
       this.settings.redirectAfter404 = this.normalizeSeconds(this.settings.redirectAfter404);
     }
+    // T16: a pinned value outranks the stored blob and the default. The blob
+    // stays as it is, so the pin is reversible by the operator alone.
+    for (const key of PINNED_SETTINGS) {
+      const value = this.pinned[key];
+      if (value !== undefined) {
+        this.settings[key] = value;
+      }
+    }
+  }
+
+  /**
+   * Applies the map a deployment published. Values are validated once, and the
+   * stored blob is only read.
+   * @param published The parsed document, of unknown shape
+   */
+  public pinSettings(published: unknown): void {
+    this.pinned = readPinnedSettings(published);
+    this.loadSettings();
+  }
+
+  /**
+   * @param key A settings key
+   * @return True when the deployment pinned this field
+   */
+  public isPinned(key: PinnedSetting): boolean {
+    return this.pinned[key] !== undefined;
+  }
+
+  /**
+   * @param key A pinned settings key
+   * @return The pinned value, or an empty string when the field is free
+   */
+  public pinnedValue(key: PinnedSetting): string {
+    return this.pinned[key] ?? '';
   }
 
   /**
@@ -125,8 +170,37 @@ export abstract class StorageService {
 
   /** get settings and saved them in JSON */
   public saveSettings(settings: typeof this.settings): void {
-    localStorage.setItem('settings', JSON.stringify(settings));
+    const persisted = { ...settings };
+    // T16: the pin belongs to the deployment, not to the visitor's blob. A
+    // pinned field keeps the value the blob already held, so withdrawing the
+    // pin restores the visitor's own choice instead of the pinned one.
+    for (const key of PINNED_SETTINGS) {
+      if (this.isPinned(key)) {
+        persisted[key] = this.storedValue(key);
+      }
+    }
+    localStorage.setItem('settings', JSON.stringify(persisted));
     this.loadSettings();
+  }
+
+  /**
+   * @param key A pinned settings key
+   * @return The value the blob already holds, or the field's default
+   */
+  private storedValue(key: PinnedSetting): string {
+    const blob = localStorage.getItem('settings');
+    if (blob !== null) {
+      try {
+        const parsed = JSON.parse(blob) as Record<string, unknown>;
+        const value = parsed[key];
+        if (typeof value === 'string') {
+          return value;
+        }
+      } catch {
+        // A corrupt blob is replaced by this save, as it always was.
+      }
+    }
+    return this.defaults[key];
   }
 
   /**
