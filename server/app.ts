@@ -131,6 +131,16 @@ if (mode === 'production') {
   app.use(compression());
 }
 
+/**
+ * The health answer (T15). The dotted name keeps it outside the navigation
+ * contract: a request for a missing `/health.json` answers 404 text/plain and
+ * never the application document, so a probe cannot mistake a fallback for
+ * this route.
+ */
+app.get('/health.json', (_req, res) => {
+  res.status(200).set('Cache-Control', 'no-store').json({ status: 'ok', mode });
+});
+
 app.use(express.static(files));
 
 /**

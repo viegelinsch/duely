@@ -61,7 +61,7 @@ COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund --ignore-scripts
 
 # npm is the last thing this stage needs it for. The server command is `node`, and
-# the compose healthcheck is `node -e`; nothing at runtime shells out to npm. It
+# the image healthcheck is `node -e`; nothing at runtime shells out to npm. It
 # carries six high findings of its own (undici, brace-expansion), so it is removed
 # from the runtime filesystem rather than shipped.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
@@ -73,6 +73,13 @@ COPY --from=builder /app/dist/server ./dist/server
 COPY LICENSE ./LICENSE
 
 EXPOSE 8000
+
+# T15: the probe lives in the image, so `docker run`, Compose and any registry
+# consumer inherit the same command. Node is the runtime this stage ships; curl
+# is not, and npm is removed above. The port is the server's own default, and a
+# failure prints the reason before it exits non-zero.
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=40s \
+  CMD node -e 'fetch("http://127.0.0.1:" + (process.env.PORT ?? 8000) + "/health.json").then(r => { if (r.ok) return; console.error("health check: HTTP " + r.status); process.exit(1); }).catch(e => { console.error("health check: " + (e.cause?.message ?? e.message)); process.exit(1); })'
 
 USER node
 

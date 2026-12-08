@@ -1161,3 +1161,21 @@ test.describe('T14 page status and the not-found redirect', () => {
     await expect(page.locator('rac-creator')).toBeVisible();
   });
 });
+
+/**
+ * T15: the health answer is a JSON route, not a page, and it carries no cache
+ * instruction. Only the production server owns it; the dev server knows no
+ * such route.
+ */
+test.describe('T15 health endpoint', () => {
+  test('answers /health.json with an uncached JSON ok status', async ({request}, info) => {
+    test.skip(info.project.name !== 'server', 'needs the served production tree');
+    const response = await request.get('/health.json');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+    expect(response.headers()['cache-control']).toBe('no-store');
+    const body = await response.json() as {status: string, mode: string};
+    expect(body.status).toBe('ok');
+    expect(typeof body.mode).toBe('string');
+  });
+});

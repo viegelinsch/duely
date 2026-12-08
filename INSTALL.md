@@ -82,6 +82,10 @@ starts and returns home after a delay (T14 supersedes the KL40 200 decision; [Te
 Guide](docs/TESTING_GUIDE.md#kl40-verification)). Deep multi-segment URLs depend on the root
 `<base href="/">`, so a green root-page probe does not establish all routing behaviour.
 
+The image owns its probe (T15). `HEALTHCHECK` runs `node -e` against `GET /health.json`, reads the port
+from `PORT` with the same 8000 default, and prints `health check:` with the reason before it exits
+non-zero. `docker run` and Compose both report that status, so no Compose block is needed.
+
 ## Publishing a legal notice
 
 `/legal` ships a placeholder. An operator replaces it with their own notice by publishing one

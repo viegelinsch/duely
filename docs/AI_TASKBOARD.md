@@ -1,6 +1,6 @@
 # Duely — AI Task Board
 
-**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9, T12, T13, T15 and T16
+**Created:** 2026-11-11 · **Branch:** `dev-v2` · **State:** T9, T12, T13 and T16
 `PROPOSED`, none approved; nothing is running.
 **Predecessor:** the upgrade task board (`docs/TODO_UPGRADES.md`), retired on 2026-11-11 after every
 numbered task closed and its single deferred item moved to
@@ -31,7 +31,6 @@ closed task is deleted from this file and its record is the commit; nothing resu
 | T9 | Move to `electron-builder` 27 and carry no packaging override | PROPOSED | block below; supersedes T7.2 before execution |
 | T12 | Revise every human-facing document into Simplified Technical English | PROPOSED | block below; cites ADR-0008 |
 | T13 | Publish the production image to GitHub Container Registry | PROPOSED | block below; adds ADR-0009 |
-| T15 | Serve a health endpoint and move the probe into the image | PROPOSED | block below; answers T13's open decision |
 | T16 | Pin deployment identity in a hosted build | PROPOSED | block below; design decided 2026-12-07 |
 
 **Status vocabulary.** `PROPOSED` — written here, not approved. `IN PROGRESS` — approved and
@@ -150,8 +149,8 @@ owner.
 **Measured, 2026-12-07.** Compose names a built image after the checkout directory, so every service
 reported a `duely-duely-*` tag until `docker-compose.yml` named all three images. The Dockerfile's
 last stage is `development`, so a bare `docker build` produces the toolchain image and not the
-runtime. The `production-server` stage declares no `HEALTHCHECK`, so the probe in `docker-compose.yml`
-is lost under `docker run`. No file in the tree names a registry.
+runtime. The `production-server` stage declared no `HEALTHCHECK` before T15, so the Compose probe was
+lost under `docker run`; the image now owns it. No file in the tree names a registry.
 
 **Scope.** Add `.github/workflows/docker.yml`, triggered by `workflow_dispatch` and `v*` tags, with
 `contents: read` and `packages: write`. Build the stage `production-server`; the target is explicit
@@ -164,53 +163,22 @@ keeps no owner. Use `type=gha` for the build cache. Do not run `npm ci` on the r
 installs and builds inside the image.
 
 The local name is in place: `docker-compose.yml` sets `image: duely-prod`. The workflow retags at
-push, so a registry name never enters the Compose file. One decision to record: whether
-`production-server` gains a `HEALTHCHECK` that repeats the Compose probe. Add ADR-0009 with the
-registry, the triggers, the tag scheme, the two legs, that decision and the scan position for
-L-ADVISORY-01. Add the pull command to the production section of `INSTALL.md`; `README.md` points
-there and repeats no command.
+push, so a registry name never enters the Compose file. T15 answered the probe decision: the image
+owns the `HEALTHCHECK` and `docker-compose.yml` holds none. Add ADR-0009 with the registry, the
+triggers, the tag scheme, the two legs, that answer and the scan position for L-ADVISORY-01. Add the
+pull command to the production section of `INSTALL.md`; `README.md` points there and repeats no
+command.
 
 Out of scope: Docker Hub; signing, attestation and provenance; base digest pinning, which KL50
 removed; the gate set on the runner; and any change to `package.yml`.
 
 **Exit.** A `v*` run exits 0 on both legs. `docker manifest inspect` lists both platforms for the
 merged tag, and the record carries that digest and the resolved base digest. The probe exits 0
-against the pulled image: `docker run -d -p 8000:8000`, then the Compose `node -e fetch(...)` command.
+against the pulled image: `docker run -d -p 8000:8000`, then the image's own `HEALTHCHECK` command
+from `docker inspect`.
 The record names the package visibility setting. `npm run docs:check` exits 0. A run before the tag
 is a manual dispatch, and the record names the tags it produced. If `ubuntu-24.04-arm` is not
 available, the outcome is an `amd64`-only image and a limitation row, not a multi-arch claim.
-
----
-
-### T15 — Serve a health endpoint and move the probe into the image — PROPOSED
-
-**Owner:** coordinator · **Needs:** the user's approval. It runs before T13, whose open decision it
-answers.
-
-**Measured, 2026-12-08.** The `production-server` stage declares no `HEALTHCHECK`; the only probe is
-the block at `docker-compose.yml` lines 44-53, a 110-character `node -e` line. That line relies on
-`fetch` sending `Accept: */*` and on the fallback answering 2xx, and it repeats port 8000 from
-`process.env.PORT ?? 8000`. The runtime ships `node` and no `curl`. No health route exists in the tree.
-
-**Scope.** Add `GET /health.json` to `server/app.ts`, before `express.static`, answering 200 with
-`{"status":"ok","mode":...}` and `Cache-Control: no-store`. The dotted name is deliberate:
-`navigationPath` rejects a last segment that holds a dot, so a missing route fails closed instead of
-returning the application page. Add `HEALTHCHECK` to the `production-server` stage: one `node -e`
-command, the port from `process.env.PORT ?? 8000`, and `console.error` before a non-zero exit. Delete
-the Compose block. Compose inherits the image probe, so the timings move to the instruction.
-
-Rejected paths: `/health` is an extensionless navigation, so a missing route returns the application
-document with 404. `/healthz` carries a Google and Kubernetes convention that no consumer here reads.
-
-Out of scope: a readiness and liveness split, a metrics endpoint, and a probe in the development
-stage.
-
-**Exit.** A Playwright case requests `/health.json` from the built server and asserts status 200, an
-`application/json` type and the `ok` status. `docker inspect` of the built image lists the
-`HEALTHCHECK`, and a running container reports `healthy`. The record shows the failure path: run the
-probe command by hand against a closed port and paste the printed error. `docker-compose.yml` holds
-no healthcheck block. T13's decision is answered: the image owns the probe. Gates: the Playwright
-cases, the five `tsc` projects, lint, `build:prod` and `docs:check`.
 
 ---
 
@@ -242,9 +210,9 @@ the map at `GET /config.json`. The client treats each published value as authori
 
 `color`, `language` and `themeMode` are never read from the environment.
 
-**Scope.** Server: a route before `express.static`, the dotted-name convention T15 sets for
-`/health.json`, `no-store`, always `200` with `{}` when nothing is set, blank and control-character
-values refused, and the served map logged at start-up. If T15 lands first, reuse its route setup.
+**Scope.** Server: a route before `express.static`, the dotted-name convention that `/health.json`
+set, `no-store`, always `200` with `{}` when nothing is set, blank and control-character values
+refused, and the served map logged at start-up.
 Client: one initializer that fetches `config.json` with a timeout and treats any failure as empty;
 the precedence and the merge in `StorageService` (pinned over stored over `DEFAULT_*`), with the
 stored blob never rewritten; a read-only row with a translated note in place of each pinned
